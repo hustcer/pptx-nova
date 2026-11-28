@@ -2258,7 +2258,7 @@ nativeTest(
         .match(/<p:timing\b[\s\S]*?<\/p:timing>/)?.[0]
     assert.ok(timingXml(fixture))
     const neighbor = s.apply(
-      [{ op: 'set-shape', slide: 0, shape: { name: 'Body' }, position: { x: '2in', y: '1in' } }],
+      [{ op: 'set-shape', slide: 0, shape: { name: 'Body' }, x: '2in', y: '1in' }],
       fixture,
     ).output
     assert.equal(timingXml(neighbor), timingXml(fixture))

@@ -219,8 +219,9 @@ function main(args) {
       op: 'set-shape',
       slide: destination.index,
       shape: { id: target.id },
-      position: { x: emu(position.x), y: emu(position.y) },
-      ...(size ? { size: { w: emu(size.w), h: emu(size.h) } } : {}),
+      x: emu(position.x),
+      y: emu(position.y),
+      ...(size ? { w: emu(size.w), h: emu(size.h) } : {}),
     },
   ]
   if (example === 'kpi')

@@ -101,8 +101,9 @@ requires a strict gate and a task-critical capability is still undisclosed; othe
 use an existing fallback, and never disable new xdoc capabilities only because the snapshot is minimal.
 
 For Agent transport routing, read the exact contracts under `capabilities.agentTransports`, including
-`mcp.contract`; command presence alone is insufficient and unknown contracts fail closed. MCP replaces
-only disclosed adapter calls, never workflow gates. Read `references/runtime/daemon-sessions.md` for details.
+`mcp.contract`; command presence alone is insufficient and unknown contracts fail closed.
+Check the action's `agentAccess` for stdio preview and static checks. Follow
+`references/runtime/daemon-sessions.md` and the workflow's existing evidence gates.
 For auth diagnostics or report validation, use the action-specific schema and report reference in
 `references/runtime/schema-discovery.md`; the compact capability snapshot is not a complete command contract.
 For user-requested license verification/registration/renewal or an authorization refusal, read
@@ -141,6 +142,8 @@ Use these only to choose the entry reference; the routing table owns details.
   `set-run` / `replace-paragraph-text` edits require top-level operations and input-bound numeric
   shape IDs. Read `references/edit/inspect-and-edit.md` for paragraph guards and `textLayout`: ordinary edits
   respect autofit; geometry-preserving edits require the disclosed policy and final fit checks.
+  For a unique literal across equivalent runs, try the disclosed `replace-paragraph-text-range`
+  and verify the required style signature. Use `set-image` for in-place picture replacement.
 - **Connectors / groups / OLE / embedded models**: read `references/edit/native-shape-editing.md` before geometry
   edits or duplication. Use native connection sites, retain owner-specific resources and reject
   unrepresentable transforms. Discover `model-3d/host-geometry-editing` for bounded existing-host
@@ -189,8 +192,8 @@ Use these only to choose the entry reference; the routing table owns details.
   values separately from painted or extracted labels; retain explicit bounds and real tail intervals.
   For doughnuts, follow its label-position restrictions and explicit hole-size default.
 - **Scatter / bubble**: follow `references/content/charts.md` for marker-only versus connected variants,
-  positional series-line `noFill` preservation in marker-style XY data replacement, and horizontal tick
-  density. Data replacement does not preserve all chart formatting; inspect and verify the result.
+  marker-style XY data replacement, and horizontal tick density. For all classic chart refreshes,
+  check the runtime's `preserveFormatting` contract and verify style and workbook/cache readback.
 - **Chart rendering changes**: use `references/content/charts.md` for rich titles, category/date axes,
   gaps and combo grids, scatter trendlines, and 3D fitting and paint. For WordArt, paragraph fitting,
   and other fidelity discrepancies, follow `references/review/fidelity-diagnosis.md` to re-render the

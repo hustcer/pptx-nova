@@ -303,6 +303,7 @@ function agentTransportIndex(commands) {
           schemaVersion: protocol.schemaVersion ?? null,
           protocol: protocol.protocol ?? null,
           transport: protocol.transport,
+          contract: protocol,
           framing: protocol.framing ?? null,
           ordering: protocol.ordering ?? null,
           lifecycle: protocol.lifecycle ?? null,

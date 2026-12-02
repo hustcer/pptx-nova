@@ -163,6 +163,7 @@ if (args[0] === 'schema') {
           notifications: { requestOnlyMethods: ['pptx.apply', 'xdoc.shutdown'] },
           progress: { optInParam: 'progressToken' },
           cancellation: { notificationMethod: '$/cancelRequest', cancelledCode: -32800 },
+          schemaDiscovery: { method: 'xdoc.discover', valuePointer: '/result/value' },
           methods: {
             'xdoc.ping': { kind: 'read-only' },
             'xdoc.discover': { kind: 'read-only' },
@@ -511,6 +512,10 @@ test('capability probe preserves the exact Agent transport contracts', () => {
     report.capabilities.agentTransports.jsonRpc.schemaVersion,
     'xdoc-json-rpc-contract/v1',
   )
+  assert.deepEqual(report.capabilities.agentTransports.jsonRpc.contract.schemaDiscovery, {
+    method: 'xdoc.discover',
+    valuePointer: '/result/value',
+  })
   assert.deepEqual(
     report.capabilities.agentTransports.jsonRpc.methods.map(({ name, kind }) => ({
       name,

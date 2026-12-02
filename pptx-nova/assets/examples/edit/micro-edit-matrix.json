@@ -121,35 +121,26 @@
       "minimumEvidence": [
         "inspect identifies the intended picture by id/name and captures bbox",
         "replacement asset provenance is known",
-        "dry-run removes exactly the old picture and adds one replacement at the same bbox"
+        "dry-run resolves the intended picture for one in-place media replacement"
       ],
       "patch": {
         "schemaVersion": "pptx-patch/v1",
         "ops": [
           {
-            "op": "remove-shape",
+            "op": "set-image",
             "slide": 1,
             "shape": {
               "name": "Customer logo"
-            }
-          },
-          {
-            "op": "add-image",
-            "slide": 1,
-            "x": "8.25in",
-            "y": "0.35in",
-            "w": "1.1in",
-            "h": "0.45in",
+            },
             "assetSource": {
               "path": "assets/replacement-logo.png"
-            },
-            "name": "Customer logo"
+            }
           }
         ]
       },
       "qa": [
         "Always render the changed slide PNG",
-        "Compare bbox, aspect ratio, crop, and visible identity against the old picture"
+        "Confirm the picture ID and bbox, then review crop, mask, aspect ratio, and visible identity"
       ],
       "escalateWhen": [
         "crop or mask must be preserved but inspect does not expose enough context",

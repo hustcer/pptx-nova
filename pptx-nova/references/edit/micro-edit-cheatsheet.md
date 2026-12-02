@@ -89,15 +89,15 @@ If the selector is ambiguous, stop the micro path and use `edit-mode.md` plus
 Use `assets/examples/edit/micro-edit-matrix.json` as the quick fixture matrix for
 the common small-edit surface:
 
-| Case                    | Minimal success pattern                                       | Failure trigger                                                         |
-| ----------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Replace text            | `set-text-frame` on one inspect-proven `shape`                | selector resolves multiple objects or run indexes are unknown           |
-| Speaker notes           | `set-slide-notes` on one slide                                | rich notes structure or many-slide synchronization is required          |
-| Footer/date/page number | `set-text-frame` on one footer/date/page-number placeholder   | inherited footer source or batch target set is unclear                  |
-| Metadata                | `set-document-properties` only                                | visible slide text or custom package metadata also needs reconciliation |
-| Replace image           | remove one inspected picture and `add-image` at the same bbox | crop, mask, aspect ratio, identity, or provenance is unclear            |
-| Single-object color     | `set-shape` on one named object                               | request is theme, brand, contrast, or deck-wide style work              |
-| Delete placeholder      | `remove-shape` on one empty/default placeholder               | placeholder contains user content or is layout/master-owned             |
+| Case                    | Minimal success pattern                                     | Failure trigger                                                         |
+| ----------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Replace text            | Use the narrowest text op on one inspect-proven shape       | Selector or text range is ambiguous                                     |
+| Speaker notes           | `set-slide-notes` on one slide                              | rich notes structure or many-slide synchronization is required          |
+| Footer/date/page number | `set-text-frame` on one footer/date/page-number placeholder | inherited footer source or batch target set is unclear                  |
+| Metadata                | `set-document-properties` only                              | visible slide text or custom package metadata also needs reconciliation |
+| Replace image           | `set-image` with replacement media on one inspected picture | Crop, mask, aspect ratio, identity, or provenance is unclear            |
+| Single-object color     | `set-shape` on one named object                             | request is theme, brand, contrast, or deck-wide style work              |
+| Delete placeholder      | `remove-shape` on one empty/default placeholder             | placeholder contains user content or is layout/master-owned             |
 
 The matrix examples are minimal patterns. Inspect and dry-run selector evidence
 always outrank the sample selectors.
@@ -122,9 +122,12 @@ Use `set-text-frame` for whole-shape text replacement:
 }
 ```
 
-Use `set-paragraph`, `set-run`, or rich text ops only when whole-shape
-replacement would destroy needed formatting. If run/paragraph counts are
-unknown, inspect more deeply or escalate.
+Use `set-run.text` for one run. For one unique literal spanning equivalent runs,
+try the disclosed [paragraph range op](inspect-and-edit.md#段落内字面范围替换).
+It can remove fully consumed runs. If the style signature fails, preserve the run
+nodes with `set-run.text` where possible and repeat validation.
+For a whole-frame or whole-paragraph replacement, use `preserveFormatting: true`
+when disclosed and the first-run style should be the template.
 
 ### Edit notes
 
@@ -168,10 +171,10 @@ If this becomes a theme or brand change, leave Micro Edit and read
 
 ### Replace one image
 
-Use inspect to capture the old picture bbox and crop context. Replace only the
-intended picture. Render the changed slide PNG unless the replacement is the same
-asset with minor metadata changes. If crop, aspect ratio, provenance, or identity
-assets matter, escalate to normal Edit and asset handling.
+Capture the picture ID, bbox and crop from inspect. If the runtime discloses
+`set-image.assetSource`, use it with `--asset-root` to replace media in place.
+Verify the picture ID, bbox, intended crop/mask, and the replacement media referenced
+by the candidate. Review the PNG. Escalate to Edit when the crop or identity needs deeper review.
 
 ## Lightweight QA
 

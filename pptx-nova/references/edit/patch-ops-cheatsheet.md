@@ -1,6 +1,6 @@
-# Patch Ops Cheatsheet —— 59 个 op 按场景速查
+# Patch Ops Cheatsheet —— 按场景速查
 
-下面按 **"我想做什么"** 归类 xdoc schema v1 的常用 op。当前契约包含 59 个 op，每条只列
+下面按 **"我想做什么"** 归类 `pptx-patch/v1` 的常用 op。每条只列
 关键字段；完整 schema 用 `xdoc schema --mode ops --ops <name>` 拉。旧版细粒度 shape / chart /
 table setter 已全部并入对应的聚合 op
 （`set-shape` / `set-chart` / `set-table` ...），本表只列 canonical 名字。
@@ -13,6 +13,9 @@ table setter 已全部并入对应的聚合 op
 > 字符串：`"1in"` / `"2cm"` / `"96px"` / `"72pt"` / `"914400emu"`。
 > 裸 number 与无单位字符串会被拒收。字段名本身不能决定类型：例如 freeform
 > 的 `path.width/height` 和路径点坐标使用整数 viewport，见 §2。
+>
+> 聚合修改至少提供一项该 op 接受的有效改动。只给 selector、空样式对象或仅给控制开关的
+> 请求可能被拒。复用历史 patch 时按当前 op schema 的交叉约束重做 dry-run。
 
 ---
 
@@ -128,17 +131,21 @@ table setter 已全部并入对应的聚合 op
 | op                | 用途                                                                                                                       |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `add-shape`       | 加预设形状（`kind` 必填：182 个 catalog 名/别名，或任意 canonical OOXML ST_ShapeType prst；`preset` 已删除）               |
-| `add-text-box`    | 纯文本框                                                                                                                   |
+| `add-text-box`    | 文本框，可内联 `text` 或富文本 `paragraphs`，以及 fill、line                                                               |
 | `add-placeholder` | 加 placeholder shape（`type` 取 placeholderType enum：title/body/ctrTitle/subTitle/obj/pic/chart/tbl/...，没有 `content`） |
 | `add-image`       | 加图片（`assetSource.path` 或 `bytesBase64`）                                                                              |
-| `add-equation`    | 加数学公式 SVG（`latex` fallback 或 `assetSource.path` 渲染资产）                                                          |
+| `add-equation`    | 内建排版或外部 SVG，或可编辑的 `native-omml`，见 `../content/formulas.md`                                                  |
 | `add-video`       | 加视频，含 poster frame                                                                                                    |
 | `add-ole-object`  | 嵌入 OLE 对象（Excel/Word/PDF 等），含 ProgID 与 icon                                                                      |
 | `add-group`       | 创建空 group shape，可后续填子 shape                                                                                       |
 | `add-connector`   | 加连接线（`kind: straight / elbow / curve`）                                                                               |
 | `add-freeform`    | 显式形状框与整数 viewport；`path.commands` 使用 move / line / cubic / close，以运行时 schema 为准。                        |
-| `add-table`       | 加表 `rows x columns`，可选 `data: [[...]]` 初始化                                                                         |
+| `add-table`       | 加表，可内联 `style`，可从非空矩形 `data` 推断行列                                                                         |
 | `add-chart`       | 加图表，详见 `../content/charts.md`                                                                                        |
+
+当前 schema 披露时，新建形状可在 `add-shape` 内联 `fill`、`line`、`rotation`、
+`text`、`font` 和段落 `format`。新建富文本框可在 `add-text-box.paragraphs` 中提供
+各段的格式及各 run 的字体和超链接。需要这些字段时先查完整 op schema。
 
 ### add-freeform 坐标与曲线
 
@@ -204,8 +211,9 @@ cloud-callout`。
 
 | op                             | 用途                                                                        |
 | ------------------------------ | --------------------------------------------------------------------------- |
-| `set-shape`（`position`）      | 移动（`position: { x, y }`）                                                |
-| `set-shape`（`size`）          | 缩放（`size: { w, h }`）                                                    |
+| `set-shape`（`x` / `y`）       | 在父坐标系设置绝对位置，可只改一轴                                          |
+| `set-shape`（`dx` / `dy`）     | 在父坐标系按当前坐标相对移动                                                |
+| `set-shape`（`w` / `h`）       | 设置尺寸，可只改一边                                                        |
 | `set-shape`（`rotation`）      | 旋转（`rotation: <度数>`）                                                  |
 | `set-shape`（`flip`）          | 水平/垂直翻转（`flip: { horizontal, vertical }`）                           |
 | `set-shape`（`name`）          | 改 shape name（修改时定位用）                                               |
@@ -216,11 +224,13 @@ cloud-callout`。
 | `set-shape`（`accessibility`） | 写标题、描述、装饰性标记                                                    |
 | `remove-shape`                 | 删除                                                                        |
 
-同一个 `set-shape` 可同时给多个字段（如 `position` + `size` + `fill` 一次改完）。
+`xdoc 0.30` 的 `set-shape` 使用扁平几何字段。把历史 `position` / `size` 对象迁移为
+顶层 `x`、`y`、`w`、`h`，省略的字段保留有效值。同一轴只给绝对值或相对量，
+例如 `"dx": "0.2in", "y": "1in"`。相对移动需要可解析的起点，尺寸至少为 1 EMU。
 连接线原生 site、精确 ungroup、OLE/model preview 几何和复制身份边界见
 `native-shape-editing.md`；不要把 `site` 当四边枚举，也不要绕过不可表示变换的拒绝。
 
-Group target 是明确例外：只支持 `name`、`accessibility`、`position`、`size`、
+Group target 支持 `name`、`accessibility`、`x` / `y` / `dx` / `dy` / `w` / `h`、
 `rotation`、`flip` 和 `effect`。`fill`、`line`、`clickAction` 会在任何 mutation 前返回
 `invalid_operation`；先 inspect/select 组内子形状，再分别对这些子形状设置对应字段。以当前
 `xdoc schema --mode ops --ops set-shape --minimal` 中的 `target-field-compatibility` constraint
@@ -293,22 +303,23 @@ gradient stop 可用 `schemeClr` 引用主题色。`picture` 是 shape 专用 fi
 标题/正文拆成独立 text box。否则 PNG 渲染时常见问题是第二行以后回到默认大字号，
 导致文本越界、卡片拥挤或版式失衡。
 
-| op                             | 用途                                                        |
-| ------------------------------ | ----------------------------------------------------------- |
-| `set-text-frame`               | 整个 text frame 覆盖 plain text                             |
-| `add-paragraph`                | 在 text frame 末尾加段（可带 `text`）                       |
-| `set-paragraph`（`text`）      | 改某段的文字                                                |
-| `set-paragraph`（`format`）    | 改对齐 / 缩进 / 行距 / 段前段后 / RTL / level               |
-| `set-paragraph`（`bullet`）    | 改 bullet（`type: none / character / auto-number / image`） |
-| `add-run`                      | 给段加 run                                                  |
-| `set-run`                      | 改某 run 文字与字体                                         |
-| `set-run`（`hyperlink`）       | run 加超链接                                                |
-| `set-run`（`hyperlink: null`） | run 清超链接                                                |
+| op                             | 用途                                                            |
+| ------------------------------ | --------------------------------------------------------------- |
+| `set-text-frame`               | 整个 text frame 覆盖 plain text                                 |
+| `add-paragraph`                | 在 text frame 末尾加段（可带 `text`）                           |
+| `set-paragraph`（`text`）      | 改整段文字，可用 `preserveFormatting: true` 沿用首个 run 的格式 |
+| `replace-paragraph-text-range` | 在一段内替换唯一字面匹配，可跨格式及链接行为等价的 run          |
+| `set-paragraph`（`format`）    | 改对齐 / 缩进 / 行距 / 段前段后 / RTL / level                   |
+| `set-paragraph`（`bullet`）    | 改 bullet（`type: none / character / auto-number / image`）     |
+| `add-run`                      | 给段加 run                                                      |
+| `set-run`                      | 改某 run 文字与字体                                             |
+| `set-run`（`hyperlink`）       | run 加超链接                                                    |
+| `set-run`（`hyperlink: null`） | run 清超链接                                                    |
 
 ### set-paragraph 关键字段
 
-格式字段全部包在 `format` 对象里（顶层只有 `op` / `slide` / `shape` /
-`paragraph` / `text` / `format` / `bullet`）：
+段落格式字段放在 `format` 对象里。与 `text` 一起提供的 `preserveFormatting` 在 op 顶层。
+文字替换的选择和拒绝条件见 `inspect-and-edit.md`。
 
 ```json
 {
@@ -404,7 +415,7 @@ gradient stop 可用 `schemeClr` 引用主题色。`picture` 是 shape 专用 fi
 | op                                | 用途                                                                                              |
 | --------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `add-chart`                       | 创建（27 个 kind, 详见 `../content/charts.md`）                                                   |
-| `set-chart-data`                  | 替换数据                                                                                          |
+| `set-chart-data`                  | 刷新数据；当前经典图表默认保留受支持格式，见 `../content/charts.md#改数据`                        |
 | `set-chart-text`                  | 改标题 / 系列名 / 分类名等文本                                                                    |
 | `set-chart`（`style`）            | PowerPoint 内置 chartStyle 1-48                                                                   |
 | `set-chart`（`title`）            | 标题样式 font/fill/line（改标题文本用 `set-chart-text`）                                          |
@@ -431,12 +442,12 @@ PowerPoint 原生渲染复核为准。
 
 ## 7. 图片 / 媒体
 
-| op               | 用途                                                                                           |
-| ---------------- | ---------------------------------------------------------------------------------------------- |
-| `add-image`      | 加图片                                                                                         |
-| `set-image`      | 更新已有图片的 `crop` 和/或 `maskPreset`；各裁剪边为 `[0,1)`，`null` 清裁剪/把 mask 恢复为矩形 |
-| `add-video`      | 加视频                                                                                         |
-| `add-ole-object` | 嵌入 OLE 对象（如 Excel）                                                                      |
+| op               | 用途                                                                              |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `add-image`      | 加图片                                                                            |
+| `set-image`      | 原位换图或更新 `crop` / `maskPreset`；各裁剪边为 `[0,1)`，`null` 清裁剪或恢复矩形 |
+| `add-video`      | 加视频                                                                            |
+| `add-ole-object` | 嵌入 OLE 对象（如 Excel）                                                         |
 
 资产推荐用 `assetSource.path` + `--asset-root`：
 
@@ -451,6 +462,10 @@ PowerPoint 原生渲染复核为准。
   "assetSource": { "path": "images/hero.png", "mimeType": "image/png" }
 }
 ```
+
+当前 schema 支持时，`add-image.sizing: "auto-aspect"` 从给定的一边推算省略的一边，
+`"contain"` 在给定的 `w` 和 `h` 内按比例居中。若报告
+`picture-intrinsic-size-unavailable`，检查实际回读尺寸，缺失尺寸可能回退到 2 英寸。
 
 ```json
 {

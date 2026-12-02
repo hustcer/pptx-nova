@@ -530,14 +530,10 @@ canonical PDF/PNG，提取 PDF 标签作辅助断言，再检查实际图像。�
 不连线。marker 自己的 fill/line 与系列连线独立，可继续设置。核对实际图表 XML 和
 PNG；需要 Office 保真时再比较同一候选的 PowerPoint 输出，不能只看 variant 名称。
 
-已有 marker-style 图表可能带作者显式连线，无关编辑应保留。替换 XY 数据时，当前
-运行时对 marker-style 系列按位置保留是否以显式系列级 `noFill` 关闭连线，新系列默认
-写入 `noFill`；这不是按名称匹配，也不保留零线宽、透明度等其他隐藏方式或其他图表
-格式：数据替换会重建 chart XML。先 inspect 并保留
-所需格式证据，稳定系列次序，再通过受支持的 `set-chart` 字段恢复任务要求的格式，
-核对 workbook/cache、轴、legend、marker 和连线。要求严格保留而不能证明时，停止该
-替换方案，不把“系列级 `noFill` 保留”扩展为“所有格式保留”。旧运行时先实测，不盲目追加
-raw XML 修补。
+已有 marker-style 图表可能带作者显式连线。按[数据刷新策略](#改数据)选择保留格式，
+保持系列次序，再核对 workbook/cache、轴、legend、marker 和连线。走重建路径时，
+已知的系列级 `noFill` 处理按系列位置匹配，新系列默认关闭连线；零线宽、透明度和其他
+图表格式需要单独验证。
 
 连线变体还要分别核对标记有无、直线/平滑和系列级覆盖。仅写 `scatterStyle=line`
 并不锁定系列的 marker/smooth 默认值，PowerPoint 与内置预览都可能显示样式提供的
@@ -904,9 +900,8 @@ embedded workbook 中对应标签，不重建 chart data XML，适合明确要�
 }
 ```
 
-不要把 `set-chart-data` 当作 chart 文本翻译工具：它会重建 chart XML / workbook
-数据区域，适合真的替换数据集，但可能丢失或重排既有标题、layout、样式和扩展节点。
-patch op `set-chart-text` 目前只覆盖经典 chart part。翻译模式下，top-level
+刷新数据集会更新图表缓存和 workbook。仅修改标题、分类或系列文字时，经典图表用
+`set-chart-text` 或以下翻译路径。翻译模式下，top-level
 `xdoc pptx replace-chart-text --visible-cache-only` 已原生支持经典 chart 与 ChartEx，
 并通过 namespace-aware 定位处理 ChartEx direct/nested point text，以及两种 dialect
 的 generated default title。ChartEx 翻译应优先使用该 helper；未知扩展结构和任何
@@ -915,6 +910,14 @@ patch op `set-chart-text` 目前只覆盖经典 chart part。翻译模式下，t
 fallback。
 
 ### 改数据
+
+先查当前 `set-chart-data` / `bind-data` 完整 schema。披露 `preserveFormatting` 的
+当前 xdoc 对经典图表默认保留受支持的标题、图例、轴、数据标签和系列样式；
+`bind-data.bindings[]` 中的 chart binding 使用相同策略。组合布局不兼容、未知标记或
+依赖特定工作簿格式时，保留模式可能在写入前拒绝。仅在任务允许重建时选择
+`preserveFormatting: false`，检查 `chart-formatting-reset` 并回读图表和工作簿。
+经典日期轴用 `YYYY-MM-DD`，日期须落在该图表日期系统允许的范围内。
+旧版未披露该字段时，先从实际 dry-run 和候选回读验证行为。
 
 ```json
 {
@@ -925,8 +928,9 @@ fallback。
 }
 ```
 
-ChartEx 使用同一个 `set-chart-data` op，但载荷仍是 `dataEx`。它只替换 ChartEx
-数据维度并保留已有 native title；不要把普通 `data` 当作 ChartEx 的等价输入：
+ChartEx 的 `set-chart-data` 优先用图种对应的 `dataEx`。它替换数据维度并保留已有
+native title。对 ChartEx 省略 `preserveFormatting`，包括当前 runtime 接受的旧式扁平
+`data` 路径。
 
 图表判别只用 `kind`。创建时以 `add-chart.kind` 为准，层级 `dataEx.kind` 若提供必须
 一致；更新 treemap/sunburst 的 `nodes[]` 时必须显式提供 `dataEx.kind`，执行器会核对
@@ -1319,10 +1323,8 @@ point 作用域目前只收 `position` 和 `font`（带 `showValue` 等会报
   新建 `standard` / `exploded` doughnut 会显式写入一个 `c:holeSize val="50"`；
   50 是 xdoc 的创建默认值，不是 Office 强制的数值。需要其他孔径时通过
   `set-chart.plot.holeSize` 覆盖；编辑时省略保留既有值，不能假定默认值会修复导入图表。
-  这里的保留指 `set-chart` 局部编辑。经典 `set-chart-data` 会重建 chart XML/workbook，
-  实测 doughnut 的既有 62 会重置为 50，标题/标签样式等也不能假定保留。
-  换数据前记录所需声明，在重建之后重新应用孔径及所需样式，回读最终 chart 部件并复核 PNG；
-  仅改标题/系列名/category 文本时优先用前述安全文本编辑路线。
+  经典图表默认保留格式的刷新也应回读孔径。显式重建可能恢复到创建默认值；
+  重建前记录原孔径和必要样式，之后重新应用并复核 chart XML 与 PNG。
 - `sizeRepresents` `area / width`（仅 bubble：气泡大小映射面积还是直径）
 
 ### 图表级选项（displayBlanksAs / roundedCorners / dataTable）

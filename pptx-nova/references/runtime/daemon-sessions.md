@@ -23,7 +23,7 @@ patch 语义或验证规则：
 | MCP client（Claude Code / Cursor / Inspector） | `xdoc mcp`      | 标准 MCP over stdio，客户端已有 tool 发现与调用机制    |
 
 不要仅凭 `json-rpc` 命令存在就实现 host。先在连接中调用 `xdoc.capabilities`，
-或从 `xdoc schema` / `cli/runtime/probe.mjs` 的 `capabilities.agentTransports.jsonRpc`
+或从 `xdoc schema` / `cli/runtime/probe.mjs` 的 `capabilities.agentTransports.jsonRpc.contract`
 读取完整 `xdoc-json-rpc-contract/v1`；协议版本未知时保留原始内容并 fail closed。
 daemon 也遵循同一原则：从
 `capabilities.agentTransports.daemon.contract` 读取当前 runtime 的完整公开契约，
@@ -31,6 +31,8 @@ daemon 也遵循同一原则：从
 MCP host 必须先确认 `capabilities.agentTransports.mcp.status == "disclosed"`，再读取
 `capabilities.agentTransports.mcp.contract` 的完整协议版本、方法、结果编码与安全边界；
 未知 `schemaVersion` 时保留原始合同并 fail closed，不要只凭 `mcp` 命令存在就启用。
+需要确认单个 action 时查 `xdoc schema --command pptx.preview` 等聚焦 schema 中的
+`agentAccess`。PPTX 的 daemon 路径限于 apply / inspect，stdio 的预览和检查另行发现。
 
 ## §1 起手最短路径
 
@@ -295,7 +297,8 @@ JSON 字符串，也不能改用内部 `intentJson` 或独立的授权布尔参�
 返回 value 包在 `xdoc-json-rpc-result/v1`（`method` / `exitCode` / `value` /
 `artifacts`）中；二进制不会进入 stdout，产物通过 artifact ref 报告。传
 `progressToken` 可收到 `$/progress` 的 begin/end notification，但没有百分比保证。
-`$/cancelRequest` 只会取消队列中尚未 dispatch 的同 id 请求，不能中断当前同步方法。
+按 `cancellation` 合同发送独立的 `$/cancelRequest` notification。当前运行时可取消
+排队或尚未获准发布的渲染中预览。进入发布阶段后，以服务返回的真实产物为准。
 batch 也按顺序执行，并在 progress notification 之后返回一个 response array。
 
 需要验证返回值时，通过同一连接的 `xdoc.schema`、`mode=full` 解析
@@ -324,14 +327,16 @@ JSON-RPC adapter：`xdoc mcp` 直接提供标准 MCP over stdio。配置形状�
 2025 era 先 `initialize` 再发 `notifications/initialized`，初始化完成前仅允许 `ping`；
 一条连接只能进入一个 era，2024 revision 不受支持。不要把这些规则从版本号猜出来。
 
-只使用当前 `contract.tools[]` 公开的 tool。已批准的 runtime 当前公开以下三个，细粒度
+只使用当前 `contract.tools[]` 公开的 tool。以下是当前 runtime 的工具，细粒度
 操作仍在 `pptx_apply.patch.ops[]` 里：
 
-| tool           | 用途                                                                |
-| -------------- | ------------------------------------------------------------------- |
-| `xdoc_schema`  | 渐进获取 patch operation schema（等价 `xdoc schema` 的 disclosure） |
-| `pptx_inspect` | 只读结构化 report（`pptx-inspect/v1`）                              |
-| `pptx_apply`   | 创建/编辑 deck，支持 `dryRun` 与 `overwrite`                        |
+| tool                | 用途                                                                |
+| ------------------- | ------------------------------------------------------------------- |
+| `xdoc_schema`       | 渐进获取 patch operation schema（等价 `xdoc schema` 的 disclosure） |
+| `pptx_inspect`      | 只读结构化 report（`pptx-inspect/v1`）                              |
+| `pptx_apply`        | 创建/编辑 deck，支持 `dryRun` 与 `overwrite`                        |
+| `pptx_preview`      | 渲染 PNG/contact sheet，返回 `pptx-preview/v1`                      |
+| `pptx_vision_check` | 静态检查，返回 `pptx-vision/v1`                                     |
 
 用它时有五条必须记住：
 
@@ -346,8 +351,7 @@ JSON-RPC adapter：`xdoc mcp` 直接提供标准 MCP over stdio。配置形状�
   `remediationUnavailable` 保留诊断，不允许跳过匹配；流程见 `troubleshooting.md`。
 - 产物通过 artifact ref 返回（`path` / `state`）；deck 字节永不进协议通道。
   `dryRun` 的 artifact 是 `planned`，文件并不存在。
-- `overwrite` 默认 false，已存在的输出会得到 `output_exists`。annotations 只是 hint，
-  真正的防护是服务端检查。
+- 对披露 `overwrite` 的工具，默认 false。预览使用新目录及未占用的自定义联系表路径。
 
 若 `tools/list` 的 `pptx_apply.inputSchema` 披露可选 `intent`，按该 schema 传完整
 JSON 对象，遵守 §8 的 Feature/output 绑定；不传文件路径、JSON 字符串、`intentJson`
@@ -357,6 +361,23 @@ JSON 对象，遵守 §8 的 Feature/output 绑定；不传文件路径、JSON �
 
 与 §8 同理：这是 transport，不替代 skill 的验证阶段。dry-run → apply →
 post-apply inspect → 证据 gate 的因果顺序不变。
+
+### 通过 stdio 预览与静态检查
+
+使用 JSON-RPC 的 `pptx.preview` / `pptx.vision-check`，或 MCP 的 `pptx_preview` /
+`pptx_vision_check`。预览提供绝对 `inputPath`、全新 `outputDir`，按需传 1-based
+`slides`、`contactSheet`。显式 `intent` 绑定 `convert` / `png`，额度仍按整份输入计算。
+当前 stdio 预览按宿主日历取日期。需要冻结日期时，用 CLI `--field-date` 并核对
+`renderContext.fieldDate`。版式预览同样走 CLI `--layout`。
+静态检查的 `slides` 只缩小视觉检查范围，语义检查覆盖整个包。
+
+MCP 默认由 manifest 提供文件路径。需要直接查看图片时，显式指定 `slides` 后用
+`inlineImages: "slides"`，或开启 `contactSheet` 后用 `inlineImages: "contact-sheet"`。
+按 `resultEncoding.inlineImages` 读取按 manifest 顺序返回的有限 PNG 内容。
+MCP 在发布前接受 `notifications/cancelled` 时不返回工具结果。若预览返回失败，
+检查 `artifacts`，包括超帧错误 `response_frame_too_large` 的 `error.data`。
+已写出文件时换新目标再重试，必要时关闭内联或缩小选页。
+工作流仍按 [PNG 预览与证据检查](../review/export-and-check.md#pptx-png-preview) 验收。
 
 ## §10 故障排查
 

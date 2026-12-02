@@ -9,6 +9,7 @@ import { ANNUAL_LAYOUTS } from '../clear-value/registry.mjs'
 import { BIENNALE_REGIONS } from '../biennale-yellow/registry.mjs'
 import { registeredDesignFamily, registeredDesignChecks } from './design-family-registry.mjs'
 import { nativeChartMatches } from '../../../scripts/lib/pptx/native-chart-readback.mjs'
+import { inferTableDimensions } from '../../../scripts/lib/pptx/table-semantics.mjs'
 import {
   assertSemanticIconPolicy,
   compileSemanticIcons,
@@ -837,10 +838,11 @@ export function checkDesignReadback(plan, patch, inspect, model = null, nativeCh
       if (expected.length !== actual.length) fail(`Slide ${slide.index}: table count changed`)
       expected.forEach((op, i) => {
         const table = actual[i]?.table
+        const { rows, columns } = inferTableDimensions(op) ?? op
         if (
           !table ||
-          table.rows !== op.rows ||
-          table.columns !== op.columns ||
+          table.rows !== rows ||
+          table.columns !== columns ||
           JSON.stringify(table.cells) !== JSON.stringify(op.data)
         )
           fail(`${op.name}: native table dimensions or cell text changed`)

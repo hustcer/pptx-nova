@@ -233,7 +233,9 @@ template rules, brand/style changes, or full visual QA.
 
 ## Common Edit Operations
 
-- Text replacement: `set-text-frame`, `set-paragraph`, `set-run`.
+- Text replacement: use `set-run` for one run or `set-paragraph` / `set-text-frame`
+  for an intended whole-paragraph or whole-frame replacement. For one literal spanning equivalent
+  runs, see the [range op and style gate](inspect-and-edit.md#段落内字面范围替换).
 - Paragraph formatting: `set-paragraph` with a nested `format` object; do not put
   `alignment` at the op top level.
 - Theme/font changes: `set-theme` (`colors` / `fonts`), or brand helpers.
@@ -252,8 +254,9 @@ template rules, brand/style changes, or full visual QA.
 - Chart data: `set-chart-data`; read `../content/charts.md` for chart semantics.
 - Table edits: `set-table` (cells/style/dimensions/borders), `set-table-data`
   (matrix/CSV/JSON bulk replacement); read `../content/tables.md` for formulas and CSV imports.
-- Image replacement and crop/mask changes: use `set-image` for an existing
-  picture (`crop` / `maskPreset`) or remove/add a picture when replacing media.
+- Image replacement and crop/mask changes: inspect the existing picture and use
+  the disclosed `set-image` media fields to replace it in place. Set `crop` or
+  `maskPreset` when the edit calls for changing them.
 - Notes: `set-slide-notes` (plain `text` or rich `paragraphs`).
 - Animations/transitions: read `../content/animations.md`; use `set-slide-transition` or
   `set-slide-animations` only after inspect/dry-run proves the timing is in the

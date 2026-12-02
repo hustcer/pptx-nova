@@ -38,9 +38,10 @@ DeckKit 的视觉表格页型、文本框网格或重新 `add-table` 来替代�
 
 最小检查清单：
 
-- `add-table` 必须有正数 `rows` / `columns`。
+- `add-table` 同时提供正整数 `rows` 和 `columns`，或在当前 schema 支持时同时省略两者，
+  由非空矩形 `data` 推断。
 - `data` 每一行列数一致；不一致是数据错误，不靠视觉裁切掩盖。
-- `data` 行列数和声明表格尺寸不一致时，显式写 `resize: true`，否则修正尺寸或数据。
+- 创建时让声明尺寸与数据匹配。`resize: true` 用于后续 `set-table-data` 调整尺寸。
 - header、单位、时间范围、来源说明必须随表格进入 content/patch，不能只在备注里解释。
 - 单元格字号和边距要满足 deck 的可读性红线；PNG 复核仍要看截断、贴边、合并区域和网格线。
 - 翻新后重新 `inspect` 输出 PPTX，确认需要保真的表格仍然是 `shapeType == "table"`，而不是一组
@@ -112,8 +113,8 @@ Web 边框 overlay 依赖挂载后的实际 cell 几何；内容撑高、行/列
 }
 ```
 
-`data` 可选 — 不写就是空表，后续用 `set-table` 的 `cells` 一格一格填，或 `set-table-data`
-整表覆盖。
+显式指定行列时可以省略 `data` 创建空表。当前 schema 披露时可内联 `style`；
+后续用 `set-table` 更新单元格，或用 `set-table-data` 更新整表。
 
 ## 写数据
 

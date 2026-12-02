@@ -228,6 +228,9 @@ Chart 3D 和 GLB 使用各自契约。
   具体作者字体优先于未被引用的 theme script 默认字体；适用的继承东亚字体仍有独立优先级。
   普通文本框不借用 master 的 `otherStyle` 字体。渲染换字体时先回查实际继承与解析结果，
   不把 theme 字体清单直接写进所有 run，也不把字体声明当作 PDF 字形覆盖证明。
+- Run 的 `font` 如有 `effectiveSizePt`、`effectiveBold`、`effectiveItalic`、`effectiveColor`，
+  用它们核对解析后的样式，同时保留直接声明与继承的区别。散点和气泡系列如有
+  `xValues` / `bubbleSizes`，用来回读对应缓存；缺失值留为未知。
 - 动画状态现在也在每页暴露：`timingSummary`、`animations[]`、`animationCapabilities`。
   `animations[].kind` 区分逻辑效果与无法归属的 timing，`targets[]` 保留全部目标（不再用单个
   `target`）；`source` / `behaviors[]` 是只读原始元数据。未知时长/延迟可为 null。
@@ -447,6 +450,8 @@ dry-run 的 `error.candidates` 给出 `shape:12` 等候选引用，`suggestions[
 不证明 PowerPoint 渲染一定无溢出。`layout-impact` 提供 `affectedSlides` 和
 逐对象 `localOverrides`；`remap-theme` 提供 `scope`、`summary` 计数及逐对象
 `objects` 结果。缺字段、错类型或未知结构不能作为已验证的编辑证据。
+复核 `visualRisks[]` 中的新增越界、图表数据长度及 `text-formatting-discarded` /
+`chart-formatting-reset` 等格式损失，再用候选回读确认实际变化。
 
 创建引用记录执行该 op 时的候选状态；后续移动或删除操作可能使索引失效，不能将它当作跨编辑的永久 ID。
 
@@ -473,13 +478,38 @@ dry-run 的 `error.candidates` 给出 `shape:12` 等候选引用，`suggestions[
 }
 ```
 
-> `set-text-frame` 会清掉原 text frame 里所有 run 与 paragraph。如果要保留多 run / 多段
-> 结构，改用 `set-paragraph` + `set-run`。
-> `textPreview` 只是 inspect 的摘要字段，不是可回写的内容真源；它可能被截断、合并 run，
-> 或无法表达 tab stops、paragraph properties、table cell rich text 等结构。翻新已有 deck
-> 时不要把 `textPreview` 原样喂给 `set-text-frame`，尤其不要用它重写 tab stop、富文本、多段落或表格文本。
-> 这类页面优先用 `set-run` / 样式局部修改；完成后检查候选可见文本中没有 `<a:`、`<p:`、`xmlns`
-> 等 OOXML 片段泄漏。
+整框替换会重建段落和 run。当前 schema 支持时，可在 `set-text-frame` /
+`set-paragraph` 的 `text` 旁加 `preserveFormatting: true`，将对应原段落的段落属性和
+首个 run 的格式用作模板。需要保留逐 run 的样式差异时，用 `set-run.text` 或下面的
+字面范围替换。含字段或扩展内容的替换可能被拒；检查 dry-run 的格式损失风险。
+
+`textPreview` 可能截断或合并 run。构造替换与 guard 时，从已定位对象的完整段落读取源文，
+可按 `fontFacts[]` 的 `paragraph` / `run` 定位，摘要不完整时回读源 OOXML。
+保留制表位、富文本和表格单元格等原有结构。回读候选，检查可见文本是否泄漏 OOXML 片段。
+
+#### 段落内字面范围替换
+
+当前 op schema 披露 `replace-paragraph-text-range` 时，可用一条 op 替换跨 run 的词，
+例如 PowerPoint 将 `Q3` 和 ` forecast` 拆成两个同样式 run：
+
+```json
+{
+  "op": "replace-paragraph-text-range",
+  "slide": 2,
+  "shape": { "id": 7 },
+  "paragraph": 0,
+  "find": "Q3 forecast",
+  "replace": "Q4 forecast",
+  "sourceText": "Q3 forecast is on track."
+}
+```
+
+`find` 区分大小写，必须恰好匹配一次，重叠匹配也计数。`sourceText` 填本次执行该 op 时
+预期的完整段落。`replace: ""` 可删除匹配。跨 run 只允许等价格式与链接行为，
+遇到换行、制表符、字段、公式或未知标记边界时改用可验证的局部编辑或保留原文。
+该 op 保留存储的框几何，仍需在候选上复核文字是否放得下。它可能移除被替换范围完整消耗的
+run，导致 `i18n-style-diff` 的 OOXML 签名失败。需要 `target-text-style` 时，保留此门禁，
+失败则尝试把新文字写入原有 run 的 `set-run.text` 并重做验证。翻译仍用 planner 的源快照 guard。
 
 ### 5.2 改某段第一个 run 的字体颜色
 
@@ -615,23 +645,20 @@ chart owner 共享。需要复制后独立编辑时，按该参考验证副本�
   "schemaVersion": "pptx-patch/v1",
   "ops": [
     {
-      "op": "remove-shape",
+      "op": "set-image",
       "slide": 0,
-      "shape": { "name": "Hero Image" }
-    },
-    {
-      "op": "add-image",
-      "slide": 0,
-      "x": "1in",
-      "y": "1in",
-      "w": "8in",
-      "h": "4.5in",
-      "name": "Hero Image",
+      "shape": { "name": "Hero Image" },
       "assetSource": { "path": "images/new-hero.png", "mimeType": "image/png" }
     }
   ]
 }
 ```
+
+先确认当前 `set-image` 披露 `assetSource` 或 `bytesBase64` + `mimeType`；文件路径相对
+`--asset-root`。原位替换保留原对象的 ID、变换、叠放顺序、动画与点击动作，省略 `crop`
+和 `maskPreset` 保留原有设置。几何不变时 semantic diff 可能看不到素材变化。按原图片 ID
+回读候选，沿其媒体关系核对素材，再检查 PNG 的裁剪及实际显示。旧 runtime 只支持裁剪/遮罩时，
+如需保留对象身份，改用披露换图能力的 runtime。
 
 ### 5.5 整体换主题色（不改任何 slide 内容）
 
@@ -663,6 +690,8 @@ chart owner 共享。需要复制后独立编辑时，按该参考验证副本�
 或者整列循环：在 `cells` 数组里展开多个 row。
 
 ### 5.7 替换 chart 数据
+
+先核对 [图表数据刷新](../content/charts.md#改数据) 的经典图表保留策略和 ChartEx 载荷约束。
 
 ```json
 {
@@ -720,6 +749,10 @@ xdoc pptx rollback --from-sidecar output.pptx.xdoc.json -o input-restored.pptx
 ```
 
 每次给用户输出 `.pptx` 时，也提醒一下 sidecar 在哪：用户可以保留它做 audit。
+跨版本回放前核对捕获的 patch 与当前 op schema。即使 schema ID 仍是 `pptx-patch/v1`，
+旧 `set-shape.position` / `size` 可能被拒，省略 `preserveFormatting` 的经典图表刷新
+也会采用当前默认值。需要迁移时保留原 sidecar，对原输入提交新 patch 并重做验证。
+回放使用记录下来的素材字节，新版素材合同生成的捕获 patch 需要相应版本支持。
 含普通 `patch-ooxml` 的 sidecar 回放仍须按当前 action 合同显式传入
 `replay --allow-raw-xml`；不要假定原 apply 的执行权限随 sidecar 自动授权。
 权限拒绝后先检查输出是否已发布，保留失败报告，再按已获授权的同一请求恢复。

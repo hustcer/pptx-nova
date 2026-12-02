@@ -3,6 +3,7 @@ import { SKILL_ROOT as skillRoot } from '../../lib/runtime/skill-paths.mjs'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { normalizeChartSemantics, validateChartSemantics } from '../../lib/pptx/chart-semantics.mjs'
+import { inferTableDimensions } from '../../lib/pptx/table-semantics.mjs'
 import { validateSessionRulesDocument } from '../../lib/edit/session-rules.mjs'
 import { inspectAnimationCorpus } from '../../../assets/deckkits/shared/animation-corpus.mjs'
 
@@ -667,16 +668,17 @@ function tableDataRows(op) {
 function checkTableSemantic(op, index, errors, _warnings) {
   const label = `ops[${index}] ${op.op}`
   const rows = tableDataRows(op)
-  if (op.op === 'add-table') {
+  if (op.op === 'add-table' && !inferTableDimensions(op)) {
     if (!Number.isInteger(op.rows) || op.rows <= 0) {
-      push(errors, 'table-rows-invalid', `${label} must declare a positive rows count`)
+      push(errors, 'table-rows-invalid', `${label} needs positive rows or inferable data`)
     }
     if (!Number.isInteger(op.columns) || op.columns <= 0) {
-      push(errors, 'table-columns-invalid', `${label} must declare a positive columns count`)
+      push(errors, 'table-columns-invalid', `${label} needs positive columns or inferable data`)
     }
   }
   if (rows.length > 0 && Array.isArray(rows[0])) {
     const width = rows[0].length
+    const resizes = op.op === 'set-table-data' && op.resize === true
     rows.forEach((row, rowIndex) => {
       if (!Array.isArray(row)) {
         push(errors, 'table-row-invalid', `${label} data row ${rowIndex} is not an array`)
@@ -688,18 +690,18 @@ function checkTableSemantic(op, index, errors, _warnings) {
         )
       }
     })
-    if (op.columns && width !== op.columns && op.resize !== true) {
+    if (op.columns && width !== op.columns && !resizes) {
       push(
         errors,
         'table-data-cols-mismatch',
-        `${label} data has ${width} column(s), table has ${op.columns}; set resize=true or fix data`,
+        `${label} data has ${width} column(s), table has ${op.columns}`,
       )
     }
-    if (op.rows && rows.length !== op.rows && op.resize !== true) {
+    if (op.rows && rows.length !== op.rows && !resizes) {
       push(
         errors,
         'table-data-rows-mismatch',
-        `${label} data has ${rows.length} row(s), table has ${op.rows}; set resize=true or fix data`,
+        `${label} data has ${rows.length} row(s), table has ${op.rows}`,
       )
     }
   }

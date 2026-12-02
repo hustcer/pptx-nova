@@ -312,7 +312,10 @@ A legal DPI is not a guarantee that a large deck/contact sheet fits resource lim
 normal workflow DPI and chunking for real decks; test extreme DPI only on tiny fixtures.
 
 For PPTX visual review, use `xdoc pptx preview` as the default PNG/contact-sheet
-path:
+path. Hosts with a disclosed stdio preview can use the
+[transport contract](../runtime/daemon-sessions.md#通过-stdio-预览与静态检查)
+when it covers the required options. Use the CLI for layout preview or when it
+is needed to enforce the run's frozen field date.
 
 ```bash
 xdoc pptx preview deck.pptx \

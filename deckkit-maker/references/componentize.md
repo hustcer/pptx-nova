@@ -145,7 +145,7 @@ knownLimits / examples / refurbishProfile`（`refurbishProfile` 可用
 `node pptx-nova/scripts/cli/deckkits/refurbish-profile-fill.mjs --deckkit <id> --write` 生成）。
 
 `path` 固定为 `<id>/<id>.kit.mjs`，`designContract` 为 `<id>/design.json`，
-示例路径为 `<id>/examples/content.json`。套件模块、schema 和示例必须遵循入口 SKILL
+示例路径为 `<id>/examples/content.json`，同时在 `scripts/lib/deckkits/load-deckkit.mjs` 中登记该 kit 的静态导入条目（`runtime` 测试会校验两者 1:1 对齐）。套件模块、schema 和示例必须遵循入口 SKILL
 的正式文件目录约定；不要恢复全局 examples/schema 子目录或根目录专属模块。
 `examples/build.mjs` 不传参数时须从自身目录读取 `content.json`，不能依赖调用 cwd。
 调用 `loadContent` 时用 `fileURLToPath(new URL('./content.json', import.meta.url))` 转为字符串；

@@ -1901,13 +1901,13 @@
       "files": {
         "deck": {
           "path": "paper-scholar/deck.pptx",
-          "bytes": 41072,
-          "sha256": "10baac7a5eb4f9c45f246d7f3202581e6cfbf23cea9220146921c7b0a6066b4b"
+          "bytes": 41059,
+          "sha256": "79d4d167714c04ed7851b91a8f5d7185f749804409ae17e95d7c773a6b0f3ebd"
         },
         "contactSheet": {
           "path": "paper-scholar/contact-sheet.webp",
-          "bytes": 545590,
-          "sha256": "0ff259ea19cf60aded537ba840c012e9761f8c84bbd8d9aeec6704a2e809d934",
+          "bytes": 545570,
+          "sha256": "89230389f44068cc97c04e3443a073bd9a04c6bd8434087d86ffdddf839d06ce",
           "quality": 86
         },
         "content": {
@@ -1918,12 +1918,12 @@
         "brief": {
           "path": "paper-scholar/brief.md",
           "bytes": 729,
-          "sha256": "01b2ff9b7edd317c9f6481eaac1208259fafc992aa6c113fcee9cf4f4422866c"
+          "sha256": "b01b64043c2352902d665e08e5fcf91614c8158abf1841a5b5aade27dd43b79c"
         },
         "summary": {
           "path": "paper-scholar/summary.json",
           "bytes": 2778,
-          "sha256": "b5785d5d0346ec3545b3f104bc570abb794414198b8d26d19a9dd5ff3ee06b47"
+          "sha256": "3bc04c920916a1c1b429e149fbf5762f7f242b777d396488fecc6c1099f98766"
         }
       },
       "validation": {
@@ -1935,7 +1935,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 888
+        "ops": 879
       },
       "vision": {
         "status": "success",

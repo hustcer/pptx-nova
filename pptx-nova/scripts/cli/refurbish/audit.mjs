@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { readZipEntries, readZipEntry } from '../../lib/pptx/pptx-package.mjs'
 
 const SCHEMA_VERSION = 'pptx-nova-refurbish-audit/v1'
 
@@ -26,7 +26,7 @@ Recommended placement:
 
 Notes:
   This script intentionally uses only Node built-in modules. It reads PPTX XML
-  through the system unzip command, matching the rest of pptx-nova scripts.
+  through the bundled pure-JS ZIP reader in scripts/lib/pptx/pptx-package.mjs.
 `
 
 function parseArgs(argv) {
@@ -110,25 +110,28 @@ function asArray(value) {
   return Array.isArray(value) ? value : []
 }
 
-function zipEntries(pptx) {
-  try {
-    return execFileSync('unzip', ['-Z1', pptx], {
-      encoding: 'utf8',
-      maxBuffer: 50 * 1024 * 1024,
-    })
-      .split(/\r?\n/)
-      .filter(Boolean)
-  } catch (error) {
-    throw new Error(`Failed to list PPTX entries with unzip for ${pptx}: ${error.message}`)
+const zipCache = new Map()
+
+function loadZip(pptx) {
+  if (!zipCache.has(pptx)) {
+    try {
+      zipCache.set(pptx, readZipEntries(pptx))
+    } catch (error) {
+      throw new Error(`Failed to read PPTX ZIP package ${pptx}: ${error.message}`)
+    }
   }
+  return zipCache.get(pptx)
+}
+
+function zipEntries(pptx) {
+  return [...loadZip(pptx).keys()]
 }
 
 function pptxPart(pptx, partName) {
   try {
-    return execFileSync('unzip', ['-p', pptx, partName], {
-      encoding: 'utf8',
-      maxBuffer: 50 * 1024 * 1024,
-    })
+    const entry = loadZip(pptx).get(partName)
+    if (!entry) throw new Error(`Missing ZIP entry: ${partName}`)
+    return readZipEntry(entry).toString('utf8')
   } catch (error) {
     throw new Error(`Failed to read ${partName} from ${pptx}: ${error.message}`)
   }

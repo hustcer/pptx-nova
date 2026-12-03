@@ -373,7 +373,8 @@ component API and integration boundary; it does not apply a patch or bypass the 
   It starts at the requested source using a temporary slide-show range on the
   staged copy and restores the original range before resaving. Navigation and
   playback use separate bounded timeouts. Optional resave requires
-  editing-enabled PowerPoint and macOS's bundled `/usr/bin/unzip`; empty or corrupt packages fail before
+  editing-enabled PowerPoint; ZIP archive integrity is verified in-process via
+  `lib/pptx/pptx-package.mjs`, so empty or corrupt packages fail before
   publishing the resaved file or a passing report.
   Report and resave destinations use physical paths and device/inode checks to
   reject source aliases and aliases of each other. Publication is exclusive by
@@ -399,6 +400,11 @@ component API and integration boundary; it does not apply a patch or bypass the 
 - `cli/office/slide-visibility.mjs` - read-only PPTX visibility helper used by the optional PowerPoint snapshot integration.
 
 ## Internal modules
+
+- `lib/deckkits/load-deckkit.mjs` - static registry of bundled DeckKit entry
+  modules used by build, design, and slot-consistency so runtime code avoids
+  dynamic `import()` with computed paths. Validates catalog entries through
+  `lib/deckkits/module-path.mjs` before returning the registered module.
 
 - `lib/deckkits/module-path.mjs` - validate catalog-selected entry modules before
   loading them in build, design, or slot-consistency. The entry must use

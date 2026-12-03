@@ -45,6 +45,10 @@ const TEXT_EXTENSIONS = new Set([
   '.yml',
 ])
 
+const HIDDEN_UNICODE_PATTERN =
+  /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu
+const ARCHIVE_BINARY_EXTENSIONS = new Set(['.pptx', '.zip'])
+
 const DENY_PATTERNS = [
   {
     id: 'machine-absolute-path',
@@ -117,8 +121,27 @@ function pushIssue(issues, severity, code, path, message, extra = {}) {
   issues.push({ severity, code, path, message, ...extra })
 }
 
+function findHiddenUnicodeCodePoints(text) {
+  const found = new Set()
+  for (const match of text.matchAll(HIDDEN_UNICODE_PATTERN)) {
+    found.add(`U+${match[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`)
+  }
+  return [...found].sort()
+}
+
 function scanTextFile(path, relPath, issues) {
   const text = readFileSync(path, 'utf8')
+  const hidden = findHiddenUnicodeCodePoints(text)
+  if (hidden.length > 0) {
+    pushIssue(
+      issues,
+      'error',
+      'hidden-unicode',
+      relPath,
+      `contains hidden/bidi/zero-width Unicode code point(s): ${hidden.join(', ')}`,
+      { codePoints: hidden },
+    )
+  }
   const lines = text.split(/\r?\n/)
   for (const item of DENY_PATTERNS) {
     lines.forEach((line, index) => {
@@ -129,6 +152,21 @@ function scanTextFile(path, relPath, issues) {
         })
       }
     })
+  }
+}
+
+function scanArchiveHiddenUnicodeBytes(path, relPath, issues) {
+  const decoded = readFileSync(path).toString('utf8')
+  const hidden = findHiddenUnicodeCodePoints(decoded)
+  if (hidden.length > 0) {
+    pushIssue(
+      issues,
+      'error',
+      'hidden-unicode-bytes',
+      relPath,
+      `raw archive bytes decode as hidden/bidi/zero-width Unicode (${hidden.join(', ')}), which triggers security obfuscation scanners`,
+      { codePoints: hidden },
+    )
   }
 }
 
@@ -197,6 +235,9 @@ function audit() {
         pushIssue(issues, 'warning', 'large-binary', relPath, 'binary file is larger than 2MB', {
           bytes: stats.size,
         })
+      }
+      if (ARCHIVE_BINARY_EXTENSIONS.has(ext)) {
+        scanArchiveHiddenUnicodeBytes(path, relPath, issues)
       }
       continue
     }

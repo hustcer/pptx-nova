@@ -21,9 +21,7 @@ import {
   runProbe,
 } from '../../../pptx-nova/scripts/cli/office/morph-playback.mjs'
 
-const resavePrerequisite = {
-  skip: !existsSync('/usr/bin/unzip') && 'Requires the platform archive checker',
-}
+const resavePrerequisite = {}
 
 test('consecutive Morph waits for the source entry before sending next', () => {
   const wait = PLAYBACK_SCRIPT.indexOf('delay (source_entry_duration + 0.35)')
@@ -357,4 +355,27 @@ test('physical paths are used consistently for input, report and resave IO', (t)
   assert.equal(JSON.parse(readFileSync(join(root, 'physical', 'report.json'))).status, 'pass')
   assert.deepEqual(readFileSync(join(root, 'physical', 'resaved.pptx')), bytes)
   assert.equal(existsSync(join(root, 'report.json')), false)
+})
+
+test('corrupt or empty resaved archive fails before publishing resave output', (t) => {
+  const { root, input, args } = evidenceScenario(t)
+  const output = join(root, 'report.json'),
+    resave = join(root, 'resaved.pptx')
+  for (const payload of [Buffer.alloc(0), Buffer.from('not a zip'), storedZip([])]) {
+    const report = runProbe(args(['--output', output, '--resave-output', resave, '--overwrite']), {
+      platform: 'darwin',
+      homeDir: root,
+      execute(script, argv) {
+        if (script === PLAYBACK_SCRIPT) {
+          writeFileSync(argv[4], payload)
+          return 'deck\tentry effect morph by object\t0.9\ttrue\t1\t2\t1.5'
+        }
+        return ''
+      },
+    })
+    assert.equal(report.status, 'fail')
+    assert.match(report.error.message, /not a complete PPTX ZIP package/)
+    assert.equal(existsSync(resave), false)
+    assert.equal(readFileSync(input, 'utf8'), 'retained source')
+  }
 })

@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { readPptxPackage } from '../../../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
+import {
+  readPptxPackage,
+  verifyZipArchive,
+} from '../../../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
+import { skillPath } from '../helpers/common.mjs'
 import { storedZip, contentTypes } from '../helpers/pptx-package.mjs'
 
 const P = 'http://schemas.openxmlformats.org/presentationml/2006/main'
@@ -140,4 +145,58 @@ test('malformed registries and namespace collisions cannot invent slide identity
       parts.set('ppt/presentation.xml', '<!DOCTYPE x SYSTEM "https://invalid.example"><x/>'),
   ])
     assert.throws(() => readPptxPackage(fixture(t, mutation)).slides())
+})
+
+test('verifyZipArchive validates real PPTX archives and rejects corrupt CRC or empty ZIPs', (t) => {
+  const realPptx = skillPath('assets/examples/deckkits/cartesian/deck.pptx')
+  const entries = verifyZipArchive(realPptx)
+  assert.ok(entries.has('[Content_Types].xml'))
+
+  const dir = mkdtempSync(join(tmpdir(), 'nova-zip-verify-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const emptyPath = join(dir, 'empty.pptx')
+  writeFileSync(emptyPath, storedZip([]))
+  assert.throws(() => verifyZipArchive(emptyPath), /no entries/)
+
+  const badCrcBytes = Buffer.from(readFileSync(realPptx))
+  const cdOffset = badCrcBytes.lastIndexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]))
+  badCrcBytes[cdOffset + 16] ^= 0xff
+  const badCrcPath = join(dir, 'bad-crc.pptx')
+  writeFileSync(badCrcPath, badCrcBytes)
+  assert.throws(() => verifyZipArchive(badCrcPath), /CRC-32 mismatch/)
+})
+
+test('refurbish audit reads PPTX packages in-process and no .mjs script invokes unzip', () => {
+  const realPptx = skillPath('assets/examples/deckkits/cartesian/deck.pptx')
+  const result = spawnSync(
+    process.execPath,
+    [
+      skillPath('scripts/cli/refurbish/audit.mjs'),
+      '--source-pptx',
+      realPptx,
+      '--final-pptx',
+      realPptx,
+      '--json',
+    ],
+    { encoding: 'utf8' },
+  )
+  assert.equal(result.status, 0, result.stderr)
+  const report = JSON.parse(result.stdout)
+  assert.equal(report.status, 'passed')
+  assert.ok(report.summary.sourceSlideCount > 0)
+
+  const unzipCallPattern =
+    /\b(?:execFileSync|spawnSync|execSync|spawn|exec)\s*\(\s*['"](?:\/usr\/bin\/)?unzip['"]/
+  const offenders = []
+  function scan(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name)
+      if (entry.isDirectory()) scan(full)
+      else if (entry.name.endsWith('.mjs')) {
+        if (unzipCallPattern.test(readFileSync(full, 'utf8'))) offenders.push(full)
+      }
+    }
+  }
+  scan(skillPath('scripts'))
+  assert.deepEqual(offenders, [])
 })

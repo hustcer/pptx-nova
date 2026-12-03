@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -11,6 +12,11 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { loadContent } from '../../../pptx-nova/assets/deckkits/shared/core-primitives.kit.mjs'
+import {
+  bundledDeckkitIds,
+  loadDeckkitModule,
+} from '../../../pptx-nova/scripts/lib/deckkits/load-deckkit.mjs'
 import { deckkitModulePath } from '../../../pptx-nova/scripts/lib/deckkits/module-path.mjs'
 import { skillPath } from '../helpers/common.mjs'
 
@@ -106,4 +112,47 @@ test('installed root aliases and module links inside the same kit remain support
   const alias = join(f.dir, 'installed-skill-alias')
   if (!symlink(t, f.root, alias, 'dir')) return
   assert.equal(deckkitModulePath(entry, alias), realpathSync.native(actual))
+})
+
+test('static DeckKit loader covers every catalog entry without dynamic import()', () => {
+  const root = skillPath('assets/deckkits')
+  const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8'))
+  assert.deepEqual(bundledDeckkitIds(), catalog.entries.map((item) => item.id).sort())
+  for (const item of catalog.entries) {
+    const mod = loadDeckkitModule(item)
+    assert.equal(typeof mod.createDeck, 'function', item.id)
+  }
+})
+
+test('loadContent rejects executable JS/MJS paths and reads JSON files', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'nova-load-content-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const jsonFile = join(dir, 'content.json')
+  writeFileSync(jsonFile, JSON.stringify({ meta: { deckkit: 'consulting-dark' }, slides: [] }))
+  assert.deepEqual(await loadContent(jsonFile), {
+    meta: { deckkit: 'consulting-dark' },
+    slides: [],
+  })
+  for (const ext of ['.mjs', '.js', '.cjs']) {
+    const scriptFile = join(dir, `content${ext}`)
+    writeFileSync(scriptFile, 'throw new Error("must never execute")')
+    await assert.rejects(() => loadContent(scriptFile), /not supported/)
+  }
+})
+
+test('published pptx-nova skill scripts contain no dynamic import() calls', () => {
+  const dynamicImportPattern = /\bimport\s*\(/
+  const offenders = []
+  function scan(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name)
+      if (entry.isDirectory()) scan(full)
+      else if (/\.(?:mjs|js|cjs)$/.test(entry.name)) {
+        const source = readFileSync(full, 'utf8')
+        if (dynamicImportPattern.test(source)) offenders.push(full)
+      }
+    }
+  }
+  scan(skillPath(''))
+  assert.deepEqual(offenders, [])
 })

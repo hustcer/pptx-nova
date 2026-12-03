@@ -7,6 +7,24 @@ const EOCD_SIGNATURE = 0x06054b50
 const CENTRAL_DIRECTORY_SIGNATURE = 0x02014b50
 const LOCAL_FILE_SIGNATURE = 0x04034b50
 
+const CRC32_TABLE = (() => {
+  const table = new Uint32Array(256)
+  for (let i = 0; i < 256; i += 1) {
+    let c = i
+    for (let k = 0; k < 8; k += 1) c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+    table[i] = c >>> 0
+  }
+  return table
+})()
+
+function crc32(bytes) {
+  let crc = 0xffffffff
+  for (let i = 0; i < bytes.length; i += 1) {
+    crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8)
+  }
+  return (crc ^ 0xffffffff) >>> 0
+}
+
 function findEndOfCentralDirectory(bytes) {
   const minimum = Math.max(0, bytes.length - 65_557)
   for (let offset = bytes.length - 22; offset >= minimum; offset -= 1) {
@@ -15,7 +33,7 @@ function findEndOfCentralDirectory(bytes) {
   throw new Error('PPTX ZIP central directory was not found')
 }
 
-function readZipEntries(path) {
+export function readZipEntries(path) {
   const bytes = readFileSync(path)
   const eocd = findEndOfCentralDirectory(bytes)
   const entryCount = bytes.readUInt16LE(eocd + 10)
@@ -28,6 +46,7 @@ function readZipEntries(path) {
     }
     const flags = bytes.readUInt16LE(offset + 8)
     const compression = bytes.readUInt16LE(offset + 10)
+    const entryCrc32 = bytes.readUInt32LE(offset + 16)
     const compressedSize = bytes.readUInt32LE(offset + 20)
     const uncompressedSize = bytes.readUInt32LE(offset + 24)
     const nameLength = bytes.readUInt16LE(offset + 28)
@@ -41,6 +60,7 @@ function readZipEntries(path) {
       name,
       flags,
       compression,
+      crc32: entryCrc32,
       compressedSize,
       uncompressedSize,
       localHeaderOffset,
@@ -50,7 +70,7 @@ function readZipEntries(path) {
   return entries
 }
 
-function readZipEntry(entry) {
+export function readZipEntry(entry) {
   if ((entry.flags & 0x1) !== 0)
     throw new Error(`Encrypted ZIP entry is unsupported: ${entry.name}`)
   const bytes = entry.bytes
@@ -61,6 +81,9 @@ function readZipEntry(entry) {
   const nameLength = bytes.readUInt16LE(offset + 26)
   const extraLength = bytes.readUInt16LE(offset + 28)
   const start = offset + 30 + nameLength + extraLength
+  if (start + entry.compressedSize > bytes.length) {
+    throw new Error(`Truncated PPTX ZIP entry for ${entry.name}`)
+  }
   const compressed = bytes.subarray(start, start + entry.compressedSize)
   let result
   if (entry.compression === 0) result = compressed
@@ -71,6 +94,18 @@ function readZipEntry(entry) {
     throw new Error(`PPTX ZIP entry size mismatch for ${entry.name}`)
   }
   return result
+}
+
+export function verifyZipArchive(path) {
+  const entries = readZipEntries(path)
+  if (entries.size === 0) throw new Error('PPTX ZIP archive contains no entries')
+  for (const entry of entries.values()) {
+    const data = readZipEntry(entry)
+    if (entry.crc32 !== 0 && crc32(data) !== entry.crc32) {
+      throw new Error(`PPTX ZIP CRC-32 mismatch for ${entry.name}`)
+    }
+  }
+  return entries
 }
 
 const P = new Set([

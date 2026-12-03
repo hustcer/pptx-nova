@@ -191,6 +191,17 @@ test('indexed control probes build legal distinct positions and reject invalid a
       new URL('../../../pptx-nova/scripts/lib/deckkits/module-path.mjs', import.meta.url),
       join(root, 'scripts/lib/deckkits/module-path.mjs'),
     )
+    fs.writeFileSync(
+      join(root, 'scripts/lib/deckkits/load-deckkit.mjs'),
+      `import * as probe from '../../../assets/deckkits/probe/probe.kit.mjs'
+import { deckkitModulePath } from './module-path.mjs'
+export function loadDeckkitModule(entry) {
+  deckkitModulePath(entry)
+  if (entry.id !== 'probe') throw new Error(\`Unknown probe kit: \${entry.id}\`)
+  return probe
+}
+`,
+    )
     fs.copyFileSync(
       new URL('../../../pptx-nova/scripts/lib/runtime/skill-paths.mjs', import.meta.url),
       join(root, 'scripts/lib/runtime/skill-paths.mjs'),

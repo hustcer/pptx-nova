@@ -2,7 +2,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import {
   checkDesignReadback,
   designHash,
@@ -11,7 +10,7 @@ import {
 import { validateDeckkitContent } from '../../../assets/deckkits/shared/validate-deckkit.mjs'
 import { registeredDesignFamily } from '../../../assets/deckkits/shared/design-family-registry.mjs'
 import { readNativeCharts } from '../../lib/pptx/native-chart-readback.mjs'
-import { deckkitModulePath } from '../../lib/deckkits/module-path.mjs'
+import { loadDeckkitModule } from '../../lib/deckkits/load-deckkit.mjs'
 
 const usage = `Usage:
   node <skill-root>/scripts/cli/deckkits/design.mjs --deckkit <id> [--content content.json] [--output report.json]
@@ -77,7 +76,7 @@ try {
       'utf8',
     )
     const entry = JSON.parse(catalog).entries.find((e) => e.id === args.deckkit)
-    const mod = await import(pathToFileURL(deckkitModulePath(entry)).href)
+    const mod = loadDeckkitModule(entry)
     const built = mod.createDeck(content)
     report = {
       status: 'pass',

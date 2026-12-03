@@ -22,8 +22,7 @@ import { SKILL_ROOT as skillRoot } from '../../lib/runtime/skill-paths.mjs'
 // 退出码：发现 ghost slot 或渲染失败时为 1，可直接用作 CI / deckkit-examples 门禁。
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { deckkitModulePath } from '../../lib/deckkits/module-path.mjs'
+import { loadDeckkitModule } from '../../lib/deckkits/load-deckkit.mjs'
 
 const deckkitRoot = join(skillRoot, 'assets', 'deckkits')
 const schemasRoot = join(deckkitRoot, 'schemas')
@@ -215,7 +214,7 @@ function checkProbe(mod, deckkit, slideType, schema) {
 }
 
 async function checkDeckkit(entry) {
-  const mod = await import(pathToFileURL(deckkitModulePath(entry)).href)
+  const mod = loadDeckkitModule(entry)
   if (typeof mod.createDeck !== 'function')
     return { deckkit: entry.id, error: 'no createDeck export', slideTypes: [] }
   const report = []

@@ -6,6 +6,35 @@ export function renderScholarPlan(design, layouts) {
     components: l.components.filter((c) => c.kind !== 'icon'),
   }))
   const patch = renderNativeEvidencePlan(design, filtered, design.scholar)
+  // Pass owned-shape text directly on add-shape instead of replacing the
+  // default empty paragraph via set-text-frame, avoiding text-formatting-discarded
+  // dry-run visual risks in xdoc 0.30+.
+  const ownedNames = new Set(
+    layouts.flatMap((l, s) =>
+      l.components.filter((c) => c.kind === 'owned').map((c) => `${s}:S${s}_${c.name}`),
+    ),
+  )
+  const foldedTextOps = new Set()
+  for (let i = 0; i < patch.ops.length; i += 1) {
+    const op = patch.ops[i]
+    if (op.op !== 'add-shape' || !ownedNames.has(`${op.slide}:${op.name}`)) continue
+    const textOpIndex = patch.ops.findIndex(
+      (candidate, j) =>
+        j > i &&
+        candidate.op === 'set-text-frame' &&
+        candidate.slide === op.slide &&
+        candidate.shape?.name === op.name &&
+        typeof candidate.text === 'string' &&
+        !candidate.frame,
+    )
+    if (textOpIndex !== -1) {
+      op.text = patch.ops[textOpIndex].text
+      foldedTextOps.add(textOpIndex)
+    }
+  }
+  if (foldedTextOps.size > 0) {
+    patch.ops = patch.ops.filter((_, index) => !foldedTextOps.has(index))
+  }
   for (const op of patch.ops) {
     const c = layouts[op.slide]?.components.find((c) => `S${op.slide}_${c.name}` === op.shape?.name)
     if (c?.paragraphAfterPt && op.op === 'set-paragraph')

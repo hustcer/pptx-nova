@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import {
   assessDeckQuality,
   loadCatalog,
@@ -9,7 +8,7 @@ import {
 import { validateDeckkitContent as validateContent } from '../../../assets/deckkits/shared/validate-deckkit.mjs'
 import { createAssetContext, readAssetManifest } from '../../lib/assets/asset-manifest.mjs'
 import { resolveFilesystemPath } from '../../lib/runtime/filesystem-paths.mjs'
-import { deckkitModulePath } from '../../lib/deckkits/module-path.mjs'
+import { loadDeckkitModule } from '../../lib/deckkits/load-deckkit.mjs'
 
 const usage = `Usage:
   node <skill-root>/scripts/cli/create/build.mjs --deckkit <id> content.json [options]
@@ -105,7 +104,7 @@ function shouldFailQuality(status, threshold) {
   return severityRank(status) >= severityRank(threshold)
 }
 
-async function loadDeckkit(deckkit) {
+function loadDeckkit(deckkit) {
   const catalog = loadCatalog()
   const entry = catalog.entries.find((item) => item.id === deckkit)
   if (!entry) {
@@ -113,8 +112,7 @@ async function loadDeckkit(deckkit) {
       `DeckKit "${deckkit}" not found. Available: ${catalog.entries.map((e) => e.id).join(', ')}`,
     )
   }
-  const modulePath = deckkitModulePath(entry)
-  const mod = await import(pathToFileURL(modulePath).href)
+  const mod = loadDeckkitModule(entry)
   if (typeof mod.createDeck !== 'function') {
     throw new Error(`DeckKit "${deckkit}" at ${entry.path} does not export createDeck(content)`)
   }
@@ -137,7 +135,7 @@ try {
     throw new Error(`Content validation failed:\n${messages.join('\n')}`)
   }
 
-  const deckkitModule = await loadDeckkit(deckkit)
+  const deckkitModule = loadDeckkit(deckkit)
   const assets = args.assets
     ? createAssetContext(readAssetManifest(args.assets), args.assets)
     : null

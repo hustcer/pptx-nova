@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { verifyZipArchive } from '../../lib/pptx/pptx-package.mjs'
 import { prepareEvidenceOutputs } from '../../lib/runtime/evidence-output.mjs'
 
 export const PLAYBACK_SCRIPT = String.raw`on run argv
@@ -300,8 +301,11 @@ export function runProbe(
     }
     if (args.resaveOutput) {
       if (!existsSync(resaved)) throw new Error('PowerPoint did not create the requested resave')
-      const zip = spawnSync('/usr/bin/unzip', ['-t', resaved], { encoding: 'utf8', timeout: 15000 })
-      if (zip.status !== 0) throw new Error('PowerPoint resave is not a complete PPTX ZIP package')
+      try {
+        verifyZipArchive(resaved)
+      } catch {
+        throw new Error('PowerPoint resave is not a complete PPTX ZIP package')
+      }
       if (hash(input) !== inputIdentity.sha256)
         throw new Error('Input PPTX changed during playback')
       report.resave = identity(evidence.publish('resave', readFileSync(resaved)))

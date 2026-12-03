@@ -317,9 +317,10 @@ export function createOps(options = {}) {
 
 // --- Content loading ---
 export async function loadContent(path) {
-  if (path.endsWith('.mjs') || path.endsWith('.js')) {
-    const mod = await import(join(process.cwd(), path))
-    return mod.default ?? mod
+  if (/\.(?:mjs|cjs|js)$/i.test(String(path))) {
+    throw new Error(
+      `Executable JS/MJS content files are not supported: ${path}. Provide JSON instead.`,
+    )
   }
   return JSON.parse(readFileSync(path, 'utf8'))
 }

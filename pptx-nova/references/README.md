@@ -22,6 +22,7 @@ New-deck preparation, DeckKit selection, narrative and design authoring:
 - [Studio preparation](create/create-studio.md) — Confirmation, design lock, and split for high-risk/formal/precision decks
 - [DeckKit workflow](create/deckkit-mode.md) — DeckKit selection, readiness, content, user-visible examples
 - [Reference-based creation](create/reference-create.md) — Reference PPTX + new outline generation
+- [Image and PDF reconstruction](create/image-reconstruction.md) — Source-aligned native slides, local OCR, original raster backgrounds, and source-to-candidate review
 - [Template and asset catalogs](create/template-library.md) — Brand/layout/deck/chart/icon catalog fusion
 - [Design lock and assets](create/design-lock-and-assets.md) — `deck_lock.json`, `assets_manifest.json`, check-lock
 - [Narrative quality](create/narrative-quality.md) — Deck profile, claim spine, contact-sheet plan, comeback review

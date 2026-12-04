@@ -18,8 +18,8 @@ scripts/
 ```
 
 CLI workflows are runtime, create, edit, refurbish, translation, deckkits, review, assets,
-animation, and office. Internal domains are runtime, create, edit, refurbish, translation,
-review, pptx, assets, animation, and deckkits. Use concise names inside these namespaces; do not add
+animation, reconstruction, and office. Internal domains are runtime, create, edit, refurbish, translation,
+review, pptx, assets, animation, reconstruction, and deckkits. Use concise names inside these namespaces; do not add
 flat scripts or repeat the pptx-nova prefix. Internal modules must not import CLI entries or
 run a CLI on import. Shared resources and child commands use lib/runtime/skill-paths.mjs,
 anchored to the installed skill rather than the caller's working directory.
@@ -71,6 +71,10 @@ component API and integration boundary; it does not apply a patch or bypass the 
   never interpolated into AppleScript source or evaluated by a shell.
 
 ## Create
+
+- `cli/reconstruction/{prepare,build,finalize}.mjs` — locally prepare image or PDF pages,
+  assemble the reviewed native objects and picture backgrounds, and publish a hash-bound PPTX.
+  See [image reconstruction](../references/create/image-reconstruction.md).
 
 - `cli/create/run.mjs` - execute the standard DeckKit-first create
   pipeline from existing `content.json` and `deck_lock.json`, with optional

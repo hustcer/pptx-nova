@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, realpathSync, statSync, unlinkSync
 import { dirname, join, relative, resolve } from 'node:path'
 import { captureVisualBinding } from '../review/canonical-visual-evidence.mjs'
 import { ensureRenderContext, verifyRenderContext } from '../review/render-context.mjs'
+import { measureInk, readInkPixels } from './ink.mjs'
 import {
   assetEntry,
   checkedAsset,
@@ -56,6 +57,7 @@ export function bindInputs(root, planPath, xdoc) {
   return {
     manifest,
     render,
+    plan: plan.value,
     ...parsed,
     inputs: {
       sourcePagesSha256: prepared.sha256,
@@ -346,8 +348,29 @@ function compareImages(root, xdoc, source, candidatePng, options) {
   return compareImageReport(root, xdoc, source, candidatePng, options).difference
 }
 
+function compareTextInk(reference, render, rect) {
+  if (!reference || !render) return { inkStatus: 'unavailable-pixel-grid' }
+  const source = measureInk(reference, rect)
+  if (!source) return { inkStatus: 'source-region-unmeasurable' }
+  const candidate = measureInk(render, rect)
+  if (!candidate) return { inkStatus: 'candidate-region-unmeasurable' }
+  if (!source.bounds || !candidate.bounds) return { inkStatus: 'missing-ink' }
+  if (source.background !== candidate.background) return { inkStatus: 'background-differs' }
+  const [l, t, r, b] = source.bounds
+  const [x, y, right, bottom] = candidate.bounds
+  return {
+    inkStatus: 'measured',
+    ink: {
+      sourceBounds: source.bounds,
+      candidateBounds: candidate.bounds,
+      offset: [x - l, y - t],
+      sizeDelta: [right - x - (r - l), bottom - y - (b - t)],
+    },
+  }
+}
+
 function compareRendering(root, xdoc, prepared, rendered, references) {
-  if (!['proceed', 'require-human-confirmation'].includes(rendered.status)) return []
+  if (!rendered.binding) return []
   const evidenceDir = resolve(root, rendered.manifest.path, '..')
   return prepared.pages.map((page, i) => {
     const artifact = rendered.binding.artifacts.find(
@@ -358,7 +381,8 @@ function compareRendering(root, xdoc, prepared, rendered, references) {
       sha256: artifact.sha256,
     }
     const source = references[i]
-    const size = pngSize(checkedAsset(root, candidate).bytes)
+    const candidateBytes = checkedAsset(root, candidate).bytes
+    const size = pngSize(candidateBytes)
     if (size.width !== source.width || size.height !== source.height)
       return {
         pageId: page.source.pageId,
@@ -367,19 +391,25 @@ function compareRendering(root, xdoc, prepared, rendered, references) {
         status: 'inconclusive',
         reason: 'render-grid-differs',
       }
-    const differences = page.objects.map((object) => {
-      const p = page.source.placement
-      const dpi = prepared.manifest.dpi / 72
-      const [x, y, w, h] = object.rect
+    const text = page.objects.some(({ item }) => item.kind === 'text')
+    const sourcePixels = text ? readInkPixels(checkedAsset(root, source).bytes) : null
+    const candidatePixels = sourcePixels ? readInkPixels(candidateBytes) : null
+    const p = page.source.placement
+    const dpi = prepared.manifest.dpi / 72
+    const project = ([x, y, w, h]) => {
       const l = Math.floor((p.xPt + p.scale * x) * dpi)
       const t = Math.floor((p.yPt + p.scale * y) * dpi)
       const r = Math.min(size.width, Math.ceil((p.xPt + p.scale * (x + w)) * dpi))
       const b = Math.min(size.height, Math.ceil((p.yPt + p.scale * (y + h)) * dpi))
-      const rect = [Math.max(l, 0), Math.max(t, 0), r - Math.max(l, 0), b - Math.max(t, 0)]
+      return [Math.max(l, 0), Math.max(t, 0), r - Math.max(l, 0), b - Math.max(t, 0)]
+    }
+    const differences = page.objects.map((object) => {
+      const rect = project(object.rect)
       return {
         objectId: object.id,
         rect,
         metrics: compareImages(root, xdoc, source, candidate, { rect }),
+        ...(object.item.kind === 'text' ? compareTextInk(sourcePixels, candidatePixels, rect) : {}),
       }
     })
     return {
@@ -391,6 +421,47 @@ function compareRendering(root, xdoc, prepared, rendered, references) {
       differences,
     }
   })
+}
+
+function writeAlignmentDraft(root, directory, bound, comparisons) {
+  const draft = structuredClone(bound.plan)
+  let corrections = 0
+  for (const [index, page] of draft.pages.entries()) {
+    const comparison = comparisons[index]
+    if (comparison?.status !== 'compared') continue
+    const differences = new Map(comparison.differences.map((item) => [item.objectId, item.ink]))
+    const pixels = (bound.pages[index].source.placement.scale * bound.manifest.dpi) / 72
+    for (const item of page.objects) {
+      const ink = differences.get(item.objectId)
+      if (
+        item.kind !== 'text' ||
+        item.wordWrap !== false ||
+        item.paragraphs ||
+        !ink ||
+        Math.max(...ink.sizeDelta.map(Math.abs)) > 2 ||
+        Math.max(...ink.offset.map(Math.abs)) > 6
+      )
+        continue
+      const [left, top, right, bottom] = item.insets ?? [0, 0, 0, 0]
+      const [x, y] = ink.offset.map((offset) => Math.round(offset / pixels))
+      const nextLeft = left - x
+      const nextTop = top - y
+      if (
+        (!x && !y) ||
+        nextLeft < 0 ||
+        nextTop < 0 ||
+        nextLeft + right >= item.box[2] ||
+        nextTop + bottom >= item.box[3]
+      )
+        continue
+      item.insets = [nextLeft, nextTop, right, bottom]
+      corrections++
+    }
+  }
+  if (!corrections) return null
+  const output = join(directory, 'reconstruction-plan.alignment-draft.json')
+  writeJson(output, draft)
+  return { ...assetEntry(root, output, { limit: limits.jsonBytes }), corrections }
 }
 
 function pptxReport(xdoc, args, expected, fields = []) {
@@ -602,8 +673,9 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
   writeJson(join(dir, 'vision.json'), vision)
   const visual = auditCandidate(root, xdoc, candidate, join(dir, 'visual'), bound)
   verifyVisionReport(vision, bound.pages.length, visual.status)
-  const outputBytes = buildBytes(dir)
   const comparisons = compareRendering(root, xdoc, bound, visual, references)
+  const alignmentDraft = writeAlignmentDraft(root, dir, bound, comparisons)
+  const outputBytes = buildBytes(dir)
   const report = {
     schemaVersion: 'reconstruction-build/v1',
     inputs: bound.inputs,
@@ -619,6 +691,7 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
     stages,
     visual,
     comparisons,
+    ...(alignmentDraft ? { alignmentDraft } : {}),
     watermarkPages,
     pages: bound.pages.map((page) => ({
       pageId: page.source.pageId,

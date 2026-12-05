@@ -3,7 +3,9 @@ import { mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { ensureRenderContext } from '../review/render-context.mjs'
 import { cliPath } from '../runtime/skill-paths.mjs'
+import { readOcr, supportsOcrBatch } from './ocr.mjs'
 import { locatePdfText } from './pdf-text.mjs'
+import { proposePage } from './proposals.mjs'
 import {
   assetEntry,
   checkRect,
@@ -24,7 +26,7 @@ function readRequest(path) {
   const bytes = readBounded(path, limits.jsonBytes)
   const value = requireRecord(
     JSON.parse(bytes.toString('utf8')),
-    ['schemaVersion', 'sources', 'canvas', 'dpi', 'languages', 'pdfTextStyle'],
+    ['schemaVersion', 'sources', 'canvas', 'dpi', 'languages', 'pdfTextStyle', 'localProposals'],
     'request',
   )
   if (
@@ -56,7 +58,17 @@ function readRequest(path) {
   }
   const pdfTextStyle = value.pdfTextStyle === undefined ? false : value.pdfTextStyle
   if (typeof pdfTextStyle !== 'boolean') throw new Error('pdfTextStyle must be a boolean')
-  return { sources: value.sources, digest: digest(bytes), dpi, canvas, languages, pdfTextStyle }
+  const localProposals = value.localProposals === undefined ? false : value.localProposals
+  if (typeof localProposals !== 'boolean') throw new Error('localProposals must be a boolean')
+  return {
+    sources: value.sources,
+    digest: digest(bytes),
+    dpi,
+    canvas,
+    languages,
+    pdfTextStyle,
+    localProposals,
+  }
 }
 
 function verifyLocalCapability(root, xdocName, xdoc) {
@@ -140,125 +152,6 @@ function saveImage(xdoc, root, command, input, output, flags = []) {
   return { file, facts }
 }
 
-function ocrRegions(pdf, frame) {
-  if (!pdf?.some((fragment) => fragment.disposition === 'needs-visible-check')) return [null]
-  const candidates = pdf.filter(
-    (fragment) =>
-      fragment.disposition === 'ocr' &&
-      !fragment.hyphenHint &&
-      !/^\s+$/u.test(fragment.rawText ?? ''),
-  )
-  // Visible PDF glyphs can coexist with a scan or outlined text. Retain a
-  // full-frame OCR observation even when the native glyphs look healthy.
-  if (!candidates.length) return [null]
-  if (candidates.some((fragment) => fragment.pixelBounds === null)) return [null]
-  const bands = []
-  const boxes = candidates
-    .map((fragment) => fragment.pixelBounds)
-    .sort((a, b) => a[1] - b[1] || a[0] - b[0])
-  for (const [l, t, r, b] of boxes) {
-    let pending = [l, t, r, b]
-    for (let i = bands.length - 1; i >= 0; i--) {
-      const box = bands[i]
-      if (
-        pending[0] <= box[2] + 24 &&
-        pending[2] >= box[0] - 24 &&
-        pending[1] <= box[3] + 4 &&
-        pending[3] >= box[1] - 4
-      ) {
-        pending = [
-          Math.min(pending[0], box[0]),
-          Math.min(pending[1], box[1]),
-          Math.max(pending[2], box[2]),
-          Math.max(pending[3], box[3]),
-        ]
-        bands.splice(i, 1)
-      }
-    }
-    bands.push(pending)
-    if (bands.length >= 8) return [null]
-  }
-  const local = bands.map(([l, t, r, b]) => {
-    const x = Math.max(0, Math.floor(l) - 4)
-    const y = Math.max(0, Math.floor(t) - 4)
-    return [
-      x,
-      y,
-      Math.min(frame.width, Math.ceil(r) + 4) - x,
-      Math.min(frame.height, Math.ceil(b) + 4) - y,
-    ]
-  })
-  return [...local, null]
-}
-
-function readOcr(xdoc, root, frame, pdf, requested, languages, capabilities) {
-  const regions = requested ?? ocrRegions(pdf, frame)
-  if (!Array.isArray(regions) || regions.length > 8)
-    throw new Error('OCR regions exceed page budget')
-  if (!regions.length) return { status: 'not-required', regions: [] }
-  if (capabilities.ocr?.status !== 'success') return { status: 'ocr-unavailable', regions: [] }
-  const resolved = join(root, frame.path)
-  const results = regions.map((rect, index) => {
-    const report = xdoc.json([
-      'image',
-      'ocr',
-      resolved,
-      '--languages',
-      languages.join(','),
-      ...(rect ? ['--rect', checkRect(rect, frame, 'OCR').join(',')] : []),
-    ])
-    if (
-      report.schemaVersion !== 'image-ocr/v1' ||
-      report.inputSha256 !== frame.sha256 ||
-      JSON.stringify(
-        report.rect ? [report.rect.x, report.rect.y, report.rect.width, report.rect.height] : null,
-      ) !== JSON.stringify(rect)
-    )
-      throw new Error('OCR did not bind the selected image and ROI')
-    const [x, y, w, h] = rect ?? [0, 0, frame.width, frame.height]
-    const observations =
-      report.observations?.map((item) => {
-        const bounds = item.bounds
-        if (
-          !Array.isArray(bounds) ||
-          bounds.length !== 4 ||
-          !bounds.every(Number.isFinite) ||
-          !Array.isArray(item.quad) ||
-          item.quad.length !== 8 ||
-          !item.quad.every(Number.isFinite) ||
-          bounds[2] <= 0 ||
-          bounds[3] <= 0 ||
-          !Number.isSafeInteger(item.index)
-        )
-          throw new Error('Invalid OCR observation geometry')
-        return {
-          ...item,
-          id: `ocr-${index}-${item.index}`,
-          pixelQuad: item.quad.map((value, i) => (i % 2 === 0 ? x + value * w : y + value * h)),
-          pixelBounds: [
-            x + bounds[0] * w,
-            y + bounds[1] * h,
-            x + (bounds[0] + bounds[2]) * w,
-            y + (bounds[1] + bounds[3]) * h,
-          ],
-        }
-      }) ?? []
-    return {
-      rect,
-      status: report.status,
-      revision: report.revision,
-      granularity: report.granularity,
-      recognitionLanguages: report.recognitionLanguages,
-      observations,
-    }
-  })
-  const available = results.filter((result) => result.status === 'success').length
-  return {
-    status: available === results.length ? 'observed' : available ? 'partial' : 'ocr-unavailable',
-    regions: results,
-  }
-}
-
 function createPage(
   root,
   xdoc,
@@ -292,7 +185,16 @@ function createPage(
     pageId,
     imageSha256: file.sha256,
     pdf: pdf ? { page: key, sourceSha256: source.file.sha256, observations: pdf } : null,
-    ocr: readOcr(xdoc, root, file, pdf, source.ocrRegions, request.languages, capabilities),
+    ocr: readOcr(
+      xdoc,
+      output,
+      file,
+      pdf,
+      source.ocrRegions,
+      request.languages,
+      capabilities,
+      request.ocrBatch,
+    ),
   }
   const textPath = join(pageDir, 'text-evidence.json')
   writeJson(textPath, text)
@@ -367,6 +269,7 @@ export function prepareReconstruction({ spec, runDir, executable, resume = false
   const root = realpathSync(resolve(runDir))
   const render = ensureRenderContext(root)
   const capabilities = verifyLocalCapability(root, xdocName, xdoc)
+  request.ocrBatch = capabilities.ocr?.status === 'success' && supportsOcrBatch(xdoc)
   mkdirSync(join(root, 'pages'), { mode: 0o700 })
   mkdirSync(join(root, 'sources'), { mode: 0o700 })
   const sources = []
@@ -498,7 +401,7 @@ export function prepareReconstruction({ spec, runDir, executable, resume = false
     pages: manifest.pages.map((page) => ({
       pageId: page.pageId,
       surface: 'source-raster',
-      objects: [],
+      objects: request.localProposals ? proposePage(root, page) : [],
       limits: ['page-not-reviewed'],
     })),
   })

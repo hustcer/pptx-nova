@@ -334,6 +334,7 @@ export function verifyBuildAssets(root, build, { pages, manifest }) {
     checkedAsset(root, comparison.source)
     checkedAsset(root, comparison.candidate)
   }
+  if (build.alignmentDraft) checkedAsset(root, build.alignmentDraft, limits.jsonBytes)
   if (build.visual.status !== 'authorization-unavailable') {
     const { path, bytes } = checkedAsset(root, build.visual.manifest, limits.jsonBytes)
     const manifest = JSON.parse(bytes.toString('utf8'))

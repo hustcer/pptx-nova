@@ -17,13 +17,18 @@ Create the request JSON alongside the input files. Paths resolve relative to the
 page numbers are one-based. Image `frames` are explicit crops on the EXIF-oriented pixel grid.
 Each rectangle uses `[x, y, width, height]` and excludes the right and bottom edges. A source may
 provide up to eight `ocrRegions` on the selected frame grid. `null` within that list requests OCR
-on the whole frame. List recognition languages in preference order.
+on the whole frame. An empty list skips OCR. List recognition languages in preference order.
+When the runtime discloses the batched OCR action, preparation groups compatible regions into a
+single request. Earlier runtimes process regions individually. Automatic selection can rescan an
+aligned financial grid, its columns, and selected ambiguous values within the eight-region page
+budget. An explicit region list takes precedence over automatic selection.
 
 ```json
 {
   "schemaVersion": "reconstruction-request/v1",
   "dpi": 144,
   "languages": ["zh-Hans", "en-US"],
+  "localProposals": true,
   "sources": [
     { "path": "report.pdf", "pages": [2] },
     { "path": "screenshots.png", "frames": [[0, 0, 1280, 720]] }
@@ -40,6 +45,11 @@ are evidence for reviewing visible text. Check hidden or uncertain characters ag
 Whole-frame OCR can also find text inside a scan, an outline, or an embedded image on a page with
 usable PDF text. Match overlapping observations to the same object and prefer visible PDF text in
 regions where its character mapping was verified.
+The OCR evidence keeps whole-frame and local observations with distinct IDs, regions, and backend
+details. In `ocr.financialDisagreements`, `sourceId` and `alternatives` identify spatially matched
+observations with different transcriptions. Resolve these against the source before accepting
+amounts, signs, or units. The lists contain observations for review.
+
 Set `"pdfTextStyle": true` in the request when the installed runtime discloses `pdf text-geometry
 --text-style`. The per-character evidence then includes PDF font name and weight, nominal and
 transformed font sizes, paint colors, and baseline direction on the source grid where available. Check the actual
@@ -54,6 +64,16 @@ Keep an unresolved region in the source raster and record the specific editing l
 ## Build the reviewed plan
 
 Copy `reconstruction-plan.draft.json` and edit the copy. Keep every prepared page in the same order.
+The default draft starts with empty object lists. With `"localProposals": true`, eligible pages include
+proposed single-line text, a filled regular table with aligned cells, or isolated solid horizontal
+rules. Preparation measures the source ink and uniform opaque perimeters for local repairs. With
+`pdfTextStyle` enabled, matched independent PDF glyphs can supply a known typeface and size.
+Conflicting financial transcriptions stay visible in the source raster. In a detected financial grid,
+amounts and rates need matched PDF style evidence to become automatic text proposals.
+Confirm the proposed objects, typefaces, text, table alignment, and crop boundaries in the draft.
+Keep the remaining source regions visible and record their editing limits. The proposal needs the
+whole-frame OCR observation and leaves every page pending review.
+
 Set `surface` to `native` with a six-digit `background` color or a linear gradient for fully redrawn pages, or
 `source-raster` to preserve the prepared image behind the native objects. The `limits` list
 records any region or object whose editability or review is incomplete.
@@ -127,7 +147,13 @@ node <skill-root>/scripts/cli/reconstruction/build.mjs --plan reconstruction/pla
 Read the printed `build.json` path. It binds the candidate, native reports, media and source-to-candidate
 PNG comparisons. Review the actual source and rendered candidate at the same scale. Check native
 reading order where applicable, data and symbols, styling, text wrapping, leftover glyphs, seams,
-and the background visible after moving objects. Use a disposable copy for relevant PowerPoint
+and the background visible after moving objects. Text comparisons report `inkStatus`. When
+measured against matching flat perimeters, `ink` records the source and candidate bounds, offsets,
+and size differences in render pixels. A small measurable offset with similar ink size can produce
+an `alignmentDraft` plan containing proposed changes to text insets. Build that plan separately
+and compare both renders before accepting the change. Each build needs its own review.
+
+Use a disposable copy for relevant PowerPoint
 editing and save/reopen probes. Record their scope and outcome in the review.
 When the task requires Office verification, specify `office: ["open", "edit-and-reopen"]` on
 the pages in scope, selecting the required checks. Reference each report in `officeEvidence` as

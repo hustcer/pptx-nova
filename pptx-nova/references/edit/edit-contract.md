@@ -38,6 +38,11 @@ patch. The generator hashes the current source PPTX. If the source later
 changes, the gate returns `nextAction: "refresh-inspect"`; do not reuse old
 inspect/select/selector evidence.
 
+Use the [in-place picture recovery workflow](reconstruct-picture.md) to replace a flattened
+picture with editable objects inside the original deck. Its structural contract owns the selected
+picture and each produced object. Package and pixel comparisons verify the retained slide content
+before the reviewed in-place finalizer publishes the candidate.
+
 ## Draft Shape
 
 The agent authors a small draft. Slide indexes and `opIndexes` are 0-based.

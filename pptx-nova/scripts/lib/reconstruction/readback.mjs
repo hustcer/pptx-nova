@@ -155,16 +155,22 @@ export function verifyCandidateBackgrounds(candidate, stages) {
   }
 }
 
-export function verifyCandidateCharts(candidate, pages, deck) {
+export function verifyCandidateCharts(candidate, pages, deck, { scopeToTargets = false } = {}) {
   const expected = pages.flatMap(({ objects }, slide) =>
     objects
       .filter(({ item }) => item.kind === 'chart')
-      .map(({ name, item }) => ({ slide, name, chart: item.chart })),
+      .map(({ name, item }) => ({
+        slide: pages[slide].slideIndex ?? slide,
+        name,
+        chart: item.chart,
+      })),
   )
   if (!expected.length) return
+  const isTarget = (slide, name) =>
+    expected.some((item) => item.slide === slide && item.name === name)
   const charts = readNativeChartsFromPackage(deck ?? readPptxPackage(candidate), {
-    verifyWorkbook: (slide, name) =>
-      expected.some((item) => item.slide === slide && item.name === name),
+    verifyWorkbook: isTarget,
+    ...(scopeToTargets ? { include: isTarget } : {}),
   })
   if (charts.length !== expected.length)
     throw new Error('Candidate chart count differs from the reconstruction plan')
@@ -179,6 +185,86 @@ export function verifyCandidateCharts(candidate, pages, deck) {
     )
       throw new Error(`Native chart content or workbook differs: ${name}`)
   }
+}
+
+export function readReconstructionObjects(deck, part, inspectedShapes, nodes, page) {
+  return page.objects.map((object, i) => {
+    const node = nodes[i]
+    const found = inspectedShapes[i]
+    const prop = node.children.find((child) => child.uri === p && child.local.startsWith('nv'))
+    const common = first(prop, p, 'cNvPr')
+    if (
+      attr(common, 'name') !== object.name ||
+      found.name !== object.name ||
+      Number(attr(common, 'id')) !== found.id ||
+      !geometryMatches(
+        found.bbox,
+        object.expectedOp,
+        object.item.kind === 'table' ? Math.round(page.source.placement.scale * 6350) : 0,
+      )
+    )
+      throw new Error(`Wrong native identifier, layer order or geometry: ${object.id}`)
+    switch (object.item.kind) {
+      case 'text':
+        if (
+          node.local !== 'sp' ||
+          attr(first(prop, p, 'cNvSpPr'), 'txBox') !== '1' ||
+          !matchesTextBody(first(node, p, 'txBody'), object.item)
+        )
+          throw new Error(`Native text differs: ${object.id}`)
+        verifyTextStyle(found, object.item, object.expectedOp, object.id)
+        break
+      case 'table': {
+        const table = first(first(first(node, a, 'graphic'), a, 'graphicData'), a, 'tbl')
+        const grid = children(table, a, 'tr').map((row) =>
+          children(row, a, 'tc').map((cell) => text(first(cell, a, 'txBody'))),
+        )
+        if (
+          node.local !== 'graphicFrame' ||
+          JSON.stringify(grid) !== JSON.stringify(object.item.data)
+        )
+          throw new Error(`Native table cell data differs: ${object.id}`)
+        break
+      }
+      case 'chart':
+        if (node.local !== 'graphicFrame' || found.shapeType !== 'chart')
+          throw new Error(`Expected an editable native chart: ${object.id}`)
+        break
+      case 'shape':
+        if (node.local !== 'sp' || !first(first(node, p, 'spPr'), a, 'prstGeom'))
+          throw new Error(`Expected a native geometry shape: ${object.id}`)
+        break
+      case 'image':
+        if (
+          node.local !== 'pic' ||
+          mediaDigest(deck, part, first(node, p, 'blipFill')) !== object.imageAsset?.sha256
+        )
+          throw new Error(`Native picture bytes differ: ${object.id}`)
+        break
+      case 'connector': {
+        const { begin, end } = object.expectedOp
+        const props = first(node, p, 'spPr')
+        const transform = first(props, a, 'xfrm')
+        const flipped = (axis) => ['1', 'true'].includes(attr(transform, axis))
+        if (
+          node.local !== 'cxnSp' ||
+          attr(first(props, a, 'prstGeom'), 'prst') !== 'line' ||
+          flipped('flipH') !== Number.parseFloat(begin.x) > Number.parseFloat(end.x) ||
+          flipped('flipV') !== Number.parseFloat(begin.y) > Number.parseFloat(end.y)
+        )
+          throw new Error(`Stored connector direction differs: ${object.id}`)
+        break
+      }
+    }
+    return {
+      objectId: object.id,
+      shapeId: found.id,
+      shapeType: found.shapeType,
+      bbox: found.bbox,
+      opIndices: object.opIndices,
+      observationIds: object.observationIds,
+    }
+  })
 }
 
 export function verifyCandidate(candidate, inspect, pages) {
@@ -229,83 +315,7 @@ export function verifyCandidate(candidate, inspect, pages) {
       nodes.length !== page.objects.length + Number(hasDemoShape)
     )
       throw new Error(`Candidate object count changed on page ${index + 1}`)
-    const objects = page.objects.map((object, i) => {
-      const node = nodes[i]
-      const found = info.shapes[i]
-      const prop = node.children.find((child) => child.uri === p && child.local.startsWith('nv'))
-      const common = first(prop, p, 'cNvPr')
-      if (
-        attr(common, 'name') !== object.name ||
-        found.name !== object.name ||
-        Number(attr(common, 'id')) !== found.id ||
-        !geometryMatches(
-          found.bbox,
-          object.expectedOp,
-          object.item.kind === 'table' ? Math.round(page.source.placement.scale * 6350) : 0,
-        )
-      )
-        throw new Error(`Wrong native identifier, layer order or geometry: ${object.id}`)
-      switch (object.item.kind) {
-        case 'text':
-          if (
-            node.local !== 'sp' ||
-            attr(first(prop, p, 'cNvSpPr'), 'txBox') !== '1' ||
-            !matchesTextBody(first(node, p, 'txBody'), object.item)
-          )
-            throw new Error(`Native text differs: ${object.id}`)
-          verifyTextStyle(found, object.item, object.expectedOp, object.id)
-          break
-        case 'table': {
-          const table = first(first(first(node, a, 'graphic'), a, 'graphicData'), a, 'tbl')
-          const grid = children(table, a, 'tr').map((row) =>
-            children(row, a, 'tc').map((cell) => text(first(cell, a, 'txBody'))),
-          )
-          if (
-            node.local !== 'graphicFrame' ||
-            JSON.stringify(grid) !== JSON.stringify(object.item.data)
-          )
-            throw new Error(`Native table cell data differs: ${object.id}`)
-          break
-        }
-        case 'chart':
-          if (node.local !== 'graphicFrame' || found.shapeType !== 'chart')
-            throw new Error(`Expected an editable native chart: ${object.id}`)
-          break
-        case 'shape':
-          if (node.local !== 'sp' || !first(first(node, p, 'spPr'), a, 'prstGeom'))
-            throw new Error(`Expected a native geometry shape: ${object.id}`)
-          break
-        case 'image':
-          if (
-            node.local !== 'pic' ||
-            mediaDigest(deck, part, first(node, p, 'blipFill')) !== object.imageAsset?.sha256
-          )
-            throw new Error(`Native picture bytes differ: ${object.id}`)
-          break
-        case 'connector': {
-          const { begin, end } = object.expectedOp
-          const props = first(node, p, 'spPr')
-          const transform = first(props, a, 'xfrm')
-          const flipped = (axis) => ['1', 'true'].includes(attr(transform, axis))
-          if (
-            node.local !== 'cxnSp' ||
-            attr(first(props, a, 'prstGeom'), 'prst') !== 'line' ||
-            flipped('flipH') !== Number.parseFloat(begin.x) > Number.parseFloat(end.x) ||
-            flipped('flipV') !== Number.parseFloat(begin.y) > Number.parseFloat(end.y)
-          )
-            throw new Error(`Stored connector direction differs: ${object.id}`)
-          break
-        }
-      }
-      return {
-        objectId: object.id,
-        shapeId: found.id,
-        shapeType: found.shapeType,
-        bbox: found.bbox,
-        opIndices: object.opIndices,
-        observationIds: object.observationIds,
-      }
-    })
+    const objects = readReconstructionObjects(deck, part, info.shapes, nodes, page)
     return {
       pageId: page.source.pageId,
       slide: index + 1,

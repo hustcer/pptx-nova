@@ -147,8 +147,8 @@ export function pngSize(bytes) {
   return { width, height }
 }
 
-export function assetEntry(root, path, { image = false } = {}) {
-  const bytes = readBounded(path)
+export function assetEntry(root, path, { image = false, limit = limits.sourceBytes } = {}) {
+  const bytes = readBounded(path, limit)
   return { path: relative(root, path), sha256: digest(bytes), ...(image ? pngSize(bytes) : {}) }
 }
 

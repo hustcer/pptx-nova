@@ -1,5 +1,9 @@
 # Reconstruct editable slides from images or PDFs
 
+For a flattened picture already inside a PPTX, follow
+[in-place picture reconstruction](../edit/reconstruct-picture.md). It uses the same reviewed
+object plan and preserves the surrounding deck through the Edit Contract.
+
 Use this workflow when the user wants a new PPTX that follows the source slide geometry. Current
 execution requires Node.js 20 or newer and a macOS arm64 `xdoc` whose runtime discloses image
 operations, PDF text geometry, and native picture backgrounds. `prepare` checks the actual runtime

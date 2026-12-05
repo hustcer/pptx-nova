@@ -217,7 +217,7 @@ export function readNativeCharts(path, { verifyWorkbook = () => false } = {}) {
   return readNativeChartsFromPackage(readPptxPackage(path), { verifyWorkbook })
 }
 
-export function readNativeChartsFromPackage(pkg, { verifyWorkbook }) {
+export function readNativeChartsFromPackage(pkg, { verifyWorkbook, include = () => true }) {
   return pkg.slides().flatMap((slide) =>
     all(pkg.partTree(slide.part))
       .filter((n) => n.local === 'graphicFrame')
@@ -231,6 +231,7 @@ export function readNativeChartsFromPackage(pkg, { verifyWorkbook }) {
           all(frame).find((n) => n.local === 'cNvPr'),
           'name',
         )
+        if (!include(slide.slide - 1, name)) return null
         const withWorkbook = verifyWorkbook(slide.slide - 1, name)
         if (!id || (withWorkbook && !C.has(ref.uri))) throw Error('Invalid chart relationship')
         const part = pkg.relatedPart(

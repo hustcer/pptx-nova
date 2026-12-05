@@ -1,7 +1,13 @@
+import { readPptxPackage, verifyZipArchive } from '../pptx/pptx-package.mjs'
 import { checkedAsset, limits, requireRecord } from './io.mjs'
 import { xmlText } from './plan.mjs'
 
-export function verifyOfficeEvidence(root, entries = [], build) {
+export function verifyOfficeEvidence(
+  root,
+  entries = [],
+  build,
+  { inPlaceSlide, inPlaceSlideCount } = {},
+) {
   if (!Array.isArray(entries) || entries.length > limits.pages * 2)
     throw new Error('Invalid Office evidence list')
   const opened = new Set()
@@ -34,6 +40,8 @@ export function verifyOfficeEvidence(root, entries = [], build) {
         throw new Error('Office clean-open evidence did not pass')
       pageIds.forEach((id) => opened.add(id))
     } else if (report.schemaVersion === 'pptx-office-roundtrip/v1') {
+      if (inPlaceSlide !== undefined)
+        throw new Error('Use a scoped Office review for an original-deck reconstruction')
       if (
         report.status !== 'passed' ||
         report.application !== 'Microsoft PowerPoint for Mac' ||
@@ -60,12 +68,31 @@ export function verifyOfficeEvidence(root, entries = [], build) {
       if (report.pages.some((page) => page.editedAndReopened === true)) {
         if (!entry.editedCopy || report.editedSha256 !== entry.editedCopy.sha256)
           throw new Error('Documented edit and reopen need the saved PPTX copy')
-        checkedAsset(root, entry.editedCopy, limits.runInputBytes * 2)
+        if (inPlaceSlide !== undefined && report.editedSha256 === sha256)
+          throw new Error('The saved Office edit must differ from the in-place candidate')
+        const editedCopy = checkedAsset(root, entry.editedCopy, limits.runInputBytes * 2)
+        if (inPlaceSlide !== undefined) {
+          try {
+            verifyZipArchive(editedCopy.bytes, {
+              requireCrc: true,
+              maxUncompressedBytes: 256 * 1024 * 1024,
+            })
+            const slides = readPptxPackage(editedCopy.bytes).slides()
+            if (slides.length !== inPlaceSlideCount || !slides[inPlaceSlide - 1])
+              throw new Error('Slide count or selected slide does not match')
+          } catch (error) {
+            throw new Error('The saved Office edit must be a readable PPTX of the original deck', {
+              cause: error,
+            })
+          }
+        }
       }
       const cited = new Set()
       for (const page of report.pages) {
         if (!pageIds.includes(page.pageId) || cited.has(page.pageId) || page.opened !== true)
           throw new Error('Invalid documented Office page coverage')
+        if (inPlaceSlide !== undefined && page.sourceSlide !== inPlaceSlide)
+          throw new Error('Office review does not cover the selected original-deck slide')
         xmlText(page.basis, 'Office page review basis')
         cited.add(page.pageId)
         opened.add(page.pageId)

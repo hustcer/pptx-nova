@@ -69,7 +69,8 @@ proposed single-line text, a filled regular table with aligned cells, or isolate
 rules. Preparation measures the source ink and uniform opaque perimeters for local repairs. With
 `pdfTextStyle` enabled, matched independent PDF glyphs can supply a known typeface and size.
 Conflicting financial transcriptions stay visible in the source raster. In a detected financial grid,
-amounts and rates need matched PDF style evidence to become automatic text proposals.
+text needs matched PDF style evidence to become an automatic proposal, including row labels
+next to amounts and rates.
 Confirm the proposed objects, typefaces, text, table alignment, and crop boundaries in the draft.
 Keep the remaining source regions visible and record their editing limits. The proposal needs the
 whole-frame OCR observation and leaves every page pending review.

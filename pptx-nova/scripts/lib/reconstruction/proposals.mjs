@@ -135,14 +135,8 @@ function proposedText(observation, page, image, pdf, financialArea, occupied) {
   const glyphs = associated?.length === 1 ? associated[0] : []
   const style = glyphs.length ? pdfStyle(glyphs, page) : null
   if (!style && x + w + Math.ceil(w * 0.12) > image.width) return null
-  // A guessed typeface can spill a densely packed amount into the next cell.
-  if (
-    !style &&
-    financialArea &&
-    contains(financialArea, observation.pixelBounds, 2) &&
-    /\d/u.test(source.text)
-  )
-    return null
+  // A guessed typeface can spill a value or its label into the next cell.
+  if (!style && financialArea && overlaps(financialArea, observation.pixelBounds)) return null
   const actualHeight = ink.bounds[3] - ink.bounds[1]
   const size = Math.min(144, Math.max(5, actualHeight * page.placement.scale * 1.33))
   const font = { ...(style ?? { name: 'Arial', size: pts(size) }), color: rgb(ink.foreground) }

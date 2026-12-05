@@ -235,6 +235,20 @@ test(
     const disputed = proposePage(run, { ...sourcePage, text: alternativeEvidence })
     assert.ok(disputed.some((object) => object.text === 'Quarterly Review'))
     assert.ok(disputed.every((object) => !object.sourceIds?.includes(amount.id)))
+    rescan.rect = [95, 160, 565, 320]
+    sourceEvidence.pdf = null
+    const rasterBytes = JSON.stringify(sourceEvidence)
+    const rasterEvidence = {
+      path: 'raster-grid-evidence.json',
+      sha256: createHash('sha256').update(rasterBytes).digest('hex'),
+    }
+    writeFileSync(join(run, rasterEvidence.path), rasterBytes)
+    const raster = proposePage(run, { ...sourcePage, text: rasterEvidence })
+    assert.deepEqual(
+      raster.map(({ kind }) => kind),
+      ['text', 'shape'],
+    )
+    assert.equal(raster[0].text, 'Quarterly Review')
     if (built.comparisons.length) {
       assert.equal(built.comparisons[0].differences[0].inkStatus, 'measured')
       const modified = join(run, 'changed-font.json')

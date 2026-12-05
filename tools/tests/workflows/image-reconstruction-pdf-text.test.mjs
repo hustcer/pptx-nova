@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -12,7 +21,11 @@ import {
   compareBoundRegions,
   createBuildWorkBudget,
 } from '../../../pptx-nova/scripts/lib/reconstruction/build.mjs'
-import { compareOpaqueRegions } from '../../../pptx-nova/scripts/lib/reconstruction/ink.mjs'
+import {
+  compareOpaqueRegions,
+  readInkPixels,
+} from '../../../pptx-nova/scripts/lib/reconstruction/ink.mjs'
+import { materializePdfMasks } from '../../../pptx-nova/scripts/lib/reconstruction/pdf-mask.mjs'
 import { locatePdfText } from '../../../pptx-nova/scripts/lib/reconstruction/pdf-text.mjs'
 import { validatePlan } from '../../../pptx-nova/scripts/lib/reconstruction/plan.mjs'
 
@@ -224,7 +237,7 @@ test('reject a singular transform or an incoherent source identity', () => {
 test('a PDF plate plan can remove only complete independent objects bound to this PDF page', (t) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'pdf-plate-plan-')))
   t.after(() => rmSync(root, { recursive: true, force: true }))
-  const frame = { width: 360, height: 600, sha256: 'frame' }
+  const frame = { width: 360, height: 600 }
   const observations = locatePdfText(
     report(
       { independentTextObject: 7 },
@@ -244,6 +257,7 @@ test('a PDF plate plan can remove only complete independent objects bound to thi
   header.write('IHDR', 12)
   header.writeUInt32BE(frame.width, 16)
   header.writeUInt32BE(frame.height, 20)
+  Object.assign(frame, entry('source.png', header))
   const mask = entry('mask.png', header)
   const text = entry(
     'text.json',
@@ -255,6 +269,7 @@ test('a PDF plate plan can remove only complete independent objects bound to thi
     }),
   )
   const manifest = {
+    schemaVersion: 'reconstruction-source-pages/v1',
     sources: [{ file: { path: 'source.pdf', sha256: 'source-pdf' } }],
     pages: [{ pageId: 'prepared', sourcePage: 2, sourceOrdinal: 0, frame, text }],
   }
@@ -283,6 +298,46 @@ test('a PDF plate plan can remove only complete independent objects bound to thi
   assert.throws(() => validatePlan(root, manifest, 'manifest', plan), /approved repair: p2-c2/)
   item.sourceIds.push('p2-c2')
   assert.deepEqual(validatePlan(root, manifest, 'manifest', plan).pages[0].pdfPlate.indexes, [7])
+
+  const prepared = entry('source-pages.json', JSON.stringify(manifest))
+  const working = structuredClone(plan)
+  working.sourcePagesSha256 = prepared.sha256
+  delete working.pages[0].pdfPlate.mask
+  working.pages[0].pdfPlate.protect = mask
+  const { path: draft } = entry('plan.json', JSON.stringify(working))
+  const args = { runDir: root, planPath: join(root, draft), output: join(root, 'plan-masked.json') }
+  assert.deepEqual(materializePdfMasks(args), { status: 'prepared', maskCount: 1 })
+  const result = JSON.parse(readFileSync(args.output))
+  const filled = result.pages[0].pdfPlate
+  const generated = readFileSync(join(root, filled.mask.path))
+  assert.equal(filled.mask.sha256, sha(generated))
+  assert.deepEqual(filled.protect, mask)
+  assert.equal(filled.basis, 'Reviewed glyph selection')
+  const pixels = readInkPixels(generated)
+  assert.equal(pixels.pixel(195, 35), 0xffffff)
+  assert.equal(pixels.pixel(254, 59), 0xffffff)
+  assert.equal(pixels.pixel(255, 59), 0)
+  assert.equal(pixels.pixel(195, 34), 0)
+  assert.throws(() => materializePdfMasks(args), /fresh output plan path/)
+  assert.deepEqual(JSON.parse(readFileSync(args.planPath)), working)
+
+  if (process.platform !== 'win32') {
+    mkdirSync(join(root, 'inner'))
+    mkdirSync(join(root, 'outer'))
+    symlinkSync(join(root, 'inner'), join(root, 'outer', 'link'))
+    const physicalParent = `${root}/outer/link/..`
+    assert.deepEqual(
+      materializePdfMasks({
+        runDir: physicalParent,
+        planPath: `${physicalParent}/${draft}`,
+        output: `${physicalParent}/plan-traversal.json`,
+      }),
+      { status: 'prepared', maskCount: 1 },
+    )
+    assert.ok(existsSync(join(root, 'plan-traversal.json')))
+    assert.ok(!existsSync(join(root, 'outer', 'plan-traversal.json')))
+  }
+
   manifest.pages[0].sourcePage = 3
   assert.throws(() => validatePlan(root, manifest, 'manifest', plan), /prepared PDF observations/)
 })

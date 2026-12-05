@@ -17,6 +17,10 @@ For a long PDF, use `xdoc pdf inspect` to freeze the page count and page sizes b
 When a selection reaches the run page or raster budget, write one request per contiguous page
 range, each with a fresh run directory and the same DPI, language, canvas, and field date. Explicitly
 set a common canvas for mixed page sizes. Keep a roster mapping source pages to batch outputs.
+For a multi-batch run, use the same stable local xdoc executable for preparation, build, resume,
+finalization and assembly. The run binds executable bytes, so an in-place xdoc update invalidates
+prepared evidence even when the command name and the input PDF stay the same. If the runtime
+changes, prepare and render in fresh directories and compare regenerated evidence before reuse.
 Preserve original resolution where small labels or footnotes need it by reducing pages per batch.
 For a predominantly monolingual source, put the source language first or request it alone. For
 mixed content, compare the relevant regional observations and bind each choice to the source.
@@ -73,6 +77,16 @@ record `{ "sourceId", "action", "replacement", "basis" }`. Choose `keep-hyphen`,
 Keep an unresolved region in the source raster and record the specific editing limitation. Use
 `--resume` with the same command to verify prepared files and their original inputs before reusing them.
 
+Start a text-rich PDF with a representative cover, dense table or chart, and long body-text page.
+Check geometry coverage and paint on those pages before expanding the plan to every page.
+Use PDF geometry for the first pass. For pages with verified PDF text and no text in images,
+`"ocrRegions": []` skips OCR. Use separate source entries or a diagnostic run for OCR on pages with
+scanned, outlined or unmapped text. Keep text attached to its original row, column or line.
+Adjacent PDF text objects can belong to one editable line even when the PDF splits them at a style
+change or hyphen. Check inter-word spacing, baseline and cell boundaries before combining them.
+Compare nominal font size with transformed size and test native baseline, tracking and padding on
+actual candidate PNGs. Reduce unnecessary box padding where it causes geometry overlap findings.
+
 ## Build the reviewed plan
 
 Copy `reconstruction-plan.draft.json` and edit the copy. Keep every prepared page in the same order.
@@ -114,6 +128,12 @@ for example `"120"`, `"4.25"`, or `"1e-7"`. The build and delivery
 verify the native chart cache, embedded workbook cells, and the ranges linking them.
 Keep charts without verified data as visible crops and record the editing limit.
 
+For a native table, check whether line breaks in a source cell are visual wrapping or meaningful
+paragraphs. Use one paragraph with native wrapping for the first case. Where a cell requires
+distinct paragraphs, verify the font and color of every paragraph and recheck the painted row
+heights. A successful data readback cannot detect inherited formatting on later paragraphs or a
+table that expands into a following object.
+
 For each editable layer over a raster background, document its `repair` with `rect` and `basis`.
 Use `method: "repair"` for a supported flat or smoothly varying perimeter. Use `method: "compose"`
 with a `crop` asset `{ "path": "…", "sha256": "…" }` for a locally verified replacement crop of
@@ -152,12 +172,36 @@ the protection pixels are checked against the exact PDF render at the requested 
 repairs on the page must preserve every pixel actually cleared by the text plate. Keep the
 repair rectangles in the planned native text or table boxes. Nested, clipped, non-painting,
 overlapping text and non-normal compositing objects need another supported repair method or a recorded limitation.
+Check the full painted line even when only one or two glyphs lack a removable ordinal. A mixed-font
+symbol or superscript left on the plate can collide with the moving native text. If the entire line
+has a verified uniform perimeter, repair that rectangle as one unit and restore the complete line.
+Keep the whole affected line on the source surface when its backing pixels cannot be repaired safely.
 For a doubtful object that PDFium can isolate, look up `pdf.text-plate` and use `--object-evidence`
 when the runtime discloses it. Probe the selected ordinal with the same page, DPI, PNG reference,
 and reviewed masks, writing a separate PNG during diagnosis. `changed` includes the count and bounds
 of the isolated change. `no-pixel-change` means the object made no difference at that DPI, so
 leave it out of the native replacement. Treat `inconclusive` or a refusal to isolate the object as
 unresolved and compare against the actual source page before authoring it.
+
+For an approved rectangular selection, omit the `pdfPlate.mask` field from the working plan and
+materialize the exact union of that page's `pdf-text` repair rectangles. The helper validates the
+resulting plan, writes a new JSON file and binds each generated mask to the source grid. It retains
+supplied masks and protection assets. Use an explicit pixel mask for narrower or irregular
+selections. xdoc still verifies that the plate changes only permitted pixels during build.
+
+```bash
+node <skill-root>/scripts/cli/reconstruction/pdf-mask.mjs \
+  --run-dir reconstruction --plan reconstruction/plan-working.json \
+  --output reconstruction/plan.json
+```
+
+For charts, tables and other compound objects, recover independently verified values before
+choosing a native representation. The PDF can expose a painted data label without exposing the
+underlying series, hidden precision or editable table structure. Keep a source crop or redraw
+verified geometry as shapes when the data contract is incomplete, and disclose the resulting
+editing boundary. On a native surface, source artwork may be imported as separate picture crops
+from a verified clean plate. Retain the plate report and verify that the crops include no text
+replaced by native objects.
 
 ```bash
 node <skill-root>/scripts/cli/reconstruction/build.mjs --plan reconstruction/plan.json --run-dir reconstruction
@@ -216,9 +260,12 @@ the run evidence available alongside the returned PPTX.
 Finalize each batch to a fresh staging PPTX. Use the first batch as the target and append later
 batches, in the frozen source order, with `xdoc pptx slide-copy`, `--template-strategy register-source`,
 and `--size-strategy require-match`. Follow the preflight and independent copy-size gate in
-[template following](../edit/template-following.md#workflow). Retain the copy reports.
+[template following](../edit/template-following.md#workflow). The machine report uses
+`preflight.ready: true`, `preflight.readOnly: true`, `preflight.summary.blockerCount: 0`, and
+`preflight.templates[]`. Retain the preflight and apply reports.
 Verify the assembled page count, order, native object contents, and backgrounds against the batch
-candidates. Run the full assembled visual audit with the same DPI and field date. If its PNGs
+candidates. Run `xdoc pptx visual-audit --candidate <assembled.pptx> --visual-mode create
+--dpi <dpi> --field-date <date> --output-dir <new-directory> --json`. If its PNGs
 match the reviewed batch PNGs byte for byte in slide order, reuse those visual reviews.
 Review any changed page at the assembled deck's scale before publishing. Retain all accepted
 limitations and bind the assembled filename to the verified deck hash.

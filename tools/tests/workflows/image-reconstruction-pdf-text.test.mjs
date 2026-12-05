@@ -8,7 +8,10 @@ import {
   verifyPdfPlate,
   verifyPdfPlateRetention,
 } from '../../../pptx-nova/scripts/lib/reconstruction/build-evidence.mjs'
-import { createBuildWorkBudget } from '../../../pptx-nova/scripts/lib/reconstruction/build.mjs'
+import {
+  compareBoundRegions,
+  createBuildWorkBudget,
+} from '../../../pptx-nova/scripts/lib/reconstruction/build.mjs'
 import { compareOpaqueRegions } from '../../../pptx-nova/scripts/lib/reconstruction/ink.mjs'
 import { locatePdfText } from '../../../pptx-nova/scripts/lib/reconstruction/pdf-text.mjs'
 import { validatePlan } from '../../../pptx-nova/scripts/lib/reconstruction/plan.mjs'
@@ -52,6 +55,63 @@ test('native regional comparisons share the cumulative budget across pages', () 
     /Native regional comparison exceeds the cumulative build pixel budget/,
   )
   assert.equal(budget.pixelWork, 3_529_280_000)
+})
+
+test('native regional comparison batches by pixel and item limits, preserving the evidence order', (t) => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'nova-compare-regions-')))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const frame = (path) => {
+    writeFileSync(join(root, path), path)
+    return { path, sha256: createHash('sha256').update(path).digest('hex'), width: 3, height: 2 }
+  }
+  const source = frame('source.png')
+  const candidate = frame('candidate.png')
+  const rects = [
+    [0, 0, 2, 2],
+    [1, 0, 2, 2],
+    [0, 0, 1, 1],
+    [1, 0, 1, 1],
+  ]
+  const calls = []
+  const charges = []
+  const diff = (width, height) => ({
+    selectedPixels: width * height,
+    changedInside: 1,
+    changedOutside: 0,
+  })
+  const whole = diff(3, 2)
+  let invalid = false
+  let legacy = false
+  const xdoc = {
+    commandOptions: () => (legacy ? [] : [{ name: 'regions', maxItems: 2, maxRegionPixels: 6 }]),
+    json(args) {
+      const single = args.indexOf('--rect')
+      const batch = single === -1 ? JSON.parse(args.at(-1)) : [args.at(-1).split(',').map(Number)]
+      calls.push(batch)
+      return {
+        schemaVersion: 'image-raster/v1',
+        action: 'compare',
+        sources: { input: source.sha256, with: candidate.sha256 },
+        difference: single === -1 ? whole : diff(...batch[0].slice(2)),
+        regions: batch.map(([x, y, width, height]) => ({
+          rect: { x: invalid ? x + 1 : x, y, width, height },
+          difference: diff(width, height),
+        })),
+      }
+    },
+  }
+  const budget = { reserveNativeRegions: (_grid, count) => charges.push(count) }
+  const compare = () =>
+    compareBoundRegions(root, xdoc, source, candidate, rects, whole, budget, [null, null])
+  const expected = rects.map((rect) => diff(...rect.slice(2)))
+  assert.deepEqual(compare(), expected)
+  assert.deepEqual(calls, [[rects[0]], rects.slice(1, 3), [rects[3]]])
+  assert.deepEqual(charges, [3])
+  invalid = true
+  assert.throws(compare, /does not match the requested rectangle/)
+  legacy = true
+  assert.deepEqual(compare(), expected)
+  assert.equal(charges.at(-1), 4)
 })
 
 test('regional preflight charges upscaled rectangles on the output grid', () => {

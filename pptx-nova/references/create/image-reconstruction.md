@@ -152,6 +152,12 @@ the protection pixels are checked against the exact PDF render at the requested 
 repairs on the page must preserve every pixel actually cleared by the text plate. Keep the
 repair rectangles in the planned native text or table boxes. Nested, clipped, non-painting,
 overlapping text and non-normal compositing objects need another supported repair method or a recorded limitation.
+For a doubtful object that PDFium can isolate, look up `pdf.text-plate` and use `--object-evidence`
+when the runtime discloses it. Probe the selected ordinal with the same page, DPI, PNG reference,
+and reviewed masks, writing a separate PNG during diagnosis. `changed` includes the count and bounds
+of the isolated change. `no-pixel-change` means the object made no difference at that DPI, so
+leave it out of the native replacement. Treat `inconclusive` or a refusal to isolate the object as
+unresolved and compare against the actual source page before authoring it.
 
 ```bash
 node <skill-root>/scripts/cli/reconstruction/build.mjs --plan reconstruction/plan.json --run-dir reconstruction
@@ -165,6 +171,11 @@ measured against matching flat perimeters, `ink` records the source and candidat
 and size differences in render pixels. A small measurable offset with similar ink size can produce
 an `alignmentDraft` plan containing proposed changes to text insets. Build that plan separately
 and compare both renders before accepting the change. Each build needs its own review.
+For a final-PDF overflow finding, follow its `evidenceIds` in the visual manifest. When present,
+`metrics.pdfGlyphSample` gives the affected excerpt and signed bounds in PDF points from the top
+left. Use both to find the corresponding native text in the plan and candidate. Require a verified
+match before editing a specific text box. Keep ambiguous findings at page level and rerender after
+each correction.
 
 Use a disposable copy for relevant PowerPoint
 editing and save/reopen probes. Record their scope and outcome in the review.

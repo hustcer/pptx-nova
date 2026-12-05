@@ -331,11 +331,18 @@ export function auditCandidate(root, xdoc, candidate, dir, bound) {
   return { status: actual.decision.action, manifest: assetEntry(root, manifest), binding }
 }
 
-function compareImageReport(root, xdoc, source, candidatePng, { rect, mask, changedFrom } = {}) {
+function compareImageReport(
+  root,
+  xdoc,
+  source,
+  candidatePng,
+  { rect, regions, mask, changedFrom } = {},
+) {
   const input = checkedAsset(root, source)
   const other = checkedAsset(root, candidatePng)
   const args = ['image', 'compare', input.path, '--with', other.path]
   if (rect) args.push('--rect', rect.join(','))
+  if (regions) args.push('--regions', JSON.stringify(regions))
   if (mask) args.push('--mask', checkedAsset(root, mask).path)
   if (changedFrom) args.push('--changed-from', checkedAsset(root, changedFrom).path)
   const facts = xdoc.json(args)
@@ -356,14 +363,63 @@ function compareImages(root, xdoc, source, candidatePng, options) {
   return compareImageReport(root, xdoc, source, candidatePng, options).difference
 }
 
-function compareBoundRegions(root, xdoc, source, candidate, rects, whole, budget, decoded) {
+export function compareBoundRegions(root, xdoc, source, candidate, rects, whole, budget, decoded) {
   if (!rects.length) return []
   const [left, right] =
     decoded ?? [source, candidate].map((frame) => readInkPixels(checkedAsset(root, frame).bytes))
   const local = compareOpaqueRegions(left, right, whole?.changedInside, rects)
   if (local) return local
-  budget.reserveNativeRegions(source, rects.length)
-  return rects.map((rect) => compareImages(root, xdoc, source, candidate, { rect }))
+  const option = xdoc.commandOptions('image', 'compare').find(({ name }) => name === 'regions')
+  const { maxItems, maxRegionPixels } = option ?? {}
+  if (
+    !Number.isSafeInteger(maxItems) ||
+    maxItems < 1 ||
+    !Number.isSafeInteger(maxRegionPixels) ||
+    maxRegionPixels < source.width * source.height
+  ) {
+    budget.reserveNativeRegions(source, rects.length)
+    return rects.map((rect) => compareImages(root, xdoc, source, candidate, { rect }))
+  }
+  const batches = [[]]
+  let area = 0
+  for (const rect of rects) {
+    const pixels = rect[2] * rect[3]
+    if (batches.at(-1).length === maxItems || area + pixels > maxRegionPixels) {
+      batches.push([])
+      area = 0
+    }
+    area += pixels
+    batches.at(-1).push(rect)
+  }
+  budget.reserveNativeRegions(source, batches.length)
+  return batches.flatMap((regions) => {
+    const report = compareImageReport(root, xdoc, source, candidate, { regions })
+    const total = whole.changedInside
+    if (
+      report.difference.changedInside !== total ||
+      report.difference.changedOutside !== 0 ||
+      !Array.isArray(report.regions) ||
+      report.regions.length !== regions.length
+    )
+      throw new Error('Native region comparison does not match the whole-grid evidence')
+    return report.regions.map(({ rect, difference }, i) => {
+      const [x, y, width, height] = regions[i]
+      if (
+        rect?.x !== x ||
+        rect.y !== y ||
+        rect.width !== width ||
+        rect.height !== height ||
+        difference?.selectedPixels !== width * height ||
+        !Number.isSafeInteger(difference.changedInside) ||
+        difference.changedInside < 0 ||
+        difference.changedInside > difference.selectedPixels ||
+        difference.changedOutside !== total - difference.changedInside ||
+        difference.changedOutside < 0
+      )
+        throw new Error('Native comparison region does not match the requested rectangle')
+      return difference
+    })
+  })
 }
 
 function compareTextInk(reference, render, rect) {

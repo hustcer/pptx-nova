@@ -102,10 +102,19 @@ export function openXdoc(name) {
       ...extra,
     })
   identity.version = run(['--version']).trim()
+  const commandOptions = new Map()
   return {
     identity,
     run,
     json: (args) => JSON.parse(run(args)),
+    commandOptions(command, action) {
+      const id = `${command}.${action}`
+      if (!commandOptions.has(id)) {
+        const schema = JSON.parse(run(['schema', '--command', id, '--minimal']))
+        commandOptions.set(id, schema.commands?.[command]?.subcommands?.[action]?.options ?? [])
+      }
+      return commandOptions.get(id)
+    },
   }
 }
 

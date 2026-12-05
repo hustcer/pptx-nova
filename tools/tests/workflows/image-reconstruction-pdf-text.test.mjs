@@ -4,6 +4,10 @@ import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import {
+  verifyPdfPlate,
+  verifyPdfPlateRetention,
+} from '../../../pptx-nova/scripts/lib/reconstruction/build-evidence.mjs'
 import { locatePdfText } from '../../../pptx-nova/scripts/lib/reconstruction/pdf-text.mjs'
 import { validatePlan } from '../../../pptx-nova/scripts/lib/reconstruction/plan.mjs'
 
@@ -48,6 +52,30 @@ test('map cropped rotated glyph bounds to the actual render grid', () => {
   assert.equal(item.disposition, 'needs-visible-check')
 })
 
+test('map opt-in PDF baseline direction without applying the translation or replacing font evidence', () => {
+  const style = {
+    fontName: 'ABCDEF+Helvetica-Bold',
+    fontFlags: 32,
+    fontWeight: 700,
+    nominalFontSizePt: 1,
+    fontSizePt: 20,
+    textTransform: [20, 0, 0, 20],
+    renderMode: 0,
+    fillRgba: [255, 0, 0, 255],
+    strokeRgba: null,
+    baselineDirection: [1, 0],
+  }
+  const raster = { width: 360, height: 600 }
+  const [item, missing, legacy] = locatePdfText(report({ style }, { style: null }, {}), 2, raster)
+  assert.deepEqual(item.style, { ...style, pixelBaselineDirection: [0, 1] })
+  assert.equal(missing.style, null)
+  assert.equal(Object.hasOwn(legacy, 'style'), false)
+  assert.throws(
+    () => locatePdfText(report({ style: { ...style, fillRgba: [0, 0, 0, 256] } }), 2, raster),
+    /Invalid PDF text style/,
+  )
+})
+
 test('keep invalid and hidden source observations for regional fallback', () => {
   const items = locatePdfText(
     report(
@@ -77,6 +105,133 @@ test('reject a singular transform or an incoherent source identity', () => {
     () => locatePdfText(report({ id: 'p1-c0' }), 2, { width: 360, height: 600 }),
     /source identity/,
   )
+})
+
+test('a PDF plate plan can remove only complete independent objects bound to this PDF page', (t) => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'pdf-plate-plan-')))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const frame = { width: 360, height: 600, sha256: 'frame' }
+  const observations = locatePdfText(
+    report(
+      { independentTextObject: 7 },
+      { independentTextObject: 7 },
+      { independentTextObject: 7, codePoint: 32, rawText: ' ', bounds: null },
+    ),
+    2,
+    frame,
+  )
+  const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
+  const entry = (path, bytes) => {
+    writeFileSync(join(root, path), bytes)
+    return { path, sha256: sha(bytes) }
+  }
+  const header = Buffer.alloc(33)
+  Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(header)
+  header.write('IHDR', 12)
+  header.writeUInt32BE(frame.width, 16)
+  header.writeUInt32BE(frame.height, 20)
+  const mask = entry('mask.png', header)
+  const text = entry(
+    'text.json',
+    JSON.stringify({
+      pageId: 'prepared',
+      imageSha256: frame.sha256,
+      pdf: { page: 2, sourceSha256: 'source-pdf', observations },
+      ocr: { regions: [] },
+    }),
+  )
+  const manifest = {
+    sources: [{ file: { path: 'source.pdf', sha256: 'source-pdf' } }],
+    pages: [{ pageId: 'prepared', sourcePage: 2, sourceOrdinal: 0, frame, text }],
+  }
+  const item = {
+    objectId: 'label',
+    kind: 'text',
+    box: [195, 35, 60, 25],
+    text: 'AA',
+    sourceIds: ['p2-c0'],
+    basis: 'Confirmed from the page',
+    repair: { method: 'pdf-text', rect: [195, 35, 60, 25], basis: 'Whole PDF text object' },
+  }
+  const page = {
+    pageId: 'prepared',
+    surface: 'source-raster',
+    objects: [item],
+    pdfPlate: { mask, basis: 'Reviewed glyph selection' },
+  }
+  const plan = {
+    schemaVersion: 'reconstruction-plan/v1',
+    sourcePagesSha256: 'manifest',
+    pages: [page],
+  }
+  assert.throws(() => validatePlan(root, manifest, 'manifest', plan), /without an approved repair/)
+  item.sourceIds.push('p2-c1')
+  assert.throws(() => validatePlan(root, manifest, 'manifest', plan), /approved repair: p2-c2/)
+  item.sourceIds.push('p2-c2')
+  assert.deepEqual(validatePlan(root, manifest, 'manifest', plan).pages[0].pdfPlate.indexes, [7])
+  manifest.pages[0].sourcePage = 3
+  assert.throws(() => validatePlan(root, manifest, 'manifest', plan), /prepared PDF observations/)
+})
+
+test('PDF plate evidence covers the union of approved areas and rejects pixels in the gaps', () => {
+  const frame = { width: 144, height: 100, sha256: 'reference' }
+  const page = {
+    source: { frame, sourcePage: 1 },
+    pdfPlate: {
+      pdf: { sha256: 'source' },
+      mask: { sha256: 'mask' },
+      basis: 'Two separate native text regions',
+      indexes: [0, 1],
+      regions: [
+        [10, 10, 20, 25],
+        [100, 10, 20, 25],
+      ],
+    },
+  }
+  const region = (changedInside) => ({
+    selectedPixels: 500,
+    changedInside,
+    changedOutside: 330 - changedInside,
+  })
+  const proof = {
+    basis: page.pdfPlate.basis,
+    file: { ...frame, sha256: 'output' },
+    report: {
+      schemaVersion: 'pdf-text-plate/v1',
+      backend: 'pdfium',
+      page: 1,
+      dpi: 72,
+      width: frame.width,
+      height: frame.height,
+      textObjects: [0, 1],
+      outputSha256: 'output',
+      sources: { pdf: 'source', reference: frame.sha256, mask: 'mask' },
+      difference: { selectedPixels: 1000, changedInside: 330, changedOutside: 0 },
+    },
+    regions: [region(165), region(165)],
+    retention: {
+      schemaVersion: 'image-raster/v1',
+      action: 'compare',
+      sources: { input: 'output', with: 'final-background', changedFrom: 'reference' },
+      difference: { selectedPixels: 330, changedInside: 0, changedOutside: 300 },
+    },
+  }
+  verifyPdfPlate(proof, page, 72)
+  verifyPdfPlateRetention(proof, frame, { sha256: 'final-background' })
+  const missingFrame = structuredClone(proof)
+  delete missingFrame.retention.sources.with
+  assert.throws(
+    () => verifyPdfPlateRetention(missingFrame, frame, null),
+    /later repair changes pixels cleared by the approved PDF text plate/,
+  )
+  proof.retention.difference.changedInside = 1
+  assert.throws(
+    () => verifyPdfPlateRetention(proof, frame, { sha256: 'final-background' }),
+    /later repair changes pixels cleared by the approved PDF text plate/,
+  )
+  assert.throws(() => verifyPdfPlate(null, page, 72), /incomplete PDF text plate evidence/)
+  proof.regions[1] = region(0)
+  assert.throws(() => verifyPdfPlate(proof, page, 72), /outside the approved text regions/)
 })
 
 test('bind a non-layout PDF hyphen to a nearby visible fragment and require an explicit disposition', (t) => {

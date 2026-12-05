@@ -33,8 +33,8 @@ function findEndOfCentralDirectory(bytes) {
   throw new Error('PPTX ZIP central directory was not found')
 }
 
-export function readZipEntries(path) {
-  const bytes = readFileSync(path)
+export function readZipEntries(input) {
+  const bytes = Buffer.isBuffer(input) ? input : readFileSync(input)
   const eocd = findEndOfCentralDirectory(bytes)
   const entryCount = bytes.readUInt16LE(eocd + 10)
   let offset = bytes.readUInt32LE(eocd + 16)
@@ -96,12 +96,18 @@ export function readZipEntry(entry) {
   return result
 }
 
-export function verifyZipArchive(path) {
-  const entries = readZipEntries(path)
+export function verifyZipArchive(
+  input,
+  { maxUncompressedBytes = Infinity, requireCrc = false } = {},
+) {
+  const entries = readZipEntries(input)
   if (entries.size === 0) throw new Error('PPTX ZIP archive contains no entries')
+  let remaining = maxUncompressedBytes
   for (const entry of entries.values()) {
+    remaining -= entry.uncompressedSize
+    if (remaining < 0) throw new Error('ZIP archive exceeds the uncompressed evidence budget')
     const data = readZipEntry(entry)
-    if (entry.crc32 !== 0 && crc32(data) !== entry.crc32) {
+    if ((requireCrc || entry.crc32 !== 0) && crc32(data) !== entry.crc32) {
       throw new Error(`PPTX ZIP CRC-32 mismatch for ${entry.name}`)
     }
   }
@@ -350,9 +356,17 @@ export function readPptxPackage(path) {
       unmappedParts: chartExParts.filter((part) => !mapped.has(part)),
     }
   }
-  const relatedPart = (owner, id) => {
-    const edge = relations(owner).find((e) => e.id === id)
+  const relatedPart = (owner, id, { kind, mime } = {}) => {
+    const matches = relations(owner).filter(
+      (e) =>
+        (id === undefined && kind ? true : e.id === id) &&
+        (!kind || [...R].some((ns) => e.type === `${ns}/${kind}`)),
+    )
+    const [edge] = matches
+    if (id === undefined && kind && !edge) return undefined
+    if (matches.length > 1) throw new Error(`Ambiguous OPC relationship: ${owner}#${kind}`)
     if (!edge || edge.external) throw new Error(`Missing internal OPC relationship: ${owner}#${id}`)
+    if (mime) return internalTarget(owner, edge, mime)
     const part = targetPart(owner, edge.target)
     if (!entries.has(part)) throw new Error(`Missing OPC relationship target: ${part}`)
     return part

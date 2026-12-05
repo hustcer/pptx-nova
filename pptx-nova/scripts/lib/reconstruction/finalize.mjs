@@ -162,7 +162,7 @@ export function finalizeReconstruction({
   const visualScope = visualReviewScope(root, build.value.visual)
   const delivery = acceptReview(review, build.value, build.entry.sha256, visualScope)
   const office = verifyOfficeEvidence(root, review.officeEvidence, build.value)
-  const candidate = verifyBuildAssets(root, build.value)
+  const candidate = verifyBuildAssets(root, build.value, bound)
   const dir = mkdtempSync(join(root, 'finalize-'))
   const audit = auditCandidate(root, xdoc, candidate.path, join(dir, 'visual'), bound)
   if (
@@ -185,7 +185,7 @@ export function finalizeReconstruction({
   })
   publishNewFile(output, candidate.bytes, () => {
     checkedAsset(root, build.entry, reportBytes)
-    verifyBuildAssets(root, build.value)
+    verifyBuildAssets(root, build.value, bound)
     verifyOfficeEvidence(root, review.officeEvidence, build.value)
     if (
       !same(bindInputs(root, resolve(planPath), openXdoc(xdocName)).inputs, bound.inputs) ||

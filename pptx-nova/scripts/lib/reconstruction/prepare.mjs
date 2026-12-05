@@ -24,7 +24,7 @@ function readRequest(path) {
   const bytes = readBounded(path, limits.jsonBytes)
   const value = requireRecord(
     JSON.parse(bytes.toString('utf8')),
-    ['schemaVersion', 'sources', 'canvas', 'dpi', 'languages'],
+    ['schemaVersion', 'sources', 'canvas', 'dpi', 'languages', 'pdfTextStyle'],
     'request',
   )
   if (
@@ -54,7 +54,9 @@ function readRequest(path) {
     if (![canvas.widthPt, canvas.heightPt].every((n) => Number.isFinite(n) && n >= 72 && n <= 2016))
       throw new Error('Canvas dimensions must be in 72..2016 points')
   }
-  return { sources: value.sources, digest: digest(bytes), dpi, canvas, languages }
+  const pdfTextStyle = value.pdfTextStyle === undefined ? false : value.pdfTextStyle
+  if (typeof pdfTextStyle !== 'boolean') throw new Error('pdfTextStyle must be a boolean')
+  return { sources: value.sources, digest: digest(bytes), dpi, canvas, languages, pdfTextStyle }
 }
 
 function verifyLocalCapability(root, xdocName, xdoc) {
@@ -395,7 +397,14 @@ export function prepareReconstruction({ spec, runDir, executable, resume = false
       pixels += admitted.pixels
       if (pixels > limits.pixels) throw new Error('Run raster budget exceeded')
       const selector = admitted.selected.join(',')
-      const geometry = xdoc.json(['pdf', 'text-geometry', frozen, '--pages', selector])
+      const geometry = xdoc.json([
+        'pdf',
+        'text-geometry',
+        frozen,
+        '--pages',
+        selector,
+        ...(request.pdfTextStyle ? ['--text-style'] : []),
+      ])
       const rendered = join(own, 'render')
       xdoc.run([
         'pdf',

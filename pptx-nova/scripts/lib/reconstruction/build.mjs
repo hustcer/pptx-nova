@@ -18,6 +18,9 @@ import { verifyCandidate } from './readback.mjs'
 import {
   readBoundBuild,
   verifyBuildAssets,
+  verifyPdfPlate,
+  verifyPdfPlateRetention,
+  verifyRegisteredLayer,
   verifyVisionReport,
   visualReviewScope,
 } from './build-evidence.mjs'
@@ -67,26 +70,63 @@ export function bindInputs(root, planPath, xdoc) {
 function imageCommand(root, xdoc, action, input, output, extra = [], other = {}) {
   const { path } = checkedAsset(root, input)
   const facts = xdoc.json(['image', action, path, '--output', output, ...extra])
-  const file = assetEntry(root, output, { image: true })
   if (
     facts.schemaVersion !== 'image-raster/v1' ||
     facts.action !== action ||
-    facts.outputSha256 !== file.sha256 ||
-    facts.width !== file.width ||
-    facts.height !== file.height ||
     facts.sources?.input !== input.sha256 ||
     Object.entries(other).some(([key, sha]) => facts.sources?.[key] !== sha)
   )
     throw new Error(`Unbound ${action} image operation`)
+  if (action === 'register-layer' && facts.registration?.outcome === 'inconclusive')
+    return { file: null, facts }
+  const file = assetEntry(root, output, { image: true })
+  if (
+    facts.outputSha256 !== file.sha256 ||
+    facts.width !== file.width ||
+    facts.height !== file.height
+  )
+    throw new Error(`Unbound ${action} image output`)
   return { file, facts }
 }
 
-function repairBackground(root, xdoc, page, folder) {
-  let frame = page.source.frame
+function buildPdfPlate(root, xdoc, page, folder, dpi) {
+  const plate = page.pdfPlate
+  if (!plate) return null
+  const source = page.source.frame
+  const output = join(folder, 'pdf-plate.png')
+  const args = [
+    'pdf',
+    'text-plate',
+    checkedAsset(root, plate.pdf).path,
+    '--pages',
+    String(page.source.sourcePage),
+    '--dpi',
+    String(dpi),
+    '--text-objects',
+    plate.indexes.join(','),
+    '--with',
+    checkedAsset(root, source).path,
+    '--mask',
+    checkedAsset(root, plate.mask).path,
+    '--output',
+    output,
+  ]
+  if (plate.protect) args.push('--protect', checkedAsset(root, plate.protect).path)
+  const report = xdoc.json(args)
+  const file = assetEntry(root, output, { image: true })
+  const regions = plate.regions.map((rect) => compareImages(root, xdoc, source, file, { rect }))
+  const proof = { file, report, regions, basis: plate.basis }
+  verifyPdfPlate(proof, page, dpi)
+  return proof
+}
+
+function repairBackground(root, xdoc, page, folder, dpi) {
+  const pdfPlate = buildPdfPlate(root, xdoc, page, folder, dpi)
+  let frame = pdfPlate?.file ?? page.source.frame
   const repairs = []
   for (const [i, object] of page.objects.entries()) {
     const repair = object.repair
-    if (!repair) continue
+    if (!repair || repair.method === 'pdf-text') continue
     const extra = ['--rect', repair.rect.join(',')]
     const hashes = {}
     for (const [flag, role, entry] of [
@@ -117,8 +157,14 @@ function repairBackground(root, xdoc, page, folder) {
       facts.difference.changedInside < 1
     )
       throw new Error(`Repair has no pixel proof: ${object.id}`)
-    repairs.push({ objectId: object.id, basis: repair.basis, report: facts })
-    if (frame.path !== page.source.frame.path) unlinkSync(checkedAsset(root, frame).path)
+    repairs.push({
+      objectId: object.id,
+      basis: repair.basis,
+      ...(repair.provenance ? { provenance: repair.provenance } : {}),
+      report: facts,
+    })
+    if (![page.source.frame.path, pdfPlate?.file.path].includes(frame.path))
+      unlinkSync(checkedAsset(root, frame).path)
     frame = file
     buildBytes(dirname(folder))
   }
@@ -127,13 +173,100 @@ function repairBackground(root, xdoc, page, folder) {
       object.repair?.protect ? [[object.repair.protect.sha256, object.repair.protect]] : [],
     ),
   )
+  if (page.pdfPlate?.protect) masks.set(page.pdfPlate.protect.sha256, page.pdfPlate.protect)
   const protectionChecks = [...masks.values()].map((mask) => {
     const difference = compareImages(root, xdoc, page.source.frame, frame, { mask })
     if (difference.changedInside !== 0)
       throw new Error('The final background changes pixels in a protected region')
     return { mask, backgroundSha256: frame.sha256, difference }
   })
-  return { frame, repairs, protectionChecks }
+  if (pdfPlate) {
+    pdfPlate.retention = compareImageReport(root, xdoc, pdfPlate.file, frame, {
+      changedFrom: page.source.frame,
+    })
+    verifyPdfPlateRetention(pdfPlate, page.source.frame, frame)
+  }
+  return { frame, repairs, protectionChecks, pdfPlate }
+}
+
+function buildRegisteredLayer(root, xdoc, object, source, repaired, folder, index) {
+  const { id, layer, rect } = object
+  const crop = (frame, name) =>
+    imageCommand(root, xdoc, 'crop', frame, join(folder, `layer-${index}-${name}.png`), [
+      '--rect',
+      rect.join(','),
+    ])
+  const { file: observed, facts: sourceCrop } = crop(source, 'observed')
+  const { file: exposed, facts: backgroundCrop } = crop(repaired, 'exposed')
+  const reveal = compareImageReport(root, xdoc, layer.reveal, exposed)
+  if (
+    reveal.difference.selectedPixels !== rect[2] * rect[3] ||
+    reveal.difference.changedInside !== 0
+  )
+    throw new Error(`Registered layer exposes a background that differs from the reference: ${id}`)
+
+  let decontamination
+  let foreground = object.item.asset
+  const plate = checkedAsset(root, exposed)
+  if (layer.alpha) {
+    decontamination = imageCommand(
+      root,
+      xdoc,
+      'decontaminate',
+      observed,
+      join(folder, `layer-${index}-decontaminated.png`),
+      ['--with', plate.path, '--alpha', checkedAsset(root, layer.alpha).path],
+      { with: exposed.sha256, alpha: layer.alpha.sha256 },
+    )
+    if (decontamination.facts.decontamination?.inconsistentPixels !== 0)
+      throw new Error(`Layer alpha and plate disagree with the observed pixels: ${id}`)
+    foreground = decontamination.file
+  }
+  const args = ['--with', checkedAsset(root, foreground).path, '--background', plate.path]
+  const hashes = { with: foreground.sha256, background: exposed.sha256 }
+  let occlusion
+  if (layer.occlusion) {
+    const options = { mask: layer.occlusion }
+    const selected = compareImages(root, xdoc, observed, observed, options).selectedPixels
+    const confined = compareImages(root, xdoc, observed, observed, {
+      ...options,
+      rect: object.occlusionRect,
+    }).selectedPixels
+    if (selected < 1 || confined !== selected)
+      throw new Error(`Layer occlusion mask escapes the declared upper object: ${id}`)
+    args.push('--mask', checkedAsset(root, layer.occlusion).path)
+    hashes.mask = layer.occlusion.sha256
+    occlusion = { objectId: layer.occludedBy, mask: layer.occlusion, selectedPixels: selected }
+  }
+  if (layer.anchors) args.push('--anchors', JSON.stringify(layer.anchors))
+  const { file, facts } = imageCommand(
+    root,
+    xdoc,
+    'register-layer',
+    observed,
+    join(folder, `picture-${index}.png`),
+    args,
+    hashes,
+  )
+  if (!file) {
+    writeJson(join(folder, `layer-${index}-inconclusive.json`), { objectId: id, report: facts })
+    throw new Error(`Layer registration inconclusive for ${id}: ${facts.registration.reason}`)
+  }
+  const proof = {
+    objectId: id,
+    file,
+    observed,
+    exposed,
+    sourceCrop,
+    backgroundCrop,
+    registration: facts,
+    reveal: { reference: layer.reveal, basis: layer.revealBasis, report: reveal },
+    basis: layer.basis,
+    ...(occlusion ? { occlusion } : {}),
+    ...(decontamination ? { decontamination } : {}),
+  }
+  verifyRegisteredLayer(proof, object, source, repaired)
+  return proof
 }
 
 const pictureSource = (file) => ({ path: file.path, mimeType: 'image/png' })
@@ -188,23 +321,29 @@ export function auditCandidate(root, xdoc, candidate, dir, bound) {
   return { status: actual.decision.action, manifest: assetEntry(root, manifest), binding }
 }
 
-function compareImages(root, xdoc, source, candidatePng, { rect, mask } = {}) {
+function compareImageReport(root, xdoc, source, candidatePng, { rect, mask, changedFrom } = {}) {
   const input = checkedAsset(root, source)
   const other = checkedAsset(root, candidatePng)
   const args = ['image', 'compare', input.path, '--with', other.path]
   if (rect) args.push('--rect', rect.join(','))
   if (mask) args.push('--mask', checkedAsset(root, mask).path)
+  if (changedFrom) args.push('--changed-from', checkedAsset(root, changedFrom).path)
   const facts = xdoc.json(args)
   if (
     facts.schemaVersion !== 'image-raster/v1' ||
     facts.action !== 'compare' ||
     facts.sources?.input !== source.sha256 ||
     facts.sources?.with !== candidatePng.sha256 ||
-    (mask && facts.sources?.mask !== mask.sha256) ||
+    facts.sources?.mask !== mask?.sha256 ||
+    facts.sources?.changedFrom !== changedFrom?.sha256 ||
     !facts.difference
   )
     throw new Error('Visual comparison is not bound to the source and rendered page')
-  return facts.difference
+  return facts
+}
+
+function compareImages(root, xdoc, source, candidatePng, options) {
+  return compareImageReport(root, xdoc, source, candidatePng, options).difference
 }
 
 function compareRendering(root, xdoc, prepared, rendered, references) {
@@ -283,9 +422,15 @@ function checkWorkBudget(pages, canvasPixels) {
     const pixels = page.source.frame.width * page.source.frame.height
     work += 2 * canvasPixels * (page.objects.length + 1) + pixels
     const protectedMasks = new Set()
+    if (page.pdfPlate) {
+      if (pixels > 16_000_000) throw new Error('PDF text plate exceeds the raster working set')
+      work +=
+        pixels * (8 + 2 * page.pdfPlate.regions.length + Number(Boolean(page.pdfPlate.protect)))
+      if (page.pdfPlate.protect) protectedMasks.add(page.pdfPlate.protect.sha256)
+    }
     for (const object of page.objects) {
       const repair = object.repair
-      if (!repair) continue
+      if (!repair || repair.method === 'pdf-text') continue
       const inputs =
         pixels * (1 + Number(Boolean(repair.mask)) + Number(Boolean(repair.protect))) +
         (repair.crop ? repair.rect[2] * repair.rect[3] : 0)
@@ -293,6 +438,10 @@ function checkWorkBudget(pages, canvasPixels) {
         throw new Error(`Repair exceeds the raster working set: ${object.id}`)
       if (repair.protect) protectedMasks.add(repair.protect.sha256)
       work += inputs + pixels
+      if (object.layer) {
+        const area = repair.rect[2] * repair.rect[3]
+        work += 2 * pixels + area * (14 + (object.layer.anchors ? 0 : 81))
+      }
     }
     if (protectedMasks.size && pixels * 3 > limits.framePixels)
       throw new Error('Protected-page verification exceeds the raster working set')
@@ -311,7 +460,7 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
     const previous = readBoundBuild(root, resume)
     if (JSON.stringify(previous.value.inputs) !== JSON.stringify(bound.inputs))
       throw new Error('Build dependencies changed')
-    verifyBuildAssets(root, previous.value)
+    verifyBuildAssets(root, previous.value, bound)
     return { reportPath: previous.path, report: previous.value }
   }
   const width = Math.ceil((bound.manifest.canvas.widthPt * bound.manifest.dpi) / 72)
@@ -341,21 +490,33 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
     mkdirSync(folder, { mode: 0o700 })
     ops.push({ op: 'add-slide' })
     const fit = ['--rect', `0,0,${width},${height}`]
-    references.push(
-      imageCommand(root, xdoc, 'fit', page.source.frame, join(folder, 'reference.png'), fit).file,
+    const referenceFit = imageCommand(
+      root,
+      xdoc,
+      'fit',
+      page.source.frame,
+      join(folder, 'reference.png'),
+      fit,
     )
+    references.push(referenceFit.file)
     let repairs = []
     let protectionChecks = []
     let repairedFrame = null
+    let pdfPlate = null
+    let backgroundFit = null
+    const registeredLayers = []
     if (page.surface === 'source-raster') {
-      const base = repairBackground(root, xdoc, page, folder)
+      const base = repairBackground(root, xdoc, page, folder, bound.manifest.dpi)
       repairs = base.repairs
       protectionChecks = base.protectionChecks
-      if (repairs.length) repairedFrame = base.frame
-      page.backgroundAsset =
+      pdfPlate = base.pdfPlate
+      if (repairs.length || pdfPlate) repairedFrame = base.frame
+      const fittedBackground =
         base.frame.sha256 === page.source.frame.sha256
-          ? references.at(-1)
-          : imageCommand(root, xdoc, 'fit', base.frame, join(folder, 'background.png'), fit).file
+          ? referenceFit
+          : imageCommand(root, xdoc, 'fit', base.frame, join(folder, 'background.png'), fit)
+      page.backgroundAsset = fittedBackground.file
+      backgroundFit = fittedBackground.facts
       ops.push({
         op: 'set-slide-background',
         slide,
@@ -371,14 +532,28 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
     for (const [i, object] of page.objects.entries()) {
       if (object.item.kind === 'image') {
         const supplied = object.item.asset
-        object.imageAsset = imageCommand(
-          root,
-          xdoc,
-          supplied ? 'normalize' : 'crop',
-          supplied ?? page.source.frame,
-          join(folder, `picture-${i}.png`),
-          supplied ? [] : ['--rect', object.rect.join(',')],
-        ).file
+        if (object.layer) {
+          const registered = buildRegisteredLayer(
+            root,
+            xdoc,
+            object,
+            page.source.frame,
+            repairedFrame,
+            folder,
+            i,
+          )
+          registeredLayers.push(registered)
+          object.imageAsset = registered.file
+        } else {
+          object.imageAsset = imageCommand(
+            root,
+            xdoc,
+            supplied ? 'normalize' : 'crop',
+            supplied ?? page.source.frame,
+            join(folder, `picture-${i}.png`),
+            supplied ? [] : ['--rect', object.rect.join(',')],
+          ).file
+        }
         if (
           object.imageAsset.width !== object.rect[2] ||
           object.imageAsset.height !== object.rect[3]
@@ -394,9 +569,12 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
     stages.push({
       pageId: page.source.pageId,
       background: page.backgroundAsset ?? null,
+      ...(backgroundFit ? { backgroundFit } : {}),
       repairs,
       repairedFrame,
       protectionChecks,
+      ...(pdfPlate ? { pdfPlate } : {}),
+      ...(registeredLayers.length ? { registeredLayers } : {}),
       pictures: page.objects.flatMap((object) => (object.imageAsset ? [object.imageAsset] : [])),
     })
   }

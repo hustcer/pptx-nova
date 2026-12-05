@@ -109,6 +109,21 @@ function relationToRegion(observation, rect) {
   return bounds[0] < x + w && bounds[2] > x && bounds[1] < y + h && bounds[3] > y
 }
 
+function glyphInRepairRegion(glyph, rect) {
+  if (relationToRegion(glyph, rect)) return true
+  const [left, top, width, height] = rect
+  const origin = glyph.pixelOrigin
+  return (
+    glyph.pixelBounds === null &&
+    Array.isArray(origin) &&
+    origin.length === 2 &&
+    origin[0] >= left &&
+    origin[0] < left + width &&
+    origin[1] >= top &&
+    origin[1] < top + height
+  )
+}
+
 function reviewedSourceEdits(item, refs, observations) {
   const editById = new Map()
   for (const value of values(item.sourceEdits ?? [], 512, 'source edits')) {
@@ -174,6 +189,19 @@ function objectOps(item, slide, rect, placement, name, imageSource) {
       requireRecord(item.tableStyle, ['cells', 'rows', 'columns'], 'table style')
       return [first, { op: 'set-table', slide, shape: { name }, ...item.tableStyle }]
     }
+    case 'chart': {
+      const { kind, data, title, legend } = item.chart
+      return [
+        {
+          op: 'add-chart',
+          ...position,
+          kind,
+          data,
+          ...(title ? { title } : {}),
+          ...(legend ? { legend } : {}),
+        },
+      ]
+    }
     case 'shape':
       return [
         {
@@ -208,6 +236,169 @@ function objectOps(item, slide, rect, placement, name, imageSource) {
   }
 }
 
+function reviewedChart(root, item, assets) {
+  if (item.kind !== 'chart') {
+    if (item.chart !== undefined) throw new Error(`Unexpected chart data: ${item.objectId}`)
+    return
+  }
+  const chart = requireRecord(
+    item.chart,
+    ['kind', 'data', 'title', 'legend', 'evidence'],
+    'reviewed chart',
+  )
+  if (!['column', 'bar', 'line', 'pie', 'doughnut'].includes(chart.kind))
+    throw new Error(`Unsupported reconstruction chart kind: ${item.objectId}`)
+  if (chart.title !== undefined) xmlText(chart.title, 'chart title')
+  if (chart.legend !== undefined && !['top', 'bottom', 'left', 'right'].includes(chart.legend))
+    throw new Error(`Invalid reconstruction chart legend: ${item.objectId}`)
+  const chartData = requireRecord(chart.data, ['categories', 'series'], 'chart data')
+  const categories = values(chartData.categories, 128, 'chart categories')
+  const series = values(chartData.series, 16, 'chart series')
+  if (
+    !categories.length ||
+    !series.length ||
+    (['pie', 'doughnut'].includes(chart.kind) && series.length !== 1)
+  )
+    throw new Error(`Invalid chart data dimensions: ${item.objectId}`)
+  categories.forEach((label) => xmlText(label, 'chart category'))
+  for (const row of series) {
+    requireRecord(row, ['name', 'values'], 'chart series')
+    xmlText(row.name, 'chart series name')
+    if (
+      !Array.isArray(row.values) ||
+      row.values.length !== categories.length ||
+      !row.values.every(
+        (value) =>
+          Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value)),
+      )
+    )
+      throw new Error(`Chart series values must match the approved categories: ${item.objectId}`)
+  }
+  const evidence = requireRecord(chart.evidence, ['path', 'sha256'], 'chart data evidence asset')
+  const proof = requireRecord(
+    JSON.parse(checkedAsset(root, evidence, 1024 * 1024).bytes),
+    ['schemaVersion', 'basis', 'source', 'data'],
+    'chart data evidence',
+  )
+  xmlText(proof.basis, 'independent chart data source')
+  xmlText(proof.source, 'chart evidence reference and locator')
+  if (
+    proof.schemaVersion !== 'reconstruction-chart-data/v1' ||
+    JSON.stringify(proof.data?.categories) !== JSON.stringify(categories) ||
+    !Array.isArray(proof.data?.series) ||
+    proof.data.series.length !== series.length ||
+    !series.every(
+      (row, i) =>
+        proof.data.series[i]?.name === row.name &&
+        JSON.stringify(proof.data.series[i]?.values) === JSON.stringify(row.values.map(String)),
+    )
+  )
+    throw new Error(`Chart data differs from its approved evidence: ${item.objectId}`)
+  assets.set(evidence.path, evidence)
+}
+
+function layerPlan(root, item, repair, rect, assets) {
+  if (item.layer === undefined) return undefined
+  const layer = requireRecord(
+    item.layer,
+    ['basis', 'reveal', 'revealBasis', 'anchors', 'alpha', 'occlusion', 'occludedBy'],
+    'registered image layer',
+  )
+  const [, , width, height] = rect
+  if (
+    item.kind !== 'image' ||
+    repair?.method !== 'compose' ||
+    rect.some((value, i) => value !== repair.rect[i]) ||
+    width * height > 4_000_000 ||
+    Boolean(item.asset) === Boolean(layer.alpha) ||
+    Boolean(layer.occlusion) !== Boolean(layer.occludedBy) ||
+    (layer.occlusion && (!item.asset || !validId.test(layer.occludedBy))) ||
+    (layer.alpha && layer.anchors !== undefined)
+  )
+    throw new Error(`Invalid registered image evidence: ${item.objectId}`)
+  xmlText(layer.basis, 'registration basis')
+  xmlText(layer.revealBasis, 'independent reveal reference basis')
+  for (const image of [layer.reveal, layer.alpha, layer.occlusion]) {
+    if (image !== undefined) asset(root, image, width, height, assets)
+  }
+  if (!layer.reveal) throw new Error(`Missing independent reveal reference: ${item.objectId}`)
+  if (layer.anchors !== undefined) {
+    const anchors = values(layer.anchors, 32, 'registration anchors')
+    if (
+      anchors.length < 3 ||
+      JSON.stringify(anchors).length > 4096 ||
+      anchors.some(
+        (tuple) =>
+          !Array.isArray(tuple) ||
+          tuple.length !== 4 ||
+          tuple.some(
+            (value, i) =>
+              !Number.isFinite(value) || value < 0 || value > (i % 2 ? height : width) - 1,
+          ),
+      )
+    )
+      throw new Error(`Invalid registration anchors: ${item.objectId}`)
+  }
+  return layer
+}
+
+function bindOcclusion(objects) {
+  const indices = new Map(objects.map((object, i) => [object.id, i]))
+  for (const [i, object] of objects.entries()) {
+    if (!object.layer?.occlusion) continue
+    const targetIndex = indices.get(object.layer.occludedBy)
+    const top = objects[targetIndex]
+    const [x, y, w, h] = object.rect
+    const overlap = top && [
+      Math.max(x, top.rect[0]),
+      Math.max(y, top.rect[1]),
+      Math.min(x + w, top.rect[0] + top.rect[2]),
+      Math.min(y + h, top.rect[1] + top.rect[3]),
+    ]
+    if (!(targetIndex > i) || overlap[0] >= overlap[2] || overlap[1] >= overlap[3])
+      throw new Error(`Occluder must overlap and be layered above: ${object.id}`)
+    const fill = top.item.fill
+    if (
+      top.item.kind !== 'shape' ||
+      top.item.preset !== 'rect' ||
+      fill?.type !== 'solid' ||
+      typeof fill.color !== 'string' ||
+      !color.test(fill.color) ||
+      Object.keys(fill).length !== 2
+    )
+      throw new Error(`Layer occluder must be an opaque solid rectangle: ${object.id}`)
+    object.occlusionRect = [
+      overlap[0] - x,
+      overlap[1] - y,
+      overlap[2] - overlap[0],
+      overlap[3] - overlap[1],
+    ]
+  }
+}
+
+function disjointRepairRegions(rectangles) {
+  const edges = [...new Set(rectangles.flatMap(([, y, , h]) => [y, y + h]))].sort((a, b) => a - b)
+  const regions = []
+  for (let i = 1; i < edges.length; i++) {
+    const y = edges[i - 1]
+    const height = edges[i] - y
+    const intervals = rectangles
+      .filter(([, top, , h]) => top <= y && top + h > y)
+      .map(([x, , w]) => [x, x + w])
+      .sort(([a], [b]) => a - b)
+    let active
+    for (const [left, right] of intervals) {
+      if (active && left <= active[0] + active[2]) {
+        active[2] = Math.max(right - active[0], active[2])
+      } else {
+        active = [left, y, right - left, height]
+        regions.push(active)
+      }
+    }
+  }
+  return regions
+}
+
 export function validatePlan(root, manifest, sourcePagesSha256, plan) {
   requireRecord(plan, ['schemaVersion', 'sourcePagesSha256', 'pages'], 'reconstruction plan')
   if (
@@ -222,7 +413,7 @@ export function validatePlan(root, manifest, sourcePagesSha256, plan) {
   const pages = plan.pages.map((page, index) => {
     requireRecord(
       page,
-      ['pageId', 'surface', 'background', 'objects', 'limits', 'office'],
+      ['pageId', 'surface', 'background', 'objects', 'limits', 'office', 'pdfPlate'],
       'planned page',
     )
     const source = manifest.pages[index]
@@ -273,6 +464,7 @@ export function validatePlan(root, manifest, sourcePagesSha256, plan) {
           'insets',
           'data',
           'tableStyle',
+          'chart',
           'preset',
           'fill',
           'line',
@@ -280,6 +472,7 @@ export function validatePlan(root, manifest, sourcePagesSha256, plan) {
           'end',
           'asset',
           'repair',
+          'layer',
           'critical',
         ],
         'planned object',
@@ -295,6 +488,11 @@ export function validatePlan(root, manifest, sourcePagesSha256, plan) {
         const observation = observations.get(ref)
         if (!observation) return false
         if (relationToRegion(observation, rect)) return true
+        if (
+          item.repair?.method === 'pdf-text' &&
+          Number.isSafeInteger(observation.independentTextObject)
+        )
+          return glyphInRepairRegion(observation, rect)
         if (!observation.hyphenHint && !observation.unicodeMapError) return false
         const adjacent = /^p(\d+)-c(\d+)$/.exec(ref)
         return Boolean(
@@ -342,6 +540,7 @@ export function validatePlan(root, manifest, sourcePagesSha256, plan) {
       }
       if (item.kind === 'shape' && (typeof item.preset !== 'string' || !validId.test(item.preset)))
         throw new Error(`Invalid preset shape: ${id}`)
+      reviewedChart(root, item, assets)
       if (item.kind === 'connector') {
         const [x, y, w, h] = rect
         const inBox = (point) =>
@@ -367,7 +566,7 @@ export function validatePlan(root, manifest, sourcePagesSha256, plan) {
       if (page.surface === 'source-raster') {
         repair = requireRecord(
           item.repair,
-          ['method', 'rect', 'mask', 'protect', 'crop', 'tolerance', 'basis'],
+          ['method', 'rect', 'mask', 'protect', 'crop', 'tolerance', 'basis', 'provenance'],
           'background repair',
         )
         const area = checkRect(repair.rect, source.frame, 'repair')
@@ -380,8 +579,9 @@ export function validatePlan(root, manifest, sourcePagesSha256, plan) {
           throw new Error(`Repair escapes its object region: ${id}`)
         xmlText(repair.basis, 'repair basis')
         if (
-          !['repair', 'compose'].includes(repair.method) ||
+          !['repair', 'compose', 'pdf-text'].includes(repair.method) ||
           (repair.method === 'compose') !== Boolean(repair.crop) ||
+          (repair.method === 'pdf-text' && (repair.mask || repair.protect)) ||
           (repair.tolerance !== undefined &&
             (repair.method !== 'repair' ||
               !Number.isInteger(repair.tolerance) ||
@@ -393,6 +593,17 @@ export function validatePlan(root, manifest, sourcePagesSha256, plan) {
           if (mask) asset(root, mask, source.frame.width, source.frame.height, assets)
         }
         if (repair.crop) asset(root, repair.crop, area[2], area[3], assets)
+        if (repair.provenance !== undefined) {
+          const provenance = requireRecord(
+            repair.provenance,
+            ['source', 'approval'],
+            'local repair provenance',
+          )
+          if (repair.method !== 'compose')
+            throw new Error(`Repair provenance requires a crop: ${id}`)
+          xmlText(provenance.source, 'repair crop source')
+          xmlText(provenance.approval, 'approval for the local repair crop')
+        }
       } else if (item.repair !== undefined)
         throw new Error(`Repair requires a raster background: ${id}`)
       const name = `reconstruction:${id}`
@@ -402,12 +613,66 @@ export function validatePlan(root, manifest, sourcePagesSha256, plan) {
         rect,
         item,
         repair,
+        layer: layerPlan(root, item, repair, rect, assets),
         basis,
         observationIds: refs,
         sourceEdits: edits,
         ops: (imageSource) => objectOps(item, index, rect, source.placement, name, imageSource),
       }
     })
+    bindOcclusion(objects)
+    const stripped = objects.filter(({ repair }) => repair?.method === 'pdf-text')
+    let pdfPlate
+    if (page.pdfPlate !== undefined || stripped.length) {
+      const plate = requireRecord(page.pdfPlate, ['mask', 'protect', 'basis'], 'PDF text plate')
+      const pdf = manifest.sources?.[source.sourceOrdinal]?.file
+      if (
+        !pdf ||
+        !stripped.length ||
+        evidence.pdf?.sourceSha256 !== pdf.sha256 ||
+        evidence.pdf.page !== source.sourcePage ||
+        !Number.isSafeInteger(source.sourcePage) ||
+        source.sourcePage < 1
+      )
+        throw new Error(
+          'PDF text plate requires prepared PDF observations and selected repair objects',
+        )
+      xmlText(plate.basis, 'PDF text plate basis')
+      asset(root, plate.mask, source.frame.width, source.frame.height, assets)
+      if (plate.protect) asset(root, plate.protect, source.frame.width, source.frame.height, assets)
+      const indexes = new Set()
+      const owners = new Map()
+      for (const object of stripped) {
+        if (!['text', 'table'].includes(object.item.kind))
+          throw new Error('PDF text plate requires a native text or table repair')
+        const refs = object.observationIds.map((id) => observations.get(id))
+        const candidates = refs.filter(({ independentTextObject }) =>
+          Number.isSafeInteger(independentTextObject),
+        )
+        if (!candidates.length) throw new Error(`Missing independent PDF text object: ${object.id}`)
+        for (const { independentTextObject, id } of candidates) {
+          indexes.add(independentTextObject)
+          if (owners.has(id))
+            throw new Error(`PDF glyph assigned to more than one repair object: ${id}`)
+          owners.set(id, object)
+        }
+      }
+      for (const glyph of evidence.pdf.observations) {
+        if (!indexes.has(glyph.independentTextObject)) continue
+        const object = owners.get(glyph.id)
+        if (!object || !glyphInRepairRegion(glyph, object.repair.rect))
+          throw new Error(
+            `PDF text plate would remove a glyph without an approved repair: ${glyph.id}`,
+          )
+      }
+      if (indexes.size > 256) throw new Error('PDF text plate exceeds the object budget')
+      pdfPlate = {
+        ...plate,
+        pdf,
+        indexes: [...indexes].sort((a, b) => a - b),
+        regions: disjointRepairRegions(stripped.map(({ repair }) => repair.rect)),
+      }
+    }
     return {
       source,
       surface: page.surface,
@@ -415,6 +680,7 @@ export function validatePlan(root, manifest, sourcePagesSha256, plan) {
       limitations,
       office,
       objects,
+      pdfPlate,
     }
   })
   return { pages, assets: [...assets.values()] }

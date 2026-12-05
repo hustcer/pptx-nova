@@ -36,6 +36,10 @@ are evidence for reviewing visible text. Check hidden or uncertain characters ag
 Whole-frame OCR can also find text inside a scan, an outline, or an embedded image on a page with
 usable PDF text. Match overlapping observations to the same object and prefer visible PDF text in
 regions where its character mapping was verified.
+Set `"pdfTextStyle": true` in the request when the installed runtime discloses `pdf text-geometry
+--text-style`. The per-character evidence then includes PDF font name and weight, nominal and
+transformed font sizes, paint colors, and baseline direction on the source grid where available. Check the actual
+PowerPoint font and rendered glyphs before applying these values to a native text run.
 Check symbols, line-end hyphens, numbers, units, and row or column assignments at source resolution.
 For a referenced PDF hyphen hint or Unicode mapping error, use the object’s `sourceEdits` list to
 record `{ "sourceId", "action", "replacement", "basis" }`. Choose `keep-hyphen`,
@@ -62,12 +66,55 @@ PowerPoint `preset` and optional fill or line, `connector` with distinct `begin`
 an asset is an exact crop of its box from the source. For supplied assets, use a run-relative path
 and SHA-256. Images must match their requested pixel grid.
 
+Use `kind: "chart"` only with independently checked data. Set `chart.kind` to `column`,
+`bar`, `line`, `pie`, or `doughnut` and supply `chart.data` with string `categories`
+and `series` entries containing a `name` and one finite number per category in `values`.
+Pie and doughnut charts accept one series. Add an optional `title` or `legend` position
+and bind `chart.evidence` to a JSON file with `schemaVersion: "reconstruction-chart-data/v1"`,
+the method of verification in `basis`, a source reference and locator in `source`, and the same
+`data` with the approved numbers recorded as strings in JavaScript `String(number)` format,
+for example `"120"`, `"4.25"`, or `"1e-7"`. The build and delivery
+verify the native chart cache, embedded workbook cells, and the ranges linking them.
+Keep charts without verified data as visible crops and record the editing limit.
+
 For each editable layer over a raster background, document its `repair` with `rect` and `basis`.
 Use `method: "repair"` for a supported flat or smoothly varying perimeter. Use `method: "compose"`
 with a `crop` asset `{ "path": "…", "sha256": "…" }` for a locally verified replacement crop of
 the exact rectangle. Optional `mask` and `protect` assets are full-frame opaque black-and-white PNGs.
 White selects changed pixels in `mask` and reserves protected pixels in `protect`. The build checks
 that each repair preserves every pixel outside the effective mask.
+For an approved external crop already imported into the private run, record
+`repair.provenance: { "source": "…", "approval": "…" }`. Its rectangle, selection mask and
+asset hash document the affected pixels. Import requires prior authorization to share any source
+content with an external service.
+
+For a separately movable foreground on a raster background, set `layer` on the `image` object.
+Use an opaque `compose` crop spanning the object box. The `layer` object requires `basis`, a `reveal`
+PNG of the same size from an independently reviewed clean reference, and `revealBasis` explaining
+that reference. The repaired background must match it pixel for pixel. Choose either the image's
+straight-alpha `asset` or `layer.alpha`, a verified opacity channel on the original crop grid. The
+opacity path also checks the recovered colors against the source composite and clean plate.
+
+An image asset can use three to 32 `layer.anchors`, each `[sourceX, sourceY, targetX, targetY]`
+with pixel-center coordinates local to the crop. Without anchors the runtime searches small
+integer translations. For an image using a straight-alpha `asset` that another object covers, pair
+`layer.occlusion`, an opaque binary
+PNG mask on the crop grid with white for excluded pixels, with `layer.occludedBy`, the ID of a
+later opaque solid rectangle. Review its mask against the visible upper object and use separate
+repair masks where needed so each repair changes its own witnessed pixels. At most one upper
+object is declared per registered lower layer. Insufficient or ambiguous evidence produces an `inconclusive` result;
+leave that object in the source raster and record the editing limitation if review cannot resolve it.
+Check the rendered candidate for layer order and repeat the reveal test after moving the object in
+PowerPoint when the scope requires it.
+
+For a prepared PDF page with `pdfTextStyle` enabled, use `method: "pdf-text"` to remove an
+independent PDF text object before adding its native replacement. Cite every returned glyph
+observation of each selected PDF object through `sourceIds`. Put `pdfPlate: { "mask": { "path", "sha256" }, "basis" }` on the
+page, with an optional `protect` asset. The page mask bounds the combined removal. Its pixels and
+the protection pixels are checked against the exact PDF render at the requested DPI. Other
+repairs on the page must preserve every pixel actually cleared by the text plate. Keep the
+repair rectangles in the planned native text or table boxes. Nested, clipped, non-painting,
+overlapping text and non-normal compositing objects need another supported repair method or a recorded limitation.
 
 ```bash
 node <skill-root>/scripts/cli/reconstruction/build.mjs --plan reconstruction/plan.json --run-dir reconstruction

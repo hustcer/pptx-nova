@@ -5,8 +5,14 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
+import {
+  nativeCategoryWorkbookMatches,
+  readNativeCharts,
+} from '../../../pptx-nova/scripts/lib/pptx/native-chart-readback.mjs'
+import { readZipEntries, readZipEntry } from '../../../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
 import { cliPath } from '../../../pptx-nova/scripts/lib/runtime/skill-paths.mjs'
 import { reviewedVisualLimitations } from '../../../pptx-nova/scripts/lib/reconstruction/finalize.mjs'
+import { storedZip } from '../helpers/pptx-package.mjs'
 
 const xdoc = process.env.XDOC_TEST_BIN
 const image = Buffer.from(
@@ -20,6 +26,134 @@ const protect = Buffer.from(
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const save = (path, value) => writeFileSync(path, JSON.stringify(value))
+
+test(
+  'reviewed chart data must match the native cache and linked workbook',
+  { skip: !xdoc || process.platform !== 'darwin' || process.arch !== 'arm64' },
+  (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'nova-reconstruction-chart-'))
+    t.after(() => rmSync(root, { recursive: true, force: true }))
+    const run = join(root, 'run')
+    const config = join(root, 'config')
+    mkdirSync(config)
+    const invoke = (action, args) =>
+      spawnSync(
+        process.execPath,
+        [cliPath(`reconstruction/${action}.mjs`), '--xdoc-bin', xdoc, '--run-dir', run, ...args],
+        {
+          env: { ...process.env, XDOC_CONFIG_PATH: config },
+          encoding: 'utf8',
+          timeout: 60_000,
+        },
+      )
+    const spec = join(root, 'spec.json')
+    writeFileSync(join(root, 'source.png'), image)
+    save(spec, {
+      schemaVersion: 'reconstruction-request/v1',
+      dpi: 72,
+      canvas: { widthPt: 240, heightPt: 160 },
+      sources: [{ path: 'source.png', ocrRegions: [] }],
+    })
+    const prepared = invoke('prepare', ['--spec', spec])
+    assert.equal(prepared.status, 0, prepared.stderr)
+    const data = { categories: ['Q1'], series: [{ name: 'Revenue', values: [120] }] }
+    const proof = {
+      schemaVersion: 'reconstruction-chart-data/v1',
+      basis: 'Independent fixture data',
+      source: 'Fixture revenue workbook, Q1 row',
+      data: { categories: ['Q1'], series: [{ name: 'Revenue', values: ['120'] }] },
+    }
+    const proofPath = join(run, 'chart.json')
+    save(proofPath, proof)
+    const plan = json(join(run, 'reconstruction-plan.draft.json'))
+    const chart = {
+      kind: 'column',
+      title: 'Revenue in USD',
+      legend: 'bottom',
+      data: structuredClone(data),
+      evidence: { path: 'chart.json', sha256: digest(readFileSync(proofPath)) },
+    }
+    Object.assign(plan.pages[0], {
+      surface: 'native',
+      background: 'FFFFFF',
+      limits: [],
+      objects: [
+        {
+          objectId: 'revenue',
+          kind: 'chart',
+          box: [1, 1, 10, 6],
+          basis: 'Reviewed chart geometry',
+          chart,
+        },
+      ],
+    })
+    const planPath = join(run, 'plan.json')
+    const args = ['--plan', planPath]
+    chart.data.series[0].values[0] = 121
+    save(planPath, plan)
+    assert.match(invoke('build', args).stderr, /Chart data differs from its approved evidence/)
+    chart.data = data
+    save(planPath, plan)
+    const built = invoke('build', args)
+    assert.equal(built.status, 0, built.stderr)
+    const { report } = JSON.parse(built.stdout)
+    const candidate = join(run, json(report).candidate.path)
+    const [actual] = readNativeCharts(candidate, {
+      verifyWorkbook: () => true,
+    })
+    assert.deepEqual(actual.series[0].values, [120])
+    assert.equal(actual.title, 'Revenue in USD')
+    assert.equal(actual.legend, 'b')
+    assert(nativeCategoryWorkbookMatches(data, actual))
+    const resumed = invoke('build', [...args, '--resume', report])
+    assert.equal(resumed.status, 0, resumed.stderr)
+    const wrongCell = structuredClone(actual)
+    wrongCell.workbook.cells.set('B2', 121)
+    assert.equal(nativeCategoryWorkbookMatches(data, wrongCell), false)
+    actual.series[0].formulas[2] = 'Sheet1!$B$3'
+    assert.equal(nativeCategoryWorkbookMatches(data, actual), false)
+
+    const parts = (input) =>
+      [...readZipEntries(input)].map(([name, entry]) => [name, readZipEntry(entry)])
+    const changeWorkbook = (change) =>
+      storedZip(
+        parts(candidate).map(([part, bytes]) => [
+          part,
+          part.endsWith('.xlsx') ? change(parts(bytes)) : bytes,
+        ]),
+      )
+    const brokenWorkbook = changeWorkbook((entries) =>
+      storedZip(
+        entries.filter(([part]) => part !== '_rels/.rels'),
+        { checksums: true },
+      ),
+    )
+    assert.throws(
+      () => readNativeCharts(brokenWorkbook, { verifyWorkbook: () => true }),
+      /Missing chart workbook package entry point/,
+    )
+    const missingCrc = changeWorkbook((entries) => storedZip(entries))
+    assert.throws(
+      () => readNativeCharts(missingCrc, { verifyWorkbook: () => true }),
+      /CRC-32 mismatch/,
+    )
+    const wrongCellParent = changeWorkbook((entries) =>
+      storedZip(
+        entries.map(([part, bytes]) => [
+          part,
+          /\/worksheets\/sheet1\.xml$/.test(part)
+            ? bytes.toString('utf8').replaceAll('sheetData', 'unusedData')
+            : bytes,
+        ]),
+        { checksums: true },
+      ),
+    )
+    assert.throws(
+      () => readNativeCharts(wrongCellParent, { verifyWorkbook: () => true }),
+      /Missing chart worksheet data/,
+    )
+  },
+)
 
 test(
   'local reconstruction binds separate contact frames, degrades visibly, guards resume and never overwrites',

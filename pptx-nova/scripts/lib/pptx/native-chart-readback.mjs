@@ -1,9 +1,13 @@
 // Native caches supplement xdoc JSON, which can omit combo series and XY/bubble details.
-import { readPptxPackage } from './pptx-package.mjs'
+import { readPptxPackage, verifyZipArchive } from './pptx-package.mjs'
 
 const C = new Set([
   'http://schemas.openxmlformats.org/drawingml/2006/chart',
   'http://purl.oclc.org/ooxml/drawingml/chart',
+])
+const A = new Set([
+  'http://schemas.openxmlformats.org/drawingml/2006/main',
+  'http://purl.oclc.org/ooxml/drawingml/main',
 ])
 const CX = 'http://schemas.microsoft.com/office/drawing/2014/chartex'
 const R = new Set([
@@ -65,8 +69,9 @@ function classicKind(group) {
   return types[group.local]
 }
 
-function classicChart(root) {
-  const plot = all(root).find((n) => C.has(n.uri) && n.local === 'plotArea')
+function classicChart(root, withWorkbook) {
+  const chart = child(root, 'chart')
+  const plot = child(chart, 'plotArea')
   const groups = (plot?.children ?? []).filter((n) => C.has(n.uri) && classicKind(n))
   if (!groups.length) throw Error('Unrecognized native chart family')
   const firstAxes = children(groups[0], 'axId')
@@ -87,6 +92,15 @@ function classicChart(root) {
             ? points(child(ser, 'tx'))[0]
             : text(child(child(ser, 'tx'), 'v')),
         }
+        if (withWorkbook) {
+          row.order = val(ser, 'order')
+          row.formulas = ['tx', 'cat', 'val'].map((column) => {
+            const reference = child(ser, column)?.children.find(
+              (n) => C.has(n.uri) && ['strRef', 'numRef'].includes(n.local),
+            )
+            return text(child(reference, 'f'))
+          })
+        }
         if (xy) {
           const xs = numbers(xy),
             ys = numbers(child(ser, 'yVal'))
@@ -103,7 +117,15 @@ function classicChart(root) {
     )
     .sort((a, b) => a.index - b.index)
   if (series.some((s, i) => s.index !== i)) throw Error('Native series indices changed')
-  return { kind: groups.length > 1 ? 'combo' : classicKind(groups[0]), series }
+  const result = { kind: groups.length > 1 ? 'combo' : classicKind(groups[0]), series }
+  if (withWorkbook) {
+    result.title = all(child(chart, 'title'))
+      .filter((n) => A.has(n.uri) && n.local === 't')
+      .map(text)
+      .join('')
+    result.legend = val(child(chart, 'legend'), 'legendPos')
+  }
+  return result
 }
 
 function extendedChart(root) {
@@ -132,8 +154,70 @@ function extendedChart(root) {
   return { kind: series[0]?.layout, data, series }
 }
 
-export function readNativeCharts(path) {
-  const pkg = readPptxPackage(path)
+const X = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.'
+const xChildren = (node, name) =>
+  (node?.children ?? []).filter((n) => n.uri === X && n.local === name)
+function readChartWorkbook(bytes) {
+  if (bytes.length > 4 * 1024 * 1024)
+    throw Error('Native chart workbook exceeds the evidence budget')
+  verifyZipArchive(bytes, { maxUncompressedBytes: 8 * 1024 * 1024, requireCrc: true })
+  const book = readPptxPackage(bytes)
+  const workbookPart = book.relatedPart('', undefined, {
+    kind: 'officeDocument',
+    mime: XLSX_MIME + 'sheet.main+xml',
+  })
+  if (!workbookPart) throw Error('Missing chart workbook package entry point')
+  const main = book.partTree(workbookPart)
+  if (main.uri !== X || main.local !== 'workbook') throw Error('Invalid chart workbook root')
+  const sheets = xChildren(xChildren(main, 'sheets')[0], 'sheet')
+  const id = sheets[0]?.attrs.find((a) => a.local === 'id' && R.has(a.uri))?.value
+  const name = attr(sheets[0], 'name')
+  if (sheets.length !== 1 || !id || !name) throw Error('Expected one chart workbook worksheet')
+  const sheet = book.partTree(
+    book.relatedPart(workbookPart, id, { kind: 'worksheet', mime: XLSX_MIME + 'worksheet+xml' }),
+  )
+  if (sheet.uri !== X || sheet.local !== 'worksheet') throw Error('Invalid chart worksheet root')
+  const stringPart = book.relatedPart(workbookPart, undefined, {
+    kind: 'sharedStrings',
+    mime: XLSX_MIME + 'sharedStrings+xml',
+  })
+  const sharedStrings = stringPart && book.partTree(stringPart)
+  if (sharedStrings && (sharedStrings.uri !== X || sharedStrings.local !== 'sst'))
+    throw Error('Invalid chart worksheet shared strings')
+  const strings = xChildren(sharedStrings, 'si').map(text)
+  const data = xChildren(sheet, 'sheetData')
+  if (data.length !== 1) throw Error('Missing chart worksheet data')
+  const cells = new Map()
+  for (const row of xChildren(data[0], 'row')) {
+    for (const cell of xChildren(row, 'c')) {
+      const ref = attr(cell, 'r')
+      if (
+        !ref ||
+        /^[A-Z]+([1-9]\d*)$/.exec(ref)?.[1] !== attr(row, 'r') ||
+        cells.has(ref) ||
+        xChildren(cell, 'f').length
+      )
+        throw Error('Invalid chart workbook cell')
+      const type = attr(cell, 't')
+      const value = xChildren(cell, 'v')[0]?.text
+      const inline = xChildren(cell, 'is')[0]
+      if (type === 's' && /^(0|[1-9]\d*)$/.test(value) && strings[Number(value)] !== undefined)
+        cells.set(ref, strings[Number(value)])
+      else if (type === 'inlineStr' && inline) cells.set(ref, text(inline))
+      else if ((!type || type === 'n') && value?.trim() && Number.isFinite(Number(value)))
+        cells.set(ref, Number(value))
+      else throw Error('Unreadable chart workbook cell')
+    }
+  }
+  return { name, cells }
+}
+
+export function readNativeCharts(path, { verifyWorkbook = () => false } = {}) {
+  return readNativeChartsFromPackage(readPptxPackage(path), { verifyWorkbook })
+}
+
+export function readNativeChartsFromPackage(pkg, { verifyWorkbook }) {
   return pkg.slides().flatMap((slide) =>
     all(pkg.partTree(slide.part))
       .filter((n) => n.local === 'graphicFrame')
@@ -143,18 +227,71 @@ export function readNativeCharts(path) {
         if (refs.length !== 1) throw Error('Ambiguous native chart reference')
         const ref = refs[0],
           id = ref.attrs.find((a) => a.local === 'id' && R.has(a.uri))?.value
-        const root = pkg.partTree(pkg.relatedPart(slide.part, id))
         const name = attr(
           all(frame).find((n) => n.local === 'cNvPr'),
           'name',
         )
-        return {
+        const withWorkbook = verifyWorkbook(slide.slide - 1, name)
+        if (!id || (withWorkbook && !C.has(ref.uri))) throw Error('Invalid chart relationship')
+        const part = pkg.relatedPart(
+          slide.part,
+          id,
+          withWorkbook
+            ? {
+                kind: 'chart',
+                mime: 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml',
+              }
+            : undefined,
+        )
+        const root = pkg.partTree(part)
+        if (withWorkbook && (!C.has(root.uri) || root.local !== 'chartSpace'))
+          throw Error('Invalid native chart root')
+        const result = {
           slide: slide.slide - 1,
           name,
-          ...(root.uri === CX ? extendedChart(root) : classicChart(root)),
+          ...(root.uri === CX ? extendedChart(root) : classicChart(root, withWorkbook)),
         }
+        if (withWorkbook) {
+          const external = child(root, 'externalData')
+          const rel = external?.attrs.find((a) => a.local === 'id' && R.has(a.uri))?.value
+          if (!rel) throw Error('Native chart workbook relationship is missing')
+          const workbookPart = pkg.relatedPart(part, rel, {
+            kind: 'package',
+            mime: XLSX_MIME + 'sheet',
+          })
+          result.workbook = readChartWorkbook(pkg.partBytes(workbookPart))
+        }
+        return result
       })
       .filter(Boolean),
+  )
+}
+
+export function nativeCategoryWorkbookMatches(data, actual) {
+  const { workbook, series } = actual
+  const { name: sheet, cells } = workbook ?? {}
+  if (
+    !cells ||
+    series.length !== data.series.length ||
+    series.some((entry, index) => entry.order !== String(index)) ||
+    cells.size !== data.categories.length * (data.series.length + 1) + data.series.length
+  )
+    return false
+  const lastRow = data.categories.length + 1
+  const sheetPrefixes = [`${sheet}!`, `'${sheet.replaceAll("'", "''")}'!`]
+  return (
+    data.categories.every((category, i) => cells.get(`A${i + 2}`) === category) &&
+    data.series.every(({ name, values }, i) => {
+      const col = String.fromCharCode(66 + i)
+      const ranges = [`$${col}$1`, `$A$2:$A$${lastRow}`, `$${col}$2:$${col}$${lastRow}`]
+      return (
+        cells.get(`${col}1`) === name &&
+        values.every((value, j) => cells.get(`${col}${j + 2}`) === value) &&
+        ranges.every((range, j) =>
+          sheetPrefixes.some((prefix) => series[i]?.formulas?.[j] === prefix + range),
+        )
+      )
+    })
   )
 }
 

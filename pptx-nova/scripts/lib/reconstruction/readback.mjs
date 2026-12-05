@@ -1,4 +1,9 @@
 import { readPptxPackage, verifyZipArchive } from '../pptx/pptx-package.mjs'
+import {
+  nativeCategoryWorkbookMatches,
+  nativeChartMatches,
+  readNativeChartsFromPackage,
+} from '../pptx/native-chart-readback.mjs'
 import { digest } from './io.mjs'
 
 const p = 'http://schemas.openxmlformats.org/presentationml/2006/main'
@@ -131,6 +136,51 @@ function matchesTextBody(body, item) {
   )
 }
 
+function pageBackground(deck, part) {
+  return first(first(first(deck.partTree(part), p, 'cSld'), p, 'bg'), p, 'bgPr')
+}
+
+export function verifyCandidateBackgrounds(candidate, stages) {
+  const deck = readPptxPackage(candidate)
+  const slides = deck.slides()
+  if (slides.length !== stages.length) throw new Error('Candidate background page count changed')
+  for (const [i, { part }] of slides.entries()) {
+    const { background, backgroundFit } = stages[i]
+    if (
+      backgroundFit &&
+      mediaDigest(deck, part, first(pageBackground(deck, part), a, 'blipFill')) !==
+        background?.sha256
+    )
+      throw new Error(`Candidate background media changed on page ${i + 1}`)
+  }
+}
+
+export function verifyCandidateCharts(candidate, pages, deck) {
+  const expected = pages.flatMap(({ objects }, slide) =>
+    objects
+      .filter(({ item }) => item.kind === 'chart')
+      .map(({ name, item }) => ({ slide, name, chart: item.chart })),
+  )
+  if (!expected.length) return
+  const charts = readNativeChartsFromPackage(deck ?? readPptxPackage(candidate), {
+    verifyWorkbook: (slide, name) =>
+      expected.some((item) => item.slide === slide && item.name === name),
+  })
+  if (charts.length !== expected.length)
+    throw new Error('Candidate chart count differs from the reconstruction plan')
+  const legendPositions = { top: 't', bottom: 'b', left: 'l', right: 'r' }
+  for (const { slide, name, chart } of expected) {
+    const actual = charts.find((entry) => entry.slide === slide && entry.name === name)
+    if (
+      !nativeChartMatches(chart, actual) ||
+      !nativeCategoryWorkbookMatches(chart.data, actual) ||
+      (chart.title !== undefined && chart.title !== actual.title) ||
+      (chart.legend !== undefined && legendPositions[chart.legend] !== actual.legend)
+    )
+      throw new Error(`Native chart content or workbook differs: ${name}`)
+  }
+}
+
 export function verifyCandidate(candidate, inspect, pages) {
   verifyZipArchive(candidate)
   const deck = readPptxPackage(candidate)
@@ -142,6 +192,7 @@ export function verifyCandidate(candidate, inspect, pages) {
     inspect.slides.length !== pages.length
   )
     throw new Error('Candidate page coverage does not match the reconstruction plan')
+  verifyCandidateCharts(candidate, pages, deck)
   return pages.map((page, index) => {
     const { part, hidden } = slides[index]
     const info = inspect.slides[index]
@@ -216,6 +267,10 @@ export function verifyCandidate(candidate, inspect, pages) {
             throw new Error(`Native table cell data differs: ${object.id}`)
           break
         }
+        case 'chart':
+          if (node.local !== 'graphicFrame' || found.shapeType !== 'chart')
+            throw new Error(`Expected an editable native chart: ${object.id}`)
+          break
         case 'shape':
           if (node.local !== 'sp' || !first(first(node, p, 'spPr'), a, 'prstGeom'))
             throw new Error(`Expected a native geometry shape: ${object.id}`)

@@ -72,6 +72,36 @@ export function readInkPixels(bytes) {
   }
 }
 
+export function compareOpaqueRegions(source, candidate, total, regions) {
+  if (
+    !source ||
+    !candidate ||
+    source.width !== candidate.width ||
+    source.height !== candidate.height
+  )
+    return null
+  const { width, height } = source
+  let changed = 0
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const left = source.pixel(x, y)
+      const right = candidate.pixel(x, y)
+      if (left < 0 || right < 0) return null
+      if (left !== right) changed++
+    }
+  }
+  if (changed !== total) return null
+  return regions.map(([x, y, w, h]) => {
+    let changedInside = 0
+    for (let row = y; row < y + h; row++) {
+      for (let col = x; col < x + w; col++) {
+        if (source.pixel(col, row) !== candidate.pixel(col, row)) changedInside++
+      }
+    }
+    return { selectedPixels: w * h, changedInside, changedOutside: total - changedInside }
+  })
+}
+
 function contrast(a, b) {
   return Math.max(
     ...[0, 8, 16].map((shift) => Math.abs(((a >> shift) & 255) - ((b >> shift) & 255))),

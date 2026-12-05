@@ -8,8 +8,62 @@ import {
   verifyPdfPlate,
   verifyPdfPlateRetention,
 } from '../../../pptx-nova/scripts/lib/reconstruction/build-evidence.mjs'
+import { createBuildWorkBudget } from '../../../pptx-nova/scripts/lib/reconstruction/build.mjs'
+import { compareOpaqueRegions } from '../../../pptx-nova/scripts/lib/reconstruction/ink.mjs'
 import { locatePdfText } from '../../../pptx-nova/scripts/lib/reconstruction/pdf-text.mjs'
 import { validatePlan } from '../../../pptx-nova/scripts/lib/reconstruction/plan.mjs'
+
+test('regional comparisons require an opaque grid and agree with the whole-image count', () => {
+  const grid = (pixels) => ({ width: 3, height: 2, pixel: (x, y) => pixels[y * 3 + x] })
+  const source = grid([1, 2, 3, 4, 5, 6])
+  const candidate = grid([1, 8, 3, 9, 5, 6])
+  const rects = [
+    [0, 0, 2, 2],
+    [1, 0, 1, 1],
+    [2, 0, 1, 2],
+  ]
+  assert.deepEqual(compareOpaqueRegions(source, candidate, 2, rects), [
+    { selectedPixels: 4, changedInside: 2, changedOutside: 0 },
+    { selectedPixels: 1, changedInside: 1, changedOutside: 1 },
+    { selectedPixels: 2, changedInside: 0, changedOutside: 2 },
+  ])
+  assert.equal(compareOpaqueRegions(source, candidate, 1, rects), null)
+  assert.equal(compareOpaqueRegions(source, grid([1, -1, 3, 4, 5, 6]), 1, rects), null)
+  assert.equal(compareOpaqueRegions(source, { ...candidate, height: 1 }, 2, rects), null)
+})
+
+function budgetPage(width, height, rect, scale = 1) {
+  return {
+    source: { frame: { width, height }, placement: { xPt: 0, yPt: 0, scale } },
+    objects: Array.from({ length: 100 }, () => ({ rect })),
+  }
+}
+
+test('native regional comparisons share the cumulative budget across pages', () => {
+  const grid = { width: 4000, height: 2100 }
+  const page = budgetPage(grid.width, grid.height, [0, 0, 40, 40])
+  const budget = createBuildWorkBudget(Array(4).fill(page), grid, 72)
+  assert.equal(budget.pixelWork, 169_280_000)
+  budget.reserveNativeRegions(grid, 100)
+  budget.reserveNativeRegions(grid, 100)
+  assert.equal(budget.pixelWork, 3_529_280_000)
+  assert.throws(
+    () => budget.reserveNativeRegions(grid, 100),
+    /Native regional comparison exceeds the cumulative build pixel budget/,
+  )
+  assert.equal(budget.pixelWork, 3_529_280_000)
+})
+
+test('regional preflight charges upscaled rectangles on the output grid', () => {
+  const page = budgetPage(1000, 1000, [0, 0, 1000, 1000], 1.4)
+  const grid = { width: 2800, height: 2800 }
+  const budget = createBuildWorkBudget([page], grid, 144)
+  assert.equal(budget.pixelWork, 1_600_360_000)
+  assert.throws(
+    () => createBuildWorkBudget(Array(4).fill(page), grid, 144),
+    /Plan exceeds the cumulative build pixel budget/,
+  )
+})
 
 const fragment = {
   id: 'p2-c0',

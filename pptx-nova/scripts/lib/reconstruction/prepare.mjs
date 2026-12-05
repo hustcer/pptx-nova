@@ -116,11 +116,14 @@ function pdfPages(xdoc, frozen, source, dpi, pageBudget) {
   if (
     !Array.isArray(selected) ||
     !selected.length ||
-    selected.length > pageBudget ||
     new Set(selected).size !== selected.length ||
     !selected.every((page) => Number.isSafeInteger(page) && page > 0 && page <= inspect.pageCount)
   )
-    throw new Error('Invalid or out-of-budget PDF page selection')
+    throw new Error('PDF page selection requires distinct one-based pages within the source PDF')
+  if (selected.length > pageBudget)
+    throw new Error(
+      `PDF selection has ${selected.length} pages and ${pageBudget} remaining page slots. Select smaller ordered batches in fresh run directories.`,
+    )
   const physical = new Map(inspect.pages.map((page) => [page.page, page]))
   let pixels = 0
   for (const number of selected) {
@@ -298,7 +301,10 @@ export function prepareReconstruction({ spec, runDir, executable, resume = false
       if (options.frames !== undefined) throw new Error('PDF page selection uses pages')
       const admitted = pdfPages(xdoc, frozen, options, request.dpi, limits.pages - pages.length)
       pixels += admitted.pixels
-      if (pixels > limits.pixels) throw new Error('Run raster budget exceeded')
+      if (pixels > limits.pixels)
+        throw new Error(
+          `PDF selection requires ${pixels} raster pixels and the run limit is ${limits.pixels}. Reduce the selected page count or DPI.`,
+        )
       const selector = admitted.selected.join(',')
       const geometry = xdoc.json([
         'pdf',

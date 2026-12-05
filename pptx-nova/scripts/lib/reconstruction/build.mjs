@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, realpathSync, statSync, unlinkSync
 import { dirname, join, relative, resolve } from 'node:path'
 import { captureVisualBinding } from '../review/canonical-visual-evidence.mjs'
 import { ensureRenderContext, verifyRenderContext } from '../review/render-context.mjs'
-import { measureInk, readInkPixels } from './ink.mjs'
+import { compareOpaqueRegions, measureInk, readInkPixels } from './ink.mjs'
 import {
   assetEntry,
   checkedAsset,
@@ -91,7 +91,7 @@ function imageCommand(root, xdoc, action, input, output, extra = [], other = {})
   return { file, facts }
 }
 
-function buildPdfPlate(root, xdoc, page, folder, dpi) {
+function buildPdfPlate(root, xdoc, page, folder, dpi, budget) {
   const plate = page.pdfPlate
   if (!plate) return null
   const source = page.source.frame
@@ -116,14 +116,22 @@ function buildPdfPlate(root, xdoc, page, folder, dpi) {
   if (plate.protect) args.push('--protect', checkedAsset(root, plate.protect).path)
   const report = xdoc.json(args)
   const file = assetEntry(root, output, { image: true })
-  const regions = plate.regions.map((rect) => compareImages(root, xdoc, source, file, { rect }))
+  const regions = compareBoundRegions(
+    root,
+    xdoc,
+    source,
+    file,
+    plate.regions,
+    report.difference,
+    budget,
+  )
   const proof = { file, report, regions, basis: plate.basis }
   verifyPdfPlate(proof, page, dpi)
   return proof
 }
 
-function repairBackground(root, xdoc, page, folder, dpi) {
-  const pdfPlate = buildPdfPlate(root, xdoc, page, folder, dpi)
+function repairBackground(root, xdoc, page, folder, dpi, budget) {
+  const pdfPlate = buildPdfPlate(root, xdoc, page, folder, dpi, budget)
   let frame = pdfPlate?.file ?? page.source.frame
   const repairs = []
   for (const [i, object] of page.objects.entries()) {
@@ -348,6 +356,16 @@ function compareImages(root, xdoc, source, candidatePng, options) {
   return compareImageReport(root, xdoc, source, candidatePng, options).difference
 }
 
+function compareBoundRegions(root, xdoc, source, candidate, rects, whole, budget, decoded) {
+  if (!rects.length) return []
+  const [left, right] =
+    decoded ?? [source, candidate].map((frame) => readInkPixels(checkedAsset(root, frame).bytes))
+  const local = compareOpaqueRegions(left, right, whole?.changedInside, rects)
+  if (local) return local
+  budget.reserveNativeRegions(source, rects.length)
+  return rects.map((rect) => compareImages(root, xdoc, source, candidate, { rect }))
+}
+
 function compareTextInk(reference, render, rect) {
   if (!reference || !render) return { inkStatus: 'unavailable-pixel-grid' }
   const source = measureInk(reference, rect)
@@ -369,7 +387,17 @@ function compareTextInk(reference, render, rect) {
   }
 }
 
-function compareRendering(root, xdoc, prepared, rendered, references) {
+function projectRect([x, y, w, h], placement, dpi, { width, height }) {
+  const { xPt, yPt, scale } = placement
+  const px = dpi / 72
+  const l = Math.max(0, Math.floor((xPt + scale * x) * px))
+  const t = Math.max(0, Math.floor((yPt + scale * y) * px))
+  const r = Math.min(width, Math.ceil((xPt + scale * (x + w)) * px))
+  const b = Math.min(height, Math.ceil((yPt + scale * (y + h)) * px))
+  return [l, t, r - l, b - t]
+}
+
+function compareRendering(root, xdoc, prepared, rendered, references, canvas, budget) {
   if (!rendered.binding) return []
   const evidenceDir = resolve(root, rendered.manifest.path, '..')
   return prepared.pages.map((page, i) => {
@@ -383,7 +411,12 @@ function compareRendering(root, xdoc, prepared, rendered, references) {
     const source = references[i]
     const candidateBytes = checkedAsset(root, candidate).bytes
     const size = pngSize(candidateBytes)
-    if (size.width !== source.width || size.height !== source.height)
+    if (
+      size.width !== canvas.width ||
+      size.height !== canvas.height ||
+      size.width !== source.width ||
+      size.height !== source.height
+    )
       return {
         pageId: page.source.pageId,
         candidate,
@@ -391,24 +424,24 @@ function compareRendering(root, xdoc, prepared, rendered, references) {
         status: 'inconclusive',
         reason: 'render-grid-differs',
       }
-    const text = page.objects.some(({ item }) => item.kind === 'text')
-    const sourcePixels = text ? readInkPixels(checkedAsset(root, source).bytes) : null
+    const sourcePixels = page.objects.length
+      ? readInkPixels(checkedAsset(root, source).bytes)
+      : null
     const candidatePixels = sourcePixels ? readInkPixels(candidateBytes) : null
-    const p = page.source.placement
-    const dpi = prepared.manifest.dpi / 72
-    const project = ([x, y, w, h]) => {
-      const l = Math.floor((p.xPt + p.scale * x) * dpi)
-      const t = Math.floor((p.yPt + p.scale * y) * dpi)
-      const r = Math.min(size.width, Math.ceil((p.xPt + p.scale * (x + w)) * dpi))
-      const b = Math.min(size.height, Math.ceil((p.yPt + p.scale * (y + h)) * dpi))
-      return [Math.max(l, 0), Math.max(t, 0), r - Math.max(l, 0), b - Math.max(t, 0)]
-    }
-    const differences = page.objects.map((object) => {
-      const rect = project(object.rect)
+    const metrics = compareImages(root, xdoc, source, candidate)
+    const rects = page.objects.map(({ rect }) =>
+      projectRect(rect, page.source.placement, prepared.manifest.dpi, canvas),
+    )
+    const regions = compareBoundRegions(root, xdoc, source, candidate, rects, metrics, budget, [
+      sourcePixels,
+      candidatePixels,
+    ])
+    const differences = page.objects.map((object, index) => {
+      const rect = rects[index]
       return {
         objectId: object.id,
         rect,
-        metrics: compareImages(root, xdoc, source, candidate, { rect }),
+        metrics: regions[index],
         ...(object.item.kind === 'text' ? compareTextInk(sourcePixels, candidatePixels, rect) : {}),
       }
     })
@@ -417,7 +450,7 @@ function compareRendering(root, xdoc, prepared, rendered, references) {
       candidate,
       source,
       status: 'compared',
-      metrics: compareImages(root, xdoc, source, candidate),
+      metrics,
       differences,
     }
   })
@@ -487,16 +520,24 @@ function buildBytes(directory) {
   return bytes
 }
 
-function checkWorkBudget(pages, canvasPixels) {
+export function createBuildWorkBudget(pages, canvas, dpi) {
+  const canvasPixels = canvas.width * canvas.height
   let work = 0
   for (const page of pages) {
     const pixels = page.source.frame.width * page.source.frame.height
-    work += 2 * canvasPixels * (page.objects.length + 1) + pixels
+    work +=
+      4 * canvasPixels +
+      pixels +
+      page.objects.reduce((sum, { rect }) => {
+        const [, , w, h] = projectRect(rect, page.source.placement, dpi, canvas)
+        return sum + 2 * w * h
+      }, 0)
     const protectedMasks = new Set()
     if (page.pdfPlate) {
       if (pixels > 16_000_000) throw new Error('PDF text plate exceeds the raster working set')
       work +=
-        pixels * (8 + 2 * page.pdfPlate.regions.length + Number(Boolean(page.pdfPlate.protect)))
+        pixels * (10 + Number(Boolean(page.pdfPlate.protect))) +
+        page.pdfPlate.regions.reduce((sum, [, , w, h]) => sum + 2 * w * h, 0)
       if (page.pdfPlate.protect) protectedMasks.add(page.pdfPlate.protect.sha256)
     }
     for (const object of page.objects) {
@@ -519,7 +560,18 @@ function checkWorkBudget(pages, canvasPixels) {
     work += 3 * pixels * protectedMasks.size
   }
   if (work > limits.workingPixels) throw new Error('Plan exceeds the cumulative build pixel budget')
-  return work
+  return {
+    get pixelWork() {
+      return work
+    },
+    reserveNativeRegions({ width, height }, count) {
+      // Keep the preflight allowance and reserve the additional full-raster work.
+      const next = work + 2 * width * height * count
+      if (next > limits.workingPixels)
+        throw new Error('Native regional comparison exceeds the cumulative build pixel budget')
+      work = next
+    },
+  }
 }
 
 export function buildReconstruction({ runDir, planPath, executable, resume }) {
@@ -543,7 +595,8 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
     height > limits.imageEdge
   )
     throw new Error('Canvas raster budget exceeded')
-  const pixelWork = checkWorkBudget(bound.pages, width * height)
+  const canvas = { width, height }
+  const budget = createBuildWorkBudget(bound.pages, canvas, bound.manifest.dpi)
   const dir = mkdtempSync(join(root, 'build-'))
   const ops = [
     {
@@ -577,7 +630,7 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
     let backgroundFit = null
     const registeredLayers = []
     if (page.surface === 'source-raster') {
-      const base = repairBackground(root, xdoc, page, folder, bound.manifest.dpi)
+      const base = repairBackground(root, xdoc, page, folder, bound.manifest.dpi, budget)
       repairs = base.repairs
       protectionChecks = base.protectionChecks
       pdfPlate = base.pdfPlate
@@ -673,13 +726,13 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
   writeJson(join(dir, 'vision.json'), vision)
   const visual = auditCandidate(root, xdoc, candidate, join(dir, 'visual'), bound)
   verifyVisionReport(vision, bound.pages.length, visual.status)
-  const comparisons = compareRendering(root, xdoc, bound, visual, references)
+  const comparisons = compareRendering(root, xdoc, bound, visual, references, canvas, budget)
   const alignmentDraft = writeAlignmentDraft(root, dir, bound, comparisons)
   const outputBytes = buildBytes(dir)
   const report = {
     schemaVersion: 'reconstruction-build/v1',
     inputs: bound.inputs,
-    resourceUse: { pixelWork, outputBytes },
+    resourceUse: { pixelWork: budget.pixelWork, outputBytes },
     candidate: {
       path: relative(root, candidate),
       sha256: digest(readBounded(candidate, limits.runInputBytes * 2)),

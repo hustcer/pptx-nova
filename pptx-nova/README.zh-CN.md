@@ -163,6 +163,7 @@ canonical 自动视觉审计需要无水印转换授权；Free 仍可生成带�
 
 - 从一句话或一段说明生成一份新的 PPT。
 - 根据你给的大纲、Markdown/文本材料、网页或 PDF 提取内容整理成 PPT。
+- 以还原源文件视觉效果为目标，根据图片、截图或 PDF 页面重建可编辑的幻灯片。
 - 参考一份已有 PPT 的风格，做一份内容不同的新 PPT。
 - 套用公司模板，把新内容填进去。
 - 翻新一份旧 PPT，让它更统一、更专业，但保留原本内容。
@@ -184,8 +185,16 @@ canonical 自动视觉审计需要无水印转换授权；Free 仍可生成带�
 - 检查 PPT 是否有文字重叠、内容被截断、页面不整齐等问题。
 - 在你明确要求时，对一次 `pptx-nova` 使用过程给出工作流反馈。
 
-网页、HTML 和 PDF 可以作为内容素材输入。`pptx-nova` 会先把它们提取成 Markdown 或文本，
-再进入 PPT 生成流程；它不会默认把网页或 PDF 的原始版式、图片和样式完整搬进 PPT。
+按内容创建演示文稿时，`pptx-nova` 会先将网页、HTML 和 PDF 提取成 Markdown 或文本。
+要求重建时，工作流会审阅 PDF 页面或图片的渲染结果，结合可用的 PDF 文本几何信息和受支持的 OCR
+规划可编辑对象。在支持范围内，文本、形状和表格可重建为 PowerPoint 原生元素。无法可靠重建的
+区域可能保留为图片，创建原生图表前需要独立核实数据。保真度和可编辑范围取决于源文件和审阅情况，
+请检查结果及其注明的限制。
+
+重建工作流当前需要 Node.js 20 或更新版本，以及声明了所需能力的 macOS ARM64 `xdoc` 运行时；
+OCR 是否可用取决于安装的运行时。[Gilead 财报案例](https://structurify.io/zh/showcases/gilead-q3-2026-earnings/)
+提供 36 页原始 PDF 与重建 PPTX 的逐页对比，两份文件均可下载。
+详细流程见[重建工作流参考](references/create/image-reconstruction.md)。
 
 ## 最简单的用法
 
@@ -197,6 +206,13 @@ canonical 自动视觉审计需要无水印转换授权；Free 仍可生成带�
 ```
 
 也可以这样说：
+
+```text
+使用 pptx-nova 将 report.pdf 重建为可编辑的 PowerPoint。参考源文件的版式，
+逐页对照 PDF 与重建结果，保存为 report-rebuilt.pptx，并说明哪些内容仍然是图片。
+```
+
+或者：
 
 ```text
 把 qbr.pptx 翻新一下，内容不要变，视觉更像咨询公司汇报，输出 qbr-new.pptx。

@@ -195,6 +195,7 @@ You can use `pptx-nova` to:
 
 - Generate a new PPT from a short prompt or a longer brief.
 - Turn an outline, Markdown/text material, web page, or PDF-extracted content into a PPT.
+- Reconstruct editable slides from images, screenshots, or PDF pages, aiming to match the source appearance.
 - Use the visual style of an existing PPT as a reference while creating a new deck with different content.
 - Fill new content into a company template.
 - Refurbish an old PPT so it is more consistent and professional while preserving the original content.
@@ -217,9 +218,18 @@ You can use `pptx-nova` to:
 - Check for text overlap, clipped content, uneven layouts, and similar presentation issues.
 - Provide workflow feedback for a `pptx-nova` run when you explicitly ask for it.
 
-Web pages, HTML, and PDFs can be used as source material. `pptx-nova` first extracts them into
-Markdown or text, then uses that material in the PPT generation workflow. It does not automatically
-copy a web page or PDF's original layout, images, and styles into PowerPoint one-to-one.
+For content-led creation, `pptx-nova` extracts web pages, HTML, and PDFs into Markdown or text
+before generating a presentation. For a reconstruction request, it instead reviews rendered PDF
+pages or images and uses available PDF text geometry and supported OCR to plan editable objects.
+Supported text, shapes, and tables can be rebuilt as native PowerPoint elements. Unresolved regions
+may remain images, and native charts require independently verified data. Fidelity and editability
+depend on the source and review, so inspect the result and its reported limits.
+
+The reconstruction workflow currently requires Node.js 20 or newer and a macOS ARM64 `xdoc`
+runtime that discloses the required capabilities. OCR availability depends on the installed runtime.
+[Compare the original PDF and reconstructed PPTX](https://structurify.io/en/showcases/gilead-q3-2026-earnings/)
+in the 36-slide Gilead earnings example, where both files are available to download.
+The [reconstruction reference](references/create/image-reconstruction.md) describes the workflow.
 
 ## Simplest Usage
 
@@ -231,6 +241,14 @@ for manufacturing CIOs. Make it professional and clean. Output ai-roadshow.pptx.
 ```
 
 You can also say:
+
+```text
+Use pptx-nova to reconstruct report.pdf as an editable PowerPoint file. Follow the source layout,
+compare each slide with its PDF page, save report-rebuilt.pptx, and identify anything that remains
+an image.
+```
+
+Or:
 
 ```text
 Refurbish qbr.pptx. Keep the content unchanged, but make the visual style feel more like a

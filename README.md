@@ -8,7 +8,7 @@ presentation editor. It is designed to deliver real, editable `.pptx`
 files, not slide screenshots pasted into a deck.
 
 Use it when you want an AI agent to turn a brief, outline, Markdown/text
-document, pasted table, CSV/JSON data, reference deck, or existing presentation
+document, image, PDF, pasted table, CSV/JSON data, reference deck, or existing presentation
 into an editable PowerPoint file. The primary target is PowerPoint; Keynote and
 other compatible office suites can usually open the result, subject to their
 PPTX compatibility.
@@ -19,6 +19,7 @@ Compare source and result side by side, with synchronized slides:
 
 - [Refurbishment showcase](https://structurify.io/en/showcases/refurbish-001/) — see an original math presentation alongside its redesigned version.
 - [Translation showcase](https://structurify.io/en/showcases/i18n-001/) — compare the Chinese original with English, French, and German translations.
+- [PDF reconstruction showcase](https://structurify.io/en/showcases/gilead-q3-2026-earnings/) — compare the original PDF with the editable PPTX rebuilt from it, and download both files.
 
 [![Copper Motion — native PPTX playback](docs/images/copper-motion-playback.gif)](https://structurify.io/en/showcases/copper-motion/)
 
@@ -149,6 +150,9 @@ problem. You can use these requests:
 
 - Create a new presentation from a short brief, structured outline,
   Markdown/text document, PDF, web page, pasted table, or CSV/JSON data.
+- Reconstruct slides from images, screenshots, or PDF pages, using source
+  geometry and text evidence to build editable PowerPoint objects where supported,
+  with the goal of matching the source appearance.
 - Rebuild editable PPTX files from structured JSON deck sources, making decks
   easier to version, review, replay, and regenerate with visual checks.
 - Refurbish an existing deck with the goal of preserving the original content
@@ -196,6 +200,14 @@ Or ask it to refurbish an existing deck:
 ```text
 Refurbish qbr.pptx. Keep the content and slide count, make the visual design more
 consistent and executive-ready, and export qbr-refined.pptx plus PNG previews.
+```
+
+Or reconstruct slides from a PDF or image:
+
+```text
+Use pptx-nova to reconstruct report.pdf as an editable PowerPoint file.
+Follow the source layout, compare each slide with its PDF page, and save the
+result as report-rebuilt.pptx. Identify anything that remains an image.
 ```
 
 Or make a precise edit:
@@ -249,13 +261,24 @@ You can give a single sentence, but results are usually better when you include:
 By default, pptx-nova should not overwrite your original deck. Ask for a new
 output filename unless you intentionally want to replace a file.
 
-HTML, web pages, and PDFs are treated as source material. They are first
-normalized into text or Markdown and then routed through the deck workflow;
-pptx-nova does not promise to copy their original page layout, imagery, or
-styles into PowerPoint one-to-one. PDF extraction quality depends on the source;
-scans or embedded fonts can result in missing characters or incorrect reading
-order, so check the extracted content. CSV and JSON can provide tabular data;
-arbitrary JSON, Excel workbooks, and Word documents are not direct deck inputs.
+For content-led creation, HTML, web pages, and PDFs are normalized into text or
+Markdown before the deck workflow. PDF extraction can miss characters or change
+reading order, so review the extracted content. When you request reconstruction from a PDF,
+image, or screenshot, a separate workflow uses page renders, PDF text geometry
+where available, and OCR where supported to follow the source layout. The Agent
+reviews the source and candidate and builds supported text, shapes, tables,
+and other objects as editable elements. Unresolved regions may remain images,
+and chart data must be independently verified before creating a native chart.
+Visual fidelity and editability depend on the source and review; check the
+result and its reported limits.
+
+The reconstruction workflow currently requires Node.js 20 or newer and a
+macOS ARM64 `xdoc` runtime that discloses the required capabilities. OCR
+availability depends on the installed runtime. For the detailed workflow, see
+[image and PDF reconstruction](pptx-nova/references/create/image-reconstruction.md).
+
+CSV and JSON can provide tabular data; arbitrary JSON, Excel workbooks, and Word
+documents are not direct deck inputs.
 
 ## Outputs
 

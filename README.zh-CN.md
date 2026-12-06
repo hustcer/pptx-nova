@@ -6,7 +6,7 @@
 可以作为 AI 幻灯片生成器和演示文稿编辑器使用（PowerPoint slides、presentations、slide decks）。
 它旨在交付真正可编辑的 `.pptx` 文件，而不是将幻灯片截图粘贴成演示文稿。
 
-当你希望 AI Agent 将需求简述、大纲、Markdown/文本文档、粘贴的表格、CSV/JSON 数据、
+当你希望 AI Agent 将需求简述、大纲、Markdown/文本文档、图片、PDF、粘贴的表格、CSV/JSON 数据、
 参考演示文稿或已有演示文稿转为可编辑的 PowerPoint 文件时，可以使用它。
 主要目标应用是 PowerPoint；Keynote 和其他兼容的办公套件通常也能打开生成的文件，
 具体效果取决于它们对 PPTX 的兼容性。
@@ -17,6 +17,7 @@
 
 - [翻新对比案例](https://structurify.io/zh/showcases/refurbish-001/)：并排查看数学演示文稿的原稿和重新设计后的版本。
 - [翻译对比案例](https://structurify.io/zh/showcases/i18n-001/)：对比中文原稿与英文、法文和德文译稿。
+- [PDF 重建对比案例](https://structurify.io/zh/showcases/gilead-q3-2026-earnings/)：逐页对照原始 PDF 与重建后的可编辑 PPTX，并下载两份文件。
 
 [![Copper Motion — 原生 PPTX 播放](docs/images/copper-motion-playback.gif)](https://structurify.io/en/showcases/copper-motion/)
 
@@ -134,6 +135,7 @@ Personal 目前对个人本地非商业用途免费，安装许可证后取消�
 ## pptx-nova 能做什么
 
 - 根据简短需求、结构化大纲、Markdown/文本文档、PDF、网页、粘贴的表格或 CSV/JSON 数据创建演示文稿。
+- 根据图片、截图或 PDF 页面重建幻灯片，利用源页面几何信息和文本证据，在支持范围内生成可编辑的 PowerPoint 对象，以还原源文件的视觉效果为目标。
 - 从结构化 JSON 演示文稿源文件重新构建可编辑 PPTX，便于版本管理、审阅、回放，
   以及结合视觉检查重新生成。
 - 翻新已有演示文稿，以保留原始内容为目标，改善视觉系统的整洁度和一致性，
@@ -170,6 +172,14 @@ Personal 目前对个人本地非商业用途免费，安装许可证后取消�
 ```text
 翻新 qbr.pptx。保留内容和幻灯片数量，让视觉设计更加一致、适合管理层审阅，
 导出 qbr-refined.pptx 和 PNG 预览。
+```
+
+或根据 PDF、图片重建幻灯片：
+
+```text
+使用 pptx-nova 将 report.pdf 重建为可编辑的 PowerPoint。
+参考源文件的版式，逐页对照 PDF 与重建结果，保存为 report-rebuilt.pptx，
+并说明哪些内容仍然是图片。
 ```
 
 或进行精确修改：
@@ -217,9 +227,16 @@ KPI 表格，将结果保存为 sales-review-v2.pptx。
 默认情况下，pptx-nova 不应覆盖原始演示文稿。
 除非你明确希望替换文件，否则请指定新的输出文件名。
 
-HTML、网页和 PDF 被视为源材料。它们会先规范化为文本或 Markdown，再进入演示文稿工作流；
-pptx-nova 不承诺将其原始页面布局、图像或样式一比一复制到 PowerPoint 中。
-PDF 提取质量取决于源文件；扫描件或嵌入字体可能导致缺字或阅读顺序错误，因此需要检查提取内容。
+按内容创建演示文稿时，HTML、网页和 PDF 会先规范化为文本或 Markdown。
+PDF 提取可能遗漏字符或改变阅读顺序，因此需要检查提取内容。
+要求根据 PDF、图片或截图重建时，独立工作流会结合页面渲染结果、可用的 PDF 文本几何信息
+和受支持的 OCR，参考源页面版式。Agent 会对照原稿与候选结果，在支持范围内将文本、形状、
+表格等重建为可编辑对象。无法可靠重建的区域可能保留为图片，创建原生图表前需要独立核实图表数据。
+视觉保真度和可编辑范围取决于源文件和审阅情况，请检查结果及其注明的限制。
+
+重建工作流当前需要 Node.js 20 或更新版本，以及声明了所需能力的 macOS ARM64 `xdoc` 运行时；
+OCR 是否可用取决于安装的运行时。详细流程见[图片与 PDF 重建](pptx-nova/references/create/image-reconstruction.md)。
+
 CSV 和 JSON 可以提供表格数据；任意 JSON、Excel 工作簿和 Word 文档不能直接作为演示文稿输入。
 
 ## 输出内容

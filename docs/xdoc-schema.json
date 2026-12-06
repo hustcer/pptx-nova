@@ -1,5 +1,5 @@
 {
-  "description": "Convert PPTX decks into PDF, PNG, JSON, and Markdown outputs, and HTML into Markdown.\n\nLaunch plans (all core features, including editable PPTX):\n  Free: up to 10 slides per task and 5 MiB (5,242,880 bytes)\n    of compressed PPTX inputs combined; visual outputs carry a watermark.\n    Single-user local use; no account or License required.\n  Personal: offline 30-day License purchases for the individual purchaser;\n    no plan-level slide/PPTX byte limits or new plan watermarks.\n  Enterprise: offline contract License for local use within the organization;\n    multi-year terms supported; no plan-level slide/PPTX byte limits or new plan watermarks.\n  Local scripts and a per-user daemon are supported. Launch plans do not include\n  CI, shared servers or Service/API. Format, resource and existing signed watermark rules still apply.\n  Public downloads use the default non-commercial LICENSE. Commercial evaluation\n  requires accepting Evaluation Terms through the approved channel before delivery.\n  Free mode does not expand these legal rights; paid use follows the order terms.\n\nAccepts single files, multiple files, glob patterns (?/*/**), and\ndirectories. With --recursive, subdirectories are walked.\n\nShorthand:\n  xdoc <inputs...> [options]  ==  xdoc convert <inputs...> [options]\n  Options may precede inputs: xdoc --to png deck.pptx\n  Use -- before literal filenames: xdoc -- --help\n\nStructured extraction:\n  xdoc extract <inputs...> --parts map,resources,notes,links,fonts\n\nHTML to Markdown:\n  xdoc html2md page.html --output page.md\n\nPreflight diagnostics:\n  xdoc check <inputs...> --checks fonts,links,compat\n  xdoc check <inputs...> --checks a11y --pretty\n\nLicense installation, renewal and diagnostics:\n  xdoc auth install xdoc-license.json\n  xdoc auth status --pretty\n  xdoc auth verify --license ./xdoc-license.json\n\nPPTX editing bridge:\n  xdoc pptx new --output out.pptx\n  xdoc pptx apply --patch patch.json --input in.pptx --output out.pptx\n\n  xdoc pptx inspect deck.pptx --json\n\n  xdoc pptx select deck.pptx --query query.json --json\n\n  xdoc pptx preview deck.pptx --output-dir shots/ --contact-sheet --contact-output out.png --json\n\n  xdoc pptx chrome-detect deck.pptx --json\n\n  xdoc pptx chrome-remove deck.pptx --roles header,footer,page-number,rule --output clean.pptx\n\n  xdoc pptx chrome-apply deck.pptx --deckkit mckinsey-blue --output styled.pptx\n\n  xdoc pptx refurbish-skin --source old.pptx --deckkit mckinsey-blue --to pdf --output new.pdf\n\n  xdoc pptx apply-brand deck.pptx --brand brand.json --output out.pptx\n\n  xdoc pptx slide-copy target.pptx --source source.pptx --slides 1,3,5-8 --output out.pptx\n\n  xdoc pptx extract-style deck.pptx --output style.json --json\n\n  xdoc pptx import-template reference.pptx --name imported-template --output-dir skills/pptx-nova/assets --json\n\n  xdoc pptx catalog shapes --json\n\n  xdoc pptx catalog themes --json\n\n  xdoc pptx swap-theme deck.pptx --theme corporate-blue --output out.pptx\n\n  xdoc pptx swap-style deck.pptx --style consulting --output out.pptx\n\n  xdoc pptx recipe --recipe recipe.json --compile --json\n\n  xdoc pptx replay --from-sidecar out.pptx.xdoc.json --output recovered.pptx\n\n  xdoc pptx audit --from-sidecar out.pptx.xdoc.json --json\n\n  xdoc pptx rollback --from-sidecar out.pptx.xdoc.json --output recovered.pptx\n\nPDF diagnostics and text extraction:\n  xdoc pdf inspect out.pdf --json\n  xdoc pdf extract-text input.pdf --json --pretty\n  xdoc pdf render input.pdf --pages 1,3-5 --output pages/\n\nAgent stdio protocols:\n  xdoc json-rpc\n  xdoc mcp\n\nMachine-readable schema:\n  xdoc schema\n\nShell completions (Bash, Zsh, Fish):\n  xdoc completions bash\n  xdoc completions zsh\n  xdoc completions fish",
+  "description": "Convert PPTX decks into PDF, PNG, JSON, and Markdown outputs, and HTML into Markdown.\n\nLaunch plans (all core features, including editable PPTX):\n  Free: up to 10 slides per task and 5 MiB (5,242,880 bytes)\n    of compressed PPTX inputs combined; visual outputs carry a watermark.\n    Single-user local use; no account or License required.\n  Personal: offline 30-day License purchases for the individual purchaser;\n    no plan-level slide/PPTX byte limits or new plan watermarks.\n  Enterprise: offline contract License for local use within the organization;\n    multi-year terms supported; no plan-level slide/PPTX byte limits or new plan watermarks.\n  Local scripts and a per-user daemon are supported. Launch plans do not include\n  CI, shared servers or Service/API. Format, resource and existing signed watermark rules still apply.\n  Individuals and organizations may evaluate xdoc locally under the bundled LICENSE,\n  with no registration or separate evaluation agreement.\n  Commercial production use requires a written commercial agreement and a matching\n  signed xdoc-cli license.\n\nAccepts single files, multiple files, glob patterns (?/*/**), and\ndirectories. With --recursive, subdirectories are walked.\n\nShorthand:\n  xdoc <inputs...> [options]  ==  xdoc convert <inputs...> [options]\n  Options may precede inputs: xdoc --to png deck.pptx\n  Use -- before literal filenames: xdoc -- --help\n\nStructured extraction:\n  xdoc extract <inputs...> --parts map,resources,notes,links,fonts\n\nHTML to Markdown:\n  xdoc html2md page.html --output page.md\n\nPreflight diagnostics:\n  xdoc check <inputs...> --checks fonts,links,compat\n  xdoc check <inputs...> --checks a11y --pretty\n\nLicense installation, renewal and diagnostics:\n  xdoc auth install xdoc-license.json\n  xdoc auth status --pretty\n  xdoc auth verify --license ./xdoc-license.json\n\nPPTX editing bridge:\n  xdoc pptx new --output out.pptx\n  xdoc pptx apply --patch patch.json --input in.pptx --output out.pptx\n\n  xdoc pptx inspect deck.pptx --json\n\n  xdoc pptx select deck.pptx --query query.json --json\n\n  xdoc pptx preview deck.pptx --output-dir shots/ --contact-sheet --contact-output out.png --json\n\n  xdoc pptx chrome-detect deck.pptx --json\n\n  xdoc pptx chrome-remove deck.pptx --roles header,footer,page-number,rule --output clean.pptx\n\n  xdoc pptx chrome-apply deck.pptx --deckkit mckinsey-blue --output styled.pptx\n\n  xdoc pptx refurbish-skin --source old.pptx --deckkit mckinsey-blue --to pdf --output new.pdf\n\n  xdoc pptx apply-brand deck.pptx --brand brand.json --output out.pptx\n\n  xdoc pptx slide-copy target.pptx --source source.pptx --slides 1,3,5-8 --output out.pptx\n\n  xdoc pptx extract-style deck.pptx --output style.json --json\n\n  xdoc pptx import-template reference.pptx --name imported-template --output-dir skills/pptx-nova/assets --json\n\n  xdoc pptx catalog shapes --json\n\n  xdoc pptx catalog themes --json\n\n  xdoc pptx swap-theme deck.pptx --theme corporate-blue --output out.pptx\n\n  xdoc pptx swap-style deck.pptx --style consulting --output out.pptx\n\n  xdoc pptx recipe --recipe recipe.json --compile --json\n\n  xdoc pptx replay --from-sidecar out.pptx.xdoc.json --output recovered.pptx\n\n  xdoc pptx audit --from-sidecar out.pptx.xdoc.json --json\n\n  xdoc pptx rollback --from-sidecar out.pptx.xdoc.json --output recovered.pptx\n\nPDF diagnostics, text extraction, and text-plate reconstruction:\n  xdoc pdf inspect out.pdf --json\n  xdoc pdf extract-text input.pdf --json --pretty\n  xdoc pdf text-geometry input.pdf --pages 1,3-5\n  xdoc pdf text-plate input.pdf --pages 1 --text-objects 3,9 --with page.png --mask approved.png --output clean.png\n  xdoc pdf render input.pdf --pages 1,3-5 --output pages/\n\nLocal image normalization, OCR, and layer reconstruction (macOS arm64):\n  xdoc image capabilities\n  xdoc image ocr page.png --languages zh-Hans,en-US\n  xdoc image crop page.png --rect 0,0,320,240 --output crop.png\n\nAgent stdio protocols:\n  xdoc json-rpc\n  xdoc mcp\n\nMachine-readable schema:\n  xdoc schema\n\nShell completions (Bash, Zsh, Fish):\n  xdoc completions bash\n  xdoc completions zsh\n  xdoc completions fish",
   "examples": ["xdoc"],
   "commands": {
     "convert": {
@@ -3514,7 +3514,7 @@
             "feature": "shape",
             "subset": "native-authoring",
             "status": "supported",
-            "summary": "Create, duplicate, update, connect, ungroup, and remove native shapes, including accessibility title, description, and Office 2019 decorative metadata.",
+            "summary": "Create, duplicate, update, reorder, connect, ungroup, and remove native shapes, including accessibility title, description, and Office 2019 decorative metadata.",
             "operations": [
               "add-connector",
               "add-freeform",
@@ -3523,6 +3523,7 @@
               "add-shape",
               "duplicate-shape",
               "remove-shape",
+              "reorder-shape",
               "set-connector",
               "set-shape",
               "ungroup-shapes"
@@ -3539,6 +3540,10 @@
               {
                 "code": "group-shape-formatting-bounded",
                 "description": "Group targets support name, accessibility metadata, geometry, transform, and effects; fill, line, and clickAction fail before mutation and must be applied to selected child shapes."
+              },
+              {
+                "code": "reorder-top-level-only",
+                "description": "Reorder direct shapes around a different direct anchor on the same slide; a whole group may move, but nested or alternate branch shapes are rejected."
               },
               {
                 "code": "shape-picture-fill-bounded",
@@ -3582,6 +3587,11 @@
                 "claim": "The executable operation is declared by the canonical patch contract."
               },
               {
+                "id": "patch-op:reorder-shape",
+                "kind": "operation-contract",
+                "claim": "The executable operation is declared by the canonical patch contract."
+              },
+              {
                 "id": "patch-op:set-connector",
                 "kind": "operation-contract",
                 "claim": "The executable operation is declared by the canonical patch contract."
@@ -3600,6 +3610,11 @@
                 "id": "shape-native-roundtrip",
                 "kind": "behavior",
                 "claim": "Native shape creation, grouping, connection, duplication, mutation, and removal are covered by model and bridge tests."
+              },
+              {
+                "id": "shape-reorder-roundtrip",
+                "kind": "behavior",
+                "claim": "Reordering preserves the shape ID and its timing target through serialization; invalid anchors fail without reordering."
               },
               {
                 "id": "shape-accessibility-roundtrip",
@@ -3622,6 +3637,7 @@
                 "add-shape",
                 "duplicate-shape",
                 "remove-shape",
+                "reorder-shape",
                 "set-connector",
                 "set-shape",
                 "ungroup-shapes"
@@ -5033,6 +5049,10 @@
             "feature": "shape",
             "subset": "native-authoring"
           },
+          "reorder-shape": {
+            "feature": "shape",
+            "subset": "native-authoring"
+          },
           "set-connector": {
             "feature": "shape",
             "subset": "native-authoring"
@@ -5182,6 +5202,7 @@
             "remove-shape",
             "remove-slide",
             "remove-slide-notes",
+            "reorder-shape",
             "replace-paragraph-text",
             "replace-paragraph-text-range",
             "set-chart",
@@ -7226,6 +7247,8 @@
             "shapeGeometry": "reliable",
             "freeformGeometry": "reliable for supported move/line/cubic/close paths; preserve-only custom geometry is unsupported",
             "shapeStyle": "reliable",
+            "shapeOrder": "relative order of uniquely identified top-level shapes shared by both slides",
+            "backgroundPicture": "embedded media SHA-256 and picture fill settings; unavailable linked media is unsupported",
             "mediaSummary": "summary",
             "mediaBinary": "unsupported",
             "chartData": "summary",
@@ -19684,7 +19707,7 @@
               "aliasAware": true
             },
             "source": "commands.pptx.patchSchema.jsonSchema.$defs.shapeFill",
-            "description": "Discriminator values accepted by set-shape.fill. Picture fill is shape-only; slide background, table cell, chart and master fills use fillInputType."
+            "description": "Discriminator values accepted by set-shape.fill and set-slide-background.fill. Table cell, chart and master fills use fillInputType."
           },
           "fillInspectType": {
             "name": "fillInspectType",
@@ -21089,6 +21112,11 @@
         "additionalProperties": false,
         "required": ["schemaVersion", "ops"],
         "$defs": {
+          "shapeRelativePlacement": {
+            "type": "string",
+            "enum": ["before", "after"],
+            "strict": true
+          },
           "setFontTarget": {
             "type": "string",
             "enum": ["east-asian", "chinese"],
@@ -22378,7 +22406,7 @@
                 "$ref": "#/$defs/fillPicture"
               }
             ],
-            "description": "Exactly one fill kind for a shape: solid, gradient, pattern, none, or picture. Picture is shape-only; slide background, table cell, chart and master fills use the fill definition."
+            "description": "Exactly one fill kind for a shape or slide background: solid, gradient, pattern, none, or picture. Table cell, chart and master fills use the fill definition."
           },
           "fillColorChoice": {
             "oneOf": [
@@ -30916,6 +30944,32 @@
                       "type": "object",
                       "properties": {
                         "op": {
+                          "const": "reorder-shape"
+                        },
+                        "anchor": {
+                          "$ref": "#/$defs/shapeSelector",
+                          "description": "Different top-level shape on the same slide."
+                        },
+                        "placement": {
+                          "$ref": "#/$defs/shapeRelativePlacement",
+                          "type": "string"
+                        },
+                        "shape": {
+                          "$ref": "#/$defs/shapeSelector"
+                        },
+                        "slide": {
+                          "type": "integer",
+                          "description": "0-based slide index."
+                        }
+                      },
+                      "required": ["op", "anchor", "placement", "shape", "slide"],
+                      "additionalProperties": false,
+                      "description": "Only direct slide shapes can move or serve as anchors. A group may move as a whole; members, alternate branches, and self-anchors are rejected. The shape ID, geometry, relationships, timing references, and the relative order of other shapes are preserved. Shapes already adjacent on the requested side are skipped."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "op": {
                           "const": "replace-paragraph-text"
                         },
                         "expectedNodes": {
@@ -31833,7 +31887,7 @@
                           "const": "set-slide-background"
                         },
                         "fill": {
-                          "$ref": "#/$defs/fill"
+                          "$ref": "#/$defs/shapeFill"
                         },
                         "followMaster": {
                           "type": "boolean"
@@ -31845,6 +31899,7 @@
                       },
                       "required": ["op", "slide"],
                       "additionalProperties": false,
+                      "description": "Set followMaster to true to inherit the layout or master background. An explicit fill can be supplied alone or with followMaster set to false. Picture fills create a slide-owned background image relationship and do not create a selectable shape. Picture crop, stretch and tile use the same values as set-shape.fill.",
                       "allOf": [
                         {
                           "anyOf": [
@@ -31853,6 +31908,24 @@
                             },
                             {
                               "required": ["followMaster"]
+                            }
+                          ]
+                        },
+                        {
+                          "anyOf": [
+                            {
+                              "required": ["fill"],
+                              "properties": {
+                                "followMaster": {
+                                  "const": false
+                                }
+                              }
+                            },
+                            {
+                              "required": ["followMaster"],
+                              "not": {
+                                "required": ["fill"]
+                              }
                             }
                           ]
                         }
@@ -34841,6 +34914,11 @@
               }
             }
           },
+          "shapeRelativePlacement": {
+            "type": "string",
+            "enum": ["before", "after"],
+            "strict": true
+          },
           "structuredParagraphExpectedNodes": {
             "type": "array",
             "items": {
@@ -35449,7 +35527,7 @@
                 "$ref": "#/$defs/fillPicture"
               }
             ],
-            "description": "Exactly one fill kind for a shape: solid, gradient, pattern, none, or picture. Picture is shape-only; slide background, table cell, chart and master fills use the fill definition."
+            "description": "Exactly one fill kind for a shape or slide background: solid, gradient, pattern, none, or picture. Table cell, chart and master fills use the fill definition."
           },
           "shapeFlipPatch": {
             "type": "object",
@@ -41259,6 +41337,32 @@
                     "type": "object",
                     "properties": {
                       "op": {
+                        "const": "reorder-shape"
+                      },
+                      "anchor": {
+                        "$ref": "#/$defs/shapeSelector",
+                        "description": "Different top-level shape on the same slide."
+                      },
+                      "placement": {
+                        "$ref": "#/$defs/shapeRelativePlacement",
+                        "type": "string"
+                      },
+                      "shape": {
+                        "$ref": "#/$defs/shapeSelector"
+                      },
+                      "slide": {
+                        "type": "integer",
+                        "description": "0-based slide index."
+                      }
+                    },
+                    "required": ["op", "anchor", "placement", "shape", "slide"],
+                    "additionalProperties": false,
+                    "description": "Only direct slide shapes can move or serve as anchors. A group may move as a whole; members, alternate branches, and self-anchors are rejected. The shape ID, geometry, relationships, timing references, and the relative order of other shapes are preserved. Shapes already adjacent on the requested side are skipped."
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
                         "const": "replace-paragraph-text"
                       },
                       "expectedNodes": {
@@ -42176,7 +42280,7 @@
                         "const": "set-slide-background"
                       },
                       "fill": {
-                        "$ref": "#/$defs/fill"
+                        "$ref": "#/$defs/shapeFill"
                       },
                       "followMaster": {
                         "type": "boolean"
@@ -42188,6 +42292,7 @@
                     },
                     "required": ["op", "slide"],
                     "additionalProperties": false,
+                    "description": "Set followMaster to true to inherit the layout or master background. An explicit fill can be supplied alone or with followMaster set to false. Picture fills create a slide-owned background image relationship and do not create a selectable shape. Picture crop, stretch and tile use the same values as set-shape.fill.",
                     "allOf": [
                       {
                         "anyOf": [
@@ -42196,6 +42301,24 @@
                           },
                           {
                             "required": ["followMaster"]
+                          }
+                        ]
+                      },
+                      {
+                        "anyOf": [
+                          {
+                            "required": ["fill"],
+                            "properties": {
+                              "followMaster": {
+                                "const": false
+                              }
+                            }
+                          },
+                          {
+                            "required": ["followMaster"],
+                            "not": {
+                              "required": ["fill"]
+                            }
                           }
                         ]
                       }
@@ -42927,6 +43050,11 @@
           "required": ["schemaVersion", "ops"],
           "additionalProperties": false,
           "$defs": {
+            "shapeRelativePlacement": {
+              "type": "string",
+              "enum": ["before", "after"],
+              "strict": true
+            },
             "setFontTarget": {
               "type": "string",
               "enum": ["east-asian", "chinese"],
@@ -44216,7 +44344,7 @@
                   "$ref": "#/$defs/fillPicture"
                 }
               ],
-              "description": "Exactly one fill kind for a shape: solid, gradient, pattern, none, or picture. Picture is shape-only; slide background, table cell, chart and master fills use the fill definition."
+              "description": "Exactly one fill kind for a shape or slide background: solid, gradient, pattern, none, or picture. Table cell, chart and master fills use the fill definition."
             },
             "fillColorChoice": {
               "oneOf": [
@@ -49729,6 +49857,7 @@
           "remove-shape",
           "remove-slide",
           "remove-slide-notes",
+          "reorder-shape",
           "replace-paragraph-text",
           "replace-paragraph-text-range",
           "set-chart",
@@ -50499,6 +50628,17 @@
                   "h": "0.6in",
                   "name": "Target",
                   "op": "add-shape"
+                },
+                {
+                  "slide": 0,
+                  "shape": {
+                    "name": "Target"
+                  },
+                  "anchor": {
+                    "name": "Source"
+                  },
+                  "placement": "before",
+                  "op": "reorder-shape"
                 },
                 {
                   "slide": 0,
@@ -52678,6 +52818,16 @@
             "level": "patch"
           },
           {
+            "op": "reorder-shape",
+            "category": "shape",
+            "summary": "Move a top-level shape before or after an anchor shape on the same slide.",
+            "description": "Only direct slide shapes can move or serve as anchors. A group may move as a whole; members, alternate branches, and self-anchors are rejected. The shape ID, geometry, relationships, timing references, and the relative order of other shapes are preserved. Shapes already adjacent on the requested side are skipped.",
+            "required": ["op", "anchor", "placement", "shape", "slide"],
+            "constraints": [],
+            "optional": [],
+            "level": "patch"
+          },
+          {
             "op": "replace-paragraph-text",
             "category": "text",
             "summary": "Replace matched paragraph text.",
@@ -53245,12 +53395,36 @@
             "op": "set-slide-background",
             "category": "slide",
             "summary": "Set or clear a slide background fill.",
+            "description": "Set followMaster to true to inherit the layout or master background. An explicit fill can be supplied alone or with followMaster set to false. Picture fills create a slide-owned background image relationship and do not create a selectable shape. Picture crop, stretch and tile use the same values as set-shape.fill.",
             "required": ["op", "slide"],
             "constraints": [
               {
                 "kind": "at-least-one",
                 "fields": ["fill", "followMaster"],
                 "summary": "At least one background mutation is required."
+              },
+              {
+                "kind": "json-schema",
+                "fields": ["fill", "followMaster"],
+                "schema": {
+                  "anyOf": [
+                    {
+                      "required": ["fill"],
+                      "properties": {
+                        "followMaster": {
+                          "const": false
+                        }
+                      }
+                    },
+                    {
+                      "required": ["followMaster"],
+                      "not": {
+                        "required": ["fill"]
+                      }
+                    }
+                  ]
+                },
+                "summary": "followMaster: true cannot be combined with an explicit fill."
               }
             ],
             "optional": ["fill", "followMaster"],
@@ -98560,6 +98734,85 @@
                     }
                   }
                 },
+                "backgroundPicture": {
+                  "type": "object",
+                  "description": "Picture fill state read from p:bgPr/a:blipFill. mediaPartName and mediaContentType are absent for external or unresolvable image relationships.",
+                  "additionalProperties": false,
+                  "required": ["relationshipId", "mode"],
+                  "properties": {
+                    "relationshipId": {
+                      "type": "string"
+                    },
+                    "mediaPartName": {
+                      "type": "string"
+                    },
+                    "mediaContentType": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": ["stretch", "tile"],
+                      "strict": true
+                    },
+                    "crop": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["left", "right", "top", "bottom"],
+                      "properties": {
+                        "left": {
+                          "type": "number"
+                        },
+                        "right": {
+                          "type": "number"
+                        },
+                        "top": {
+                          "type": "number"
+                        },
+                        "bottom": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "alpha": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "rotateWithShape": {
+                      "type": "boolean"
+                    },
+                    "tile": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "scaleX": {
+                          "type": "number"
+                        },
+                        "scaleY": {
+                          "type": "number"
+                        },
+                        "offsetXEmu": {
+                          "type": ["integer", "string"],
+                          "pattern": "^-?[0-9]+$"
+                        },
+                        "offsetYEmu": {
+                          "type": ["integer", "string"],
+                          "pattern": "^-?[0-9]+$"
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": ["tl", "t", "tr", "l", "ctr", "r", "bl", "b", "br"],
+                          "strict": true
+                        },
+                        "flip": {
+                          "type": "string",
+                          "enum": ["none", "x", "y", "xy"],
+                          "strict": true
+                        }
+                      }
+                    }
+                  }
+                },
                 "hasNotes": {
                   "type": "boolean"
                 },
@@ -99456,7 +99709,7 @@
                       },
                       "fillPicture": {
                         "type": "object",
-                        "description": "Shape picture fill state read from p:spPr/a:blipFill. mediaPartName and mediaContentType are absent for external or unresolvable image relationships.",
+                        "description": "Picture fill state read from p:spPr/a:blipFill. mediaPartName and mediaContentType are absent for external or unresolvable image relationships.",
                         "additionalProperties": false,
                         "required": ["relationshipId", "mode"],
                         "properties": {
@@ -102173,7 +102426,55 @@
                       }
                     },
                     "metrics": {
-                      "type": "object"
+                      "type": "object",
+                      "properties": {
+                        "pdfGlyphSample": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "text",
+                            "glyphCount",
+                            "glyphIndex",
+                            "glyphBoundsPt",
+                            "excerptBoundsPt"
+                          ],
+                          "properties": {
+                            "glyphIndex": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "glyphCount": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "glyphBoundsPt": {
+                              "type": "array",
+                              "description": "[left,top,right,bottom] in signed PDF points from the page's top-left",
+                              "items": {
+                                "type": "number"
+                              },
+                              "minItems": 4,
+                              "maxItems": 4
+                            },
+                            "excerptBoundsPt": {
+                              "type": "array",
+                              "description": "[left,top,right,bottom] in signed PDF points from the page's top-left",
+                              "items": {
+                                "type": "number"
+                              },
+                              "minItems": 4,
+                              "maxItems": 4
+                            },
+                            "text": {
+                              "type": "string",
+                              "maxLength": 49
+                            },
+                            "paintUncertain": {
+                              "const": true
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -103306,7 +103607,7 @@
                 "$ref": "#/$defs/fillPicture"
               }
             ],
-            "description": "Exactly one fill kind for a shape: solid, gradient, pattern, none, or picture. Picture is shape-only; slide background, table cell, chart and master fills use the fill definition."
+            "description": "Exactly one fill kind for a shape or slide background: solid, gradient, pattern, none, or picture. Table cell, chart and master fills use the fill definition."
           },
           "shapeFlipPatch": {
             "type": "object",
@@ -104945,7 +105246,7 @@
                 "$ref": "#/$defs/fillPicture"
               }
             ],
-            "description": "Exactly one fill kind for a shape: solid, gradient, pattern, none, or picture. Picture is shape-only; slide background, table cell, chart and master fills use the fill definition."
+            "description": "Exactly one fill kind for a shape or slide background: solid, gradient, pattern, none, or picture. Table cell, chart and master fills use the fill definition."
           },
           "shapeFlipPatch": {
             "type": "object",
@@ -106953,7 +107254,7 @@
             }
           }
         ],
-        "description": "Semantic PPTX diff report. Success criteria: deterministic conclusions are emitted only for stably identified slide/shape/text/media/table/chart summaries; unstable matches and unsupported structures are reported as uncertain/unsupported instead of presented as facts. Matching: slides match by 0-based index; shapes match by unique shape id + element kind, falling back to unique shape name + element kind, and ambiguous or non-unique fallback keys are reported as uncertain instead of guessed. Coverage: text/shapeGeometry/shapeStyle reliable; freeform move/line/cubic/close paths include control points, while preserve-only custom geometry is unsupported; mediaSummary/chartData/tableSummary summary-level; mediaBinary/tableCells/smartArt/animations unsupported; themeInheritance partial; for visual rendering use xdoc pptx preview or the visual-audit evidence flow. CI policy: use only reliability=reliable entries (summary.reliableChanges, slides[].summaryChanges/shapeChanges/changes where reliability == reliable) as machine facts and never treat uncertain or unsupported entries (summary.uncertainChanges, summary.unsupportedRegions, slides[].shapeChanges where reliability == uncertain, slides[].unsupported) as pass-gate evidence. Review policy: this semantic report is advisory and never authorizes delivery; run the canonical visual-evidence command from agentGate.visualEvidence and consume manifest.decision before acceptance.",
+        "description": "Semantic PPTX diff report. Success criteria: deterministic conclusions are emitted only for stably identified slide/shape/text/media/table/chart summaries; unstable matches and unsupported structures are reported as uncertain/unsupported instead of presented as facts. Matching: slides match by 0-based index; shapes match by unique shape id + element kind, falling back to unique shape name + element kind, and ambiguous or non-unique fallback keys are reported as uncertain instead of guessed. Coverage: text/shapeGeometry/shapeStyle reliable; shapeOrder compares relative order of uniquely identified top-level shapes; backgroundPicture compares embedded image hashes and picture fill settings and flags unavailable media; freeform move/line/cubic/close paths include control points, while preserve-only custom geometry is unsupported; mediaSummary/chartData/tableSummary summary-level; mediaBinary/tableCells/smartArt/animations unsupported; themeInheritance partial; for visual rendering use xdoc pptx preview or the visual-audit evidence flow. CI policy: use only reliability=reliable entries (summary.reliableChanges, slides[].summaryChanges/shapeChanges/changes where reliability == reliable) as machine facts and never treat uncertain or unsupported entries (summary.uncertainChanges, summary.unsupportedRegions, slides[].shapeChanges where reliability == uncertain, slides[].unsupported) as pass-gate evidence. Review policy: this semantic report is advisory and never authorizes delivery; run the canonical visual-evidence command from agentGate.visualEvidence and consume manifest.decision before acceptance.",
         "required": [
           "schemaVersion",
           "status",
@@ -114630,7 +114931,7 @@
       ]
     },
     "pdf": {
-      "description": "Inspect PDF diagnostics, extract text, or render PNG directories.",
+      "description": "Inspect PDF diagnostics, extract text/geometry, build text plates, or render PNG directories.",
       "options": [
         {
           "name": "input",
@@ -114642,7 +114943,7 @@
         },
         {
           "name": "output",
-          "description": "Extract-text file or render directory; consult the action help for path and overwrite behavior",
+          "description": "Text file, text-plate PNG, or render directory; consult action help for details",
           "required": false,
           "global": false,
           "type": "path",
@@ -114657,14 +114958,14 @@
         },
         {
           "name": "pages",
-          "description": "1-based page selector for extract-text/render, e.g. 1,3-5",
+          "description": "1-based page selector, e.g. 1,3-5; text-plate requires one page number",
           "required": false,
           "global": false,
           "type": "string"
         },
         {
           "name": "dpi",
-          "description": "PNG render DPI for pdf render",
+          "description": "PNG DPI for render or text-plate",
           "required": false,
           "global": false,
           "type": "int",
@@ -114723,7 +115024,7 @@
         },
         {
           "name": "overwrite",
-          "description": "Allow replacement of the extract-text file or complete render output directory",
+          "description": "Allow replacement of the text report file or complete render output directory",
           "required": false,
           "global": false,
           "type": "bool",
@@ -114735,6 +115036,50 @@
           "required": false,
           "global": false,
           "type": "string"
+        },
+        {
+          "name": "text-style",
+          "description": "Include nominal font, paint, and baseline direction in the text-geometry report",
+          "required": false,
+          "global": false,
+          "type": "bool",
+          "style": "flag"
+        },
+        {
+          "name": "text-objects",
+          "description": "Zero-based independent text object ordinals for text-plate",
+          "required": false,
+          "global": false,
+          "type": "string"
+        },
+        {
+          "name": "object-evidence",
+          "description": "Measure isolated pixel changes and bounds per selected text object, up to the measurement budget. Allows a verified no-op plate.",
+          "required": false,
+          "global": false,
+          "type": "bool",
+          "style": "flag"
+        },
+        {
+          "name": "with",
+          "description": "Reference PNG rendered from the same PDF page at the selected DPI",
+          "required": false,
+          "global": false,
+          "type": "path"
+        },
+        {
+          "name": "mask",
+          "description": "Full-size opaque binary PNG. White allows changes in text-plate",
+          "required": false,
+          "global": false,
+          "type": "path"
+        },
+        {
+          "name": "protect",
+          "description": "Full-size opaque binary PNG. White protects pixels in text-plate",
+          "required": false,
+          "global": false,
+          "type": "path"
         },
         {
           "name": "json",
@@ -114771,7 +115116,7 @@
       ],
       "positionals": {
         "action": {
-          "description": "PDF action: inspect|extract-text|render; action may be followed by an input PDF path",
+          "description": "PDF action: inspect|extract-text|text-geometry|text-plate|render; action may be followed by an input PDF path",
           "required": true,
           "index": 0,
           "min_args": 1,
@@ -114790,18 +115135,20 @@
       "inputMode": "single-pdf",
       "ioContract": {
         "inputs": [
-          "exactly one input PDF path provided positionally after inspect/extract-text/render or via --input"
+          "exactly one input PDF path provided positionally after inspect/extract-text/text-geometry/text-plate/render or via --input"
         ],
         "outputs": [
           "pdf-inspect/v1 JSON on stdout with inspect --json",
           "pdf-text/v1 JSON on stdout or --output with extract-text --json",
           "plain extracted text on stdout or --output without extract-text --json",
           "human inspect summary on stderr without inspect --json",
+          "pdf-text-geometry/v1 JSON on stdout or --output with text-geometry",
+          "A mask-verified clean PNG and pdf-text-plate/v1 evidence with text-plate",
           "PNG pages, a manifest and an optional contact sheet in the render output directory"
         ],
         "filesystem": {
           "usage": "action-dependent",
-          "description": "Inspect reads the input only. Extract-text and render may write outputs; consult the action ioContract for file and directory effects."
+          "description": "Inspect reads the input only. Extract-text, text-geometry, text-plate and render may write outputs; consult the action ioContract for file and directory effects."
         }
       },
       "usageNotes": [
@@ -114810,7 +115157,7 @@
         "`--engine auto` currently resolves to PDFium in native builds; `--engine pdflite` is exposed for comparison but returns engine_unavailable until the alternative PDF reader lands.",
         "`--pages` uses 1-based PDF page numbers, e.g. `1,3-5`.",
         "The inspect backend is PDFium and adds no external runtime dependency beyond the PDFium runtime already used by xdoc PNG/PDF diagnostics.",
-        "For agent workflows, prefer --json --pretty and inspect summary.hasNonEmbeddedFonts, fonts[].embedded, fonts[].subset, fonts[].pages, and unicodeMapErrorCount fields.",
+        "For agent workflows, prefer --json --pretty and inspect diagnostics.hasNonEmbeddedFonts, fonts[].embedded, fonts[].subset, fonts[].pages, and unicodeMapErrorCount fields.",
         "embedded=null means PDFium observed the font through text extraction but could not match it to a page text object; treat it as a diagnostic warning, not proof of embedding."
       ],
       "subcommands": {
@@ -114970,7 +115317,7 @@
             },
             {
               "name": "pages",
-              "description": "1-based page selector for extract-text/render, e.g. 1,3-5",
+              "description": "1-based page selector, e.g. 1,3-5; text-plate requires one page number",
               "required": false,
               "global": false,
               "type": "string"
@@ -115146,6 +115493,335 @@
             "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
           }
         },
+        "text-geometry": {
+          "usage": "xdoc pdf text-geometry <input> [--pages <pages>] [--text-style] [--output <file>]",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": false,
+              "description": "One PDF path, mutually exclusive with --input; exactly one input source is required."
+            }
+          ],
+          "acceptsInputPositional": true,
+          "schemaVersion": "pdf-text-geometry/v1",
+          "backend": "pdfium",
+          "options": [
+            {
+              "name": "input",
+              "description": "Input PDF path; may also be provided positionally after the pdf action",
+              "required": false,
+              "global": false,
+              "type": "string",
+              "short": "i"
+            },
+            {
+              "name": "output",
+              "description": "Optional output file for pdf-text-geometry/v1 JSON; omit to use stdout. Existing files require --overwrite.",
+              "required": false,
+              "global": false,
+              "type": "path",
+              "short": "o"
+            },
+            {
+              "name": "pages",
+              "description": "1-based page selector, e.g. 1,3-5; text-plate requires one page number",
+              "required": false,
+              "global": false,
+              "type": "string"
+            },
+            {
+              "name": "text-style",
+              "description": "Include nominal font, paint, and baseline direction in the text-geometry report",
+              "required": false,
+              "global": false,
+              "type": "bool",
+              "style": "flag"
+            },
+            {
+              "name": "json",
+              "description": "Optional flag for consistency with other PDF actions. Text geometry always reports JSON.",
+              "required": false,
+              "global": false,
+              "type": "bool",
+              "style": "flag",
+              "default": false
+            },
+            {
+              "name": "pretty",
+              "description": "Pretty-print JSON output",
+              "required": false,
+              "global": false,
+              "type": "bool",
+              "style": "flag"
+            },
+            {
+              "name": "quiet",
+              "description": "Suppress non-error logs; equivalent to --log-level error",
+              "required": false,
+              "global": false,
+              "type": "bool",
+              "style": "flag"
+            },
+            {
+              "name": "log-level",
+              "description": "Diagnostic log level: trace|debug|info|warn|error",
+              "required": false,
+              "global": false,
+              "type": "string",
+              "default": "info"
+            },
+            {
+              "name": "overwrite",
+              "description": "Allow transactional replacement of the existing output file.",
+              "required": false,
+              "global": false,
+              "type": "bool",
+              "style": "flag"
+            }
+          ],
+          "pageSelector": "1-based comma-separated pages/ranges, e.g. 1,3-5",
+          "outputs": [
+            "pdf-text-geometry/v1 JSON with per-character PDFium bounds and paint hints. Use --text-style for PDF font and colors, nominal font size, size scaled by the text transform's ascent axis, and baseline direction in PDF user space.",
+            "Per-page affine transform [a,b,c,d,e,f] maps PDF (x,y) to top-left normalized (a*x+c*y+e,b*x+d*y+f). Multiply by the actual rendered width and height.",
+            "userUnit is the scale from PDF user units to points. macOS geometry requires a verified page unit. Other platforms report null and retain PDFium sizing. Geometry stays in PDF user space. Render dimensions and style sizes apply the resolved scale.",
+            "Source ranges are half-open PDFium character indexes. A paint-mode hint cannot establish actual visibility.",
+            "With --text-style, independentTextObject is a zero-based page-level ordinal for structurally eligible text whose bounds are separable from other page text and Form objects within the inspection budget. Use it only with the same file, page and runtime; it is not an editability or visibility verdict.",
+            "One regular PDF up to 16777216 bytes and 10000 pages. A report allows at most 64 selected pages, 50000 character observations, 100000 page object tree entries, Form depth 16 and 25165824 encoded bytes."
+          ],
+          "ioContract": {
+            "stdout": {
+              "usage": "pdf-text-geometry/v1 JSON when --output is omitted",
+              "schemaVersion": "pdf-text-geometry/v1",
+              "schemaRef": "#/commands/pdf/textGeometryReportSchema",
+              "when": {
+                "type": "object",
+                "not": {
+                  "required": ["output"]
+                }
+              }
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "artifacts",
+              "writes": ["json"],
+              "output": "Optional --output is a file path. An existing file requires --overwrite.",
+              "schemaVersion": "pdf-text-geometry/v1",
+              "schemaRef": "#/commands/pdf/textGeometryReportSchema",
+              "when": {
+                "type": "object",
+                "properties": {
+                  "output": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["output"]
+              }
+            }
+          },
+          "examples": ["xdoc pdf text-geometry input.pdf --pages 1,3-5"],
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "input": {
+                "type": "string"
+              },
+              "output": {
+                "type": "string"
+              },
+              "pages": {
+                "type": "string"
+              },
+              "text-style": {
+                "type": "boolean",
+                "default": false
+              },
+              "json": {
+                "type": "boolean",
+                "default": false
+              },
+              "pretty": {
+                "type": "boolean",
+                "default": false
+              },
+              "quiet": {
+                "type": "boolean",
+                "default": false
+              },
+              "log-level": {
+                "type": "string",
+                "default": "info"
+              },
+              "overwrite": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": ["text-style", "json", "pretty", "quiet", "log-level", "overwrite"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
+        "text-plate": {
+          "usage": "xdoc pdf text-plate <input> --pages <page> --text-objects <ordinals> --with <source-png> --mask <mask-png> --output <new-png> [--protect <mask-png>] [--dpi <dpi>] [--object-evidence]",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": false,
+              "description": "One PDF path, mutually exclusive with --input; exactly one input source is required."
+            }
+          ],
+          "acceptsInputPositional": true,
+          "schemaVersion": "pdf-text-plate/v1",
+          "backend": "pdfium",
+          "options": [
+            {
+              "name": "input",
+              "description": "Input PDF path; may also be provided positionally after the pdf action",
+              "required": false,
+              "global": false,
+              "type": "string",
+              "short": "i"
+            },
+            {
+              "name": "pages",
+              "description": "Exactly one positive 1-based page number.",
+              "required": true,
+              "global": false,
+              "type": "string"
+            },
+            {
+              "name": "dpi",
+              "description": "DPI of the exact reference PNG, in 72..288.",
+              "required": false,
+              "global": false,
+              "type": "int",
+              "minimum": 72,
+              "maximum": 288,
+              "default": 144
+            },
+            {
+              "name": "text-objects",
+              "description": "Zero-based independent text object ordinals for text-plate",
+              "required": true,
+              "global": false,
+              "type": "string"
+            },
+            {
+              "name": "object-evidence",
+              "description": "Measure isolated pixel changes and bounds per selected text object, up to the measurement budget. Allows a verified no-op plate.",
+              "required": false,
+              "global": false,
+              "type": "bool",
+              "style": "flag"
+            },
+            {
+              "name": "with",
+              "description": "Reference PNG rendered from the same PDF page at the selected DPI",
+              "required": true,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "mask",
+              "description": "Full-size opaque binary PNG. White allows changes in text-plate",
+              "required": true,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "protect",
+              "description": "Full-size opaque binary PNG. White protects pixels in text-plate",
+              "required": false,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "output",
+              "description": "Required new PNG output. Existing paths are rejected.",
+              "required": true,
+              "global": false,
+              "type": "path",
+              "short": "o"
+            }
+          ],
+          "outputs": [
+            "The exact source reference must match a render of the selected page and DPI. Independent top-level text objects are removed only in memory.",
+            "Overlapping top-level text, clipped text objects (including page-box clip paths), or uncertain text bounds block removal even when text geometry provides an ordinal.",
+            "At least one pixel must change unless --object-evidence requests a verified no-op. Changes outside the white area of the approved mask or inside the white area of the optional protection mask block publication.",
+            "The inputs use normalized PNG on macOS arm64. Ordinals come from text-geometry --text-style on the same PDF page and runtime.",
+            "At most 256 text object ordinals from a page with at most 100000 top-level objects."
+          ],
+          "ioContract": {
+            "stdout": {
+              "usage": "pdf-text-plate/v1 after the mask-verified clean PNG was written",
+              "schemaVersion": "pdf-text-plate/v1",
+              "schemaRef": "#/commands/pdf/textPlateReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "artifacts",
+              "writes": ["png"],
+              "output": "Required new PNG path. Existing paths are rejected."
+            }
+          },
+          "examples": [
+            "xdoc pdf text-plate input.pdf --pages 1 --text-objects 3,9 --with page.png --mask approved.png --output clean.png"
+          ],
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "input": {
+                "type": "string"
+              },
+              "pages": {
+                "type": "string"
+              },
+              "dpi": {
+                "type": "integer",
+                "minimum": 72,
+                "maximum": 288,
+                "default": 144
+              },
+              "text-objects": {
+                "type": "string"
+              },
+              "object-evidence": {
+                "type": "boolean",
+                "default": false
+              },
+              "with": {
+                "type": "string"
+              },
+              "mask": {
+                "type": "string"
+              },
+              "protect": {
+                "type": "string"
+              },
+              "output": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "pages",
+              "dpi",
+              "text-objects",
+              "object-evidence",
+              "with",
+              "mask",
+              "output"
+            ],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
         "render": {
           "usage": "xdoc pdf render <input> [--output <directory>] [--dpi <integer>]",
           "positionals": [
@@ -115178,14 +115854,14 @@
             },
             {
               "name": "pages",
-              "description": "1-based page selector for extract-text/render, e.g. 1,3-5",
+              "description": "1-based page selector, e.g. 1,3-5; text-plate requires one page number",
               "required": false,
               "global": false,
               "type": "string"
             },
             {
               "name": "dpi",
-              "description": "PNG render DPI for pdf render",
+              "description": "PNG DPI for render or text-plate",
               "required": false,
               "global": false,
               "type": "int",
@@ -115289,7 +115965,18 @@
               "overwrite": "An existing output root or explicit contact-sheet target is rejected by default. --overwrite replaces the complete output root after staging; existing files not regenerated inside that root are removed. Explicit contact-sheet paths outside the root join the same rollback-capable commit. A failed render or preflight leaves existing bytes unchanged."
             }
           },
-          "rejects": ["--engine", "--mode", "--json", "--pretty"],
+          "rejects": [
+            "--engine",
+            "--mode",
+            "--json",
+            "--pretty",
+            "--text-style",
+            "--text-objects",
+            "--object-evidence",
+            "--with",
+            "--mask",
+            "--protect"
+          ],
           "examples": [
             "xdoc pdf render input.pdf --output pages --dpi 144",
             "xdoc pdf render input.pdf --output parent/ --contact-sheet"
@@ -116040,6 +116727,2265 @@
               "schemaVersion",
               "requestedEngine"
             ]
+          }
+        }
+      },
+      "textGeometryReportSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://structurify.io/schemas/pdf-text-geometry/v1.schema.json",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pages", "backend", "pageCount", "schemaVersion"],
+        "properties": {
+          "schemaVersion": {
+            "const": "pdf-text-geometry/v1"
+          },
+          "backend": {
+            "const": "pdfium"
+          },
+          "pageCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["page", "fragments", "pdfToNormalized"],
+              "properties": {
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "userUnit": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pdfToNormalized": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 6,
+                  "maxItems": 6
+                },
+                "fragments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "paint",
+                      "bounds",
+                      "origin",
+                      "rawText",
+                      "codePoint",
+                      "hyphenHint",
+                      "sourceRange",
+                      "angleRadians",
+                      "unicodeMapError"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sourceRange": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "codePoint": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "rawText": {
+                        "type": ["string", "null"]
+                      },
+                      "paint": {
+                        "type": "string",
+                        "enum": ["generated", "non-painting", "paint-mode", "unknown"],
+                        "strict": true
+                      },
+                      "unicodeMapError": {
+                        "type": "boolean"
+                      },
+                      "hyphenHint": {
+                        "type": "boolean"
+                      },
+                      "bounds": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 4,
+                            "maxItems": 4
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "origin": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "angleRadians": {
+                        "type": ["number", "null"]
+                      },
+                      "style": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "fillRgba",
+                              "fontName",
+                              "fontFlags",
+                              "fontSizePt",
+                              "fontWeight",
+                              "renderMode",
+                              "strokeRgba",
+                              "textTransform",
+                              "baselineDirection",
+                              "nominalFontSizePt"
+                            ],
+                            "properties": {
+                              "fontName": {
+                                "type": ["string", "null"]
+                              },
+                              "fontFlags": {
+                                "type": ["integer", "null"]
+                              },
+                              "fontWeight": {
+                                "type": ["integer", "null"]
+                              },
+                              "nominalFontSizePt": {
+                                "type": ["number", "null"]
+                              },
+                              "fontSizePt": {
+                                "type": ["number", "null"]
+                              },
+                              "textTransform": {
+                                "anyOf": [
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "number"
+                                    },
+                                    "minItems": 4,
+                                    "maxItems": 4
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "renderMode": {
+                                "type": ["integer", "null"]
+                              },
+                              "fillRgba": {
+                                "anyOf": [
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 255
+                                    },
+                                    "minItems": 4,
+                                    "maxItems": 4
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "strokeRgba": {
+                                "anyOf": [
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 255
+                                    },
+                                    "minItems": 4,
+                                    "maxItems": 4
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "baselineDirection": {
+                                "anyOf": [
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "number"
+                                    },
+                                    "minItems": 2,
+                                    "maxItems": 2
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "independentTextObject": {
+                        "type": ["integer", "null"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "textPlateReportSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://structurify.io/schemas/pdf-text-plate/v1.schema.json",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dpi",
+          "page",
+          "width",
+          "height",
+          "backend",
+          "sources",
+          "difference",
+          "textObjects",
+          "outputSha256",
+          "schemaVersion"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": "pdf-text-plate/v1"
+          },
+          "backend": {
+            "const": "pdfium"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "dpi": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "textObjects": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sources": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pdf", "mask", "reference"],
+            "properties": {
+              "pdf": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "reference": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "mask": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "protection": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "difference": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["changedInside", "changedOutside", "selectedPixels"],
+            "properties": {
+              "selectedPixels": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "changedInside": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "changedOutside": {
+                "const": 0
+              }
+            }
+          },
+          "objectEvidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["bounds", "reason", "status", "ordinal", "changedPixels"],
+              "properties": {
+                "ordinal": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "status": {
+                  "oneOf": [
+                    {
+                      "const": "changed"
+                    },
+                    {
+                      "const": "no-pixel-change"
+                    },
+                    {
+                      "const": "inconclusive"
+                    }
+                  ]
+                },
+                "changedPixels": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["x", "y", "width", "height"],
+                      "properties": {
+                        "x": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "oneOf": [
+                        {
+                          "const": "measurement-budget"
+                        },
+                        {
+                          "const": "cannot-isolate"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "outputSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "image": {
+      "description": "Normalize PNG/JPEG, query system OCR, or operate on a normalized pixel grid.",
+      "options": [
+        {
+          "name": "output",
+          "description": "New PNG output path",
+          "required": false,
+          "global": false,
+          "type": "path",
+          "short": "o"
+        },
+        {
+          "name": "rect",
+          "description": "Half-open rectangle x,y,width,height in oriented pixels",
+          "required": false,
+          "global": false,
+          "type": "string"
+        },
+        {
+          "name": "with",
+          "description": "Comparison candidate, compose crop, decontamination plate, or registration foreground PNG",
+          "required": false,
+          "global": false,
+          "type": "path"
+        },
+        {
+          "name": "alpha",
+          "description": "Aligned PNG whose alpha channel supplies the opacity for decontaminate",
+          "required": false,
+          "global": false,
+          "type": "path"
+        },
+        {
+          "name": "background",
+          "description": "Opaque clean plate aligned with the registration input crop",
+          "required": false,
+          "global": false,
+          "type": "path"
+        },
+        {
+          "name": "changed-from",
+          "description": "Select only pixels where the comparison input differs from this aligned image; intersects rect and mask",
+          "required": false,
+          "global": false,
+          "type": "path"
+        },
+        {
+          "name": "anchors",
+          "description": "3 to 32 registration tuples [sourceX,sourceY,targetX,targetY] as a JSON array",
+          "required": false,
+          "global": false,
+          "type": "string"
+        },
+        {
+          "name": "mask",
+          "description": "Full-size binary PNG mask with white selected pixels, or white excluded occlusions for register-layer",
+          "required": false,
+          "global": false,
+          "type": "path"
+        },
+        {
+          "name": "protect",
+          "description": "Full-size binary PNG mask with white protected pixels",
+          "required": false,
+          "global": false,
+          "type": "path"
+        },
+        {
+          "name": "languages",
+          "description": "Ordered comma-separated Vision recognition languages",
+          "required": false,
+          "global": false,
+          "type": "string"
+        },
+        {
+          "name": "regions",
+          "description": "Ordered JSON rectangles [x,y,width,height]. OCR batch accepts 1–8 including null for the full image. Compare accepts 1–512, mutually exclusive with --rect, and also reports the full-grid difference.",
+          "required": false,
+          "global": false,
+          "type": "string"
+        },
+        {
+          "name": "tolerance",
+          "description": "Repair perimeter channel tolerance in 0..8",
+          "required": false,
+          "global": false,
+          "type": "int"
+        }
+      ],
+      "positionals": {
+        "action": {
+          "description": "Image action: capabilities|normalize|crop|fit|ocr|ocr-batch|compare|compose|decontaminate|register-layer|repair; append the input path where required",
+          "required": true,
+          "index": 0,
+          "min_args": 1,
+          "max_args": null
+        }
+      },
+      "examples": [
+        "xdoc image capabilities",
+        "xdoc image normalize screen.jpg --output normalized.png",
+        "xdoc image ocr normalized.png --languages zh-Hans,en-US",
+        "xdoc image crop normalized.png --rect 0,0,320,240 --output crop.png",
+        "xdoc image repair normalized.png --rect 40,42,96,17 --output repaired.png"
+      ],
+      "subcommands": {
+        "capabilities": {
+          "usage": "xdoc image capabilities",
+          "positionals": [],
+          "options": [],
+          "examples": ["xdoc image capabilities"],
+          "ioContract": {
+            "stdout": {
+              "usage": "Versioned JSON report for the local action",
+              "schemaVersion": "image-capabilities/v1",
+              "schemaRef": "#/commands/image/capabilitiesReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "read-only"
+            },
+            "exitCodePolicy": {
+              "0": "The JSON report was emitted. Read status for the domain result.",
+              "2": "CLI argument parsing or validation failed.",
+              "11": "An internal invariant failed before the report could be emitted."
+            }
+          },
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {},
+            "required": [],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
+        "normalize": {
+          "usage": "xdoc image normalize <input> --output <output>",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": true,
+              "variadic": false,
+              "description": "Path to the local PNG or JPEG input"
+            }
+          ],
+          "options": [
+            {
+              "name": "output",
+              "description": "New PNG output path",
+              "required": true,
+              "global": false,
+              "type": "path",
+              "short": "o"
+            }
+          ],
+          "examples": ["xdoc image normalize screen.jpg --output normalized.png"],
+          "ioContract": {
+            "stdout": {
+              "usage": "Versioned JSON report for the local action",
+              "schemaVersion": "image-raster/v1",
+              "schemaRef": "#/commands/image/rasterReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "artifacts",
+              "writes": ["png"],
+              "output": "Required new --output file. Existing paths are rejected."
+            },
+            "exitCodePolicy": {
+              "0": "The action completed and the JSON report was emitted.",
+              "2": "CLI argument parsing or validation failed.",
+              "11": "An internal invariant failed before the report could be emitted.",
+              "3": "An input is unreadable, unsupported or invalid for the action.",
+              "9": "The PNG output could not be written to a new path."
+            }
+          },
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "output": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "required": ["output", "input"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
+        "crop": {
+          "usage": "xdoc image crop <input> --rect <rect> --output <output>",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": true,
+              "variadic": false,
+              "description": "Path to the local PNG or JPEG input"
+            }
+          ],
+          "options": [
+            {
+              "name": "rect",
+              "description": "Half-open rectangle x,y,width,height in oriented pixels",
+              "required": true,
+              "global": false,
+              "type": "string"
+            },
+            {
+              "name": "output",
+              "description": "New PNG output path",
+              "required": true,
+              "global": false,
+              "type": "path",
+              "short": "o"
+            }
+          ],
+          "examples": ["xdoc image crop normalized.png --rect 0,0,320,240 --output crop.png"],
+          "ioContract": {
+            "stdout": {
+              "usage": "Versioned JSON report for the local action",
+              "schemaVersion": "image-raster/v1",
+              "schemaRef": "#/commands/image/rasterReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "artifacts",
+              "writes": ["png"],
+              "output": "Required new --output file. Existing paths are rejected."
+            },
+            "exitCodePolicy": {
+              "0": "The action completed and the JSON report was emitted.",
+              "2": "CLI argument parsing or validation failed.",
+              "11": "An internal invariant failed before the report could be emitted.",
+              "3": "An input is unreadable, unsupported or invalid for the action.",
+              "9": "The PNG output could not be written to a new path."
+            }
+          },
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rect": {
+                "type": "string"
+              },
+              "output": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "required": ["rect", "output", "input"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
+        "fit": {
+          "usage": "xdoc image fit <input> --rect <rect> --output <output>",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": true,
+              "variadic": false,
+              "description": "Path to the local PNG or JPEG input"
+            }
+          ],
+          "options": [
+            {
+              "name": "rect",
+              "description": "Target canvas rectangle 0,0,width,height with origin 0,0.",
+              "required": true,
+              "global": false,
+              "type": "string"
+            },
+            {
+              "name": "output",
+              "description": "New PNG output path",
+              "required": true,
+              "global": false,
+              "type": "path",
+              "short": "o"
+            }
+          ],
+          "examples": ["xdoc image fit crop.png --rect 0,0,640,360 --output fitted.png"],
+          "ioContract": {
+            "stdout": {
+              "usage": "Versioned JSON report for the local action",
+              "schemaVersion": "image-raster/v1",
+              "schemaRef": "#/commands/image/rasterReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "artifacts",
+              "writes": ["png"],
+              "output": "Required new --output file. Existing paths are rejected."
+            },
+            "exitCodePolicy": {
+              "0": "The action completed and the JSON report was emitted.",
+              "2": "CLI argument parsing or validation failed.",
+              "11": "An internal invariant failed before the report could be emitted.",
+              "3": "An input is unreadable, unsupported or invalid for the action.",
+              "9": "The PNG output could not be written to a new path."
+            }
+          },
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rect": {
+                "type": "string"
+              },
+              "output": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "required": ["rect", "output", "input"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
+        "ocr": {
+          "usage": "xdoc image ocr <input>",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": true,
+              "variadic": false,
+              "description": "Path to the local PNG or JPEG input"
+            }
+          ],
+          "options": [
+            {
+              "name": "rect",
+              "description": "Half-open rectangle x,y,width,height in oriented pixels",
+              "required": false,
+              "global": false,
+              "type": "string"
+            },
+            {
+              "name": "languages",
+              "description": "1–4 unique comma-separated BCP-47 recognition language tags, matched case-insensitively against the languages supported by Vision OCR.",
+              "required": false,
+              "global": false,
+              "type": "string",
+              "default": "zh-Hans,en-US"
+            }
+          ],
+          "examples": ["xdoc image ocr normalized.png --languages zh-Hans,en-US"],
+          "ioContract": {
+            "stdout": {
+              "usage": "Versioned JSON report for the local action",
+              "schemaVersion": "image-ocr/v1",
+              "schemaRef": "#/commands/image/ocrReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "read-only"
+            },
+            "exitCodePolicy": {
+              "0": "The JSON report was emitted. Read status for the domain result.",
+              "2": "CLI argument parsing or validation failed.",
+              "11": "An internal invariant failed before the report could be emitted.",
+              "3": "An input is unreadable, unsupported or invalid for the action."
+            }
+          },
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rect": {
+                "type": "string"
+              },
+              "languages": {
+                "type": "string",
+                "default": "zh-Hans,en-US"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "required": ["languages", "input"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
+        "ocr-batch": {
+          "usage": "xdoc image ocr-batch <input> --regions <regions>",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": true,
+              "variadic": false,
+              "description": "Path to the local PNG or JPEG input"
+            }
+          ],
+          "options": [
+            {
+              "name": "regions",
+              "description": "1–8 ordered JSON regions ([x,y,width,height] or null for the full oriented frame).",
+              "required": true,
+              "global": false,
+              "type": "string",
+              "maxItems": 8,
+              "maxRegionPixels": 128000000
+            },
+            {
+              "name": "languages",
+              "description": "1–4 unique comma-separated BCP-47 recognition language tags, matched case-insensitively against the languages supported by Vision OCR.",
+              "required": false,
+              "global": false,
+              "type": "string",
+              "default": "zh-Hans,en-US"
+            }
+          ],
+          "examples": [
+            "xdoc image ocr-batch normalized.png --regions '[null,[0,0,320,120]]' --languages zh-Hans,en-US"
+          ],
+          "ioContract": {
+            "stdout": {
+              "usage": "Versioned JSON report for the local action",
+              "schemaVersion": "image-ocr-batch/v1",
+              "schemaRef": "#/commands/image/ocrBatchReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "read-only"
+            },
+            "exitCodePolicy": {
+              "0": "The JSON report was emitted. Read each region's status for its result.",
+              "2": "CLI argument parsing or validation failed.",
+              "11": "An internal invariant failed before the report could be emitted.",
+              "3": "An input is unreadable, unsupported or invalid for the action."
+            }
+          },
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "regions": {
+                "type": "string"
+              },
+              "languages": {
+                "type": "string",
+                "default": "zh-Hans,en-US"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "required": ["regions", "languages", "input"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
+        "compare": {
+          "usage": "xdoc image compare <input> --with <with>",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": true,
+              "variadic": false,
+              "description": "Path to the local PNG or JPEG input"
+            }
+          ],
+          "options": [
+            {
+              "name": "with",
+              "description": "Comparison candidate, compose crop, decontamination plate, or registration foreground PNG",
+              "required": true,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "rect",
+              "description": "Half-open rectangle x,y,width,height in oriented pixels",
+              "required": false,
+              "global": false,
+              "type": "string"
+            },
+            {
+              "name": "regions",
+              "description": "1–512 ordered half-open JSON rectangles [x,y,width,height], mutually exclusive with --rect. The report includes the whole-grid selection and each rectangle with the same mask/change selection.",
+              "required": false,
+              "global": false,
+              "type": "string",
+              "maxItems": 512,
+              "maxRegionPixels": 128000000
+            },
+            {
+              "name": "mask",
+              "description": "Full-size binary PNG mask with white selected pixels, or white excluded occlusions for register-layer",
+              "required": false,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "changed-from",
+              "description": "Select only pixels where the comparison input differs from this aligned image; intersects rect and mask",
+              "required": false,
+              "global": false,
+              "type": "path"
+            }
+          ],
+          "examples": ["xdoc image compare before.png --with after.png --rect 0,0,320,240"],
+          "ioContract": {
+            "stdout": {
+              "usage": "Versioned JSON report for the local action",
+              "schemaVersion": "image-raster/v1",
+              "schemaRef": "#/commands/image/rasterReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "read-only"
+            },
+            "exitCodePolicy": {
+              "0": "The action completed and the JSON report was emitted.",
+              "2": "CLI argument parsing or validation failed.",
+              "11": "An internal invariant failed before the report could be emitted.",
+              "3": "An input is unreadable, unsupported or invalid for the action."
+            }
+          },
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "with": {
+                "type": "string"
+              },
+              "rect": {
+                "type": "string"
+              },
+              "regions": {
+                "type": "string"
+              },
+              "mask": {
+                "type": "string"
+              },
+              "changed-from": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "required": ["with", "input"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
+        "compose": {
+          "usage": "xdoc image compose <input> --rect <rect> --with <with> --output <output>",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": true,
+              "variadic": false,
+              "description": "Path to the local PNG or JPEG input"
+            }
+          ],
+          "options": [
+            {
+              "name": "rect",
+              "description": "Half-open rectangle x,y,width,height in oriented pixels",
+              "required": true,
+              "global": false,
+              "type": "string"
+            },
+            {
+              "name": "with",
+              "description": "Comparison candidate, compose crop, decontamination plate, or registration foreground PNG",
+              "required": true,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "output",
+              "description": "New PNG output path",
+              "required": true,
+              "global": false,
+              "type": "path",
+              "short": "o"
+            },
+            {
+              "name": "mask",
+              "description": "Full-size binary PNG mask with white selected pixels, or white excluded occlusions for register-layer",
+              "required": false,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "protect",
+              "description": "Full-size binary PNG mask with white protected pixels",
+              "required": false,
+              "global": false,
+              "type": "path"
+            }
+          ],
+          "examples": [
+            "xdoc image compose base.png --with patch.png --rect 40,42,96,17 --output composed.png"
+          ],
+          "ioContract": {
+            "stdout": {
+              "usage": "Versioned JSON report for the local action",
+              "schemaVersion": "image-raster/v1",
+              "schemaRef": "#/commands/image/rasterReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "artifacts",
+              "writes": ["png"],
+              "output": "Required new --output file. Existing paths are rejected."
+            },
+            "exitCodePolicy": {
+              "0": "The action completed and the JSON report was emitted.",
+              "2": "CLI argument parsing or validation failed.",
+              "11": "An internal invariant failed before the report could be emitted.",
+              "3": "An input is unreadable, unsupported or invalid for the action.",
+              "9": "The PNG output could not be written to a new path."
+            }
+          },
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rect": {
+                "type": "string"
+              },
+              "with": {
+                "type": "string"
+              },
+              "output": {
+                "type": "string"
+              },
+              "mask": {
+                "type": "string"
+              },
+              "protect": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "required": ["rect", "with", "output", "input"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
+        "decontaminate": {
+          "usage": "xdoc image decontaminate <input> --with <with> --alpha <alpha> --output <output>",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": true,
+              "variadic": false,
+              "description": "Path to the local PNG or JPEG input"
+            }
+          ],
+          "options": [
+            {
+              "name": "with",
+              "description": "Comparison candidate, compose crop, decontamination plate, or registration foreground PNG",
+              "required": true,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "alpha",
+              "description": "Aligned PNG whose alpha channel supplies the opacity for decontaminate",
+              "required": true,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "output",
+              "description": "New PNG output path",
+              "required": true,
+              "global": false,
+              "type": "path",
+              "short": "o"
+            }
+          ],
+          "examples": [
+            "xdoc image decontaminate observed.png --with background.png --alpha mask.png --output clean.png"
+          ],
+          "ioContract": {
+            "stdout": {
+              "usage": "Versioned JSON report for the local action",
+              "schemaVersion": "image-raster/v1",
+              "schemaRef": "#/commands/image/rasterReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "artifacts",
+              "writes": ["png"],
+              "output": "Required new --output file. Existing paths are rejected."
+            },
+            "exitCodePolicy": {
+              "0": "The action completed and the JSON report was emitted.",
+              "2": "CLI argument parsing or validation failed.",
+              "11": "An internal invariant failed before the report could be emitted.",
+              "3": "An input is unreadable, unsupported or invalid for the action.",
+              "9": "The PNG output could not be written to a new path."
+            }
+          },
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "with": {
+                "type": "string"
+              },
+              "alpha": {
+                "type": "string"
+              },
+              "output": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "required": ["with", "alpha", "output", "input"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
+        "register-layer": {
+          "usage": "xdoc image register-layer <input> --with <with> --background <background> --output <output>",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": true,
+              "variadic": false,
+              "description": "Path to the local PNG or JPEG input"
+            }
+          ],
+          "options": [
+            {
+              "name": "with",
+              "description": "Comparison candidate, compose crop, decontamination plate, or registration foreground PNG",
+              "required": true,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "background",
+              "description": "Opaque clean plate aligned with the registration input crop",
+              "required": true,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "output",
+              "description": "New PNG output path",
+              "required": true,
+              "global": false,
+              "type": "path",
+              "short": "o"
+            },
+            {
+              "name": "mask",
+              "description": "Full-size binary PNG mask with white selected pixels, or white excluded occlusions for register-layer",
+              "required": false,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "anchors",
+              "description": "JSON array of 3–32 [sx,sy,tx,ty] pixel anchor correspondences for register-layer (bounded to ±64 px centroid shift, ±15° rotation, 0.85–1.15 scale)",
+              "required": false,
+              "global": false,
+              "type": "string"
+            }
+          ],
+          "examples": [
+            "xdoc image register-layer observed.png --with layer.png --background plate.png --output aligned.png"
+          ],
+          "ioContract": {
+            "stdout": {
+              "usage": "Versioned JSON report for the local action",
+              "schemaVersion": "image-raster/v1",
+              "schemaRef": "#/commands/image/rasterReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "artifacts",
+              "writes": ["png"],
+              "output": "A verified fit writes to the new --output path. An inconclusive fit writes no file."
+            },
+            "exitCodePolicy": {
+              "0": "The JSON report was emitted. Read registration.outcome for the fit result.",
+              "2": "CLI argument parsing or validation failed.",
+              "11": "An internal invariant failed before the report could be emitted.",
+              "3": "An input is unreadable, unsupported or invalid for the action.",
+              "9": "The PNG output could not be written to a new path."
+            }
+          },
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "with": {
+                "type": "string"
+              },
+              "background": {
+                "type": "string"
+              },
+              "output": {
+                "type": "string"
+              },
+              "mask": {
+                "type": "string"
+              },
+              "anchors": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "required": ["with", "background", "output", "input"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
+        "repair": {
+          "usage": "xdoc image repair <input> --rect <rect> --output <output>",
+          "positionals": [
+            {
+              "name": "input",
+              "type": "path",
+              "required": true,
+              "variadic": false,
+              "description": "Path to the local PNG or JPEG input"
+            }
+          ],
+          "options": [
+            {
+              "name": "rect",
+              "description": "Half-open rectangle x,y,width,height in oriented pixels",
+              "required": true,
+              "global": false,
+              "type": "string"
+            },
+            {
+              "name": "output",
+              "description": "New PNG output path",
+              "required": true,
+              "global": false,
+              "type": "path",
+              "short": "o"
+            },
+            {
+              "name": "mask",
+              "description": "Full-size binary PNG mask with white selected pixels, or white excluded occlusions for register-layer",
+              "required": false,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "protect",
+              "description": "Full-size binary PNG mask with white protected pixels",
+              "required": false,
+              "global": false,
+              "type": "path"
+            },
+            {
+              "name": "tolerance",
+              "description": "Repair perimeter channel tolerance in 0..8",
+              "required": false,
+              "global": false,
+              "type": "int",
+              "default": 2,
+              "minimum": 0,
+              "maximum": 8
+            }
+          ],
+          "examples": ["xdoc image repair normalized.png --rect 40,42,96,17 --output repaired.png"],
+          "ioContract": {
+            "stdout": {
+              "usage": "Versioned JSON report for the local action",
+              "schemaVersion": "image-raster/v1",
+              "schemaRef": "#/commands/image/rasterReportSchema"
+            },
+            "stderr": {
+              "usage": "logs-and-errors"
+            },
+            "filesystem": {
+              "usage": "artifacts",
+              "writes": ["png"],
+              "output": "Required new --output file. Existing paths are rejected."
+            },
+            "exitCodePolicy": {
+              "0": "The action completed and the JSON report was emitted.",
+              "2": "CLI argument parsing or validation failed.",
+              "11": "An internal invariant failed before the report could be emitted.",
+              "3": "An input is unreadable, unsupported or invalid for the action.",
+              "9": "The PNG output could not be written to a new path."
+            }
+          },
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rect": {
+                "type": "string"
+              },
+              "output": {
+                "type": "string"
+              },
+              "mask": {
+                "type": "string"
+              },
+              "protect": {
+                "type": "string"
+              },
+              "tolerance": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8,
+                "default": 2
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "required": ["rect", "output", "tolerance", "input"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        }
+      },
+      "capabilitiesReportSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://structurify.io/schemas/image-capabilities/v1.schema.json",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ocr",
+          "status",
+          "formats",
+          "maxEdge",
+          "pixelFormat",
+          "maxInputBytes",
+          "schemaVersion",
+          "maxInputPixels"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": "image-capabilities/v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["success", "platform-unsupported"],
+            "strict": true
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["image/png", "image/jpeg"],
+              "strict": true
+            }
+          },
+          "pixelFormat": {
+            "const": "rgba8-straight-srgb"
+          },
+          "maxInputBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "maxEdge": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "maxInputPixels": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ocr": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "schemaVersion"],
+            "properties": {
+              "schemaVersion": {
+                "const": "image-ocr/v1"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "platform-unsupported",
+                  "vision-unavailable",
+                  "recognition-languages-unavailable",
+                  "invalid-raster",
+                  "recognition-failed",
+                  "observation-limit",
+                  "invalid-backend-response"
+                ],
+                "strict": true
+              },
+              "backend": {
+                "const": "apple-vision"
+              },
+              "recognitionLevel": {
+                "const": "accurate"
+              },
+              "availableLanguages": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "recognitionLanguages": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "osVersion": {
+                "type": "string"
+              },
+              "granularity": {
+                "const": "text-observation"
+              },
+              "coordinates": {
+                "const": "normalized-top-left"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "inputSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "rect": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["x", "y", "width", "height"],
+                    "properties": {
+                      "x": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "y": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "width": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "height": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["quad", "index", "bounds", "candidates"],
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "bounds": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    },
+                    "quad": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 8,
+                      "maxItems": 8
+                    },
+                    "candidates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["text", "confidence"],
+                        "properties": {
+                          "text": {
+                            "type": "string"
+                          },
+                          "confidence": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ocrReportSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://structurify.io/schemas/image-ocr/v1.schema.json",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "schemaVersion"],
+        "properties": {
+          "schemaVersion": {
+            "const": "image-ocr/v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "platform-unsupported",
+              "vision-unavailable",
+              "recognition-languages-unavailable",
+              "invalid-raster",
+              "recognition-failed",
+              "observation-limit",
+              "invalid-backend-response"
+            ],
+            "strict": true
+          },
+          "backend": {
+            "const": "apple-vision"
+          },
+          "recognitionLevel": {
+            "const": "accurate"
+          },
+          "availableLanguages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recognitionLanguages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "osVersion": {
+            "type": "string"
+          },
+          "granularity": {
+            "const": "text-observation"
+          },
+          "coordinates": {
+            "const": "normalized-top-left"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "inputSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "rect": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["x", "y", "width", "height"],
+                "properties": {
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["quad", "index", "bounds", "candidates"],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "bounds": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "quad": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 8,
+                  "maxItems": 8
+                },
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["text", "confidence"],
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ocrBatchReportSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://structurify.io/schemas/image-ocr-batch/v1.schema.json",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["regions", "inputSha256", "schemaVersion"],
+        "properties": {
+          "schemaVersion": {
+            "const": "image-ocr-batch/v1"
+          },
+          "inputSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rect", "status", "inputSha256", "schemaVersion"],
+              "properties": {
+                "schemaVersion": {
+                  "const": "image-ocr/v1"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "success",
+                    "platform-unsupported",
+                    "vision-unavailable",
+                    "recognition-languages-unavailable",
+                    "invalid-raster",
+                    "recognition-failed",
+                    "observation-limit",
+                    "invalid-backend-response"
+                  ],
+                  "strict": true
+                },
+                "backend": {
+                  "const": "apple-vision"
+                },
+                "recognitionLevel": {
+                  "const": "accurate"
+                },
+                "availableLanguages": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "recognitionLanguages": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "osVersion": {
+                  "type": "string"
+                },
+                "granularity": {
+                  "const": "text-observation"
+                },
+                "coordinates": {
+                  "const": "normalized-top-left"
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "inputSha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "rect": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["x", "y", "width", "height"],
+                      "properties": {
+                        "x": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["quad", "index", "bounds", "candidates"],
+                    "properties": {
+                      "index": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "bounds": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 4,
+                        "maxItems": 4
+                      },
+                      "quad": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 8,
+                        "maxItems": 8
+                      },
+                      "candidates": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["text", "confidence"],
+                          "properties": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "confidence": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 8
+          }
+        }
+      },
+      "rasterReportSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://structurify.io/schemas/image-raster/v1.schema.json",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rect",
+          "action",
+          "sources",
+          "inputWidth",
+          "inputHeight",
+          "pixelFormat",
+          "inputMimeType",
+          "schemaVersion",
+          "exifOrientation",
+          "inputColorProfile"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": "image-raster/v1"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "normalize",
+              "crop",
+              "fit",
+              "compare",
+              "compose",
+              "decontaminate",
+              "register-layer",
+              "repair"
+            ],
+            "strict": true
+          },
+          "sources": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["input"],
+            "properties": {
+              "input": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "with": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "alpha": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "background": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "changedFrom": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "mask": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "protection": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "inputMimeType": {
+            "type": "string",
+            "enum": ["image/png", "image/jpeg"],
+            "strict": true
+          },
+          "inputColorProfile": {
+            "type": "string",
+            "enum": ["no-embedded-icc", "embedded-icc-converted-to-srgb"],
+            "strict": true
+          },
+          "exifOrientation": {
+            "type": ["integer", "null"]
+          },
+          "inputWidth": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "inputHeight": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rect": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["x", "y", "width", "height"],
+                "properties": {
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pixelFormat": {
+            "const": "rgba8-straight-srgb"
+          },
+          "difference": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["changedInside", "changedOutside", "selectedPixels"],
+            "properties": {
+              "selectedPixels": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "changedInside": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "changedOutside": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "regions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 512,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rect", "difference"],
+              "properties": {
+                "rect": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["x", "y", "width", "height"],
+                  "properties": {
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "y": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "difference": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["changedInside", "changedOutside", "selectedPixels"],
+                  "properties": {
+                    "selectedPixels": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "changedInside": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "changedOutside": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "decontamination": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "softPixels",
+              "lowAlphaPixels",
+              "inconsistentPixels",
+              "maxChannelResidual"
+            ],
+            "properties": {
+              "softPixels": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "lowAlphaPixels": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "inconsistentPixels": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxChannelResidual": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "registration": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["reason", "outcome", "evidence", "transform", "anchorCount"],
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": ["registered", "inconclusive"],
+                "strict": true
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "low-texture",
+                      "insufficient-visible-support",
+                      "ambiguous-translation",
+                      "outside-local-search",
+                      "invalid-anchor-fit",
+                      "clipped-foreground",
+                      "unverified-pixels"
+                    ],
+                    "strict": true
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "anchorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "transform": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["a", "b", "tx", "ty", "maxAnchorError"],
+                    "properties": {
+                      "a": {
+                        "type": "number"
+                      },
+                      "b": {
+                        "type": "number"
+                      },
+                      "tx": {
+                        "type": "number"
+                      },
+                      "ty": {
+                        "type": "number"
+                      },
+                      "maxAnchorError": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.75
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidence": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "visiblePixels",
+                      "witnessPixels",
+                      "occludedPixels",
+                      "softEdgePixels",
+                      "unexplainedPixels",
+                      "edgeMismatchPixels",
+                      "maxChannelResidual",
+                      "colorMismatchPixels",
+                      "alphaWeightedMeanResidual"
+                    ],
+                    "properties": {
+                      "visiblePixels": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "witnessPixels": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "occludedPixels": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "softEdgePixels": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "colorMismatchPixels": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "edgeMismatchPixels": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "unexplainedPixels": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "maxChannelResidual": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "alphaWeightedMeanResidual": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 255
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "outputSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           }
         }
       }
@@ -117437,7 +120383,7 @@
           "oversizeResponse": {
             "code": -32603,
             "reason": "response_frame_too_large",
-            "rule": "Replaces an oversized response with a bounded error using the same id. error.data.requestMayHaveCompleted is true because the operation may have produced output before response encoding. An oversized preview report includes previewExitCode and verified artifacts in error.data. A preview whose artifact receipt cannot fit is refused before publication."
+            "rule": "Replaces an oversized response with a bounded error using the same id. Preview responses first omit optional inline images that do not fit. error.data.requestMayHaveCompleted is true because the operation may have produced output before response encoding. A preview response that still exceeds the limit includes previewExitCode and verified artifacts in error.data. A preview whose artifact receipt cannot fit is refused before publication."
           },
           "maxIdBytes": 256,
           "idRule": "A request id must be a string within maxIdBytes or a safe integer; MCP does not accept a null id.",
@@ -117522,13 +120468,19 @@
             "maxImages": 4,
             "maxTotalBytes": 737280,
             "maxDimensionPx": 3000,
-            "stopReasons": ["count-limit", "pixel-limit", "byte-budget", "unavailable"],
+            "stopReasons": [
+              "count-limit",
+              "pixel-limit",
+              "byte-budget",
+              "unavailable",
+              "frame-budget"
+            ],
             "source": "Only PNG files named by the same call's pptx-preview/v1 manifest whose bytes still match the size and SHA-256 recorded from that call's rendered output.",
             "encoding": "The file's own bytes as base64 image content; never rescaled or re-encoded, so the content hashes to the manifest's hash.",
             "placement": "Image blocks follow every text block of content. structuredContent and the result envelope never carry image bytes.",
             "order": "Image blocks are the first images the mode selects, in manifest order and with no gaps: with slides, image block i is pages[i]. Inlining stops at the first image that does not fit, and that image and every later one stay file paths.",
-            "overBudget": "Stopping is not an error: every file is written and reported and the call succeeds. Fewer image blocks than selected images means the rest are file paths only. To see them, call again with a slides selector for the remaining slides, or lower dpi for slide images; a contact sheet's size follows the number of slides, not dpi.",
-            "summary": "The content summary restates how many images were inlined and where inlining stopped. A host may show structuredContent instead of that text, so the pairing of image and slide rests on block order alone."
+            "overBudget": "When the complete response would exceed the frame limit, the server keeps the longest fitting image prefix. Omitted images stay file paths in the successful report. If the response still exceeds the frame limit without any inline images, the server returns the bounded preview error receipt.",
+            "summary": "The content summary restates how many images were inlined and where inlining stopped, when there is room for those details. A host may show structuredContent instead of that text, so the pairing of image and slide rests on block order alone."
           }
         },
         "artifactRef": {
@@ -118339,7 +121291,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.30.0 (d3e19de5)",
+  "version": "0.31.0 (83b07581)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {
@@ -118359,6 +121311,7 @@
       "pptx",
       "auth",
       "pdf",
+      "image",
       "daemon",
       "json-rpc",
       "mcp",
@@ -120196,6 +123149,7 @@
         "pptx",
         "auth",
         "pdf",
+        "image",
         "daemon",
         "json-rpc",
         "mcp",
@@ -120215,6 +123169,7 @@
         "pptx",
         "auth",
         "pdf",
+        "image",
         "daemon",
         "json-rpc",
         "mcp",
@@ -120234,6 +123189,7 @@
         "pptx",
         "auth",
         "pdf",
+        "image",
         "daemon",
         "json-rpc",
         "mcp",
@@ -120252,6 +123208,7 @@
         "check",
         "pptx",
         "pdf",
+        "image",
         "auth",
         "daemon",
         "json-rpc",
@@ -120292,7 +123249,17 @@
       "stage": "output",
       "status": "error",
       "summary": "Output target validation or artifact writing failed",
-      "usedByCommands": ["convert", "html2md", "extract", "check", "pptx", "pdf", "auth", "daemon"]
+      "usedByCommands": [
+        "convert",
+        "html2md",
+        "extract",
+        "check",
+        "pptx",
+        "pdf",
+        "image",
+        "auth",
+        "daemon"
+      ]
     },
     "10": {
       "stage": "dependency",
@@ -120312,6 +123279,7 @@
         "pptx",
         "auth",
         "pdf",
+        "image",
         "daemon",
         "json-rpc",
         "mcp",
@@ -125500,7 +128468,18 @@
       "pptx-replace-chart-text/v1": ["success", "dry-run", "blocked"],
       "xdoc-agent-ping/v1": ["ok"],
       "xdoc-daemon-status/v2": ["running", "stopping", "draining", "stale", "stopped"],
-      "preflight/v1": ["passed", "warning", "failed"]
+      "preflight/v1": ["passed", "warning", "failed"],
+      "image-capabilities/v1": ["success", "platform-unsupported"],
+      "image-ocr/v1": [
+        "success",
+        "platform-unsupported",
+        "vision-unavailable",
+        "recognition-languages-unavailable",
+        "invalid-raster",
+        "recognition-failed",
+        "observation-limit",
+        "invalid-backend-response"
+      ]
     },
     "outcomes": [
       "passed",

@@ -4,6 +4,38 @@ Each tagged release is compared with the preceding `v*.*.*` version tag. Tagged 
 
 For current Agent workflows, use the installed executable's `xdoc schema` and `xdoc pptx <action> --help` to discover its actual contract. Names and examples below describe each historical release; follow later migration entries when upgrading. These notes highlight migrations, new operations, report changes, and failure boundaries. PDF rendering fixes also affect PPTX PNG previews produced through the PDF pipeline; static previews do not verify animation playback or PowerPoint fidelity.
 
+## v0.31.0 - 2026/12/06
+
+Compared with `v0.30.0` (`d3e19de53`), through tag `v0.31.0` (`83b075818`).
+
+### Image and OCR workflows
+
+- On macOS arm64, `xdoc image` can normalize PNG and JPEG files to straight-alpha sRGB PNGs, then crop, fit, compare, or compose images on the oriented pixel grid. Coordinates start at the top left, and rectangles are half-open. Run `xdoc image capabilities` for platform support and input limits, and `xdoc image <action> --help` for the options accepted by each action.
+- `xdoc image ocr` returns Apple Vision observations as `image-ocr/v1`. Use `xdoc image ocr-batch normalized.png --regions '[null,[0,0,320,120]]'` to include the full frame and a crop in one call. The batch report (`image-ocr-batch/v1`) binds ordered results to the same input digest. Supply 1–8 regions and up to four distinct language tags. Language matching ignores case and uses the backend's supported language list. Review OCR observations before authoring editable text.
+- `xdoc image compare --regions` reports the whole-grid comparison and 1–512 ordered regional comparisons using the same selection rules. A mask and `--changed-from` can be combined to select only pixels that pass both conditions. Use either `--regions` or `--rect`. White pixels in a comparison mask select pixels to measure.
+- For layer work, `register-layer` checks a foreground against an observed crop and an aligned clean background. It can use 3–32 explicit anchor pairs. If registration is ambiguous or lacks enough visible evidence, the report gives a reason and no layer is written. `decontaminate` uses an aligned background and alpha channel to recover foreground colors. `repair` handles a bounded rectangular region with a sufficiently uniform perimeter and supports an optional protection mask. For actions that write PNGs, provide a new output path.
+
+### PDF inspection and text plates
+
+- `xdoc pdf text-geometry` returns `pdf-text-geometry/v1` with page and character geometry. Use `--text-style` for font, paint, baseline direction, and eligible independent text-object ordinals. Page selections are one-based and object ordinals are zero-based. Carry an ordinal forward only with the same PDF, page, and runtime. An ordinal alone conveys no editability or visibility verdict.
+- On macOS arm64, `xdoc pdf text-plate` can render a new PNG with selected independent text objects suppressed for one page. Supply `--text-objects`, an exact reference PNG from the same page and DPI with `--with`, and an opaque binary PNG `--mask`. Use `--protect` for pixels that must stay unchanged. The command can reject overlapping or clipped text and refuses to publish if pixels change outside the mask or inside the protection area. `--object-evidence` measures the isolated pixel changes and bounds for individual objects within its budget and permits a verified no-op. The returned `pdf-text-plate/v1` report describes the PNG output.
+- Image and PDF actions preserve whitespace in input and output filenames. Use `xdoc pdf <action> --help` to assemble arguments, and pass the input either positionally or with `--input`. For report validation, `xdoc schema --report pdf-text-geometry/v1` and `xdoc schema --report image-ocr-batch/v1` select the corresponding report schemas by versioned ID.
+
+### PPTX editing and verification
+
+- `reorder-shape` moves a top-level shape `before` or `after` a different top-level `anchor` on the same zero-based `slide`. It preserves the shape ID, geometry, relationships, and timing. An already-adjacent shape in the requested position is a no-op. Inspect the deck for selectors and query `xdoc schema --mode ops --ops reorder-shape` before authoring the patch.
+- `set-slide-background` accepts a picture fill as a slide background, so the picture is stored outside the shape stack. Use `followMaster: true` by itself to inherit the layout or master background. A request that sets `followMaster: true` together with `fill` is rejected. Use `xdoc schema --mode ops --ops set-slide-background` for the accepted fields.
+- `xdoc pptx diff` now reports `shapeOrder` changes for uniquely matched top-level shapes and `backgroundPicture` changes for picture-fill settings and embedded media digests. When the background media is unavailable, the report marks that part of the comparison as unsupported. Additions and removals are reported separately from relative order changes.
+- `xdoc pptx visual-audit` can report final-PDF glyph samples and point bounds for text extending past a page edge. Confirm findings that involve uncertain gradient paint or have only page-level attribution before changing a shape. Identical reference pixels can still require confirmation if candidate checks raise a finding.
+- Edited PPTX files remain readable when ZIP compression would exceed the reader's expansion-ratio limit. In that case, xdoc writes the archive without compression, which can make the output larger.
+
+### Agent previews, exports, and packaging
+
+- When an MCP preview approaches the 8 MiB stdio response limit, the server keeps the longest fitting prefix of eligible inline images in manifest order and may omit optional image details first. Read the complete preview report for the remaining file paths. If the report still exceeds the limit with inline images removed, use the bounded error receipt to check which artifacts were confirmed before retrying.
+- PDF exports use more effective compression for repetitive streams and reuse matching image and font streams after checking their bytes and dictionaries. This can reduce output size for decks with repeated artwork or assets across slides. Savings depend on the input deck.
+- Cancellation now closes HTML fetch and daemon client connections and cleans up temporary directories used by font probes and downloads.
+- The bundled license and command help now describe self-serve local evaluation under the Free limits and the written agreement and signed `xdoc-cli` credential required for commercial production use. See the [CLI license](s8fy/LICENSE).
+
 ## v0.30.0 - 2026/12/02
 
 Compared with `v0.26.0` (`82d63a7f5`), through tag `v0.30.0` (`d3e19de53`).

@@ -117,8 +117,8 @@ function businessPdf(rows, rightAligned = false) {
       ? 320 - [...text].reduce((width, char) => width + (widths[char] ?? 556), 0) * 0.018
       : 188
   const content =
-    label(38, 289, 23, 'Quarterly Review') +
-    '0.08 0.32 0.66 rg\n38 260 390 4 re f\n0 0 0 rg\n' +
+    label(38, 281, 23, 'Quarterly Review') +
+    '0.08 0.32 0.66 rg\n38 252 390 4 re f\n0 0 0 rg\n' +
     rows
       .map(
         ([left, right], i) =>

@@ -36,6 +36,11 @@ its `freeQuotaSubjects` are `final-output` and `read-only-input`; Converter uses
 using the Runtime's own feature/output admission and quota reports for this skill;
 the Writer SDK is not a replacement execution path for local xdoc tasks.
 
+Under the bundled Runtime license, individuals and organizations may evaluate xdoc locally within
+the Free limits. Commercial production use requires a written commercial agreement and a matching
+signed `xdoc-cli` license. Check the installed runtime's `xdoc --help` and bundled license for the
+terms that apply.
+
 ## Read Filtered Authorization Reports
 
 For agent-run auth commands, use `<skill-root>/scripts/cli/runtime/auth-report.mjs` as shown below.

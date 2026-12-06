@@ -553,12 +553,22 @@ function sameIdentity(actual, expected) {
 function resultIdentities(result) {
   const identities = []
   for (const item of readResolvedSelectors(result)) {
-    identities.push(item.resolved)
+    if (item.field !== 'anchor') identities.push(item.resolved)
   }
   for (const item of result?.semanticChanges ?? []) {
     if (item?.target) identities.push(item.target)
   }
   return identities
+}
+
+function isCompletedOp(result) {
+  return (
+    result.status === 'success' ||
+    (result.op === 'reorder-shape' &&
+      result.status === 'skipped' &&
+      Array.isArray(result.semanticChanges) &&
+      result.semanticChanges.length === 0)
+  )
 }
 
 function targetCoverage(contract, dryRun, report) {
@@ -575,9 +585,7 @@ function targetCoverage(contract, dryRun, report) {
     const slideTarget = target.kind === 'slide'
     const results = target.opIndexes.map((opIndex) => opResults.get(opIndex)).filter(Boolean)
     const missingOps = target.opIndexes.filter((opIndex) => !opResults.has(opIndex))
-    const failedOps = results
-      .filter((item) => item.status !== 'success')
-      .map((item) => item.opIndex)
+    const failedOps = results.filter((item) => !isCompletedOp(item)).map((item) => item.opIndex)
     if (target.kind === 'document-fonts') {
       const fontCoverage = fontAnalysisCoverage(target, results)
       const categoriesValid = results.every(

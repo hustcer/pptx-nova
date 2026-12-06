@@ -373,7 +373,9 @@ post-apply inspect → 证据 gate 的因果顺序不变。
 
 MCP 默认由 manifest 提供文件路径。需要直接查看图片时，显式指定 `slides` 后用
 `inlineImages: "slides"`，或开启 `contactSheet` 后用 `inlineImages: "contact-sheet"`。
-按 `resultEncoding.inlineImages` 读取按 manifest 顺序返回的有限 PNG 内容。
+按 `resultEncoding.inlineImages` 将返回的 PNG 块依次配对到 manifest。接近 stdio
+帧上限时，当前 runtime 保留能放入响应的最长图片前缀，摘要可能省略内联图片信息。
+其余图片使用完整预览报告中的文件路径。
 MCP 在发布前接受 `notifications/cancelled` 时不返回工具结果。若预览返回失败，
 检查 `artifacts`，包括超帧错误 `response_frame_too_large` 的 `error.data`。
 已写出文件时换新目标再重试，必要时关闭内联或缩小选页。

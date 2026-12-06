@@ -38,8 +38,9 @@ xdoc 让这四层都能改。整 deck 的主题槽位更新可用 theme 层；�
 ## Fill（填充）
 
 `set-shape` / `set-slide-background` 的 `fill` 与 `set-master` 的 `background`
-共享 solid / gradient / pattern / none 基础定义。只有普通 shape 的 `set-shape.fill`
-另外接受 picture fill；不要把它用于 slide background、table cell、chart 或 master。
+共享 solid / gradient / pattern / none 基础定义。普通 shape 也接受 picture fill。
+单页背景的 picture fill 以当前 `set-slide-background` schema 为准。表格单元格、
+图表和母版的写入能力分别查对应 schema。
 
 ### Solid
 
@@ -119,7 +120,7 @@ layout/master 背景继承；透明 solid 也仍是本地声明。需要恢复�
 不要为匹配旧预览给未声明 fill 的对象补实心背景。解析后的 deferred theme color
 可能输出小写 hex；颜色比较按数值归一化，大小写变化不构成重新着色。
 
-### Picture fill（仅普通 shape）
+### Picture fill
 
 ```json
 {
@@ -140,7 +141,7 @@ layout/master 背景继承；透明 solid 也仍是本地声明。需要恢复�
 `mode` 是 `stretch` 或 `tile`，tile 模式可另给 `tile` 参数。检查当前 preview/PDF 的
 源裁剪、目标矩形、平铺比例/偏移与透明度映射，并用 PowerPoint 复核目标页面；不要因旧版
 crop/tile 显示差异就删除这些设置。已有 picture shape 的裁剪或 preset mask 则用
-`set-image`。既有背景/表格单元格 picture fill 的读取与渲染不代表上述 authoring op 已能写入。
+`set-image`。单页背景用下文的原生背景操作。
 
 ## Line（边框）
 
@@ -421,7 +422,13 @@ xdoc pptx remap-theme clean.pptx \
 ```
 
 要恢复继承，只传 `followMaster: true`，它会移除 slide 本地 `<p:bg>`，随后按
-layout → master 顺序解析。若同一 op 还传 `fill`，运行时会在移除后重新写入本地填充。
+layout → master 顺序解析。当前 runtime 拒绝在同一 op 中同时传 `followMaster: true`
+和 `fill`。
+
+安装的 runtime 若披露 `set-slide-background.fill` 支持 `picture`，可用
+`{ "type": "picture", "assetSource": { "path": "images/background.png" }, "mode": "stretch" }`
+写入真正的单页图片背景，图片会位于 shape stack 之外。写入后回读该页的
+`backgroundPicture` 和媒体关系，并结合完整 diff 与 PNG 检查背景、前景对象和覆盖范围。
 
 ### 诊断已有主题背景
 

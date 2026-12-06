@@ -56,6 +56,13 @@ Use only `reliable` entries as machine-checkable facts. Treat `uncertain` and
 the canonical handoff; semantic diff and PNG preview remain advisory and never
 authorize delivery.
 
+When the runtime discloses `shapeOrder` and `backgroundPicture`, check the full report's
+slide-level `changedFields` even if `shapeChanged` is zero. `shapeOrder` compares the relative
+order of uniquely matched top-level shapes. Read back the actual stack when objects were added or
+removed. `backgroundPicture` compares fill settings and embedded media hashes. If media is unavailable,
+inspect the relationship and review the rendered slide. The generic Edit Contract checks shape
+locality through `shapeChanges[]`. Review these slide-level findings explicitly against the edit scope.
+
 For schema validation, execute `policyRef.discoveryCommand` (`xdoc schema --report pptx-diff/v1`)
 and resolve `policyRef.schemaRef` for the policy text. The report schema remains at
 `commands.pptx.diffReportSchema`. `pptx-diff/v1` has distinct `detail`
@@ -102,6 +109,11 @@ and are excluded from frame-height fit auditing. Authored text frames and visibl
 glyphs remain checked. These exclusions do not certify clipping paths, OCR correctness or chart
 layout; do not waive actual overlap/overflow findings. Re-audit the original bytes with the current
 runtime before changing a deck to compensate for an older synthetic-frame finding.
+
+When a page-bound finding includes `metrics.pdfGlyphSample`, use its text and signed bounds
+in top-left PDF points with the linked PDF/PNG evidence. Confirm the editable owner before changing
+an object. Page-level attribution or uncertain gradient paint needs direct review. Follow the
+manifest's decision even when the reference and candidate pixels match.
 
 Create reuses canonical PNGs for its actual visual review; existing-deck diagnosis still
 uses `vision-diff` or `contact-diff`; those reports explain the result but do

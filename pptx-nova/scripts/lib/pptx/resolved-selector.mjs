@@ -57,7 +57,8 @@ function query(value) {
 export function readResolvedSelector(value) {
   object(value, ['field', 'input', 'resolved'], [], 'selector')
   requireValue(
-    string(value.field) && /^(shape|begin\.shape|end\.shape|shapes\[[0-9]+\])$/.test(value.field),
+    string(value.field) &&
+      /^(shape|anchor|begin\.shape|end\.shape|shapes\[[0-9]+\])$/.test(value.field),
     'field',
   )
   const input = value.input

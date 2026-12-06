@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -1058,6 +1058,48 @@ test('edit contract gate rejects malformed selector evidence despite matching se
   assert.equal(report.status, 'fail')
   assert.equal(report.summary.coveredTargetCount, 0)
   assert.ok(report.blockers.some((item) => item.code === 'dry-run-selector-evidence-invalid'))
+})
+
+test('edit contract gate accepts a reorder anchor without giving it target coverage', (t) => {
+  const fixture = writeFixture()
+  t.after(() => rmSync(fixture.root, { recursive: true, force: true }))
+  const draft = JSON.parse(readFileSync(fixture.draft, 'utf8'))
+  draft.operationKind = 'shape-reorder'
+  draft.targets[0].expected = { changeCategories: ['shape'] }
+  draft.allowedChanges = ['shape']
+  writeJson(fixture.draft, draft)
+  generateContract(fixture)
+
+  const dryRun = JSON.parse(readFileSync(fixture.dryRun, 'utf8'))
+  const [result] = dryRun.opResults
+  const moved = result.resolvedSelectors[0].resolved
+  const anchor = { ...moved, id: 6, name: 'S0_Description' }
+  result.op = 'reorder-shape'
+  result.resolvedSelectors.push({ field: 'anchor', input: { id: 6 }, resolved: anchor })
+  result.semanticChanges = [{ category: 'shape', action: 'updated', target: moved }]
+  writeJson(fixture.dryRun, dryRun)
+
+  const diff = JSON.parse(readFileSync(fixture.diff, 'utf8'))
+  diff.slides[0].changedFields = ['shapeOrder']
+  diff.slides[0].shapeChanges = []
+  writeJson(fixture.diff, diff)
+  assert.equal(runGate(fixture).agentGate.passed, true)
+
+  result.status = 'skipped'
+  result.semanticChanges = []
+  writeJson(fixture.dryRun, dryRun)
+  diff.summary.reliableChanges = 0
+  diff.slides[0].conclusion = 'unchanged'
+  diff.slides[0].changedFields = []
+  writeJson(fixture.diff, diff)
+  assert.equal(runGate(fixture).agentGate.passed, true)
+
+  const contract = JSON.parse(readFileSync(fixture.contract, 'utf8'))
+  contract.targets[0].selector = { shape: { id: 6 } }
+  contract.targets[0].resolvedIdentity = { slide: 0, id: 6, name: anchor.name }
+  writeJson(fixture.contract, contract)
+  const report = runGate(fixture, 2)
+  assert.ok(report.blockers.some((item) => item.code === 'target-coverage-incomplete'))
 })
 
 test('edit contract gate blocks semantic regressions introduced by the edit', () => {

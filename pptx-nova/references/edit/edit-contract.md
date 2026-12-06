@@ -141,6 +141,14 @@ Use `kind: "slide"` for a newly added/removed whole-slide target that has no
 pre-existing shape identity. Slide targets are valid only for structural scope;
 ordinary object targets still require a stable resolved id or name.
 
+Use the same slide target for a native `set-slide-background` edit. Declare a zero
+slide-count delta for a background-only patch, allow the dry-run's `style` category,
+and verify the intended background through final inspect and scoped rendering.
+For `reorder-shape`, the moved object owns the op under the `shape` category.
+Verify both resolved selectors and the final stack as described in the
+[patch cheat sheet](patch-ops-cheatsheet.md#对象层叠顺序). A skipped reorder with
+no semantic changes can still cover its resolved target when the shapes are already adjacent.
+
 Rule-owned produced objects use `kind: "object"`, `produced: true`, and a stable
 shape name declared by `session-operation.json`. Their
 `expected.sessionRulePostconditions[]` are limited to machine-verifiable
@@ -401,7 +409,7 @@ The gate checks:
 - the candidate exists and every loaded report names the same source/candidate;
 - the evidence manifest binds current candidate bytes and every post-apply
   report hash; mtime freshness is a supplemental stale-candidate signal;
-- every required patch target owns successful dry-run `opResults[]`, or every
+- every required patch target owns completed dry-run `opResults[]`, or every
   native `slide-copy` slide target owns a complete, fingerprint-current
   `pptx-slide-copy/v1`
   slide/relationship/dependency mapping;

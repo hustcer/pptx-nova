@@ -28,7 +28,7 @@ table setter 已全部并入对应的聚合 op
 | `move-slide`              | 改 slide 顺序（`from` / `to` 都是 0-based）                                                     |
 | `duplicate-slide`         | 复制 slide（保留全部内容，包括 notes）                                                          |
 | `set-slide-size`          | 改 deck 尺寸（`slideSize` 字段）：`"wide"`(16:9) / `"standard"`(4:3) / `{ w, h }`               |
-| `set-slide-background`    | 改某页背景：`{ fill: ..., followMaster: false }`                                                |
+| `set-slide-background`    | 用 `fill` 设置本地背景（按 schema 支持图片），或单独用 `followMaster: true` 恢复继承            |
 | `set-slide-transition`    | 设置/清理 schema 披露的基础、Morph、P14 转场与自动切页；参数和验证见 `../content/animations.md` |
 | `set-slide-animations`    | 设置/清理安全子集动画，可 `mode: merge-safe / replace / clear`                                  |
 | `set-slide-animations`    | 按 inspect 动画 id 修改安全子集 step（`animations: [{ id, ... }]`）                             |
@@ -236,6 +236,26 @@ Group target 支持 `name`、`accessibility`、`x` / `y` / `dx` / `dy` / `w` / `
 `xdoc schema --mode ops --ops set-shape --minimal` 中的 `target-field-compatibility` constraint
 和 dry-run 结果为准。
 
+### 对象层叠顺序
+
+先查 `xdoc schema --mode ops --ops reorder-shape`，再用 inspect 回读当前页的顶层对象 ID。
+
+```json
+{
+  "op": "reorder-shape",
+  "slide": 0,
+  "shape": { "id": 2 },
+  "anchor": { "id": 3 },
+  "placement": "after"
+}
+```
+
+`after` 把对象放到 anchor 上方，`before` 放到下方。两者必须是同页不同的顶层对象，
+group 可以整体移动。已相邻且位于要求的一侧时，dry-run 返回 `skipped`，回读确认后
+可省去写入。实际移动前核对 dry-run 中 `shape` 和 `anchor` 的解析结果，写入后验证
+对象 ID、几何和预期的遮挡关系。完整 diff 在页级报告顺序变化，见
+[Semantic PPTX Diff](../review/export-and-check.md#semantic-pptx-diff)。
+
 ### Fill 示例
 
 ```json
@@ -248,7 +268,7 @@ Group target 支持 `name`、`accessibility`、`x` / `y` / `dx` / `dy` / `w` / `
 ```
 
 支持 `solid` / `gradient` / `pattern` / `picture` / `none`；24 个 preset gradients；
-gradient stop 可用 `schemeClr` 引用主题色。`picture` 是 shape 专用 fill，可用
+gradient stop 可用 `schemeClr` 引用主题色。普通 shape 的 `picture` fill 可用
 `assetSource`（或 `bytesBase64` + `mimeType`）、`mode: "stretch" | "tile"`、`crop`、
 `alpha`、`rotateWithShape` 和 tile 参数。内置 preview/PDF 对 picture fill 目前只
 可靠呈现 stretch 与 alpha，crop/tile 交付以 PowerPoint 复核为准。详见

@@ -133,6 +133,8 @@ Use these only to choose the entry reference; the routing table owns details.
   respect autofit; geometry-preserving edits require the disclosed policy and final fit checks.
   For a unique literal across equivalent runs, try the disclosed `replace-paragraph-text-range`
   and verify the required style signature. Use `set-image` for in-place picture replacement.
+  For stacking changes, use the disclosed `reorder-shape` and verify the top-level order.
+  For a picture that belongs to the slide background, see `references/content/styles-and-themes.md`.
 - **Connectors / groups / OLE / embedded models**: read `references/edit/native-shape-editing.md` before geometry
   edits or duplication. Use native connection sites, retain owner-specific resources and reject
   unrepresentable transforms. Discover `model-3d/host-geometry-editing` for bounded existing-host

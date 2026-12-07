@@ -5,29 +5,10 @@
 
 这份文档写给普通使用者。完成安装后，你不需要了解配置文件或内部流程，即可用自然语言提出需求。
 
-## 安装
+## 运行时准备
 
-将 skill 安装到当前项目：
-
-```bash
-npx skills add hustcer/pptx-nova --skill pptx-nova
-```
-
-如果需要全局安装，按使用的 Agent 选择命令：
-
-```bash
-# Claude Code
-npx skills add hustcer/pptx-nova --skill pptx-nova -g -a claude-code -y
-
-# Codex
-npx skills add hustcer/pptx-nova --skill pptx-nova -g -a codex -y
-```
-
-`-g` 表示用户级全局安装，`-a` 指定 Agent，`-y` 跳过确认提示。这些命令只选择 `pptx-nova`；
-普通使用者不需要安装开发者侧的 `deckkit-maker` skill。
-
-skill 安装命令不会安装 `xdoc`。实际生成、编辑、转换 PPTX 和渲染预览，还需要单独安装该运行时，
-并确保 Agent 可以通过 `PATH` 找到 `xdoc`。使用 Node.js 22+ 时可以运行：
+在 Agent 环境中安装好 `pptx-nova` 技能后，实际生成、编辑、转换 PPTX 和渲染预览，还需要单独安装本地 `xdoc` 运行时，
+并确保 Agent 可以通过 `PATH` 找到 `xdoc`（技能包本身不会内置或自动安装 `xdoc`）。使用 Node.js 22+ 时可以运行：
 
 ```bash
 npm i -g @s8fy/xdoc@0.31.0

@@ -7,29 +7,11 @@ a deck made of screenshots.
 This guide is for regular users. Once installed, you can use the skill without understanding config
 files or the internal workflow.
 
-## Installation
+## Runtime Setup
 
-Install the skill into the current project:
-
-```bash
-npx skills add hustcer/pptx-nova --skill pptx-nova
-```
-
-For a global installation, choose the command for your Agent:
-
-```bash
-# Claude Code
-npx skills add hustcer/pptx-nova --skill pptx-nova -g -a claude-code -y
-
-# Codex
-npx skills add hustcer/pptx-nova --skill pptx-nova -g -a codex -y
-```
-
-`-g` installs at user scope, `-a` selects the Agent, and `-y` skips confirmation prompts.
-Only `pptx-nova` is selected; the developer-side `deckkit-maker` skill is not required.
-
-The skill installer does not install `xdoc`. Real PPTX creation, editing, conversion, and preview
-workflows require the runtime separately, available on the Agent's `PATH`. With Node.js 22+:
+Once the `pptx-nova` skill is installed in your Agent environment, real PPTX creation, editing,
+conversion, and preview workflows also require the local `xdoc` runtime on the Agent's `PATH`
+(the skill package does not bundle or auto-install `xdoc`). With Node.js 22+:
 
 ```bash
 npm i -g @s8fy/xdoc@0.31.0

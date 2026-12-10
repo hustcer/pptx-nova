@@ -4702,6 +4702,7 @@
               "fit-text",
               "replace-paragraph-text",
               "replace-paragraph-text-range",
+              "replace-tokens",
               "set-default-text-style",
               "set-paragraph",
               "set-run",
@@ -4749,6 +4750,11 @@
                 "claim": "The executable operation is declared by the canonical patch contract."
               },
               {
+                "id": "patch-op:replace-tokens",
+                "kind": "operation-contract",
+                "claim": "The executable operation is declared by the canonical patch contract."
+              },
+              {
                 "id": "patch-op:set-default-text-style",
                 "kind": "operation-contract",
                 "claim": "The executable operation is declared by the canonical patch contract."
@@ -4788,6 +4794,7 @@
                 "fit-text",
                 "replace-paragraph-text",
                 "replace-paragraph-text-range",
+                "replace-tokens",
                 "set-default-text-style",
                 "set-paragraph",
                 "set-run",
@@ -5137,6 +5144,10 @@
             "feature": "text",
             "subset": "native-authoring"
           },
+          "replace-tokens": {
+            "feature": "text",
+            "subset": "native-authoring"
+          },
           "set-default-text-style": {
             "feature": "text",
             "subset": "native-authoring"
@@ -5205,6 +5216,7 @@
             "reorder-shape",
             "replace-paragraph-text",
             "replace-paragraph-text-range",
+            "replace-tokens",
             "set-chart",
             "set-chart-data",
             "set-chart-text",
@@ -21115,7 +21127,8 @@
           "shapeRelativePlacement": {
             "type": "string",
             "enum": ["before", "after"],
-            "strict": true
+            "strict": true,
+            "description": "Relative z-order position in slide shape-tree paint order: 'before' places the shape behind the anchor (painted earlier), and 'after' places it in front of the anchor (painted later)."
           },
           "setFontTarget": {
             "type": "string",
@@ -21127,6 +21140,76 @@
             "minLength": 1,
             "maxLength": 256,
             "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+          },
+          "replaceTokensMap": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "minLength": 1,
+              "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+            },
+            "description": "Non-empty map of bare token names to literal replacement strings. Token names must be non-empty, contain no control or line-separator characters, and must not contain the active delimiters. Replacement values may be empty to delete a token and must not contain control or line-separator characters."
+          },
+          "replaceTokensDelimiters": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Optional [open, close] delimiter pair wrapping bare token names. Defaults to [\"{{\", \"}}\"]. Both delimiters must be non-empty and free of control or line-separator characters."
+          },
+          "replaceTokensSlides": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "description": "Optional 0-based slide indices to target. Omit to scan all slides in the presentation. Editing a shared part requires selecting all slides that reference it."
+          },
+          "replaceTokensScopeItem": {
+            "type": "string",
+            "enum": ["shapes", "tables", "notes"],
+            "strict": true,
+            "description": "Target content scope: 'shapes' (slide text shapes including nested groups), 'tables' (table cells), or 'notes' (speaker notes)."
+          },
+          "replaceTokensScope": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/replaceTokensScopeItem"
+            },
+            "description": "Optional non-empty list of content scopes to scan. Defaults to [\"shapes\", \"tables\", \"notes\"]."
+          },
+          "replaceTokensOnMissing": {
+            "type": "string",
+            "enum": ["ignore", "error"],
+            "strict": true,
+            "default": "ignore",
+            "description": "Behavior when one or more token keys have zero replacements across the selected scope. Defaults to 'ignore'."
+          },
+          "replaceTokensOnUnreplaceable": {
+            "type": "string",
+            "enum": ["error", "skip"],
+            "strict": true,
+            "default": "error",
+            "description": "Behavior when a token match crosses formatting, hyperlink, break, tab, field, formula or unrecognized markup boundaries. Defaults to 'error'."
           },
           "length": {
             "type": "string",
@@ -23707,6 +23790,10 @@
                       "alt": {
                         "type": "string"
                       },
+                      "assetSource": {
+                        "$ref": "#/$defs/assetSource",
+                        "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                      },
                       "bytesBase64": {
                         "type": "string",
                         "contentEncoding": "base64"
@@ -23720,9 +23807,23 @@
                         "required": ["alt"]
                       },
                       {
+                        "required": ["assetSource"]
+                      },
+                      {
                         "required": ["bytesBase64", "mimeType"]
                       }
-                    ]
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": ["assetSource", "bytesBase64"]
+                        },
+                        {
+                          "required": ["assetSource", "mimeType"]
+                        }
+                      ]
+                    },
+                    "description": "Picture payload for the picture-with-caption layout. Supply assetSource or both inline bytesBase64 and mimeType to insert an image. Without usable inline image fields, alt supplies placeholder text. xdoc resolves assetSource before apply."
                   },
                   "caption": {
                     "type": "string"
@@ -23779,14 +23880,8 @@
           },
           "oleProgId": {
             "type": "string",
-            "examples": [
-              "Excel.Sheet.12",
-              "Word.Document.12",
-              "AcroExch.Document.DC",
-              "Equation.3",
-              "Package"
-            ],
-            "description": "OLE ProgID string. Common Excel, Word, PDF, Equation, and Package values are shown as examples; custom ProgID strings are accepted."
+            "examples": ["Excel.Sheet.12", "Word.Document.12"],
+            "description": "OLE ProgID string. xdoc accepts custom identifiers and uses a generic icon when it has no matching built-in preview."
           },
           "clickAction": {
             "oneOf": [
@@ -25384,8 +25479,11 @@
                       "image": {
                         "type": "object",
                         "additionalProperties": false,
-                        "required": ["bytesBase64", "mimeType"],
                         "properties": {
+                          "assetSource": {
+                            "$ref": "#/$defs/assetSource",
+                            "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                          },
                           "bytesBase64": {
                             "type": "string",
                             "contentEncoding": "base64"
@@ -25398,7 +25496,26 @@
                             "enum": ["contain", "cover", "stretch"],
                             "strict": true
                           }
-                        }
+                        },
+                        "oneOf": [
+                          {
+                            "required": ["assetSource"]
+                          },
+                          {
+                            "required": ["bytesBase64", "mimeType"]
+                          }
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": ["assetSource", "bytesBase64"]
+                            },
+                            {
+                              "required": ["assetSource", "mimeType"]
+                            }
+                          ]
+                        },
+                        "description": "Image payload for the slide recipe. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply."
                       },
                       "caption": {
                         "type": "string"
@@ -25441,8 +25558,11 @@
                       "image": {
                         "type": "object",
                         "additionalProperties": false,
-                        "required": ["bytesBase64", "mimeType"],
                         "properties": {
+                          "assetSource": {
+                            "$ref": "#/$defs/assetSource",
+                            "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                          },
                           "bytesBase64": {
                             "type": "string",
                             "contentEncoding": "base64"
@@ -25455,7 +25575,26 @@
                             "enum": ["contain", "cover", "stretch"],
                             "strict": true
                           }
-                        }
+                        },
+                        "oneOf": [
+                          {
+                            "required": ["assetSource"]
+                          },
+                          {
+                            "required": ["bytesBase64", "mimeType"]
+                          }
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": ["assetSource", "bytesBase64"]
+                            },
+                            {
+                              "required": ["assetSource", "mimeType"]
+                            }
+                          ]
+                        },
+                        "description": "Image payload for the slide recipe. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply."
                       },
                       "caption": {
                         "type": "string"
@@ -25554,8 +25693,11 @@
                   "image": {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": ["bytesBase64", "mimeType"],
                     "properties": {
+                      "assetSource": {
+                        "$ref": "#/$defs/assetSource",
+                        "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                      },
                       "bytesBase64": {
                         "type": "string",
                         "contentEncoding": "base64"
@@ -25568,7 +25710,26 @@
                         "enum": ["contain", "cover", "stretch"],
                         "strict": true
                       }
-                    }
+                    },
+                    "oneOf": [
+                      {
+                        "required": ["assetSource"]
+                      },
+                      {
+                        "required": ["bytesBase64", "mimeType"]
+                      }
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": ["assetSource", "bytesBase64"]
+                        },
+                        {
+                          "required": ["assetSource", "mimeType"]
+                        }
+                      ]
+                    },
+                    "description": "Image payload for the slide recipe. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply."
                   },
                   "theme": {
                     "type": "object",
@@ -26334,7 +26495,26 @@
                 }
               ]
             },
-            "description": "Image fill (a:blipFill) for a shape. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply. mode defaults to stretch and tile requires mode=tile. Recolor effects such as duotone are not part of this payload."
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "not": {
+                      "required": ["tile"]
+                    }
+                  },
+                  {
+                    "required": ["mode"],
+                    "properties": {
+                      "mode": {
+                        "const": "tile"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "Image fill (a:blipFill) for a shape or slide background. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply. mode defaults to stretch and tile requires mode=tile. Recolor effects such as duotone are not part of this payload."
           },
           "pictureFillTile": {
             "type": "object",
@@ -29904,31 +30084,39 @@
                           "const": "add-ole-object"
                         },
                         "assetSource": {
-                          "$ref": "#/$defs/assetSource"
+                          "$ref": "#/$defs/assetSource",
+                          "description": "OLE payload bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
                         },
                         "bytesBase64": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Legacy inline base64-encoded OLE payload bytes, mutually exclusive with assetSource."
                         },
                         "h": {
                           "$ref": "#/$defs/length"
                         },
                         "icon": {
-                          "$ref": "#/$defs/assetSource"
+                          "$ref": "#/$defs/assetSource",
+                          "description": "Optional custom icon image bytes: inline bytesBase64, or a path the host resolves. Omit both icon and iconBytesBase64 to use a built-in SVG icon matching progId."
                         },
                         "iconBytesBase64": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Legacy inline base64-encoded custom icon image bytes, paired with iconMimeType and mutually exclusive with icon."
                         },
                         "iconH": {
-                          "$ref": "#/$defs/length"
+                          "$ref": "#/$defs/length",
+                          "description": "Optional intrinsic height of the preview icon (defaults to the built-in icon height or h)."
                         },
                         "iconMimeType": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Image MIME type for iconBytesBase64 (for example 'image/png', 'image/jpeg', 'image/gif', or 'image/svg+xml')."
                         },
                         "iconW": {
-                          "$ref": "#/$defs/length"
+                          "$ref": "#/$defs/length",
+                          "description": "Optional intrinsic width of the preview icon (defaults to the built-in icon width or w)."
                         },
                         "mimeType": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Optional MIME type label for legacy bytesBase64 (mutually exclusive with assetSource); embedded OLE parts are stored as application/vnd.openxmlformats-officedocument.oleObject."
                         },
                         "name": {
                           "type": "string"
@@ -29951,7 +30139,47 @@
                         }
                       },
                       "required": ["op", "slide", "progId", "x", "y", "w", "h"],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "description": "Embeds opaque OLE payload bytes as an embedded binary part without executing or parsing the payload. Provide OLE bytes through assetSource or legacy bytesBase64. Provide an optional custom icon image through icon or legacy iconBytesBase64/iconMimeType; omitting both selects a built-in SVG icon matching progId.",
+                      "allOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "required": ["assetSource"]
+                            },
+                            {
+                              "required": ["bytesBase64"]
+                            }
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": ["assetSource", "bytesBase64"]
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": ["assetSource", "mimeType"]
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": ["icon", "iconBytesBase64"]
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": ["icon", "iconMimeType"]
+                          }
+                        },
+                        {
+                          "dependentRequired": {
+                            "mimeType": ["bytesBase64"],
+                            "iconBytesBase64": ["iconMimeType"],
+                            "iconMimeType": ["iconBytesBase64"]
+                          }
+                        }
+                      ]
                     },
                     {
                       "type": "object",
@@ -30323,28 +30551,34 @@
                           "const": "add-video"
                         },
                         "assetSource": {
-                          "$ref": "#/$defs/assetSource"
+                          "$ref": "#/$defs/assetSource",
+                          "description": "Video bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
                         },
                         "bytesBase64": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Legacy inline base64-encoded video bytes, paired with mimeType and mutually exclusive with assetSource."
                         },
                         "h": {
                           "$ref": "#/$defs/length"
                         },
                         "mimeType": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Video MIME type for bytesBase64 (for example 'video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo', 'video/x-ms-wmv', or 'video/x-m4v')."
                         },
                         "name": {
                           "type": "string"
                         },
                         "posterFrame": {
-                          "$ref": "#/$defs/assetSource"
+                          "$ref": "#/$defs/assetSource",
+                          "description": "Optional poster-frame image bytes: inline bytesBase64, or a path the host resolves. Omit both posterFrame and posterFrameBytesBase64 to use the built-in 1x1 GIF."
                         },
                         "posterFrameBytesBase64": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Legacy inline base64-encoded poster-frame image bytes, mutually exclusive with posterFrame."
                         },
                         "posterFrameMimeType": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Image MIME type for posterFrameBytesBase64 (defaults to 'image/gif' when omitted)."
                         },
                         "slide": {
                           "type": "integer",
@@ -30361,7 +30595,47 @@
                         }
                       },
                       "required": ["op", "slide", "x", "y", "w", "h"],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "description": "Embeds the supplied video bytes as a media part without decoding or transcoding. Provide video bytes through assetSource or legacy bytesBase64/mimeType. Provide an optional cover image through posterFrame or legacy posterFrameBytesBase64/posterFrameMimeType; omitting both uses a built-in 1x1 GIF poster.",
+                      "allOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "required": ["assetSource"]
+                            },
+                            {
+                              "required": ["bytesBase64"]
+                            }
+                          ]
+                        },
+                        {
+                          "not": {
+                            "required": ["assetSource", "bytesBase64"]
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": ["assetSource", "mimeType"]
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": ["posterFrame", "posterFrameBytesBase64"]
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": ["posterFrame", "posterFrameMimeType"]
+                          }
+                        },
+                        {
+                          "dependentRequired": {
+                            "bytesBase64": ["mimeType"],
+                            "mimeType": ["bytesBase64"],
+                            "posterFrameMimeType": ["posterFrameBytesBase64"]
+                          }
+                        }
+                      ]
                     },
                     {
                       "type": "object",
@@ -30952,10 +31226,12 @@
                         },
                         "placement": {
                           "$ref": "#/$defs/shapeRelativePlacement",
-                          "type": "string"
+                          "type": "string",
+                          "description": "'before' places shape behind anchor (painted earlier in z-order); 'after' places shape in front of anchor (painted later)."
                         },
                         "shape": {
-                          "$ref": "#/$defs/shapeSelector"
+                          "$ref": "#/$defs/shapeSelector",
+                          "description": "Top-level shape on the slide to move (a group moves as a whole; group members are rejected)."
                         },
                         "slide": {
                           "type": "integer",
@@ -31072,6 +31348,41 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "op": {
+                          "const": "replace-tokens"
+                        },
+                        "delimiters": {
+                          "$ref": "#/$defs/replaceTokensDelimiters",
+                          "type": "array"
+                        },
+                        "onMissing": {
+                          "$ref": "#/$defs/replaceTokensOnMissing",
+                          "type": "string"
+                        },
+                        "onUnreplaceable": {
+                          "$ref": "#/$defs/replaceTokensOnUnreplaceable",
+                          "type": "string"
+                        },
+                        "scope": {
+                          "$ref": "#/$defs/replaceTokensScope",
+                          "type": "array"
+                        },
+                        "slides": {
+                          "$ref": "#/$defs/replaceTokensSlides",
+                          "type": "array"
+                        },
+                        "tokens": {
+                          "$ref": "#/$defs/replaceTokensMap",
+                          "type": "object"
+                        }
+                      },
+                      "required": ["op", "tokens"],
+                      "additionalProperties": false,
+                      "description": "Match complete tokens in the original paragraph text, using delimiters (default [\"{{\", \"}}\"]). Select non-overlapping matches from left to right, preferring the longest at the same start. Cross-run matches verify the original DrawingML run formatting and hyperlink targets; breaks, tabs, fields, formulas and unrecognized markup act as boundaries. Scope defaults to [\"shapes\", \"tables\", \"notes\"]. Notes scan the speaker notes body only. Choice and Fallback branches of shape-tree AlternateContent are scanned separately and each accepted occurrence is counted. Slide masters, layouts, charts, SmartArt, equations, unknown extensions and product-owned demo markers are excluded. Use onMissing=\"error\" to fail when any token has zero replacements, and onUnreplaceable=\"skip\" to record unreplaceable matches in analysis instead of failing. A part shared with an unselected slide rejects the operation if its text would change. Equal replacements count as accepted matches without writing parts; an operation with no writes is skipped. Preserves stored frame geometry without requesting or cancelling autofit reflow."
                     },
                     {
                       "type": "object",
@@ -33213,14 +33524,8 @@
           },
           "oleProgId": {
             "type": "string",
-            "examples": [
-              "Excel.Sheet.12",
-              "Word.Document.12",
-              "AcroExch.Document.DC",
-              "Equation.3",
-              "Package"
-            ],
-            "description": "OLE ProgID string. Common Excel, Word, PDF, Equation, and Package values are shown as examples; custom ProgID strings are accepted."
+            "examples": ["Excel.Sheet.12", "Word.Document.12"],
+            "description": "OLE ProgID string. xdoc accepts custom identifiers and uses a generic icon when it has no matching built-in preview."
           },
           "paragraphFormatPatch": {
             "type": "object",
@@ -33485,8 +33790,11 @@
                       "image": {
                         "type": "object",
                         "additionalProperties": false,
-                        "required": ["bytesBase64", "mimeType"],
                         "properties": {
+                          "assetSource": {
+                            "$ref": "#/$defs/assetSource",
+                            "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                          },
                           "bytesBase64": {
                             "type": "string",
                             "contentEncoding": "base64"
@@ -33499,7 +33807,26 @@
                             "enum": ["contain", "cover", "stretch"],
                             "strict": true
                           }
-                        }
+                        },
+                        "oneOf": [
+                          {
+                            "required": ["assetSource"]
+                          },
+                          {
+                            "required": ["bytesBase64", "mimeType"]
+                          }
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": ["assetSource", "bytesBase64"]
+                            },
+                            {
+                              "required": ["assetSource", "mimeType"]
+                            }
+                          ]
+                        },
+                        "description": "Image payload for the slide recipe. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply."
                       },
                       "caption": {
                         "type": "string"
@@ -33542,8 +33869,11 @@
                       "image": {
                         "type": "object",
                         "additionalProperties": false,
-                        "required": ["bytesBase64", "mimeType"],
                         "properties": {
+                          "assetSource": {
+                            "$ref": "#/$defs/assetSource",
+                            "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                          },
                           "bytesBase64": {
                             "type": "string",
                             "contentEncoding": "base64"
@@ -33556,7 +33886,26 @@
                             "enum": ["contain", "cover", "stretch"],
                             "strict": true
                           }
-                        }
+                        },
+                        "oneOf": [
+                          {
+                            "required": ["assetSource"]
+                          },
+                          {
+                            "required": ["bytesBase64", "mimeType"]
+                          }
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": ["assetSource", "bytesBase64"]
+                            },
+                            {
+                              "required": ["assetSource", "mimeType"]
+                            }
+                          ]
+                        },
+                        "description": "Image payload for the slide recipe. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply."
                       },
                       "caption": {
                         "type": "string"
@@ -33655,8 +34004,11 @@
                   "image": {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": ["bytesBase64", "mimeType"],
                     "properties": {
+                      "assetSource": {
+                        "$ref": "#/$defs/assetSource",
+                        "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                      },
                       "bytesBase64": {
                         "type": "string",
                         "contentEncoding": "base64"
@@ -33669,7 +34021,26 @@
                         "enum": ["contain", "cover", "stretch"],
                         "strict": true
                       }
-                    }
+                    },
+                    "oneOf": [
+                      {
+                        "required": ["assetSource"]
+                      },
+                      {
+                        "required": ["bytesBase64", "mimeType"]
+                      }
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": ["assetSource", "bytesBase64"]
+                        },
+                        {
+                          "required": ["assetSource", "mimeType"]
+                        }
+                      ]
+                    },
+                    "description": "Image payload for the slide recipe. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply."
                   },
                   "theme": {
                     "type": "object",
@@ -34754,6 +35125,10 @@
                       "alt": {
                         "type": "string"
                       },
+                      "assetSource": {
+                        "$ref": "#/$defs/assetSource",
+                        "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                      },
                       "bytesBase64": {
                         "type": "string",
                         "contentEncoding": "base64"
@@ -34767,9 +35142,23 @@
                         "required": ["alt"]
                       },
                       {
+                        "required": ["assetSource"]
+                      },
+                      {
                         "required": ["bytesBase64", "mimeType"]
                       }
-                    ]
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": ["assetSource", "bytesBase64"]
+                        },
+                        {
+                          "required": ["assetSource", "mimeType"]
+                        }
+                      ]
+                    },
+                    "description": "Picture payload for the picture-with-caption layout. Supply assetSource or both inline bytesBase64 and mimeType to insert an image. Without usable inline image fields, alt supplies placeholder text. xdoc resolves assetSource before apply."
                   },
                   "caption": {
                     "type": "string"
@@ -34917,7 +35306,8 @@
           "shapeRelativePlacement": {
             "type": "string",
             "enum": ["before", "after"],
-            "strict": true
+            "strict": true,
+            "description": "Relative z-order position in slide shape-tree paint order: 'before' places the shape behind the anchor (painted earlier), and 'after' places it in front of the anchor (painted later)."
           },
           "structuredParagraphExpectedNodes": {
             "type": "array",
@@ -34936,6 +35326,70 @@
             "enum": ["respect-autofit", "preserve-geometry"],
             "strict": true,
             "default": "respect-autofit"
+          },
+          "replaceTokensDelimiters": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Optional [open, close] delimiter pair wrapping bare token names. Defaults to [\"{{\", \"}}\"]. Both delimiters must be non-empty and free of control or line-separator characters."
+          },
+          "replaceTokensOnMissing": {
+            "type": "string",
+            "enum": ["ignore", "error"],
+            "strict": true,
+            "default": "ignore",
+            "description": "Behavior when one or more token keys have zero replacements across the selected scope. Defaults to 'ignore'."
+          },
+          "replaceTokensOnUnreplaceable": {
+            "type": "string",
+            "enum": ["error", "skip"],
+            "strict": true,
+            "default": "error",
+            "description": "Behavior when a token match crosses formatting, hyperlink, break, tab, field, formula or unrecognized markup boundaries. Defaults to 'error'."
+          },
+          "replaceTokensScope": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/replaceTokensScopeItem"
+            },
+            "description": "Optional non-empty list of content scopes to scan. Defaults to [\"shapes\", \"tables\", \"notes\"]."
+          },
+          "replaceTokensSlides": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "description": "Optional 0-based slide indices to target. Omit to scan all slides in the presentation. Editing a shared part requires selecting all slides that reference it."
+          },
+          "replaceTokensMap": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "minLength": 1,
+              "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+            },
+            "description": "Non-empty map of bare token names to literal replacement strings. Token names must be non-empty, contain no control or line-separator characters, and must not contain the active delimiters. Replacement values may be empty to delete a token and must not contain control or line-separator characters."
           },
           "chartAxesPatch": {
             "type": "array",
@@ -36922,6 +37376,12 @@
               }
             }
           },
+          "replaceTokensScopeItem": {
+            "type": "string",
+            "enum": ["shapes", "tables", "notes"],
+            "strict": true,
+            "description": "Target content scope: 'shapes' (slide text shapes including nested groups), 'tables' (table cells), or 'notes' (speaker notes)."
+          },
           "chartAxisPatch": {
             "type": "object",
             "additionalProperties": false,
@@ -37482,7 +37942,26 @@
                 }
               ]
             },
-            "description": "Image fill (a:blipFill) for a shape. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply. mode defaults to stretch and tile requires mode=tile. Recolor effects such as duotone are not part of this payload."
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "not": {
+                      "required": ["tile"]
+                    }
+                  },
+                  {
+                    "required": ["mode"],
+                    "properties": {
+                      "mode": {
+                        "const": "tile"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "Image fill (a:blipFill) for a shape or slide background. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply. mode defaults to stretch and tile requires mode=tile. Recolor effects such as duotone are not part of this payload."
           },
           "slideAnimationPatch": {
             "oneOf": [
@@ -40297,31 +40776,39 @@
                         "const": "add-ole-object"
                       },
                       "assetSource": {
-                        "$ref": "#/$defs/assetSource"
+                        "$ref": "#/$defs/assetSource",
+                        "description": "OLE payload bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
                       },
                       "bytesBase64": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Legacy inline base64-encoded OLE payload bytes, mutually exclusive with assetSource."
                       },
                       "h": {
                         "$ref": "#/$defs/length"
                       },
                       "icon": {
-                        "$ref": "#/$defs/assetSource"
+                        "$ref": "#/$defs/assetSource",
+                        "description": "Optional custom icon image bytes: inline bytesBase64, or a path the host resolves. Omit both icon and iconBytesBase64 to use a built-in SVG icon matching progId."
                       },
                       "iconBytesBase64": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Legacy inline base64-encoded custom icon image bytes, paired with iconMimeType and mutually exclusive with icon."
                       },
                       "iconH": {
-                        "$ref": "#/$defs/length"
+                        "$ref": "#/$defs/length",
+                        "description": "Optional intrinsic height of the preview icon (defaults to the built-in icon height or h)."
                       },
                       "iconMimeType": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Image MIME type for iconBytesBase64 (for example 'image/png', 'image/jpeg', 'image/gif', or 'image/svg+xml')."
                       },
                       "iconW": {
-                        "$ref": "#/$defs/length"
+                        "$ref": "#/$defs/length",
+                        "description": "Optional intrinsic width of the preview icon (defaults to the built-in icon width or w)."
                       },
                       "mimeType": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Optional MIME type label for legacy bytesBase64 (mutually exclusive with assetSource); embedded OLE parts are stored as application/vnd.openxmlformats-officedocument.oleObject."
                       },
                       "name": {
                         "type": "string"
@@ -40344,7 +40831,47 @@
                       }
                     },
                     "required": ["op", "slide", "progId", "x", "y", "w", "h"],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "description": "Embeds opaque OLE payload bytes as an embedded binary part without executing or parsing the payload. Provide OLE bytes through assetSource or legacy bytesBase64. Provide an optional custom icon image through icon or legacy iconBytesBase64/iconMimeType; omitting both selects a built-in SVG icon matching progId.",
+                    "allOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "required": ["assetSource"]
+                          },
+                          {
+                            "required": ["bytesBase64"]
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "required": ["assetSource", "bytesBase64"]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": ["assetSource", "mimeType"]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": ["icon", "iconBytesBase64"]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": ["icon", "iconMimeType"]
+                        }
+                      },
+                      {
+                        "dependentRequired": {
+                          "mimeType": ["bytesBase64"],
+                          "iconBytesBase64": ["iconMimeType"],
+                          "iconMimeType": ["iconBytesBase64"]
+                        }
+                      }
+                    ]
                   },
                   {
                     "type": "object",
@@ -40716,28 +41243,34 @@
                         "const": "add-video"
                       },
                       "assetSource": {
-                        "$ref": "#/$defs/assetSource"
+                        "$ref": "#/$defs/assetSource",
+                        "description": "Video bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
                       },
                       "bytesBase64": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Legacy inline base64-encoded video bytes, paired with mimeType and mutually exclusive with assetSource."
                       },
                       "h": {
                         "$ref": "#/$defs/length"
                       },
                       "mimeType": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Video MIME type for bytesBase64 (for example 'video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo', 'video/x-ms-wmv', or 'video/x-m4v')."
                       },
                       "name": {
                         "type": "string"
                       },
                       "posterFrame": {
-                        "$ref": "#/$defs/assetSource"
+                        "$ref": "#/$defs/assetSource",
+                        "description": "Optional poster-frame image bytes: inline bytesBase64, or a path the host resolves. Omit both posterFrame and posterFrameBytesBase64 to use the built-in 1x1 GIF."
                       },
                       "posterFrameBytesBase64": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Legacy inline base64-encoded poster-frame image bytes, mutually exclusive with posterFrame."
                       },
                       "posterFrameMimeType": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Image MIME type for posterFrameBytesBase64 (defaults to 'image/gif' when omitted)."
                       },
                       "slide": {
                         "type": "integer",
@@ -40754,7 +41287,47 @@
                       }
                     },
                     "required": ["op", "slide", "x", "y", "w", "h"],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "description": "Embeds the supplied video bytes as a media part without decoding or transcoding. Provide video bytes through assetSource or legacy bytesBase64/mimeType. Provide an optional cover image through posterFrame or legacy posterFrameBytesBase64/posterFrameMimeType; omitting both uses a built-in 1x1 GIF poster.",
+                    "allOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "required": ["assetSource"]
+                          },
+                          {
+                            "required": ["bytesBase64"]
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "required": ["assetSource", "bytesBase64"]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": ["assetSource", "mimeType"]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": ["posterFrame", "posterFrameBytesBase64"]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": ["posterFrame", "posterFrameMimeType"]
+                        }
+                      },
+                      {
+                        "dependentRequired": {
+                          "bytesBase64": ["mimeType"],
+                          "mimeType": ["bytesBase64"],
+                          "posterFrameMimeType": ["posterFrameBytesBase64"]
+                        }
+                      }
+                    ]
                   },
                   {
                     "type": "object",
@@ -41345,10 +41918,12 @@
                       },
                       "placement": {
                         "$ref": "#/$defs/shapeRelativePlacement",
-                        "type": "string"
+                        "type": "string",
+                        "description": "'before' places shape behind anchor (painted earlier in z-order); 'after' places shape in front of anchor (painted later)."
                       },
                       "shape": {
-                        "$ref": "#/$defs/shapeSelector"
+                        "$ref": "#/$defs/shapeSelector",
+                        "description": "Top-level shape on the slide to move (a group moves as a whole; group members are rejected)."
                       },
                       "slide": {
                         "type": "integer",
@@ -41465,6 +42040,41 @@
                         }
                       }
                     ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "const": "replace-tokens"
+                      },
+                      "delimiters": {
+                        "$ref": "#/$defs/replaceTokensDelimiters",
+                        "type": "array"
+                      },
+                      "onMissing": {
+                        "$ref": "#/$defs/replaceTokensOnMissing",
+                        "type": "string"
+                      },
+                      "onUnreplaceable": {
+                        "$ref": "#/$defs/replaceTokensOnUnreplaceable",
+                        "type": "string"
+                      },
+                      "scope": {
+                        "$ref": "#/$defs/replaceTokensScope",
+                        "type": "array"
+                      },
+                      "slides": {
+                        "$ref": "#/$defs/replaceTokensSlides",
+                        "type": "array"
+                      },
+                      "tokens": {
+                        "$ref": "#/$defs/replaceTokensMap",
+                        "type": "object"
+                      }
+                    },
+                    "required": ["op", "tokens"],
+                    "additionalProperties": false,
+                    "description": "Match complete tokens in the original paragraph text, using delimiters (default [\"{{\", \"}}\"]). Select non-overlapping matches from left to right, preferring the longest at the same start. Cross-run matches verify the original DrawingML run formatting and hyperlink targets; breaks, tabs, fields, formulas and unrecognized markup act as boundaries. Scope defaults to [\"shapes\", \"tables\", \"notes\"]. Notes scan the speaker notes body only. Choice and Fallback branches of shape-tree AlternateContent are scanned separately and each accepted occurrence is counted. Slide masters, layouts, charts, SmartArt, equations, unknown extensions and product-owned demo markers are excluded. Use onMissing=\"error\" to fail when any token has zero replacements, and onUnreplaceable=\"skip\" to record unreplaceable matches in analysis instead of failing. A part shared with an unselected slide rejects the operation if its text would change. Equal replacements count as accepted matches without writing parts; an operation with no writes is skipped. Preserves stored frame geometry without requesting or cancelling autofit reflow."
                   },
                   {
                     "type": "object",
@@ -43053,7 +43663,8 @@
             "shapeRelativePlacement": {
               "type": "string",
               "enum": ["before", "after"],
-              "strict": true
+              "strict": true,
+              "description": "Relative z-order position in slide shape-tree paint order: 'before' places the shape behind the anchor (painted earlier), and 'after' places it in front of the anchor (painted later)."
             },
             "setFontTarget": {
               "type": "string",
@@ -43065,6 +43676,76 @@
               "minLength": 1,
               "maxLength": 256,
               "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+            },
+            "replaceTokensMap": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "minLength": 1,
+                "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+              },
+              "description": "Non-empty map of bare token names to literal replacement strings. Token names must be non-empty, contain no control or line-separator characters, and must not contain the active delimiters. Replacement values may be empty to delete a token and must not contain control or line-separator characters."
+            },
+            "replaceTokensDelimiters": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "Optional [open, close] delimiter pair wrapping bare token names. Defaults to [\"{{\", \"}}\"]. Both delimiters must be non-empty and free of control or line-separator characters."
+            },
+            "replaceTokensSlides": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "description": "Optional 0-based slide indices to target. Omit to scan all slides in the presentation. Editing a shared part requires selecting all slides that reference it."
+            },
+            "replaceTokensScopeItem": {
+              "type": "string",
+              "enum": ["shapes", "tables", "notes"],
+              "strict": true,
+              "description": "Target content scope: 'shapes' (slide text shapes including nested groups), 'tables' (table cells), or 'notes' (speaker notes)."
+            },
+            "replaceTokensScope": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/replaceTokensScopeItem"
+              },
+              "description": "Optional non-empty list of content scopes to scan. Defaults to [\"shapes\", \"tables\", \"notes\"]."
+            },
+            "replaceTokensOnMissing": {
+              "type": "string",
+              "enum": ["ignore", "error"],
+              "strict": true,
+              "default": "ignore",
+              "description": "Behavior when one or more token keys have zero replacements across the selected scope. Defaults to 'ignore'."
+            },
+            "replaceTokensOnUnreplaceable": {
+              "type": "string",
+              "enum": ["error", "skip"],
+              "strict": true,
+              "default": "error",
+              "description": "Behavior when a token match crosses formatting, hyperlink, break, tab, field, formula or unrecognized markup boundaries. Defaults to 'error'."
             },
             "length": {
               "type": "string",
@@ -45645,6 +46326,10 @@
                         "alt": {
                           "type": "string"
                         },
+                        "assetSource": {
+                          "$ref": "#/$defs/assetSource",
+                          "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                        },
                         "bytesBase64": {
                           "type": "string",
                           "contentEncoding": "base64"
@@ -45658,9 +46343,23 @@
                           "required": ["alt"]
                         },
                         {
+                          "required": ["assetSource"]
+                        },
+                        {
                           "required": ["bytesBase64", "mimeType"]
                         }
-                      ]
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": ["assetSource", "bytesBase64"]
+                          },
+                          {
+                            "required": ["assetSource", "mimeType"]
+                          }
+                        ]
+                      },
+                      "description": "Picture payload for the picture-with-caption layout. Supply assetSource or both inline bytesBase64 and mimeType to insert an image. Without usable inline image fields, alt supplies placeholder text. xdoc resolves assetSource before apply."
                     },
                     "caption": {
                       "type": "string"
@@ -45717,14 +46416,8 @@
             },
             "oleProgId": {
               "type": "string",
-              "examples": [
-                "Excel.Sheet.12",
-                "Word.Document.12",
-                "AcroExch.Document.DC",
-                "Equation.3",
-                "Package"
-              ],
-              "description": "OLE ProgID string. Common Excel, Word, PDF, Equation, and Package values are shown as examples; custom ProgID strings are accepted."
+              "examples": ["Excel.Sheet.12", "Word.Document.12"],
+              "description": "OLE ProgID string. xdoc accepts custom identifiers and uses a generic icon when it has no matching built-in preview."
             },
             "clickAction": {
               "oneOf": [
@@ -47322,8 +48015,11 @@
                         "image": {
                           "type": "object",
                           "additionalProperties": false,
-                          "required": ["bytesBase64", "mimeType"],
                           "properties": {
+                            "assetSource": {
+                              "$ref": "#/$defs/assetSource",
+                              "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                            },
                             "bytesBase64": {
                               "type": "string",
                               "contentEncoding": "base64"
@@ -47336,7 +48032,26 @@
                               "enum": ["contain", "cover", "stretch"],
                               "strict": true
                             }
-                          }
+                          },
+                          "oneOf": [
+                            {
+                              "required": ["assetSource"]
+                            },
+                            {
+                              "required": ["bytesBase64", "mimeType"]
+                            }
+                          ],
+                          "not": {
+                            "anyOf": [
+                              {
+                                "required": ["assetSource", "bytesBase64"]
+                              },
+                              {
+                                "required": ["assetSource", "mimeType"]
+                              }
+                            ]
+                          },
+                          "description": "Image payload for the slide recipe. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply."
                         },
                         "caption": {
                           "type": "string"
@@ -47379,8 +48094,11 @@
                         "image": {
                           "type": "object",
                           "additionalProperties": false,
-                          "required": ["bytesBase64", "mimeType"],
                           "properties": {
+                            "assetSource": {
+                              "$ref": "#/$defs/assetSource",
+                              "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                            },
                             "bytesBase64": {
                               "type": "string",
                               "contentEncoding": "base64"
@@ -47393,7 +48111,26 @@
                               "enum": ["contain", "cover", "stretch"],
                               "strict": true
                             }
-                          }
+                          },
+                          "oneOf": [
+                            {
+                              "required": ["assetSource"]
+                            },
+                            {
+                              "required": ["bytesBase64", "mimeType"]
+                            }
+                          ],
+                          "not": {
+                            "anyOf": [
+                              {
+                                "required": ["assetSource", "bytesBase64"]
+                              },
+                              {
+                                "required": ["assetSource", "mimeType"]
+                              }
+                            ]
+                          },
+                          "description": "Image payload for the slide recipe. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply."
                         },
                         "caption": {
                           "type": "string"
@@ -47492,8 +48229,11 @@
                     "image": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": ["bytesBase64", "mimeType"],
                       "properties": {
+                        "assetSource": {
+                          "$ref": "#/$defs/assetSource",
+                          "description": "Image bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
+                        },
                         "bytesBase64": {
                           "type": "string",
                           "contentEncoding": "base64"
@@ -47506,7 +48246,26 @@
                           "enum": ["contain", "cover", "stretch"],
                           "strict": true
                         }
-                      }
+                      },
+                      "oneOf": [
+                        {
+                          "required": ["assetSource"]
+                        },
+                        {
+                          "required": ["bytesBase64", "mimeType"]
+                        }
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": ["assetSource", "bytesBase64"]
+                          },
+                          {
+                            "required": ["assetSource", "mimeType"]
+                          }
+                        ]
+                      },
+                      "description": "Image payload for the slide recipe. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply."
                     },
                     "theme": {
                       "type": "object",
@@ -48272,7 +49031,26 @@
                   }
                 ]
               },
-              "description": "Image fill (a:blipFill) for a shape. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply. mode defaults to stretch and tile requires mode=tile. Recolor effects such as duotone are not part of this payload."
+              "allOf": [
+                {
+                  "anyOf": [
+                    {
+                      "not": {
+                        "required": ["tile"]
+                      }
+                    },
+                    {
+                      "required": ["mode"],
+                      "properties": {
+                        "mode": {
+                          "const": "tile"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "description": "Image fill (a:blipFill) for a shape or slide background. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply. mode defaults to stretch and tile requires mode=tile. Recolor effects such as duotone are not part of this payload."
             },
             "pictureFillTile": {
               "type": "object",
@@ -49860,6 +50638,7 @@
           "reorder-shape",
           "replace-paragraph-text",
           "replace-paragraph-text-range",
+          "replace-tokens",
           "set-chart",
           "set-chart-data",
           "set-chart-text",
@@ -50153,6 +50932,64 @@
                   "replace": "Ada",
                   "sourceText": "Hello {{name}}",
                   "op": "replace-paragraph-text-range"
+                }
+              ]
+            }
+          },
+          {
+            "title": "Replace tokens across shapes, tables, and speaker notes",
+            "patch": {
+              "schemaVersion": "pptx-patch/v1",
+              "ops": [
+                {
+                  "op": "add-slide"
+                },
+                {
+                  "slide": 0,
+                  "x": "1in",
+                  "y": "1in",
+                  "w": "6in",
+                  "h": "1in",
+                  "name": "Headline",
+                  "paragraphs": [
+                    {
+                      "runs": [
+                        {
+                          "text": "{{com"
+                        },
+                        {
+                          "text": "pany}} — {{quarter}}"
+                        }
+                      ]
+                    }
+                  ],
+                  "op": "add-text-box"
+                },
+                {
+                  "slide": 0,
+                  "x": "1in",
+                  "y": "2.5in",
+                  "w": "6in",
+                  "h": "1.2in",
+                  "name": "Summary",
+                  "data": [
+                    ["Account", "Period"],
+                    ["{{company}}", "{{quarter}}"]
+                  ],
+                  "op": "add-table"
+                },
+                {
+                  "slide": 0,
+                  "text": "Prepared for {{company}} ({{quarter}})",
+                  "op": "set-slide-notes"
+                },
+                {
+                  "tokens": {
+                    "company": "Acme Corp",
+                    "quarter": "Q4 2026"
+                  },
+                  "onMissing": "error",
+                  "op": "replace-tokens"
                 }
               ]
             }
@@ -52375,8 +53212,57 @@
             "op": "add-ole-object",
             "category": "media",
             "summary": "Embed an OLE object with an optional icon.",
+            "description": "Embeds opaque OLE payload bytes as an embedded binary part without executing or parsing the payload. Provide OLE bytes through assetSource or legacy bytesBase64. Provide an optional custom icon image through icon or legacy iconBytesBase64/iconMimeType; omitting both selects a built-in SVG icon matching progId.",
             "required": ["op", "slide", "progId", "x", "y", "w", "h"],
-            "constraints": [],
+            "constraints": [
+              {
+                "kind": "json-schema",
+                "fields": ["assetSource", "bytesBase64"],
+                "schema": {
+                  "anyOf": [
+                    {
+                      "required": ["assetSource"]
+                    },
+                    {
+                      "required": ["bytesBase64"]
+                    }
+                  ]
+                },
+                "summary": "Provide the OLE payload through assetSource or inline bytesBase64."
+              },
+              {
+                "kind": "mutually-exclusive",
+                "fields": ["assetSource", "bytesBase64"],
+                "summary": "assetSource and bytesBase64 cannot be used together."
+              },
+              {
+                "kind": "mutually-exclusive",
+                "fields": ["assetSource", "mimeType"],
+                "summary": "Set the MIME type inside assetSource when supplying that source."
+              },
+              {
+                "kind": "mutually-exclusive",
+                "fields": ["icon", "iconBytesBase64"],
+                "summary": "icon and iconBytesBase64 cannot be used together."
+              },
+              {
+                "kind": "mutually-exclusive",
+                "fields": ["icon", "iconMimeType"],
+                "summary": "Set the icon MIME type inside icon when supplying that source."
+              },
+              {
+                "kind": "json-schema",
+                "fields": ["bytesBase64", "mimeType", "iconBytesBase64", "iconMimeType"],
+                "schema": {
+                  "dependentRequired": {
+                    "mimeType": ["bytesBase64"],
+                    "iconBytesBase64": ["iconMimeType"],
+                    "iconMimeType": ["iconBytesBase64"]
+                  }
+                },
+                "summary": "Legacy mimeType requires bytesBase64. Legacy iconBytesBase64 and iconMimeType must be supplied together."
+              }
+            ],
             "optional": [
               "assetSource",
               "bytesBase64",
@@ -52570,9 +53456,63 @@
           {
             "op": "add-video",
             "category": "media",
-            "summary": "Add an embedded or linked video shape.",
+            "summary": "Add an embedded video shape with an optional poster-frame image.",
+            "description": "Embeds the supplied video bytes as a media part without decoding or transcoding. Provide video bytes through assetSource or legacy bytesBase64/mimeType. Provide an optional cover image through posterFrame or legacy posterFrameBytesBase64/posterFrameMimeType; omitting both uses a built-in 1x1 GIF poster.",
             "required": ["op", "slide", "x", "y", "w", "h"],
-            "constraints": [],
+            "constraints": [
+              {
+                "kind": "json-schema",
+                "fields": ["assetSource", "bytesBase64"],
+                "schema": {
+                  "anyOf": [
+                    {
+                      "required": ["assetSource"]
+                    },
+                    {
+                      "required": ["bytesBase64"]
+                    }
+                  ]
+                },
+                "summary": "Provide the video through assetSource or inline bytesBase64."
+              },
+              {
+                "kind": "mutually-exclusive",
+                "fields": ["assetSource", "bytesBase64"],
+                "summary": "assetSource and bytesBase64 cannot be used together."
+              },
+              {
+                "kind": "mutually-exclusive",
+                "fields": ["assetSource", "mimeType"],
+                "summary": "Set the MIME type inside assetSource when supplying that source."
+              },
+              {
+                "kind": "mutually-exclusive",
+                "fields": ["posterFrame", "posterFrameBytesBase64"],
+                "summary": "posterFrame and posterFrameBytesBase64 cannot be used together."
+              },
+              {
+                "kind": "mutually-exclusive",
+                "fields": ["posterFrame", "posterFrameMimeType"],
+                "summary": "Set the poster MIME type inside posterFrame when supplying that source."
+              },
+              {
+                "kind": "json-schema",
+                "fields": [
+                  "bytesBase64",
+                  "mimeType",
+                  "posterFrameBytesBase64",
+                  "posterFrameMimeType"
+                ],
+                "schema": {
+                  "dependentRequired": {
+                    "bytesBase64": ["mimeType"],
+                    "mimeType": ["bytesBase64"],
+                    "posterFrameMimeType": ["posterFrameBytesBase64"]
+                  }
+                },
+                "summary": "Inline video bytesBase64 and mimeType must be supplied together. The optional posterFrameMimeType requires posterFrameBytesBase64."
+              }
+            ],
             "optional": [
               "assetSource",
               "bytesBase64",
@@ -52879,6 +53819,16 @@
               }
             ],
             "optional": ["sourceText"],
+            "level": "patch"
+          },
+          {
+            "op": "replace-tokens",
+            "category": "text",
+            "summary": "Replace literal template tokens across slides, tables, and speaker notes while preserving run formatting and hyperlinks.",
+            "description": "Match complete tokens in the original paragraph text, using delimiters (default [\"{{\", \"}}\"]). Select non-overlapping matches from left to right, preferring the longest at the same start. Cross-run matches verify the original DrawingML run formatting and hyperlink targets; breaks, tabs, fields, formulas and unrecognized markup act as boundaries. Scope defaults to [\"shapes\", \"tables\", \"notes\"]. Notes scan the speaker notes body only. Choice and Fallback branches of shape-tree AlternateContent are scanned separately and each accepted occurrence is counted. Slide masters, layouts, charts, SmartArt, equations, unknown extensions and product-owned demo markers are excluded. Use onMissing=\"error\" to fail when any token has zero replacements, and onUnreplaceable=\"skip\" to record unreplaceable matches in analysis instead of failing. A part shared with an unselected slide rejects the operation if its text would change. Equal replacements count as accepted matches without writing parts; an operation with no writes is skipped. Preserves stored frame geometry without requesting or cancelling autofit reflow.",
+            "required": ["op", "tokens"],
+            "constraints": [],
+            "optional": ["delimiters", "onMissing", "onUnreplaceable", "scope", "slides"],
             "level": "patch"
           },
           {
@@ -103960,7 +104910,26 @@
                 }
               ]
             },
-            "description": "Image fill (a:blipFill) for a shape. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply. mode defaults to stretch and tile requires mode=tile. Recolor effects such as duotone are not part of this payload."
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "not": {
+                      "required": ["tile"]
+                    }
+                  },
+                  {
+                    "required": ["mode"],
+                    "properties": {
+                      "mode": {
+                        "const": "tile"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "Image fill (a:blipFill) for a shape or slide background. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply. mode defaults to stretch and tile requires mode=tile. Recolor effects such as duotone are not part of this payload."
           },
           "color": {
             "type": "string",
@@ -105599,7 +106568,26 @@
                 }
               ]
             },
-            "description": "Image fill (a:blipFill) for a shape. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply. mode defaults to stretch and tile requires mode=tile. Recolor effects such as duotone are not part of this payload."
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "not": {
+                      "required": ["tile"]
+                    }
+                  },
+                  {
+                    "required": ["mode"],
+                    "properties": {
+                      "mode": {
+                        "const": "tile"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "Image fill (a:blipFill) for a shape or slide background. Supply assetSource alone or the inline bytesBase64 and mimeType pair. xdoc resolves assetSource before apply. mode defaults to stretch and tile requires mode=tile. Recolor effects such as duotone are not part of this payload."
           },
           "color": {
             "type": "string",
@@ -111735,11 +112723,11 @@
           "required": ["patchSource"],
           "properties": {
             "patchSource": {
-              "required": ["expandedInlineImages"],
+              "required": ["expandedInlineAssets"],
               "properties": {
-                "expandedInlineImages": {
+                "expandedInlineAssets": {
                   "type": "string",
-                  "enum": ["inline-image/v2", "inline-image/v3"],
+                  "enum": ["inline-asset/v1"],
                   "strict": true
                 }
               }
@@ -111816,9 +112804,9 @@
               "assetRoot": {
                 "type": ["string", "null"]
               },
-              "expandedInlineImages": {
+              "expandedInlineAssets": {
                 "type": "string",
-                "enum": ["inline-image/v1", "inline-image/v2", "inline-image/v3"],
+                "enum": ["inline-asset/v1"],
                 "strict": true
               }
             }
@@ -121291,7 +122279,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.31.0 (83b07581)",
+  "version": "0.32.0 (827dd522)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {

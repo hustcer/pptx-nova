@@ -4,6 +4,29 @@ Each tagged release is compared with the preceding `v*.*.*` version tag. Tagged 
 
 For current Agent workflows, use the installed executable's `xdoc schema` and `xdoc pptx <action> --help` to discover its actual contract. Names and examples below describe each historical release; follow later migration entries when upgrading. These notes highlight migrations, new operations, report changes, and failure boundaries. PDF rendering fixes also affect PPTX PNG previews produced through the PDF pipeline; static previews do not verify animation playback or PowerPoint fidelity.
 
+## v0.32.0 - 2026/12/10
+
+Compared with `v0.31.0` (`83b075818`), through tag `v0.32.0` (`827dd5220`).
+
+### Bulk token replacement
+
+- Added the `replace-tokens` patch operation for single-pass, non-recursive placeholder replacement across a presentation. Supply a non-empty `tokens` map of bare token names to single-line replacement strings (no line breaks, tabs, or control characters), optional `delimiters` (default `["{{", "}}"]`), optional zero-based `slides`, optional `scope` (`["shapes", "tables", "notes"]` by default), `onMissing` (`"ignore"` by default or `"error"` when any token has zero replacements), and `onUnreplaceable` (`"error"` by default or `"skip"`). Query `xdoc schema --mode ops --ops replace-tokens` before authoring.
+- Token matching scans original paragraph text once using longest leftmost matches with UTF-16 surrogate-pair boundary safety, preserves formatting and links across compatible runs, fills both `mc:AlternateContent` `Choice` and `Fallback` branches, and skips demo watermark shapes. Notes scanning targets the speaker notes body only.
+- Writes are staged atomically per operation and enforce active XML, ZIP, and processing budgets before rebuilding runs. Equal-value matches are counted without rewriting runs or marking parts changed. When `slides` selects a subset of slides, rewriting a slide or speaker notes part shared with an unselected slide is rejected before any write is committed.
+- `opResults[].analysis` emits a `replace-tokens` report containing `totalReplacements`, `matchedSlides`, `tokenCounts`, `missingTokens`, and `skipped` (each skipped entry includes `slide`, `location`, `target`, `paragraph`, `token`, and `reason`). With `onUnreplaceable: "skip"`, only match-level unreplaceability errors are skipped; resource-limit, XML, ZIP, and package errors still fail the operation. Check rendered previews after replacement, as `replace-tokens` does not verify text fit inside frames.
+
+### Media, OLE, and picture-fill asset handling
+
+- **Sidecar replay migration:** Unified expanded inline-asset replay tracking under `patchSource.expandedInlineAssets: "inline-asset/v1"` paired 1-to-1 with `patch.schemaVersion: "pptx-sidecar-patch/v1"`, replacing the earlier `patchSource.expandedInlineImages` (`inline-image/v1`–`v3`) markers. Sidecars produced by earlier releases that carry `expandedInlineImages` are rejected by `xdoc pptx replay`; regenerate sidecars with `v0.32.0` if replay is required. Replay validation now inspects all retained inline asset slots across an operation rather than only single-slot image operations.
+- **Video container sniffing and `add-video` validation:** `add-video` enforces a single video source, valid legacy MIME pairings, and explicit poster resolution (failing closed on an unresolved `posterFrame` or an orphan `posterFrameMimeType` instead of silently substituting the default 1×1 GIF). Video MIME inference sniffs MP4, M4V, QuickTime MOV, WebM, AVI, and WMV/ASF signatures from the first 64 bytes (supporting 64-bit `ftyp` box sizes, rejecting HEIF/AVIF image brands and audio-only M4A/M4B/M4P containers while allowing compatible `M4A ` tracks when `major_brand` declares a specific video container such as `M4V ` or `mp42`), and inline base64 sniffing decodes only the leading 66-byte prefix without falling back to image/SVG sniffing. `.webm` and `.m4v` media parts now retain their real file extensions.
+- **Unified asset slots for OLE, layouts, recipes, and picture fills:** Inline and file-backed asset preparation in `xdoc` now covers `add-ole-object` (`assetSource` with `application/octet-stream` default MIME, plus optional `icon`), `populate-slide` (`picture-with-caption` `content.image`), `add-slide` recipes (`image-caption` and both columns of `two-column`), and `set-slide-background` picture fills. Unresolved `add-ole-object` `assetSource` or `icon` references fail closed instead of falling back to built-in icons.
+- **Picture-fill validation and preflight diagnostics:** Supplying `tile` options (including an empty object) on a picture fill in `set-shape` or `set-slide-background` now requires explicit `mode: "tile"`. Combining a canonical `assetSource` (or `posterFrame` / `icon`) wrapper with legacy sibling `bytesBase64` or `mimeType` fields is rejected before reading host assets, reporting the conflicting field names with `details.reason: "invalid-value"`. Top-level CLI and daemon asset preflight errors now consistently forward `opIndex` and source path metadata.
+
+### Text rendering and daemon reliability
+
+- **Automatic list marker fonts:** PPTX parsing now resolves automatic list marker fonts from the first authored run containing content, ignoring empty placeholder runs while keeping legacy symbol fallbacks so generated numbering stays readable in PDF and PNG previews.
+- **Daemon dry-run budget checks:** In `xdoc pptx apply --dry-run` through the daemon, stdout size and elapsed-time budget checks now run before releasing the uncommitted session on the registry lock, preventing lock contention during cleanup from skewing dry-run timeout or budget verdicts.
+
 ## v0.31.0 - 2026/12/06
 
 Compared with `v0.30.0` (`d3e19de53`), through tag `v0.31.0` (`83b075818`).

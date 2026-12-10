@@ -77,7 +77,7 @@ Specialized object authoring and rendering guidance, loaded only when the task n
 - [Charts](content/charts.md) — Chart creation/editing and OOXML chart semantics
 - [Tables](content/tables.md) — Table creation/editing, CSV, formulas
 - [Formulas](content/formulas.md) — LaTeX/math formula strategy and formula assets
-- [Data-driven filling](content/data-driven.md) — `template-fill` and `bind-data`
+- [Data-driven filling](content/data-driven.md) — `replace-tokens`, `template-fill`, and `bind-data`
 - [Styles and themes](content/styles-and-themes.md) — Colors, gradients, fonts, themes, masters
 - [Theme packs](content/theme-packs.md) — themePack / stylePack built-ins, `catalog themes`, swap-theme / swap-style / apply-brand commands, generator usage
 - [Recipes](content/recipes.md) — Recipe op schema and examples

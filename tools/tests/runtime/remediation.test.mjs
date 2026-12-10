@@ -18,6 +18,7 @@ import { inflateRawSync } from 'node:zlib'
 import {
   compactRemediationJson,
   parseRemediationJson,
+  patchAssetPaths,
   prepareRemediation,
   requestJcsSha256,
   validateRemediation,
@@ -118,6 +119,73 @@ test('remediation shape and local identity are checked before execution', () => 
         requestText: JSON.stringify({ ...request, vars: { changed: true } }),
       }),
     { code: 'request_mismatch' },
+  )
+})
+
+test('remediation snapshots include authored asset slots and ignore data records', () => {
+  const image = (path) => ({ assetSource: { path } })
+  const recipe = { op: 'add-slide', recipe: { kind: 'image-caption', image: image('caption.png') } }
+  const picture = {
+    op: 'populate-slide',
+    layout: { name: 'picture-with-caption' },
+    content: { image: image('layout.png') },
+  }
+  const columns = {
+    op: 'add-slide',
+    recipe: {
+      kind: 'two-column',
+      left: { image: image('left.png') },
+      right: { image: image('right.png') },
+    },
+  }
+  const dataRecord = {
+    op: 'add-slide',
+    recipe: { kind: 'image-caption', image: image('catalog-placeholder.png') },
+  }
+  const patch = {
+    ...request,
+    vars: { entry: dataRecord },
+    ops: [
+      picture,
+      { op: 'define-macro', name: 'caption', body: [recipe] },
+      {
+        op: 'if',
+        condition: { kind: 'slide-count', value: 1 },
+        then: [{ op: 'foreach', items: [dataRecord], do: [columns] }],
+        else: [
+          {
+            op: 'try',
+            body: [{ op: 'add-video', posterFrame: { path: 'poster.png' } }],
+            catch: [{ op: 'add-ole-object', icon: { path: 'icon.png' } }],
+          },
+        ],
+      },
+      { op: 'use-macro', name: 'caption', args: { entry: dataRecord } },
+      { op: 'bind-data', data: { entry: dataRecord } },
+      { op: 'bind-data', source: { path: 'values.json' } },
+    ],
+  }
+  const paths = [
+    'caption.png',
+    'icon.png',
+    'layout.png',
+    'left.png',
+    'poster.png',
+    'right.png',
+    'values.json',
+  ]
+  assert.deepEqual(patchAssetPaths(patch), paths)
+  const retry = { ...proposal(), request: patch }
+  const context = {
+    requestText: JSON.stringify(request),
+    inputBytes: null,
+    assetRoot: '/snapshot',
+    assets: paths.filter((path) => path !== 'right.png').map((path) => ({ path })),
+  }
+  assert.throws(() => prepareRemediation(retry, context), { code: 'context_mismatch' })
+  assert.deepEqual(
+    prepareRemediation(retry, { ...context, assets: paths.map((path) => ({ path })) }).patch,
+    patch,
   )
 })
 

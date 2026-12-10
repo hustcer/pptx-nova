@@ -1,7 +1,8 @@
-# 数据驱动 Deck —— template-fill + bind-data
+# 数据驱动 Deck
 
 数据驱动场景的核心思路：**模板与数据分离**。Deck 里写占位符 `{{path}}`，数据塞在
-JSON 里，xdoc 渲染时把占位符替换成真值。
+JSON 里，由 xdoc 把占位符替换成真值。已有 PPTX 若只需替换一组字面 token，先看
+[批量文本占位符](#bulk-token-filling)。按对象绑定结构化数据时使用 `template-fill` 或 `bind-data`。
 
 适用：
 
@@ -10,7 +11,49 @@ JSON 里，xdoc 渲染时把占位符替换成真值。
 - 客户提案（同一框架 × N 个客户）
 - 销售/运营 dashboard
 
-## 两条路径
+<a id="bulk-token-filling"></a>
+
+## 批量文本占位符
+
+已有 PPTX 只需批量填入单行文字时，先查
+`xdoc schema --mode ops --ops replace-tokens`。运行时披露该 op 时，可在一条 patch 中直接用
+裸 token 名映射到字符串，默认分隔符为 `{{` 和 `}}`，可用 `delimiters` 指定其他分隔符。
+用 inspect 与必要的内容回读盘点预期命中。以下示例只改第 1 页的形状和表格单元格：
+
+```json
+{
+  "schemaVersion": "pptx-patch/v1",
+  "ops": [
+    {
+      "op": "replace-tokens",
+      "tokens": { "company": "Nova", "period": "2026 Q4" },
+      "slides": [0],
+      "scope": ["shapes", "tables"],
+      "onMissing": "error"
+    }
+  ]
+}
+```
+
+- 页索引从 0 开始。省略 `slides` 会扫全稿，省略 `scope` 会连讲者备注正文一起扫。
+  替换只扫描原段落一次，按字面匹配，结果不会递归展开。表格单元格可替换文本，整表、
+  图表及结构化数据绑定继续使用下文的路径。母版、版式、图表和 SmartArt 不在扫描范围内。
+  若选中页与范围外的页共享待改的 slide 或 notes part，xdoc 会拒绝写入。
+- 对必填 token 指定 `onMissing: "error"`，它只保证每个 token 合计至少替换一次。
+  跨 run 命中需要兼容的格式和链接。保留默认的 `onUnreplaceable: "error"`；仅在明确可接受
+  部分填充时用 `"skip"`，逐条核对并交代留存项。
+- 对原稿跑 `xdoc pptx apply -i template.pptx -p patch.json --dry-run --json`。核对
+  `semanticIssues: []` 和 `opResults[].analysis` 的 `matchedSlides`、`tokenCounts`、
+  `missingTokens` 与 `skipped`。同值命中也会计数；没有实际改写时 op 可为 `skipped`。
+  `Choice` 与 `Fallback` 分开计数。确认范围与预期一致后，对同一输入 apply 到新的候选路径。
+- 验证候选的实际文字、样式和链接，并用完整 semantic diff 检查范围外变化。表格或讲者备注
+  在 diff 中缺少可核对明细时，直接回读对应内容。可见文本用受影响页的 vision-diff 和
+  PNG 复核合版、溢出及重叠。兼容 run 可能合并；若任务要求逐对象的 Edit Contract、
+  严格样式门禁或原样保留 run 结构，使用 [带源文护栏的对象级文本编辑](../edit/inspect-and-edit.md)。
+  批量统计没有 `resolvedSelectors[]` 对象证据。运行时未披露该 op 时，按下文选绑定，
+  或对已查明的对象逐一编辑。
+
+## 两条结构化绑定路径
 
 ```
 路径 1：template-fill (有模板文件)

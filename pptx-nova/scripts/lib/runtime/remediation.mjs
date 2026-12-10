@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { collectPatchAssetReferences } from '../pptx/patch-assets.mjs'
 
 export const REMEDIATION_LIMIT = 1024 * 1024
 const digestPattern = /^[0-9a-f]{64}$/
@@ -252,30 +253,8 @@ export function remediationAt(report, pointer) {
 }
 
 export function patchAssetPaths(patch) {
-  const paths = new Set()
-  function walk(node) {
-    if (Array.isArray(node)) {
-      for (const child of node) walk(child)
-      return
-    }
-    if (!object(node)) return
-    if (typeof node.op === 'string') {
-      for (const source of [
-        node.assetSource,
-        node.icon,
-        node.posterFrame,
-        node.fill?.assetSource,
-      ]) {
-        if (object(source) && typeof source.path === 'string') paths.add(source.path)
-      }
-      if (node.op === 'bind-data' && node.source !== undefined) {
-        const source = typeof node.source === 'string' ? node.source : node.source?.path
-        if (typeof source === 'string') paths.add(source)
-      }
-    }
-    for (const child of Object.values(node)) walk(child)
-  }
-  walk(patch)
+  const references = collectPatchAssetReferences(patch, { includeBindingData: true })
+  const paths = new Set(references.map(({ value }) => value))
   return [...paths].sort()
 }
 

@@ -138,9 +138,10 @@ layout/master 背景继承；透明 solid 也仍是本地声明。需要恢复�
 }
 ```
 
-`mode` 是 `stretch` 或 `tile`，tile 模式可另给 `tile` 参数。检查当前 preview/PDF 的
-源裁剪、目标矩形、平铺比例/偏移与透明度映射，并用 PowerPoint 复核目标页面；不要因旧版
-crop/tile 显示差异就删除这些设置。已有 picture shape 的裁剪或 preset mask 则用
+`mode` 是 `stretch` 或 `tile`。形状填充和单页背景都须显式选择 `mode: "tile"`
+才可传 `tile`，且 `tile` 至少包含一个有效字段。使用 `assetSource` 时把 MIME 放在 wrapper 内。
+检查当前 preview/PDF 的源裁剪、目标矩形、平铺比例/偏移与透明度映射，并用 PowerPoint 复核
+目标页面。保留旧版预览中显示有差异的 crop/tile 设置。已有 picture shape 的裁剪或 preset mask 则用
 `set-image`。单页背景用下文的原生背景操作。
 
 ## Line（边框）

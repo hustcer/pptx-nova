@@ -469,6 +469,11 @@ PowerPoint 原生渲染复核为准。
 | `add-video`      | 加视频                                                                            |
 | `add-ole-object` | 嵌入 OLE 对象（如 Excel）                                                         |
 
+先查询目标 op 的 schema。视频与 OLE 主资源使用 `assetSource`，可选封面和图标分别用
+`posterFrame`、`icon`。每个素材槽只选一种来源写法，避免把 wrapper 与同槽旧式
+Base64/MIME 字段混用。指定的封面或图标必须可解析；文件后缀不能证明视频容器或
+PowerPoint 播放兼容性。
+
 资产推荐用 `assetSource.path` + `--asset-root`：
 
 ```json
@@ -500,6 +505,11 @@ PowerPoint 原生渲染复核为准。
 ---
 
 ## 8. 高层 / Recipe / 数据驱动 / 控制流
+
+需要在现有 PPTX 批量填入字面 token 时，见
+[批量文本占位符](../content/data-driven.md#bulk-token-filling)。
+当前 schema 支持时，`populate-slide` 的 `picture-with-caption` 直接用
+`content.image.assetSource`。含图 recipe 见 [Recipes](../content/recipes.md)。
 
 `add-slide.recipe` 的 diagram kinds（`process-flow` / `cycle` / `hub-spoke` /
 `funnel` / `pyramid` / `roadmap` 等）生成的是原生可编辑形状、文本框和连接线，

@@ -752,7 +752,11 @@ xdoc pptx rollback --from-sidecar output.pptx.xdoc.json -o input-restored.pptx
 跨版本回放前核对捕获的 patch 与当前 op schema。即使 schema ID 仍是 `pptx-patch/v1`，
 旧 `set-shape.position` / `size` 可能被拒，省略 `preserveFormatting` 的经典图表刷新
 也会采用当前默认值。需要迁移时保留原 sidecar，对原输入提交新 patch 并重做验证。
-回放使用记录下来的素材字节，新版素材合同生成的捕获 patch 需要相应版本支持。
+内联素材回放使用 sidecar 捕获的字节。当前合同将
+`patchSource.expandedInlineAssets: "inline-asset/v1"` 与
+`patch.schemaVersion: "pptx-sidecar-patch/v1"` 配对。旧 `expandedInlineImages` sidecar
+需要支持旧合同的 runtime，或保留原 sidecar 并用当前 runtime 从原输入、原 patch 和原素材
+生成新候选及 sidecar，再重新验证。不要手改捕获标记或从已修改候选重复套用 patch。
 含普通 `patch-ooxml` 的 sidecar 回放仍须按当前 action 合同显式传入
 `replay --allow-raw-xml`；不要假定原 apply 的执行权限随 sidecar 自动授权。
 权限拒绝后先检查输出是否已发布，保留失败报告，再按已获授权的同一请求恢复。

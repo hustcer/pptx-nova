@@ -344,6 +344,11 @@ Repair: use `{ series: [{ name, points: [{x,y}] }] }` for scatter / bubble.
 
 ### 5. Asset Path Escapes --asset-root
 
+For asset preflight errors, use the reported `opIndex` and source path, when available, to locate
+the failing slot. Check each nested image, OLE icon or video poster separately. An
+`invalid-value` conflict between a canonical wrapper and legacy sibling fields needs a patch
+correction before retrying.
+
 ```json
 { "code": "invalid_argument", "message": "assetSource.path escapes --asset-root" }
 ```

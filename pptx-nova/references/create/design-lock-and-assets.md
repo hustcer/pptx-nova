@@ -425,8 +425,8 @@ node <skill-root>/scripts/cli/create/check-lock.mjs \
 - patch 是否为 `schemaVersion: "pptx-patch/v1"`，是否使用 lock 外颜色、字体或绝对资源路径。
 - patch 中 chart/table ops 的明显语义错误：chart series/category 长度不一致、combo 不是
   真实组合、table data 行列不齐、未设置 `resize` 却和表格维度冲突。
-- patch 里任何 `assetSource.path` 是否登记在 `assets_manifest.json`；只要 patch 引用外部资源，
-  `--assets` 就是必需项。
+- patch 操作引用的媒体文件是否登记在 `assets_manifest.json`，包括图片、视频封面和 OLE 图标。
+  有这些引用时需传 `--assets`。`bind-data.data` 等业务数据直接留给绑定操作处理。
 
 DeckKit-first run 会自动把选中 DeckKit `.kit.mjs` 里的调色板 HEX 和 `FONT_*` token 视为锁内来源。
 `font.size`、`font.color` 等样式值不会被当成字体名；如果仍出现 `patch-font-outside-lock`，优先检查是否

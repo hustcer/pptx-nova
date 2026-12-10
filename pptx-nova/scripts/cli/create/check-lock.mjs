@@ -3,6 +3,7 @@ import { SKILL_ROOT as skillRoot } from '../../lib/runtime/skill-paths.mjs'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { normalizeChartSemantics, validateChartSemantics } from '../../lib/pptx/chart-semantics.mjs'
+import { collectPatchAssetReferences } from '../../lib/pptx/patch-assets.mjs'
 import { inferTableDimensions } from '../../lib/pptx/table-semantics.mjs'
 import { validateSessionRulesDocument } from '../../lib/edit/session-rules.mjs'
 import { inspectAnimationCorpus } from '../../../assets/deckkits/shared/animation-corpus.mjs'
@@ -438,14 +439,6 @@ function collectPatchColors(patch) {
   const colors = new Set()
   for (const field of colorFields) collectHexStrings(field.value, colors)
   return colors
-}
-
-function collectAssetPaths(patch) {
-  return collectFieldValues(patch, (key, path, value) => {
-    if (typeof value !== 'string') return false
-    const joined = path.join('.').toLowerCase()
-    return joined.endsWith('assetsource.path') || joined.endsWith('.image.path')
-  })
 }
 
 function slideTypeOf(slide) {
@@ -1247,7 +1240,7 @@ function checkPatch(patch, lock, content, assets, args, errors, warnings) {
     )
   }
 
-  const patchAssetPaths = collectAssetPaths(patch)
+  const patchAssetPaths = collectPatchAssetReferences(patch)
   patch.ops.forEach((op, index) => {
     if (!isPlainObject(op)) return
     if (
@@ -1275,7 +1268,7 @@ function checkPatch(patch, lock, content, assets, args, errors, warnings) {
     push(
       errors,
       'assets-manifest-missing',
-      'patch references assetSource.path but --assets was not provided',
+      'patch references asset files but --assets was not provided',
     )
   }
 

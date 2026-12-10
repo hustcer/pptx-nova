@@ -132,7 +132,7 @@ accent `3366CC`、background `FFFFFF`、text `111827`、muted `667085`。
 
 `left` / `right` 都是 `{ heading?, text?, bullets?[], image?, caption? }` 对象，每侧至少给
 一个字段（空对象会报 `add-slide.recipe.left requires field 'heading'` 之类的 union-no-match）；
-`image` 结构同 `image-caption.image`（`bytesBase64` + `mimeType` + 可选 `objectFit`）。
+`image` 结构同 `image-caption.image`。
 
 ---
 
@@ -145,13 +145,17 @@ accent `3366CC`、background `FFFFFF`、text `111827`、muted `667085`。
     "kind": "image-caption",
     "title": "新产品包装外观",
     "caption": "采用环保再生纸，符合 ESG 战略",
-    "image": { "bytesBase64": "...", "mimeType": "image/png", "objectFit": "cover" }
+    "image": {
+      "assetSource": { "path": "images/package.png" },
+      "objectFit": "cover"
+    }
   }
 }
 ```
 
-canonical v1 的 `image-caption.image` 严格接受 `bytesBase64`、`mimeType` 和可选
-`objectFit`；本地文件先由生成器读取并编码，不要把 `assetSource` 塞进该 recipe。
+若当前 schema 披露 `assetSource`，用它引用相对素材路径，交给 xdoc 按 patch 所在目录或
+`--asset-root` 解析。也可按 schema 使用 `bytesBase64` 与 `mimeType`，每个图片槽只选一种
+写法。`objectFit` 在 `image` 层指定。
 
 ---
 

@@ -7,6 +7,7 @@ import test from 'node:test'
 import { repoRoot, runNodeStatus, skillPath } from '../helpers/common.mjs'
 
 const authReport = skillPath('scripts/cli/runtime/auth-report.mjs')
+const manualRecoveryPolicy = /Clock reset and license removal are manual user actions/
 const publishedSchema = JSON.parse(readFileSync(join(repoRoot, 'docs/xdoc-schema.json'), 'utf8'))
 const hash = (text) => createHash('sha256').update(text).digest('hex')
 
@@ -31,21 +32,38 @@ test('SKILL.md keeps the credential and host boundaries visible and follows the 
     ),
   )
 
-  assert.match(boundary, /authorization for the action/)
-  assert.match(boundary, /file verification only, use `auth verify` and stop/i)
-  assert.match(boundary, /`auth status`\s+takes no file argument and may update Clock state/)
+  const policy = boundary.replace(/\s+/g, ' ')
   assert.match(
-    boundary,
+    policy,
+    /use only the bundled local helper `scripts\/cli\/runtime\/auth-report\.mjs`/,
+  )
+  assert.match(policy, /A refusal alone grants no permission to change local state/)
+  assert.match(
+    policy,
+    /Registration and renewal require explicit user authorization for the action/,
+  )
+  assert.match(policy, /file verification only, use `verify` and stop even on failure/i)
+  assert.match(policy, /`status` takes no file argument and may update Clock state/)
+  assert.match(policy, /only for registration, renewal or a user-requested admission check/)
+  assert.match(
+    policy,
     /raw license JSON, signatures, private keys, or `\.env`\/environment secrets/,
   )
-  assert.match(boundary, /by file path only/)
-  assert.match(boundary, /authorized one-off `xdoc convert --license`/)
-  assert.match(boundary, /filter auth reports before they\s+enter model context or evidence/)
-  assert.match(boundary, /may write both `xdoc-license\.json` and\s+Clock state/)
-  assert.match(boundary, /`XDOC_CONFIG_PATH` selects the directory/)
-  assert.match(boundary, /Never use `sudo` or elevated privileges/)
-  assert.match(boundary, /OS services, startup items or system directories/)
-  assert.match(boundary, /autonomously download or install the `xdoc` binary/)
+  assert.match(policy, /by file path only.*user-authorized absolute path/)
+  assert.match(policy, /authorized one-off `xdoc convert --license` check, use `check-convert`/)
+  assert.match(policy, /only allowlisted structured fields/)
+  assert.match(
+    policy,
+    /raw stdout, stderr, identity fields and free-form errors out of model context/,
+  )
+  assert.match(policy, /Never retry with a bare command or request raw output/)
+  assert.match(policy, /may write both `xdoc-license\.json` and Clock state/)
+  assert.match(policy, /`XDOC_CONFIG_PATH` selects the directory/)
+  assert.match(policy, manualRecoveryPolicy)
+  assert.match(policy, /Never perform them or change system time/)
+  assert.match(policy, /Never use `sudo` or elevated privileges/)
+  assert.match(policy, /OS services, startup items or system directories/)
+  assert.match(policy, /autonomously download or install the `xdoc` binary/)
   assert.doesNotMatch(skill, /writes only a single user-owned CLI config file|activate xdoc/i)
 })
 
@@ -73,13 +91,19 @@ test('licensing walkthrough uses filtered commands and ends verification-only re
   const verify = steps.indexOf('auth-report.mjs" verify')
   const stop = steps.indexOf('Stop and report the result if the user requested verification only.')
   const install = steps.indexOf('auth-report.mjs" install')
+  const missing = steps.indexOf('missing or unrecognized, stop before running `status` or retrying')
   const status = steps.indexOf('auth-report.mjs" status')
-  assert.ok(verify >= 0 && verify < stop && stop < install && install < status)
+  assert.ok(verify >= 0 && verify < stop && stop < install && install < missing && missing < status)
   assert.match(
     licensing,
     /For file verification only, run\s+`verify` and stop, including when verification fails/,
   )
   assert.doesNotMatch(licensing, /^\s*xdoc auth (verify|install|status|reset-clock|uninstall)\b/m)
+  assert.match(licensing, manualRecoveryPolicy)
+  assert.doesNotMatch(
+    licensing,
+    /auth-report\.mjs" (reset-clock|uninstall)|calibrate (the real )?system time/i,
+  )
   assert.match(licensing, /auth-report\.mjs" check-convert --require-unwatermarked/)
   assert.doesNotMatch(licensing, /^\s*xdoc convert\b/m)
   assert.match(licensing, /\*\*filtered auth reports\*\*/)
@@ -243,27 +267,37 @@ test('install and status preserve uncertainty, hashes, and admission facts for r
   assert.deepEqual(JSON.parse(readFileSync(fake.marker)), ['auth', 'status'])
 })
 
-test('recovery actions preserve their results without emitting malformed report paths', (t) => {
+test('installation filters malformed paths and fingerprints the configuration directory', (t) => {
   const fake = fakeAuth(t)
-  for (const [action, outcome] of [
-    ['reset-clock', 'reset'],
-    ['uninstall', 'removed'],
-  ]) {
-    const report = {
-      schemaVersion: `xdoc-cli-auth-${action}/v1`,
-      status: 'success',
-      outcome,
-      reason: null,
-    }
-    const result = fake.run([action], {
-      report: { ...report, configDirectory: fake.cwd, path: join(fake.cwd, 'SYNTHETIC\nPATH') },
-    })
-    assert.deepEqual(JSON.parse(result.stdout), {
-      action,
-      exitCode: 0,
-      report: { ...report, configDirectorySha256: hash(fake.cwd) },
-    })
-    assert.deepEqual(JSON.parse(readFileSync(fake.marker)), ['auth', action])
+  const license = join(fake.cwd, 'delivery.json')
+  const report = {
+    schemaVersion: 'xdoc-cli-auth-install/v1',
+    status: 'success',
+    outcome: 'installed',
+    installedSha256: 'a'.repeat(64),
+  }
+  const result = fake.run(['install', license], {
+    report: {
+      ...report,
+      configDirectory: fake.cwd,
+      installedPath: join(fake.cwd, 'SYNTHETIC\nPATH'),
+    },
+  })
+  assert.deepEqual(JSON.parse(result.stdout), {
+    action: 'install',
+    exitCode: 0,
+    report: { ...report, configDirectorySha256: hash(fake.cwd) },
+  })
+})
+
+test('manual recovery actions are rejected before launching xdoc', (t) => {
+  const fake = fakeAuth(t)
+  for (const action of ['reset-clock', 'uninstall']) {
+    const result = fake.run([action], { stdout: 'SYNTHETIC_STDOUT' }, 2)
+    assert.equal(result.stdout, '')
+    assert.match(result.stderr, /Usage:/)
+    assert.doesNotMatch(result.stderr, /reset-clock|uninstall|SYNTHETIC/)
+    assert.equal(existsSync(fake.marker), false)
   }
 })
 

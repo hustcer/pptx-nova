@@ -155,17 +155,16 @@ auth 通过 `commands.auth.subcommands.<action>` 披露 `usage`、`options`、`p
 `acceptsInputPositional`、`argumentsSchema` 和 `ioContract`；旧的
 `commands.auth.reportSchema` / `commands.auth.reports` 已移除。CLI 调用方式没有因此改变：
 
-| action        | 输入                                | I/O 与结果边界                                                                                   |
-| ------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `verify`      | `xdoc auth verify --license <file>` | 只读指定文件，做诊断校验，不完成任务授权或本地安装准入。                                         |
-| `install`     | `xdoc auth install <file>`          | 恰好一个位置文件，禁止 `--license`；可写本地配置和 Clock 状态。                                  |
-| `status`      | `xdoc auth status`                  | 无文件参数；准入可能更新 Clock 状态，不是纯只读查询。退出 0 不代表 Credential 健康或任务获授权。 |
-| `uninstall`   | `xdoc auth uninstall`               | 无文件参数；只删除已安装 License。                                                               |
-| `reset-clock` | `xdoc auth reset-clock`             | 无文件参数；只删除固定 Clock anchor，保留锁文件；按实际恢复指引执行。                            |
+| action    | 输入                                | I/O 与结果边界                                                                                   |
+| --------- | ----------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `verify`  | `xdoc auth verify --license <file>` | 只读指定文件，做诊断校验，不完成任务授权或本地安装准入。                                         |
+| `install` | `xdoc auth install <file>`          | 恰好一个位置文件，禁止 `--license`；可写本地配置和 Clock 状态。                                  |
+| `status`  | `xdoc auth status`                  | 无文件参数；准入可能更新 Clock 状态，不是纯只读查询。退出 0 不代表 Credential 健康或任务获授权。 |
 
 这些动作的 stdout 本身是 JSON report，不追加 `--json`。参数或进程失败可能只有 stderr。
-代理按[许可指南的报告过滤流程](licensing.md#read-filtered-authorization-reports)执行，
-只读取过滤后的结果。认证维护仅在任务需要时执行。测试写操作时用新建的
+上表仅描述底层 CLI 合同。代理只能通过[许可指南中的本地过滤脚本](licensing.md#read-filtered-authorization-reports)
+执行获授权的操作，只读取过滤后的结果。重置 Clock 和卸载许可证均由用户手动处理。
+测试写操作时用新建的
 `XDOC_CONFIG_PATH` **目录**隔离本机配置。
 
 ### 1. 初次进 deck → 取 op 索引

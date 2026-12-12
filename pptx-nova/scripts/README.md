@@ -48,8 +48,9 @@ component API and integration boundary; it does not apply a patch or bypass the 
   directory with starter `outline.json`, `deck_lock.json`, and `content.json`
   for a DeckKit (`--slug`, `--deckkit`, optional `--mode express|studio|edit|export`).
 
-- `cli/runtime/auth-report.mjs` - run a local xdoc authorization action or a strict
-  PDF conversion check. Emit the actual exit code and filtered diagnostics.
+- `cli/runtime/auth-report.mjs` supports only `verify`, `install`, `status` and strict
+  PDF checks via `check-convert`. It emits the actual exit code and filtered diagnostics.
+  Users handle Clock reset and license removal manually.
   See the [licensing guide](../references/runtime/licensing.md) for action selection and evidence.
 
 - `cli/runtime/remediation.mjs` - `run` captures the first `apply` submission

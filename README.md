@@ -129,7 +129,8 @@ Personal is currently free for personal local noncommercial use. Installing
 its license removes these plan-level slide and input-size limits and adds no
 new plan watermark; format, resource, and existing watermark rules still apply.
 [Apply for Personal](https://structurify.io/en/commerce/?product=runtime-personal),
-then ask your assistant to install and check the downloaded file.
+then give your assistant the absolute path to the downloaded file and ask it to install and
+check the license. Never paste the file contents into chat.
 The standard automated visual checks need a license that supports unwatermarked
 conversion, such as Personal. See the application page for validity and usage
 terms, and the [licensing guide](pptx-nova/references/runtime/licensing.md)
@@ -313,9 +314,10 @@ exposure warning. See the [source-content safety policy](pptx-nova/references/po
 
 Agents pass license files by path to local verification, authorized registration, or an authorized
 one-off `xdoc convert --license` call. File verification is read-only. Registration can update the
-license and Clock state in the current user's configuration directory. Agents filter authorization
-reports locally before using them and keep raw credentials and `.env` secrets out of model context
-and evidence. See the [runtime licensing guide](pptx-nova/references/runtime/licensing.md).
+license and Clock state in the current user's configuration directory. Admission checks can
+also update Clock state. The local helper filters reports before the agent sees them.
+An authorization failure alone does not trigger license changes. You handle Clock reset and
+license removal manually. See the [runtime licensing guide](pptx-nova/references/runtime/licensing.md).
 
 ## Powered by [`xdoc`](docs/xdoc-introducution.md)
 

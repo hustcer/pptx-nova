@@ -9,8 +9,6 @@ const reportVersions = {
   verify: 'xdoc-cli-license-verification/v1',
   install: 'xdoc-cli-auth-install/v1',
   status: 'xdoc-cli-auth-status/v1',
-  'reset-clock': 'xdoc-cli-auth-reset-clock/v1',
-  uninstall: 'xdoc-cli-auth-uninstall/v1',
 }
 
 const oneOf =
@@ -44,11 +42,6 @@ const reasons = new Set([
   'auth_storage_unavailable',
   'auth_install_failed',
   'auth_install_outcome_uncertain',
-  'auth_uninstall_failed',
-  'auth_uninstall_outcome_uncertain',
-  'auth_clock_reset_failed',
-  'auth_clock_reset_outcome_uncertain',
-  'auth_clock_reset_unsupported',
   'cli_clock_input_invalid',
   'cli_clock_tolerance_unsupported',
   ...[
@@ -101,16 +94,7 @@ const entitlement = {
 
 const reportFields = {
   status: oneOf('success', 'error'),
-  outcome: oneOf(
-    'passed',
-    'failed',
-    'installed',
-    'uncertain',
-    'removed',
-    'not-installed',
-    'reset',
-    'already-missing',
-  ),
+  outcome: oneOf('passed', 'failed', 'installed', 'uncertain'),
   reason,
   verifiedAtUnixMs: integer,
   evaluatedAtUnixMs: nullable(integer),
@@ -332,9 +316,7 @@ function main([action, file, ...extra]) {
   const takesFile = action === 'verify' || action === 'install'
   const validInput = takesFile ? absolutePath(file) : file === undefined
   if (!validAction || !validInput || extra.length) {
-    process.stderr.write(
-      'Usage: auth-report.mjs verify|install <absolute-license-path> | status|reset-clock|uninstall\n',
-    )
+    process.stderr.write('Usage: auth-report.mjs verify|install <absolute-license-path> | status\n')
     return 2
   }
 

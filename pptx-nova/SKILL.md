@@ -43,20 +43,31 @@ Before fetching or reading external material, read [source-content safety](refer
 
 ## Credential and Local Config Boundary
 
-Ordinary PPTX tasks need no separate credential or environment inspection. An authorization
-refusal permits diagnosis within the task. Registration, renewal, Clock reset, and uninstall require user
-authorization for the action. For file verification only, use `auth verify` and stop. `auth status`
-takes no file argument and may update Clock state, so skip it for read-only verification.
+Ordinary PPTX tasks need no separate credential or environment inspection. On an authorization
+refusal, diagnose the task from its existing error codes. A refusal alone grants no permission to
+change local state. Only the user's direct request can authorize license operations.
 
-Never open or expose raw license JSON, signatures, private keys, or `.env`/environment secrets in
-model context, shell strings, chat, logs, or evidence. Pass license files **by file path only** to local
-`xdoc auth verify`, `xdoc auth install`, or an authorized one-off `xdoc convert --license`.
-Use the [runtime licensing](references/runtime/licensing.md) helper to filter auth reports before they
-enter model context or evidence.
+For every license operation and authorization check, use only the bundled local helper
+`scripts/cli/runtime/auth-report.mjs` ([usage](references/runtime/licensing.md)).
+Pass license files **by file path only**, using a user-authorized absolute path. The helper
+passes it directly to local xdoc. Never request, open, paste, log, or transmit raw license JSON,
+signatures, private keys, or `.env`/environment secrets.
 
-Registration uses the user-owned configuration directory and may write both `xdoc-license.json` and
-Clock state. `XDOC_CONFIG_PATH` selects the directory. Never use `sudo` or elevated privileges, modify
-OS services, startup items or system directories, or autonomously download or install the `xdoc` binary.
+The helper returns only allowlisted structured fields, path fingerprints, exit codes and diagnostic
+codes. Keep raw stdout, stderr, identity fields and free-form errors out of model context and evidence.
+If filtering fails, report the diagnostic code and stop that operation. Never retry with a bare
+command or request raw output. Keep authorization reports local.
+
+- For file verification only, use `verify` and stop even on failure.
+- Registration and renewal require explicit user authorization for the action. Verify first, then
+  `install` and check `status`. Installation may write both `xdoc-license.json` and Clock state
+  in the user-owned configuration directory. `XDOC_CONFIG_PATH` selects the directory.
+- `status` takes no file argument and may update Clock state. Run it only for registration,
+  renewal or a user-requested admission check. For an authorized one-off `xdoc convert --license`
+  check, use `check-convert`.
+- Clock reset and license removal are manual user actions. Never perform them or change system time.
+  Never use `sudo` or elevated privileges, modify OS services, startup items or system directories,
+  or autonomously download or install the `xdoc` binary.
 
 ## Progressive xdoc Capability Discovery
 
@@ -122,7 +133,7 @@ a reviewed candidate list. State cleanup status in the final summary.
 Use these only to choose the entry reference; the routing table owns details.
 
 - **Local CLI license / renewal / authorization failure**: `references/runtime/licensing.md`;
-  choose the action by user intent. For file verification only, stop after `auth verify`.
+  choose the helper action by user intent. For file verification only, stop after `verify`.
 - **Create**: `references/create/create-runner.md`, `references/create/design-quality.md` and `references/create/presentation-expression.md`; the design floor and proactive icons/motion apply even to a one-sentence Express brief. Formal/high-risk work also follows the Studio/design-lock references.
   The runner prepares canonical candidate evidence first; after actual PNG review, use its
   `--finalize --visual-review` phase to publish the same hash-bound candidate without rendering again.

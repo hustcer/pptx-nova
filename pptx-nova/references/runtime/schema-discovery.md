@@ -420,18 +420,17 @@ xdoc schema | from json | get commands.pptx.recipeOps | select recipeKind descri
 当你只想了解"**当前 patch 里这个 op** 的字段约束 / 该 op 做什么"，而不需要
 schema 全集时，可以在 `apply --dry-run` 上加 `--explain`：
 
-For a failed large patch, start with `status`, `error.code`, `error.details.reason`, `error.message`
-and `error.path` when present. Check the failing operation and resolved target. An enclosing
-op index alone cannot identify a nested source. A remediation
-suggestion can contain a complete replacement request, so dumping `error` recursively may repeat
-the entire deck. Retain the full report on disk, inspect the relevant suggestion separately, and
-do not delete a requested feature merely because the generic suggestion proposes removing its op.
+大 patch 失败时先读 `status`、`error.code`、`error.details.reason` 和 `error.message`。
+嵌套执行失败时，`error.opIndex` 指向外层操作，`error.path`（如有）定位原 patch 中的节点，
+如 `/ops/0/then/1` 或 `/ops/0/do/0`。宏调用的索引与宏定义的路径可能指向不同的顶层操作。
+保存完整报告，按需单独查看修复建议，避免重复加载其中的完整请求。不要仅因建议移除某项操作
+就删掉用户要求的功能。
 
 ```bash
 xdoc pptx apply -p patch.json -i in.pptx --dry-run --explain --json > dry.json
 ```
 
-报告顶层会新增 `explanations[]`，与 `opResults[]` / `traces[]` 一一对应，每项形如
+报告顶层会新增 `explanations[]`，按条目的 `opIndex` 与 `opResults[]` 对照，每项形如
 （`expandedOps` 只在 `if` / `foreach` / `try` / `use-macro` / recipe 等会展开的元 op 上出现）：
 
 ```json
@@ -477,9 +476,8 @@ xdoc pptx apply -p patch.json -i in.pptx --dry-run --explain --json > dry.json
 
 适用场景：
 
-- **Agent 不读源码也能用**：拿到 dry-run 错误时，比 grep schema 更直接 —
-  `explanations[opIndex].schema.{required,optional,fieldNotes}` 直接告诉你这条
-  op 还缺什么字段、字段类型是什么 `$ref`
+- **字段约束**：按 `opIndex` 匹配解释条目，读取 `schema.requiredFields`、`schema.optionalFields`
+  和 `schema.fieldNotes`。不要把 `opIndex` 当成数组下标，宏定义可能没有对应条目。
 - **元 op 展开审计**：`explanations[i].expandedOps[]` 仅列操作名。核对嵌套替换的来源和结果时，
   读 [`opResults[].expandedOps[]`](../edit/control-flow-and-raw-xml.md)。
 - **token 友好**：与 `xdoc schema` 一次性几万 token 不同，`--explain` 只在
@@ -491,6 +489,5 @@ xdoc pptx apply -p patch.json -i in.pptx --dry-run --explain --json > dry.json
 
 - **只对 `pptx apply --dry-run` 生效**：在 `inspect` / 真正 apply 上加 `--explain`
   会被 CLI 拒绝（`--explain is only valid with apply --dry-run`）
-- 报告 schema 版本仍是 `pptx-dry-run/v1`，新字段 `explanations` 是向后兼容追加
-- 出错时同样会附 explanations（与 op_results 一一对应），方便你看错的 op 本来
-  期望什么字段
+- 成功报告为 `pptx-dry-run/v1`。失败时检查 `pptx-error/v1` 的 `error`，执行前校验失败可能
+  返回空的 `explanations[]`。

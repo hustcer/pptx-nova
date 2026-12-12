@@ -395,14 +395,12 @@ before changing the deck. Verify the actual Web build after fonts/layout settle;
 native PNG/PDF evidence does not exercise the Web renderer's decoration budgets
 or refresh lifecycle. A missing decoration alone does not prove lost text.
 
-Use `xdoc convert --to png` only for non-PPTX or generic conversion fallback,
-or when debugging the lower-level convert pipeline.
-
 ## Conversion
 
-Use `xdoc convert` for PDF/Markdown/JSON/text exports. When the user requests both PDF
-and PNG with the same slides and settings, use one conversion to share the PDF render.
-Keep the workflow's preview and visual-audit gates separate.
+Use `xdoc convert` for PDF/Markdown/JSON/text exports. For PNG alone, reserve
+`xdoc convert --to png` for non-PPTX inputs, fallback or debugging. When the user
+requests both PDF and PNG with the same slides and settings, use one conversion
+to share the PDF render. Keep the workflow's preview and visual-audit gates separate.
 
 ```bash
 xdoc convert deck.pptx --to pdf -o <run-dir>/out/
@@ -433,13 +431,19 @@ PPTX visual review comes from `xdoc pptx preview --json`; generic convert may
 write a manifest/report file depending on the selected output options, but it
 is not the default Agent path for a machine-readable PNG preview manifest.
 
-For PNG and multi-format outputs, path shape matters:
+For a single PPTX, a trailing separator makes `<dir>` the parent of the output root.
+The examples use the default PNG prefix. `--prefix` changes the PNG filenames.
 
-- `-o <run-dir>/previews` means `<run-dir>/previews` is the output root. It
-  contains `slide-001.png`, `manifest.json`, and `contact-sheet.png`.
-- `-o <run-dir>/previews/` means parent-directory mode. It creates
-  `<run-dir>/previews/<deck>-img/` for PNG or `<deck>.xdoc/` for multi-format
-  output. Verify the selected slides and each file listed in the bundle's `manifest.json`.
+| Formats        | Root with `-o <dir>` | Root with `-o <dir>/` | Files relative to root (slide 1 example) |
+| -------------- | -------------------- | --------------------- | ---------------------------------------- |
+| `--to png`     | `<dir>/`             | `<dir>/<deck>-img/`   | `slide-001.png`                          |
+| `--to pdf,png` | `<dir>/`             | `<dir>/<deck>.xdoc/`  | `<deck>.pdf`, `png/slide-001.png`        |
+
+In both modes, `--contact-sheet` writes `contact-sheet.png` at the root by default.
+If `--contact-output` is set, check that path instead. Verify the root `manifest.json`
+against the request and frozen date, including `slidesSelected`, `renderContext.fieldDate`
+and every file referenced by `outputs`. With `--manifest false`, no manifest is written.
+Verify the files and page selection directly and retain the command's field date.
 
 Separate single-file conversions such as `result.md` and `result.pdf` can both
 claim `result.manifest.json`. Use distinct stems (for example `result-md.md` /

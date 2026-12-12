@@ -175,13 +175,11 @@ run initializer intentionally does not pre-create `<run-dir>/previews`; this
 keeps the first preview command from failing on an empty existing directory
 while still making reruns explicit.
 
-Use `xdoc convert --to png` only for non-PPTX or generic conversion fallback.
-For multi-format exports, `xdoc convert -o <dir>` uses `<dir>` itself as the
-output root. A trailing separator, `-o <dir>/`, means parent directory mode and
-creates `<dir>/<deck>-img/` or `<deck>.xdoc/`. Before regenerating any preview
-or export output, make sure the output root belongs to the current run, then
-replace it with `--overwrite` or clear that current-run directory so stale files
-cannot be reviewed by mistake.
+For PNG alone, reserve `xdoc convert --to png` for non-PPTX inputs, fallback or debugging.
+For requested PDF and PNG exports with matching slides and settings, use
+`xdoc convert --to pdf,png` once. Follow the [output directory and manifest checks](review/export-and-check.md#conversion).
+Use a fresh output root or verify it belongs to the current run before using
+`--overwrite`. Review only files from this invocation.
 
 For export/check workflows, default output directories should also live under
 the run directory unless the user explicitly requested a final output path.
@@ -289,7 +287,7 @@ Use this order unless a mode-specific file explicitly narrows the workflow:
     JSON-mode compare failures still return one `pptx-nova-compare-error/v1`
     document on stdout and emit `compare-failed` as JSONL on stderr.
     Use lower-level `chrome-detect`, `chrome-remove`, `remap-theme --scope
-    text,shapes,tables,charts`, and `chrome-apply` reports only for fallback
+text,shapes,tables,charts`, and `chrome-apply` reports only for fallback
     or page-level repair. - Data/template: template, data, bindings, and asset paths. - If the source outline only gives a slide title or leaves factual content
     blank, record any AI-filled facts, competitors, metrics, or examples in
     `deck_lock.assumptions[]` before writing `content.json`. - If the user-provided outline explicitly fixes slide titles or subtitles,
@@ -504,7 +502,7 @@ Use this order unless a mode-specific file explicitly narrows the workflow:
 
     For Create, follow [Design quality](create/design-quality.md): inspect the canonical PNGs and
     add `--mode create --candidate <candidate> --manifest <canonical-manifest>
-    --design-review <run-dir>/design_review.json` to the review command. Use the standard Create
+--design-review <run-dir>/design_review.json` to the review command. Use the standard Create
     runner's existing render; this generic example is not a second rendering requirement.
 
         node <skill-root>/scripts/cli/review/visual-review.mjs \
@@ -602,7 +600,7 @@ xdoc check out.pptx --checks fonts,links,compat -o check.json --pretty --overwri
     `feedback wanted`, `需要反馈`, `给反馈`,
     or equivalent), write the feedback first and run
     `<skill-root>/scripts/cli/review/feedback-gate.mjs --run-dir <run-dir> --require-feedback
-    --workflow <create|refurbish|translation|other> --strict` or the same
+--workflow <create|refurbish|translation|other> --strict` or the same
     command with `--prompt-file`. Create, Refurbish, and Translation feedback
     must contain the exact seven-dimension process scorecard and a matching
     weighted overall score. Do not send the final response while
@@ -744,11 +742,11 @@ PowerPoint display-effect screenshots and comparisons:
   `chartex-native-render-unverified` and do not claim PowerPoint-native proof.
 - When a visual gate must reflect PowerPoint's display/export result and the optional route is available, render
   with `<skill-root>/scripts/cli/office/powerpoint-snapshot.nu --method
-  pdf-render` first:
+pdf-render` first:
   `nu <skill-root>/scripts/cli/office/powerpoint-snapshot.nu deck.pptx --slides N-M --out <run-dir>/powerpoint/slide-%d.png --method pdf-render --json > <run-dir>/powerpoint-native-render.json`.
 - When the candidate contains OPC-declared ChartEx parts (at any path), pass that report to
   `<skill-root>/scripts/cli/review/finalize-evidence.mjs --candidate deck.pptx
-  --powerpoint-native-render <run-dir>/powerpoint-native-render.json`. The gate
+--powerpoint-native-render <run-dir>/powerpoint-native-render.json`. The gate
   verifies the candidate SHA-256, exact ChartEx slide coverage, and every PNG's
   dimensions, byte length, and SHA-256. With hidden slides, it also requires the
   snapshot's `pdf_page_count` / `pdf_pages` mapping to match logical slide identity;

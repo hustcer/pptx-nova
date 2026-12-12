@@ -59,15 +59,23 @@ JSON 里，由 xdoc 把占位符替换成真值。已有 PPTX 若只需替换一
   批量统计没有 `resolvedSelectors[]` 对象证据。运行时未披露该 op 时，按下文选绑定，
   或对已查明的对象逐一编辑。
 
-失败时优先读 `error.details.reason`，不要根据 `invalid_operation` 猜测原因。
+失败时结合 `error.code`、`error.details.reason` 和 `error.message` 排查。
 
+- `invalid_argument` 配合 `invalid-value` 时先查键名、分隔符和选项值。使用默认分隔符时，
+  把 `{{company}}` 当作键会在执行前被拒绝。自定义 `delimiters` 需要两个非空字符串，
+  不能含控制字符或行分隔符。
 - `token-missing` 表示至少一个必填键的替换次数为零。先查键名、分隔符、页和范围。
-  `missingTokenCount` 是缺失键总数，`missingTokens` 最多列前 16 个。需查全时可在诊断副本中
-  将该 op 的 `onMissing` 改为 `"ignore"`，仅 dry-run 查看 `analysis.missingTokens` 和
-  `skipped`。修正后按原必填策略重验。
-- `token-unreplaceable` 表示找到了文本但无法安全替换。按 `details` 中的 `slide`、`location`、
-  `target`、`paragraph`、`token` 检查跨 run 的格式和链接。页和段落与 `analysis.skipped[]`
-  一样从 0 开始。旧报告缺少定位字段时回读原稿。
+  换行、制表符、动态字段、公式和未识别 XML 标记会中断匹配。占位符被这些边界截断时，
+  即使肉眼看似连续，也可能没有命中或 `skipped` 记录。
+- `token-unreplaceable` 表示已匹配但无法安全替换。按 `details` 中的 `slide`、`location`、
+  `target`、`paragraph`、`token` 定位，结合错误消息检查具体原因，如跨 run 的格式或链接冲突。
+  页和段落与 `analysis.skipped[]` 一样从 0 开始。旧报告缺少定位字段时回读原稿。
+
+查全缺失键时，`error.details.missingTokenCount` 是总数，`missingTokens` 最多列前 16 个。
+若清单截断，仅在诊断副本中将该 op 的 `onMissing` 改为 `"ignore"` 并 dry-run。
+顶层读 `opResults[].analysis`，嵌套时逐次读 `opResults[].expandedOps[].analysis` 中的
+`missingTokens` 和 `skipped`。放宽策略可能让 `try` 跳过原来的 `catch`，改变后续分支。
+不要应用诊断副本。修正后从原稿按原必填策略重新 dry-run，复核实际分支。
 
 ## 两条结构化绑定路径
 

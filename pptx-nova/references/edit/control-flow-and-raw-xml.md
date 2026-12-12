@@ -24,7 +24,7 @@ dry-run 和 apply 成功时，从 `opResults[].expandedOps[]` 核对实际采纳
 `try` 回滚后只保留 `catch` 的结果。若 `warnings[]` 提示回退，按原清单复核所有必填项。
 逐条读取 `replace-tokens` 的 `analysis`，[核对填充范围](../content/data-driven.md#bulk-token-filling)。
 有 `sourcePath` 时按 JSON Pointer 回查原 patch，遇到 `sourcePathAmbiguous: true`
-（如 `foreach` 展开）时逐次核对，不按展开序号反推或改写源操作。
+（如 `foreach` 或 `use-macro` 展开，即使宏只调用一次）时逐次核对，不按展开序号改写源操作。
 `--explain` 的 `explanations[].expandedOps` 仅列操作名。两种摘要都不能作为 patch 重放。
 
 > canonical v1 schema 只接受上表字段；不要使用旧版控制流或宏字段别名。
@@ -376,8 +376,8 @@ raw 逃生口只适合你已经确认目标路径足够窄、批量命中也可�
 
 ## §8 调试技巧
 
-- dry-run 报告的 `opResults[]` 里,展开过的元 op 会在 `expandedOps[]` 列出子 op 名;
-  有歧义时顶层 `error.suggestions[]` 会带修复建议
+- 成功时按 §1 核对 `opResults[].expandedOps[]` 中的替换分析和来源。失败时用
+  `error.opIndex` 找外层操作，再用 `error.path`（如有）定位嵌套源，单独审查 `error.suggestions[]`。
 - `recoverable` 写错 kind 名（例如写成 scenario 名 `missing-shape`）→ try 块照样冒错;
   kind 取 dry-run 报告 `error.code` 的值(`invalid_operation` 等),对照 `references/runtime/troubleshooting.md` 的错误名
 - `foreach` / `use-macro` 模板占位符都**不带 `$`**:`{{item.x}}` / `{{kpi.label}}` /

@@ -8,7 +8,8 @@ recipe 预设了字体、间距与几何，适合页面原型或显式 patch 的
 每个 recipe 都作为 `add-slide` 的 `recipe` 字段放进 patch JSON，并在执行时展开成底层
 patch。先用 `xdoc schema --mode ops --ops add-slide --minimal` 获取当前严格字段，再通过 dry-run
 审查 `expandedOps[]` 与 `createdObjects[]`。
-`opResults[].expandedOps[]` 每项只含操作名 `{op}`，不能直接执行。
+`opResults[].expandedOps[]` 是执行摘要，展开的 `replace-tokens` 还可带
+[填充分析](data-driven.md#bulk-token-filling)，不能直接执行。
 需要完整展开请求时，对 recipe envelope 执行
 `xdoc pptx recipe --recipe recipe.json --compile --json`，读取返回的 `patch`
 并按正常 patch 流程校验和 dry-run。该 CLI 输入使用 `schemaVersion: "pptx-recipe/v1"`，

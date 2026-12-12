@@ -17,11 +17,15 @@
 | `use-macro`    | `name`              | `args`                 | 展开命名宏，用 `args` 传 `{{args.*}}` 参数       |
 
 **解释顺序**：patch 按数组顺序执行。宏与 `foreach` 可递归产生子 op；执行器到达
-`if` 时才求值条件，到达 `try` 时在 branch-local candidate 上执行 `body`。结果会反映在
-`dry-run` 报告的 `opResults[]` 里（含 `expandedOps[]`，元 op 展开出的底层 op 名列表），
-方便你审计。带 `--explain` 还会在
-`explanations[<i>].expandedOps` 里给出"该元 op 展开成哪些底层 op"。
-`opResults[].expandedOps[]` 是 `{op}` 名称摘要，不包含完整参数，不能作为 patch 重放。
+`if` 时才求值条件，到达 `try` 时在独立候选上执行 `body`。
+
+dry-run 和 apply 成功时，从 `opResults[].expandedOps[]` 核对实际采纳的展开操作。
+失败报告也可能列出操作名和 `changedParts`，不能据此认定已写入。
+`try` 回滚后只保留 `catch` 的结果。若 `warnings[]` 提示回退，按原清单复核所有必填项。
+逐条读取 `replace-tokens` 的 `analysis`，[核对填充范围](../content/data-driven.md#bulk-token-filling)。
+有 `sourcePath` 时按 JSON Pointer 回查原 patch，遇到 `sourcePathAmbiguous: true`
+（如 `foreach` 展开）时逐次核对，不按展开序号反推或改写源操作。
+`--explain` 的 `explanations[].expandedOps` 仅列操作名。两种摘要都不能作为 patch 重放。
 
 > canonical v1 schema 只接受上表字段；不要使用旧版控制流或宏字段别名。
 
@@ -168,7 +172,8 @@
   见 `references/runtime/troubleshooting.md` 的 errorCatalog），`"*"` 匹配全部；其它错误仍然冒出。
   selector 找不到 / 多命中都是 `invalid_operation`；`missing-shape`、`ambiguous-selector`
   是 errorCatalog 的 scenario 名，不是 kind，写进 `recoverable` 不会生效
-- 不给 `recoverable` 时所有错误都会被 catch（强烈不建议 — 容易掩盖 bug）
+- 省略 `recoverable` 会捕获所有可恢复错误，建议显式限定类型。缺少或留空 `catch` 时错误直接
+  上抛。资源预算耗尽等终止性错误不能靠 `try` 或 `onUnreplaceable: "skip"` 绕过。
 - `body` 在独立 candidate 上顺序执行；其中任一可恢复执行错误都会丢弃整个 body 的
   修改，再从进入 `try` 前的 candidate 执行 `catch`；`warnings[]` 里会出现
   `try recovered from <kind>: <message>`
@@ -377,7 +382,7 @@ raw 逃生口只适合你已经确认目标路径足够窄、批量命中也可�
   kind 取 dry-run 报告 `error.code` 的值(`invalid_operation` 等),对照 `references/runtime/troubleshooting.md` 的错误名
 - `foreach` / `use-macro` 模板占位符都**不带 `$`**:`{{item.x}}` / `{{kpi.label}}` /
   `{{args.x}}`。写成 `{{$item.x}}` 不会报错 — schema 把它当成普通字面量字符串原样写入。
-  看 dry-run `semanticChanges[]` 里的 text 字段(或 `--explain` 的 `expandedOps`)确认占位符是否被替换;
+  查看 dry-run 的 `semanticChanges[]` 与候选实际文本，确认占位符是否被替换。
   `{"$var": "name"}` 是唯一带 `$` 的写法,用于整值 JSON 替换
 - 排查宏展开:`xdoc pptx apply -p patch.json -i in.pptx --dry-run --explain --json`
   会在 `explanations[<i>].expandedOps` 列出每个 `use-macro` 展开成哪些底层 op

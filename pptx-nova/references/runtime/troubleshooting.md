@@ -375,6 +375,12 @@ The newer runtime distinguishes missing from invalid values: an invalid `add-tex
 
 When a nested guarded text edit reports `invalid_argument`, explicitly place the operation in top-level `ops[]`. Native shape autofit measurement can return top-level `invalid_operation` after opResults already show local operation success; local success does not mean the candidate was published. Check top-level status and actual files, retain the report, and repair according to its horizontal, single-column rectangular-box and font-metric boundaries. Do not treat a failed candidate as output.
 
+### 6b. Bulk token replacement
+
+For `replace-tokens`, check `error.details.reason` for `token-missing` or `token-unreplaceable`.
+Older reports may use `target-not-found` for a missing token. Check the failing op before
+attempting selector repair. Follow [bulk token diagnostics](../content/data-driven.md#bulk-token-filling).
+
 ### 7. Invalid Color Format
 
 ```json

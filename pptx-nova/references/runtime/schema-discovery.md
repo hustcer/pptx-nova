@@ -420,8 +420,9 @@ xdoc schema | from json | get commands.pptx.recipeOps | select recipeKind descri
 当你只想了解"**当前 patch 里这个 op** 的字段约束 / 该 op 做什么"，而不需要
 schema 全集时，可以在 `apply --dry-run` 上加 `--explain`：
 
-For a failed large patch, first read only `status`, `error.code`, `error.message`, and the failing
-`opResults[].opIndex`/resolved target; use that index to read the authored operation. A remediation
+For a failed large patch, start with `status`, `error.code`, `error.details.reason`, `error.message`
+and `error.path` when present. Check the failing operation and resolved target. An enclosing
+op index alone cannot identify a nested source. A remediation
 suggestion can contain a complete replacement request, so dumping `error` recursively may repeat
 the entire deck. Retain the full report on disk, inspect the relevant suggestion separately, and
 do not delete a requested feature merely because the generic suggestion proposes removing its op.
@@ -479,9 +480,8 @@ xdoc pptx apply -p patch.json -i in.pptx --dry-run --explain --json > dry.json
 - **Agent 不读源码也能用**：拿到 dry-run 错误时，比 grep schema 更直接 —
   `explanations[opIndex].schema.{required,optional,fieldNotes}` 直接告诉你这条
   op 还缺什么字段、字段类型是什么 `$ref`
-- **元 op 展开审计**：对 `if` / `foreach` / `try` / `use-macro` / recipe 等会展开的
-  元 op，`explanations[i].expandedOps[]` 列出展开后实际执行的底层 op 名，比
-  自己读 `opResults[].controlExpansion` 更直观
+- **元 op 展开审计**：`explanations[i].expandedOps[]` 仅列操作名。核对嵌套替换的来源和结果时，
+  读 [`opResults[].expandedOps[]`](../edit/control-flow-and-raw-xml.md)。
 - **token 友好**：与 `xdoc schema` 一次性几万 token 不同，`--explain` 只在
   dry-run 时按需附带、且只覆盖当前 patch 里**真正用到**的 op
 - **rename 可自证**：对 `set-shape` rename，检查对应 `semanticChanges[]` 的

@@ -436,20 +436,21 @@ dry-run 的 `error.candidates` 给出 `shape:12` 等候选引用，`suggestions[
 | `opResults[].changedParts[]`      | 影响了哪些 OOXML part（`ppt/slides/slide1.xml` 等）                        |
 | `opResults[].resolvedSelectors[]` | 规范化 selector 与实际 shape；用 slide + id 定位，name 可选且可能重复      |
 | `opResults[].createdObjects[]`    | 唯一的创建对象数组；按 kind 读取定位字段，普通和控制流操作一致             |
-| `opResults[].expandedOps[]`       | 只有 `{op}` 的展开名称摘要；可执行完整请求见 recipe compile 的 `patch`     |
-| `opResults[].analysis`            | 按 kind 判别：fit-text / layout-impact / remap-theme                       |
+| `opResults[].expandedOps[]`       | 展开操作摘要，嵌套的 `replace-tokens` 逐条查看 `analysis` 和来源标记       |
+| `opResults[].analysis`            | 按 kind 判别，如 fit-text / layout-impact / remap-theme / replace-tokens   |
 | `opResults[].durationMs`          | op 耗时                                                                    |
 | `semanticChanges[]`               | Agent 可读的语义 diff（slide/shape/text/style/media/chart/table）          |
 | `visualRisks[]`                   | 结构性风险（文本溢出 / 表格越界 / 缺图尺寸 / OLE 缺 icon 等）              |
 | `warnings[]`                      | 一般警告；`conformance:` 前缀只说明 Strict 输入将得到 mixed 输出，不需处理 |
 | `traces[]`                        | 调用链路（trace/debug level 才有）                                         |
-| `error`                           | 失败时的结构化错误（kind / code / opIndex / suggestions）                  |
+| `error`                           | 失败时先查 code / details.reason / path / opIndex，再读 suggestions        |
 
 `fit-text` 分支提供 `chosenFontSizePt`、带 `pt` 单位的 `chosenFontSize`、
 `applied`、`overflow`、`strategy` 和 `evidence`；估算或 font-metrics fallback
 不证明 PowerPoint 渲染一定无溢出。`layout-impact` 提供 `affectedSlides` 和
 逐对象 `localOverrides`；`remap-theme` 提供 `scope`、`summary` 计数及逐对象
-`objects` 结果。缺字段、错类型或未知结构不能作为已验证的编辑证据。
+`objects` 结果。`replace-tokens` 见[批量文本占位符](../content/data-driven.md#bulk-token-filling)。
+缺字段、错类型或未知结构不能作为已验证的编辑证据。
 复核 `visualRisks[]` 中的新增越界、图表数据长度及 `text-formatting-discarded` /
 `chart-formatting-reset` 等格式损失，再用候选回读确认实际变化。
 

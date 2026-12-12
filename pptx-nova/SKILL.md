@@ -279,8 +279,9 @@ If the user only wants HTML/URL/PDF converted to Markdown/text without a deck, f
   occupancy, paragraph phrase/style review and hash-bound publication. Its acceptance contract needs Agent
   review for expected pixels, not user approval. Retain native manifests/content/environment blockers;
   complete missing review/evidence.
-- **Data-driven / Export-Check**: Use `references/content/data-driven.md` for `replace-tokens` or
-  structured bindings. Conversion, preview, extraction, or checking alone must not mutate the PPTX.
+- **Data-driven / Export-Check**: Follow `references/content/data-driven.md` for bulk filling or
+  structured bindings. Verify each `replace-tokens` result, including adopted control-flow branches.
+  Conversion, preview, extraction, or checking alone must not mutate the PPTX.
 
 ## Feedback Mode
 

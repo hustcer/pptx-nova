@@ -17,7 +17,8 @@ JSON 里，由 xdoc 把占位符替换成真值。已有 PPTX 若只需替换一
 
 已有 PPTX 只需批量填入单行文字时，先查
 `xdoc schema --mode ops --ops replace-tokens`。运行时披露该 op 时，可在一条 patch 中直接用
-裸 token 名映射到字符串，默认分隔符为 `{{` 和 `}}`，可用 `delimiters` 指定其他分隔符。
+裸 token 名映射到字符串。填 `{{company}}` 时键写 `company`，不能含当前分隔符
+（默认 `{{` 和 `}}`，可用 `delimiters` 更改）。
 用 inspect 与必要的内容回读盘点预期命中。以下示例只改第 1 页的形状和表格单元格：
 
 ```json
@@ -39,19 +40,34 @@ JSON 里，由 xdoc 把占位符替换成真值。已有 PPTX 若只需替换一
   替换只扫描原段落一次，按字面匹配，结果不会递归展开。表格单元格可替换文本，整表、
   图表及结构化数据绑定继续使用下文的路径。母版、版式、图表和 SmartArt 不在扫描范围内。
   若选中页与范围外的页共享待改的 slide 或 notes part，xdoc 会拒绝写入。
-- 对必填 token 指定 `onMissing: "error"`，它只保证每个 token 合计至少替换一次。
-  跨 run 命中需要兼容的格式和链接。保留默认的 `onUnreplaceable: "error"`；仅在明确可接受
-  部分填充时用 `"skip"`，逐条核对并交代留存项。
-- 对原稿跑 `xdoc pptx apply -i template.pptx -p patch.json --dry-run --json`。核对
-  `semanticIssues: []` 和 `opResults[].analysis` 的 `matchedSlides`、`tokenCounts`、
-  `missingTokens` 与 `skipped`。同值命中也会计数；没有实际改写时 op 可为 `skipped`。
-  `Choice` 与 `Fallback` 分开计数。确认范围与预期一致后，对同一输入 apply 到新的候选路径。
+- 分隔符、范围和错误策略相同的独立键放在一个 `tokens` 映射里，避免逐键重复扫描。必填项用
+  `onMissing: "error"`，它只保证每个键在该次操作中合计至少替换一次。跨 run 需要兼容的
+  格式和链接。保留默认的 `onUnreplaceable: "error"`，仅在允许部分填充时用 `"skip"` 并
+  逐条核对、说明留存项。跳过的匹配不计数，全部跳过仍会触发必填错误。
+- 对原稿跑 `xdoc pptx apply -i template.pptx -p patch.json --dry-run --json`，核对通过后从
+  同一原稿 apply 到新路径。两次都先确认 `status: "success"` 和 `semanticIssues: []`，再按
+  预期清单检查 `kind: "replace-tokens"` 的 `matchedSlides`、`tokenCounts`、`totalReplacements`、
+  `missingTokens` 和 `skipped`。若 `try` 回退，核对原必填项是否仍被覆盖。
+  顶层读 `opResults[].analysis`，控制流内逐条读 `opResults[].expandedOps[].analysis`。
+  若运行时仅返回操作名，需回读候选核实，不能推断全部命中。
+- 同值命中也计数，无实际改写时 op 可为 `skipped`。形状和备注正文中的 `Choice` 与
+  `Fallback` 分开计数，命中数不代表屏幕上可见的对象数。
 - 验证候选的实际文字、样式和链接，并用完整 semantic diff 检查范围外变化。表格或讲者备注
   在 diff 中缺少可核对明细时，直接回读对应内容。可见文本用受影响页的 vision-diff 和
   PNG 复核合版、溢出及重叠。兼容 run 可能合并；若任务要求逐对象的 Edit Contract、
   严格样式门禁或原样保留 run 结构，使用 [带源文护栏的对象级文本编辑](../edit/inspect-and-edit.md)。
   批量统计没有 `resolvedSelectors[]` 对象证据。运行时未披露该 op 时，按下文选绑定，
   或对已查明的对象逐一编辑。
+
+失败时优先读 `error.details.reason`，不要根据 `invalid_operation` 猜测原因。
+
+- `token-missing` 表示至少一个必填键的替换次数为零。先查键名、分隔符、页和范围。
+  `missingTokenCount` 是缺失键总数，`missingTokens` 最多列前 16 个。需查全时可在诊断副本中
+  将该 op 的 `onMissing` 改为 `"ignore"`，仅 dry-run 查看 `analysis.missingTokens` 和
+  `skipped`。修正后按原必填策略重验。
+- `token-unreplaceable` 表示找到了文本但无法安全替换。按 `details` 中的 `slide`、`location`、
+  `target`、`paragraph`、`token` 检查跨 run 的格式和链接。页和段落与 `analysis.skipped[]`
+  一样从 0 开始。旧报告缺少定位字段时回读原稿。
 
 ## 两条结构化绑定路径
 

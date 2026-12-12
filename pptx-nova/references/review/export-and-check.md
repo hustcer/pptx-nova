@@ -400,11 +400,13 @@ or when debugging the lower-level convert pipeline.
 
 ## Conversion
 
-Use `xdoc convert` for PDF/Markdown/JSON/text exports and non-PPTX or fallback
-PNG conversion:
+Use `xdoc convert` for PDF/Markdown/JSON/text exports. When the user requests both PDF
+and PNG with the same slides and settings, use one conversion to share the PDF render.
+Keep the workflow's preview and visual-audit gates separate.
 
 ```bash
 xdoc convert deck.pptx --to pdf -o <run-dir>/out/
+xdoc convert deck.pptx --to pdf,png --field-date <YYYY-MM-DD> -o <run-dir>/out/
 xdoc convert deck.pptx --to md -o <run-dir>/out/
 xdoc convert deck.pptx --to json -o <run-dir>/out/
 xdoc convert deck.pptx --to text -o <run-dir>/out/
@@ -437,7 +439,7 @@ For PNG and multi-format outputs, path shape matters:
   contains `slide-001.png`, `manifest.json`, and `contact-sheet.png`.
 - `-o <run-dir>/previews/` means parent-directory mode. It creates
   `<run-dir>/previews/<deck>-img/` for PNG or `<deck>.xdoc/` for multi-format
-  output.
+  output. Verify the selected slides and each file listed in the bundle's `manifest.json`.
 
 Separate single-file conversions such as `result.md` and `result.pdf` can both
 claim `result.manifest.json`. Use distinct stems (for example `result-md.md` /

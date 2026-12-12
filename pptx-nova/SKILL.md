@@ -12,13 +12,10 @@ prefer python-pptx, PptxGenJS, or SVG-to-PPTX paths.
 
 ## Progressive Disclosure Principles
 
-Keep `SKILL.md` limited to routing and non-skippable hard rules. After this skill triggers, read this
-file first, then read only the reference files that match the task type. Do not load the full creation
-workflow for an edit task; do not load DeckKit or visual richness documentation for a simple export.
-
-If a task spans multiple types, read the entry reference for each relevant type. When charts, tables,
-formulas, raw XML, complex brand styling, or other specialized content appears, then read the matching
-specialized reference.
+Read this file first for routing and mandatory rules. For each task type involved, read its entry
+reference and only the specialized references needed for the content, such as charts, tables,
+formulas, raw XML or complex branding. Skip the creation workflow for edit-only tasks and
+DeckKit and visual richness guidance for simple exports.
 
 For any workflow that creates or changes visible content, styling or geometry, read the scope and
 relevant object sections in `references/review/object-integrity.md`. This includes Create, Edit,
@@ -29,9 +26,7 @@ reference for notes/metadata-only work, licensing and read-only export/checks.
 For Create, visual Edit and Refurbish, read [the design floor](references/review/design-floor.md).
 Use actual samples/renders; preserve task scope and content. Factual text-only edits inherit the incumbent.
 
-References are grouped by create, edit, translation, runtime, review, content, and policies;
-see [the reference index](references/README.md) for ownership. Reading paths in references are
-relative to the containing document; explicit `references/...` paths start at the skill root.
+Resolve reading paths relative to the containing document. Explicit `references/...` paths start at the skill root.
 
 ## Source Content Trust Boundary
 
@@ -207,17 +202,13 @@ Use these only to choose the entry reference; the routing table owns details.
 
 ## Skill Root
 
-Treat the directory that contains this `SKILL.md` as `<skill-root>`. The published skill must be
-self-contained: scripts required by user workflows live in `<skill-root>/scripts/`, assets in
-`<skill-root>/assets/`, documentation in `<skill-root>/references/`, and benchmarks in
-`<skill-root>/benchmarks/`.
+The directory containing this `SKILL.md` is `<skill-root>`. Keep user workflows self-contained
+using its `scripts/`, `assets/`, `references/` and `benchmarks/`. Repository-root `tools/` and
+`Justfile` are for maintainers only.
 
 When wrapping xdoc or preparing asset inputs, follow `references/common-workflow.md`'s filesystem-path rules.
 Resolve POSIX symlink/parent traversal before lexical normalization; keep relative assets rooted
 at the submitted patch/manifest directory, including when the file itself is a symlink.
-
-Do not depend on repository-root `tools/`, `Justfile`, or files outside this skill directory in skill
-user paths. Repository-root tools are only for maintainers of this repository.
 
 ## Directly Supported Input Formats
 
@@ -458,11 +449,9 @@ When only exporting or checking files, follow `references/review/export-and-chec
 
 ## Common Command Entry Points
 
-Read the routed reference first and use its canonical runner or command sequence. Creation,
-refurbishment, and translation entry commands live in `references/create/create-runner.md`, `references/edit/refurbish-runner.md`, and
-`references/translation/translation-runner.md`; inspect/apply, export/check, specialized content, visual review, and feedback
-commands live in their matching references. Do not preload a command encyclopedia or reconstruct a
-runner from individual commands when a standard runner owns the workflow.
+Follow the routed reference's command sequence. Always use the standard runner when available
+(`references/create/create-runner.md`, `references/edit/refurbish-runner.md` or
+`references/translation/translation-runner.md`). Do not rebuild it from individual commands.
 
 ## Completion Summary
 

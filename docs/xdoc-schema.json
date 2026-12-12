@@ -21152,7 +21152,7 @@
               "type": "string",
               "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
             },
-            "description": "Non-empty map of bare token names to literal replacement strings. Token names must be non-empty, contain no control or line-separator characters, and must not contain the active delimiters. Replacement values may be empty to delete a token and must not contain control or line-separator characters."
+            "description": "Non-empty map of bare token names to literal replacement strings. To fill {{name}} with Ada, pass { \"name\": \"Ada\" }. Token names must be non-empty, contain no control or line-separator characters, and must not contain the active delimiters. Replacement values may be empty to delete a token and must not contain control or line-separator characters."
           },
           "replaceTokensDelimiters": {
             "type": "array",
@@ -31382,7 +31382,27 @@
                       },
                       "required": ["op", "tokens"],
                       "additionalProperties": false,
-                      "description": "Match complete tokens in the original paragraph text, using delimiters (default [\"{{\", \"}}\"]). Select non-overlapping matches from left to right, preferring the longest at the same start. Cross-run matches verify the original DrawingML run formatting and hyperlink targets; breaks, tabs, fields, formulas and unrecognized markup act as boundaries. Scope defaults to [\"shapes\", \"tables\", \"notes\"]. Notes scan the speaker notes body only. Choice and Fallback branches of shape-tree AlternateContent are scanned separately and each accepted occurrence is counted. Slide masters, layouts, charts, SmartArt, equations, unknown extensions and product-owned demo markers are excluded. Use onMissing=\"error\" to fail when any token has zero replacements, and onUnreplaceable=\"skip\" to record unreplaceable matches in analysis instead of failing. A part shared with an unselected slide rejects the operation if its text would change. Equal replacements count as accepted matches without writing parts; an operation with no writes is skipped. Preserves stored frame geometry without requesting or cancelling autofit reflow."
+                      "description": "Match complete tokens in the original paragraph text, using delimiters (default [\"{{\", \"}}\"]). Select non-overlapping matches from left to right, preferring the longest at the same start. Cross-run matches verify the original DrawingML run formatting and hyperlink targets; breaks, tabs, fields, formulas and unrecognized markup act as boundaries. Scope defaults to [\"shapes\", \"tables\", \"notes\"]. Notes scan the speaker notes body only. Choice and Fallback branches of shape-tree AlternateContent are scanned separately and each accepted occurrence is counted. Slide masters, layouts, charts, SmartArt, equations, unknown extensions and product-owned demo markers are excluded. With onMissing=\"error\", failures report missingTokenCount and the first 16 missingTokens. Unreplaceable matches give a source location on failure or appear in analysis with onUnreplaceable=\"skip\". Read analysis on the top-level result or on each adopted expandedOps entry when used inside control flow. A part shared with an unselected slide rejects the operation if its text would change. Equal replacements count as accepted matches without writing parts; an operation with no writes is skipped. Preserves stored frame geometry without requesting or cancelling autofit reflow.",
+                      "allOf": [
+                        {
+                          "if": {
+                            "properties": {
+                              "delimiters": {
+                                "const": ["{{", "}}"]
+                              }
+                            }
+                          },
+                          "then": {
+                            "properties": {
+                              "tokens": {
+                                "propertyNames": {
+                                  "pattern": "^(?![\\s\\S]*(?:\\{\\{|\\}\\}))"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
                     },
                     {
                       "type": "object",
@@ -35389,7 +35409,7 @@
               "type": "string",
               "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
             },
-            "description": "Non-empty map of bare token names to literal replacement strings. Token names must be non-empty, contain no control or line-separator characters, and must not contain the active delimiters. Replacement values may be empty to delete a token and must not contain control or line-separator characters."
+            "description": "Non-empty map of bare token names to literal replacement strings. To fill {{name}} with Ada, pass { \"name\": \"Ada\" }. Token names must be non-empty, contain no control or line-separator characters, and must not contain the active delimiters. Replacement values may be empty to delete a token and must not contain control or line-separator characters."
           },
           "chartAxesPatch": {
             "type": "array",
@@ -42074,7 +42094,27 @@
                     },
                     "required": ["op", "tokens"],
                     "additionalProperties": false,
-                    "description": "Match complete tokens in the original paragraph text, using delimiters (default [\"{{\", \"}}\"]). Select non-overlapping matches from left to right, preferring the longest at the same start. Cross-run matches verify the original DrawingML run formatting and hyperlink targets; breaks, tabs, fields, formulas and unrecognized markup act as boundaries. Scope defaults to [\"shapes\", \"tables\", \"notes\"]. Notes scan the speaker notes body only. Choice and Fallback branches of shape-tree AlternateContent are scanned separately and each accepted occurrence is counted. Slide masters, layouts, charts, SmartArt, equations, unknown extensions and product-owned demo markers are excluded. Use onMissing=\"error\" to fail when any token has zero replacements, and onUnreplaceable=\"skip\" to record unreplaceable matches in analysis instead of failing. A part shared with an unselected slide rejects the operation if its text would change. Equal replacements count as accepted matches without writing parts; an operation with no writes is skipped. Preserves stored frame geometry without requesting or cancelling autofit reflow."
+                    "description": "Match complete tokens in the original paragraph text, using delimiters (default [\"{{\", \"}}\"]). Select non-overlapping matches from left to right, preferring the longest at the same start. Cross-run matches verify the original DrawingML run formatting and hyperlink targets; breaks, tabs, fields, formulas and unrecognized markup act as boundaries. Scope defaults to [\"shapes\", \"tables\", \"notes\"]. Notes scan the speaker notes body only. Choice and Fallback branches of shape-tree AlternateContent are scanned separately and each accepted occurrence is counted. Slide masters, layouts, charts, SmartArt, equations, unknown extensions and product-owned demo markers are excluded. With onMissing=\"error\", failures report missingTokenCount and the first 16 missingTokens. Unreplaceable matches give a source location on failure or appear in analysis with onUnreplaceable=\"skip\". Read analysis on the top-level result or on each adopted expandedOps entry when used inside control flow. A part shared with an unselected slide rejects the operation if its text would change. Equal replacements count as accepted matches without writing parts; an operation with no writes is skipped. Preserves stored frame geometry without requesting or cancelling autofit reflow.",
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "delimiters": {
+                              "const": ["{{", "}}"]
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "tokens": {
+                              "propertyNames": {
+                                "pattern": "^(?![\\s\\S]*(?:\\{\\{|\\}\\}))"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
                   },
                   {
                     "type": "object",
@@ -43688,7 +43728,7 @@
                 "type": "string",
                 "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u0085\\u2028\\u2029\\ufffe\\uffff])"
               },
-              "description": "Non-empty map of bare token names to literal replacement strings. Token names must be non-empty, contain no control or line-separator characters, and must not contain the active delimiters. Replacement values may be empty to delete a token and must not contain control or line-separator characters."
+              "description": "Non-empty map of bare token names to literal replacement strings. To fill {{name}} with Ada, pass { \"name\": \"Ada\" }. Token names must be non-empty, contain no control or line-separator characters, and must not contain the active delimiters. Replacement values may be empty to delete a token and must not contain control or line-separator characters."
             },
             "replaceTokensDelimiters": {
               "type": "array",
@@ -53825,9 +53865,32 @@
             "op": "replace-tokens",
             "category": "text",
             "summary": "Replace literal template tokens across slides, tables, and speaker notes while preserving run formatting and hyperlinks.",
-            "description": "Match complete tokens in the original paragraph text, using delimiters (default [\"{{\", \"}}\"]). Select non-overlapping matches from left to right, preferring the longest at the same start. Cross-run matches verify the original DrawingML run formatting and hyperlink targets; breaks, tabs, fields, formulas and unrecognized markup act as boundaries. Scope defaults to [\"shapes\", \"tables\", \"notes\"]. Notes scan the speaker notes body only. Choice and Fallback branches of shape-tree AlternateContent are scanned separately and each accepted occurrence is counted. Slide masters, layouts, charts, SmartArt, equations, unknown extensions and product-owned demo markers are excluded. Use onMissing=\"error\" to fail when any token has zero replacements, and onUnreplaceable=\"skip\" to record unreplaceable matches in analysis instead of failing. A part shared with an unselected slide rejects the operation if its text would change. Equal replacements count as accepted matches without writing parts; an operation with no writes is skipped. Preserves stored frame geometry without requesting or cancelling autofit reflow.",
+            "description": "Match complete tokens in the original paragraph text, using delimiters (default [\"{{\", \"}}\"]). Select non-overlapping matches from left to right, preferring the longest at the same start. Cross-run matches verify the original DrawingML run formatting and hyperlink targets; breaks, tabs, fields, formulas and unrecognized markup act as boundaries. Scope defaults to [\"shapes\", \"tables\", \"notes\"]. Notes scan the speaker notes body only. Choice and Fallback branches of shape-tree AlternateContent are scanned separately and each accepted occurrence is counted. Slide masters, layouts, charts, SmartArt, equations, unknown extensions and product-owned demo markers are excluded. With onMissing=\"error\", failures report missingTokenCount and the first 16 missingTokens. Unreplaceable matches give a source location on failure or appear in analysis with onUnreplaceable=\"skip\". Read analysis on the top-level result or on each adopted expandedOps entry when used inside control flow. A part shared with an unselected slide rejects the operation if its text would change. Equal replacements count as accepted matches without writing parts; an operation with no writes is skipped. Preserves stored frame geometry without requesting or cancelling autofit reflow.",
             "required": ["op", "tokens"],
-            "constraints": [],
+            "constraints": [
+              {
+                "kind": "json-schema",
+                "fields": ["delimiters", "tokens"],
+                "schema": {
+                  "if": {
+                    "properties": {
+                      "delimiters": {
+                        "const": ["{{", "}}"]
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "tokens": {
+                        "propertyNames": {
+                          "pattern": "^(?![\\s\\S]*(?:\\{\\{|\\}\\}))"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
             "optional": ["delimiters", "onMissing", "onUnreplaceable", "scope", "slides"],
             "level": "patch"
           },
@@ -67867,6 +67930,25 @@
                 "details": {
                   "type": "object",
                   "properties": {
+                    "slide": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "location": {
+                      "type": "string",
+                      "enum": ["shape", "table", "notes"],
+                      "strict": true
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "paragraph": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "token": {
+                      "type": "string"
+                    },
                     "reason": {
                       "type": "string",
                       "enum": [
@@ -67877,9 +67959,22 @@
                         "invalid-value",
                         "target-not-found",
                         "target-ambiguous",
-                        "index-out-of-range"
+                        "index-out-of-range",
+                        "token-unreplaceable",
+                        "token-missing"
                       ],
                       "strict": true
+                    },
+                    "missingTokens": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 16
+                    },
+                    "missingTokenCount": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   }
                 }
@@ -69650,6 +69745,25 @@
                 "details": {
                   "type": "object",
                   "properties": {
+                    "slide": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "location": {
+                      "type": "string",
+                      "enum": ["shape", "table", "notes"],
+                      "strict": true
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "paragraph": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "token": {
+                      "type": "string"
+                    },
                     "reason": {
                       "type": "string",
                       "enum": [
@@ -69660,9 +69774,22 @@
                         "invalid-value",
                         "target-not-found",
                         "target-ambiguous",
-                        "index-out-of-range"
+                        "index-out-of-range",
+                        "token-unreplaceable",
+                        "token-missing"
                       ],
                       "strict": true
+                    },
+                    "missingTokens": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 16
+                    },
+                    "missingTokenCount": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   }
                 }
@@ -94478,9 +94605,95 @@
                         "type": "string",
                         "minLength": 1,
                         "pattern": "\\S"
+                      },
+                      "sourcePath": {
+                        "type": "string"
+                      },
+                      "sourcePathAmbiguous": {
+                        "const": true
+                      },
+                      "analysis": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "skipped",
+                          "tokenCounts",
+                          "matchedSlides",
+                          "missingTokens",
+                          "totalReplacements"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "replace-tokens"
+                          },
+                          "totalReplacements": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "matchedSlides": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "tokenCounts": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "missingTokens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "skipped": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "slide",
+                                "token",
+                                "reason",
+                                "target",
+                                "location",
+                                "paragraph"
+                              ],
+                              "properties": {
+                                "slide": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "location": {
+                                  "type": "string",
+                                  "enum": ["shape", "table", "notes"],
+                                  "strict": true
+                                },
+                                "target": {
+                                  "type": "string"
+                                },
+                                "paragraph": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "token": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
                       }
                     },
-                    "description": "Diagnostic operation-name summary only, not an executable patch operation."
+                    "description": "Diagnostic expansion summary. Token analysis carries a source path when its authored origin is unique."
                   }
                 },
                 "analysis": {
@@ -94847,6 +95060,86 @@
                         },
                         "visualFit": {
                           "const": "not-evaluated"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "skipped",
+                        "tokenCounts",
+                        "matchedSlides",
+                        "missingTokens",
+                        "totalReplacements"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "replace-tokens"
+                        },
+                        "totalReplacements": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "matchedSlides": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "tokenCounts": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "missingTokens": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "slide",
+                              "token",
+                              "reason",
+                              "target",
+                              "location",
+                              "paragraph"
+                            ],
+                            "properties": {
+                              "slide": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "location": {
+                                "type": "string",
+                                "enum": ["shape", "table", "notes"],
+                                "strict": true
+                              },
+                              "target": {
+                                "type": "string"
+                              },
+                              "paragraph": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "token": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -96520,9 +96813,95 @@
                         "type": "string",
                         "minLength": 1,
                         "pattern": "\\S"
+                      },
+                      "sourcePath": {
+                        "type": "string"
+                      },
+                      "sourcePathAmbiguous": {
+                        "const": true
+                      },
+                      "analysis": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "skipped",
+                          "tokenCounts",
+                          "matchedSlides",
+                          "missingTokens",
+                          "totalReplacements"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "replace-tokens"
+                          },
+                          "totalReplacements": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "matchedSlides": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "tokenCounts": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "missingTokens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "skipped": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "slide",
+                                "token",
+                                "reason",
+                                "target",
+                                "location",
+                                "paragraph"
+                              ],
+                              "properties": {
+                                "slide": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "location": {
+                                  "type": "string",
+                                  "enum": ["shape", "table", "notes"],
+                                  "strict": true
+                                },
+                                "target": {
+                                  "type": "string"
+                                },
+                                "paragraph": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "token": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
                       }
                     },
-                    "description": "Diagnostic operation-name summary only, not an executable patch operation."
+                    "description": "Diagnostic expansion summary. Token analysis carries a source path when its authored origin is unique."
                   }
                 },
                 "analysis": {
@@ -96889,6 +97268,86 @@
                         },
                         "visualFit": {
                           "const": "not-evaluated"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "skipped",
+                        "tokenCounts",
+                        "matchedSlides",
+                        "missingTokens",
+                        "totalReplacements"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "replace-tokens"
+                        },
+                        "totalReplacements": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "matchedSlides": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "tokenCounts": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "missingTokens": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "slide",
+                              "token",
+                              "reason",
+                              "target",
+                              "location",
+                              "paragraph"
+                            ],
+                            "properties": {
+                              "slide": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "location": {
+                                "type": "string",
+                                "enum": ["shape", "table", "notes"],
+                                "strict": true
+                              },
+                              "target": {
+                                "type": "string"
+                              },
+                              "paragraph": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "token": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -98395,9 +98854,95 @@
                         "type": "string",
                         "minLength": 1,
                         "pattern": "\\S"
+                      },
+                      "sourcePath": {
+                        "type": "string"
+                      },
+                      "sourcePathAmbiguous": {
+                        "const": true
+                      },
+                      "analysis": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "skipped",
+                          "tokenCounts",
+                          "matchedSlides",
+                          "missingTokens",
+                          "totalReplacements"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "replace-tokens"
+                          },
+                          "totalReplacements": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "matchedSlides": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "tokenCounts": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "missingTokens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "skipped": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "slide",
+                                "token",
+                                "reason",
+                                "target",
+                                "location",
+                                "paragraph"
+                              ],
+                              "properties": {
+                                "slide": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "location": {
+                                  "type": "string",
+                                  "enum": ["shape", "table", "notes"],
+                                  "strict": true
+                                },
+                                "target": {
+                                  "type": "string"
+                                },
+                                "paragraph": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "token": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
                       }
                     },
-                    "description": "Diagnostic operation-name summary only, not an executable patch operation."
+                    "description": "Diagnostic expansion summary. Token analysis carries a source path when its authored origin is unique."
                   }
                 },
                 "analysis": {
@@ -98764,6 +99309,86 @@
                         },
                         "visualFit": {
                           "const": "not-evaluated"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "skipped",
+                        "tokenCounts",
+                        "matchedSlides",
+                        "missingTokens",
+                        "totalReplacements"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "replace-tokens"
+                        },
+                        "totalReplacements": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "matchedSlides": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "tokenCounts": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "missingTokens": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "slide",
+                              "token",
+                              "reason",
+                              "target",
+                              "location",
+                              "paragraph"
+                            ],
+                            "properties": {
+                              "slide": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "location": {
+                                "type": "string",
+                                "enum": ["shape", "table", "notes"],
+                                "strict": true
+                              },
+                              "target": {
+                                "type": "string"
+                              },
+                              "paragraph": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "token": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -110824,9 +111449,95 @@
                         "type": "string",
                         "minLength": 1,
                         "pattern": "\\S"
+                      },
+                      "sourcePath": {
+                        "type": "string"
+                      },
+                      "sourcePathAmbiguous": {
+                        "const": true
+                      },
+                      "analysis": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "skipped",
+                          "tokenCounts",
+                          "matchedSlides",
+                          "missingTokens",
+                          "totalReplacements"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "replace-tokens"
+                          },
+                          "totalReplacements": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "matchedSlides": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "tokenCounts": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "missingTokens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "skipped": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "slide",
+                                "token",
+                                "reason",
+                                "target",
+                                "location",
+                                "paragraph"
+                              ],
+                              "properties": {
+                                "slide": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "location": {
+                                  "type": "string",
+                                  "enum": ["shape", "table", "notes"],
+                                  "strict": true
+                                },
+                                "target": {
+                                  "type": "string"
+                                },
+                                "paragraph": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "token": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
                       }
                     },
-                    "description": "Diagnostic operation-name summary only, not an executable patch operation."
+                    "description": "Diagnostic expansion summary. Token analysis carries a source path when its authored origin is unique."
                   }
                 },
                 "analysis": {
@@ -111193,6 +111904,86 @@
                         },
                         "visualFit": {
                           "const": "not-evaluated"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "skipped",
+                        "tokenCounts",
+                        "matchedSlides",
+                        "missingTokens",
+                        "totalReplacements"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "replace-tokens"
+                        },
+                        "totalReplacements": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "matchedSlides": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "tokenCounts": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "missingTokens": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "slide",
+                              "token",
+                              "reason",
+                              "target",
+                              "location",
+                              "paragraph"
+                            ],
+                            "properties": {
+                              "slide": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "location": {
+                                "type": "string",
+                                "enum": ["shape", "table", "notes"],
+                                "strict": true
+                              },
+                              "target": {
+                                "type": "string"
+                              },
+                              "paragraph": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "token": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -112111,9 +112902,95 @@
                         "type": "string",
                         "minLength": 1,
                         "pattern": "\\S"
+                      },
+                      "sourcePath": {
+                        "type": "string"
+                      },
+                      "sourcePathAmbiguous": {
+                        "const": true
+                      },
+                      "analysis": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "skipped",
+                          "tokenCounts",
+                          "matchedSlides",
+                          "missingTokens",
+                          "totalReplacements"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "replace-tokens"
+                          },
+                          "totalReplacements": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "matchedSlides": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "tokenCounts": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "missingTokens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "skipped": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "slide",
+                                "token",
+                                "reason",
+                                "target",
+                                "location",
+                                "paragraph"
+                              ],
+                              "properties": {
+                                "slide": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "location": {
+                                  "type": "string",
+                                  "enum": ["shape", "table", "notes"],
+                                  "strict": true
+                                },
+                                "target": {
+                                  "type": "string"
+                                },
+                                "paragraph": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "token": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
                       }
                     },
-                    "description": "Diagnostic operation-name summary only, not an executable patch operation."
+                    "description": "Diagnostic expansion summary. Token analysis carries a source path when its authored origin is unique."
                   }
                 },
                 "analysis": {
@@ -112480,6 +113357,86 @@
                         },
                         "visualFit": {
                           "const": "not-evaluated"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "skipped",
+                        "tokenCounts",
+                        "matchedSlides",
+                        "missingTokens",
+                        "totalReplacements"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "replace-tokens"
+                        },
+                        "totalReplacements": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "matchedSlides": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "tokenCounts": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "missingTokens": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "slide",
+                              "token",
+                              "reason",
+                              "target",
+                              "location",
+                              "paragraph"
+                            ],
+                            "properties": {
+                              "slide": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "location": {
+                                "type": "string",
+                                "enum": ["shape", "table", "notes"],
+                                "strict": true
+                              },
+                              "target": {
+                                "type": "string"
+                              },
+                              "paragraph": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "token": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -113384,6 +114341,25 @@
                 "details": {
                   "type": "object",
                   "properties": {
+                    "slide": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "location": {
+                      "type": "string",
+                      "enum": ["shape", "table", "notes"],
+                      "strict": true
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "paragraph": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "token": {
+                      "type": "string"
+                    },
                     "reason": {
                       "type": "string",
                       "enum": [
@@ -113394,9 +114370,22 @@
                         "invalid-value",
                         "target-not-found",
                         "target-ambiguous",
-                        "index-out-of-range"
+                        "index-out-of-range",
+                        "token-unreplaceable",
+                        "token-missing"
                       ],
                       "strict": true
+                    },
+                    "missingTokens": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 16
+                    },
+                    "missingTokenCount": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   }
                 }
@@ -113900,6 +114889,25 @@
                     "details": {
                       "type": "object",
                       "properties": {
+                        "slide": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "location": {
+                          "type": "string",
+                          "enum": ["shape", "table", "notes"],
+                          "strict": true
+                        },
+                        "target": {
+                          "type": "string"
+                        },
+                        "paragraph": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "token": {
+                          "type": "string"
+                        },
                         "reason": {
                           "type": "string",
                           "enum": [
@@ -113910,9 +114918,22 @@
                             "invalid-value",
                             "target-not-found",
                             "target-ambiguous",
-                            "index-out-of-range"
+                            "index-out-of-range",
+                            "token-unreplaceable",
+                            "token-missing"
                           ],
                           "strict": true
+                        },
+                        "missingTokens": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 16
+                        },
+                        "missingTokenCount": {
+                          "type": "integer",
+                          "minimum": 0
                         }
                       }
                     }
@@ -114684,9 +115705,95 @@
                             "type": "string",
                             "minLength": 1,
                             "pattern": "\\S"
+                          },
+                          "sourcePath": {
+                            "type": "string"
+                          },
+                          "sourcePathAmbiguous": {
+                            "const": true
+                          },
+                          "analysis": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "kind",
+                              "skipped",
+                              "tokenCounts",
+                              "matchedSlides",
+                              "missingTokens",
+                              "totalReplacements"
+                            ],
+                            "properties": {
+                              "kind": {
+                                "const": "replace-tokens"
+                              },
+                              "totalReplacements": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "matchedSlides": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "tokenCounts": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "missingTokens": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "skipped": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "slide",
+                                    "token",
+                                    "reason",
+                                    "target",
+                                    "location",
+                                    "paragraph"
+                                  ],
+                                  "properties": {
+                                    "slide": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    "location": {
+                                      "type": "string",
+                                      "enum": ["shape", "table", "notes"],
+                                      "strict": true
+                                    },
+                                    "target": {
+                                      "type": "string"
+                                    },
+                                    "paragraph": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    "token": {
+                                      "type": "string"
+                                    },
+                                    "reason": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           }
                         },
-                        "description": "Diagnostic operation-name summary only, not an executable patch operation."
+                        "description": "Diagnostic expansion summary. Token analysis carries a source path when its authored origin is unique."
                       }
                     },
                     "analysis": {
@@ -115053,6 +116160,86 @@
                             },
                             "visualFit": {
                               "const": "not-evaluated"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "kind",
+                            "skipped",
+                            "tokenCounts",
+                            "matchedSlides",
+                            "missingTokens",
+                            "totalReplacements"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "const": "replace-tokens"
+                            },
+                            "totalReplacements": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "matchedSlides": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "tokenCounts": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "missingTokens": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "skipped": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "slide",
+                                  "token",
+                                  "reason",
+                                  "target",
+                                  "location",
+                                  "paragraph"
+                                ],
+                                "properties": {
+                                  "slide": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "location": {
+                                    "type": "string",
+                                    "enum": ["shape", "table", "notes"],
+                                    "strict": true
+                                  },
+                                  "target": {
+                                    "type": "string"
+                                  },
+                                  "paragraph": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "token": {
+                                    "type": "string"
+                                  },
+                                  "reason": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
                             }
                           }
                         }
@@ -122279,7 +123466,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.32.0 (827dd522)",
+  "version": "0.33.0 (8396e9a3)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {

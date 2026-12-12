@@ -4,6 +4,27 @@ Each tagged release is compared with the preceding `v*.*.*` version tag. Tagged 
 
 For current Agent workflows, use the installed executable's `xdoc schema` and `xdoc pptx <action> --help` to discover its actual contract. Names and examples below describe each historical release; follow later migration entries when upgrading. These notes highlight migrations, new operations, report changes, and failure boundaries. PDF rendering fixes also affect PPTX PNG previews produced through the PDF pipeline; static previews do not verify animation playback or PowerPoint fidelity.
 
+## v0.33.0 - 2026/12/12
+
+Compared with `v0.32.0` (`827dd5220`), through tag `v0.33.0` (`8396e9a38`).
+
+### Bulk token replacement diagnostics and hardening
+
+- **Migration (`token-missing` reason):** `replace-tokens` with `onMissing: "error"` now emits `details.reason: "token-missing"` instead of `"target-not-found"` (reserving `"target-not-found"` for unresolved selectors). Update automation that branches on `details.reason` for missing tokens. Failure `details` include `missingTokenCount` and up to the first 16 names in `missingTokens`; when `missingTokenCount > 16`, the error message appends `, ... (showing first 16)`.
+- **Unreplaceable-token location details and indexing:** `onUnreplaceable: "error"` now emits `details.reason: "token-unreplaceable"` with zero-based `slide` and `paragraph`, plus `location`, `target`, and `token`. Error messages now report zero-based `slide` and `paragraph` to match `details` and `onUnreplaceable: "skip"` entries, so Agent retry loops can correlate text diagnostics directly with structured fields without index conversion.
+- **Expanded-operation analysis in control flow:** Adopted `replace-tokens` entries inside `opResults[].expandedOps[]` (in `apply` and `dry-run` reports) now carry `analysis` plus either a JSON Pointer `sourcePath` (when the authored origin is unique) or `sourcePathAmbiguous: true`. Read `opResults[].expandedOps[].analysis` when `replace-tokens` executes inside control-flow blocks or recipes; `recipe-compile` `expandedOps` remain name-only.
+- **Delimiter validation and notes scanning:** With the default `["{{", "}}"]` delimiters, `tokens` keys containing `{{` or `}}` are rejected during schema validation (check `xdoc schema --mode ops --ops replace-tokens`). Speaker notes scanning traverses both `mc:AlternateContent` branches independently, excludes unknown XML extensions from token matching, reuses scans for shared notes parts, and meters slide, notes, and relationship scans against active resource budgets even when no parts change.
+
+### Patch reports and ZIP packaging
+
+- **Unified patch report projection:** `apply`, `dry-run`, sidecar, `chrome-remove`, and `chrome-apply` reports (`pptx-apply/v1`, `pptx-dry-run/v1`, `pptx-apply-sidecar/v1`; inspect via `xdoc schema --command pptx.apply`) now share the canonical operation-result serializer and report byte-budget counter, preserving exact EMU literals, non-finite spacing values, and last-wins normalization for repeated token counts.
+- **ZIP passthrough and large-archive fallback:** Editing a PPTX passes unchanged ZIP entries and already-compressed media streams through without re-compression when explicit recompression is not requested, and preserves stored-only packing when archive size exceeds the signed 32-bit classic ZIP limit (`0x7FFFFFFF`) and falls back to the fallback ZIP writer.
+
+### Conversion and delivery reliability
+
+- **Frozen conversion writes:** Multi-format conversion freezes all planned binary and text writes—including the exact serialized manifest text charged during output-budget preflight—before touching any destination file.
+- **Shared PDF/PNG staging and cleanup:** PDF-backed PNG rendering avoids redundant PDF file reads when both PDF and PNG or contact-sheet outputs are requested, and rooted and rootless delivery staging share a single failure-cleanup exit path for temporary files.
+
 ## v0.32.0 - 2026/12/10
 
 Compared with `v0.31.0` (`83b075818`), through tag `v0.32.0` (`827dd5220`).

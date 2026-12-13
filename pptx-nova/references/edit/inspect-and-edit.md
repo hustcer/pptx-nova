@@ -445,9 +445,8 @@ dry-run 的 `error.candidates` 给出 `shape:12` 等候选引用，`suggestions[
 | `traces[]`                        | 调用链路（trace/debug level 才有）                                         |
 | `error`                           | 失败时先查 code / details.reason / path / opIndex，再读 suggestions        |
 
-`fit-text` 分支提供 `chosenFontSizePt`、带 `pt` 单位的 `chosenFontSize`、
-`applied`、`overflow`、`strategy` 和 `evidence`；估算或 font-metrics fallback
-不证明 PowerPoint 渲染一定无溢出。`layout-impact` 提供 `affectedSlides` 和
+`fit-text` 的试算与写入判定见[固定字号试算](#52d-固定字号试算)。
+`layout-impact` 提供 `affectedSlides` 和
 逐对象 `localOverrides`；`remap-theme` 提供 `scope`、`summary` 计数及逐对象
 `objects` 结果。`replace-tokens` 见[批量文本占位符](../content/data-driven.md#bulk-token-filling)。
 缺字段、错类型或未知结构不能作为已验证的编辑证据。
@@ -586,7 +585,7 @@ run，导致 `i18n-style-diff` 的 OOXML 签名失败。需要 `target-text-styl
 
 因此，dry-run 后还要回读候选 bbox，并检查邻接对象、锚点和变化范围；翻译/严格模板
 任务须把实际几何变化纳入其保真策略。仅写入 `spAutoFit` XML 不会自行测量文字，
-也不能假设 PowerPoint 打开时会补算。`fit-text` 写死字号，是独立选择。
+也不能假设 PowerPoint 打开时会补算。
 
 当前 dry-run/apply 的 `semanticChanges` 可能只披露文本变化，不能据此证明 bbox 未变。
 最终 `pptx diff` 可同时报告 `text` 与 `shape`，`i18n-style-diff` 的非文本签名也会因
@@ -609,6 +608,36 @@ overflow 会扩展共同栏高；显式 clip/ellipsis 则保留作者高度。�
 断行，不能先做 trim、空白折叠、统一连字符或二次 XML entity 解码再构造 guard/patch。
 样式边界不应让原有断行约束失效。按 `../review/fidelity-diagnosis.md` 的 Unicode/numeric breaks
 检查窄框与混合 run；用源段落/OOXML 核对字符，用 PDF/PNG 检查排版，不能互相替代。
+
+### 5.2d 固定字号试算
+
+仅在允许统一框内字号并关闭 autofit 时写入 `fit-text`。保留样式的翻译或微调不要借它消除告警。
+先用 `xdoc schema --mode ops --ops fit-text` 确认 `apply` 字段。支持时，在文本和框尺寸确定后，
+把下面的 op 放在试算 patch 末尾执行 `--dry-run`，用 inspect 得到的 ID 和实际可读字号范围替换示例值。
+
+```json
+{
+  "op": "fit-text",
+  "slide": 0,
+  "shape": 2,
+  "minFontSize": "14pt",
+  "maxFontSize": "28pt",
+  "apply": false
+}
+```
+
+- 默认 `strategy: "estimate"`。仅当 PPTX 内嵌的 TrueType 字体能覆盖所需字形时才用
+  `"font-metrics"`。已有 `xdoc check --checks fonts` 报告时，`checks.fonts.details.embeddedFontCount`
+  为 0 时用估算，非零仍须验证字形。实测不查系统字体，缺字或遇到竖排、多栏等不支持的排版时会失败，不自动转估算。
+  按 `xdoc schema --command pptx.apply` 核对报告，实测证据须有 `strategy: "font-metrics"` 和
+  `fallback: false`。旧报告的 `font-metrics-fallback` 只能算估算。
+- `apply: false` 仅阻止该 op 改框。读 `opResults[].analysis` 的 `chosenFontSizePt`、
+  `lineCount` 和 `overflow`。此时 op 为 `skipped`、`applied: false`，不能用它证明已完成编辑。
+  空框也可能跳过（`lineCount: 0`）。旧版未披露 `apply` 时省略该字段，只用 `--dry-run` 试算。
+- **默认写入时，即使最小可用字号仍然溢出，操作也会成功并写入该字号。** 若 `overflow: true`，先改文案或布局。
+  确认可读且放得下后，移除试算用的 `apply: false`，对最终 patch 重新 dry-run，再执行写入。
+  核对 `applied: true`、`overflow: false`，从候选 `inspect` 的 `fontFacts` 回读字号并复查 PNG。
+  单独改字号时，语义 diff 可能仍报零变化。
 
 ### 5.3 加一页和现有 layout 一样的
 

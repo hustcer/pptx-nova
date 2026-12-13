@@ -379,7 +379,7 @@ For client-facing, investor-facing, or formal-report decks, all visible text suc
 - DeckKit-first creation uses the catalog `qualityProfile` and that DeckKit's golden baseline as machine gates. Do not damage validated DeckKit layout constants just to satisfy generic font-size hard rules.
 - Short labels such as percentages, number+unit, amounts, quarters, years, `ROI`, and `KPI` must not be split.
 - Circular or square numbers must be centered horizontally and vertically.
-- When text does not fit, shorten it, change the layout, increase container height, or split the page. Do not keep shrinking the font to cram it in.
+- When text does not fit, shorten it, enlarge the frame, change layout or split the page. Do not keep shrinking the font. If fixed sizing is in scope, follow `references/edit/inspect-and-edit.md` for `fit-text`. Preview with `apply: false` when disclosed. Reject `overflow: true` even on success.
 - Derive connector lines, arrows, central axes, VS marks, and numbered circles from target shape bounding boxes, not by eye.
 - Dry-run `text-overflow-estimate` and `vision-check` reuse the same static text overflow estimator. When you see a medium issue, fix height, shorten text, split pages, or adjust autofit before writing the file.
 - Expected single-line text such as `subtitle`, `eyebrow`, `kicker`, `badge`, and `label` must not have a stranded trailing word. Handle `vision-check` `text-unexpected-wrap` by shortening copy, widening the container, or changing layout.

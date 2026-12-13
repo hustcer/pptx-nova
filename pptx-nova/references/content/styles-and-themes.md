@@ -271,8 +271,9 @@ PPTX，也不证明接收方安装了同一 face；`xdoc check --checks fonts` �
 `set-theme` 按 OPC Content Type 更新包内**全部普通 Theme part**，包括未被引用但保留的主题，
 不限定 `ppt/theme/theme1.xml` 或当前 master。ThemeOverride 与对象上的显式格式保持原样；
 它们可能遮蔽更新后的主题槽位。无效 theme 内容或关系会使操作失败，不产生输出包。
-先看 `inspect.presentation.themes` 与关联 master，再用 dry-run 的 changed parts 和最终
-渲染确认实际范围。只授权某页或某对象时，不使用全包 `set-theme`。
+先看 `inspect.presentation.themes` 与关联 master，再用 dry-run 的 `changedParts` 确认写入范围。
+序列化后字节不变的主题不会重写。操作成功但列表为空时，回读目标槽位并核对渲染效果。
+只授权某页或某对象时，不使用全包 `set-theme`。
 
 ### CJK 字体注意
 

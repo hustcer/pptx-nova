@@ -442,15 +442,15 @@ Repair: fill the corresponding slot using the hint at the end of the error (from
 
 Common risk codes:
 
-| code                           | Meaning                                       | Action                                             |
-| ------------------------------ | --------------------------------------------- | -------------------------------------------------- |
-| `text-overflow-estimate`       | Text may overflow the shape                   | Enlarge the shape / use `fit-text` / shorten text. |
-| `text-unexpected-wrap`         | Expected single-line text has a stranded line | Shorten subtitle/label / widen / change layout.    |
-| `chart-label-density-possible` | Chart labels are too dense                    | Change `set-chart.dataLabels[].position` or scale. |
-| `table-data-outside-grid`      | Table data exceeds the grid                   | Add rows/columns / adjust data.                    |
-| `table-cell-overflow-possible` | Table cell text is too long                   | Widen columns / reduce font size / split rows.     |
-| `picture-missing-dimension`    | Added picture lacks w/h                       | Add `w` / `h` fields.                              |
-| `ole-icon-missing-or-unsized`  | OLE icon has no explicit size                 | Add `iconW` / `iconH` or confirm the default icon. |
+| code                           | Meaning                                       | Action                                                                                                                                     |
+| ------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `text-overflow-estimate`       | Text may overflow the shape                   | Enlarge the frame or shorten text. If style changes are allowed, [preview `fit-text`](../edit/inspect-and-edit.md#52d-固定字号试算) first. |
+| `text-unexpected-wrap`         | Expected single-line text has a stranded line | Shorten subtitle/label / widen / change layout.                                                                                            |
+| `chart-label-density-possible` | Chart labels are too dense                    | Change `set-chart.dataLabels[].position` or scale.                                                                                         |
+| `table-data-outside-grid`      | Table data exceeds the grid                   | Add rows/columns / adjust data.                                                                                                            |
+| `table-cell-overflow-possible` | Table cell text is too long                   | Widen columns / reduce font size / split rows.                                                                                             |
+| `picture-missing-dimension`    | Added picture lacks w/h                       | Add `w` / `h` fields.                                                                                                                      |
+| `ole-icon-missing-or-unsized`  | OLE icon has no explicit size                 | Add `iconW` / `iconH` or confirm the default icon.                                                                                         |
 
 Not every risk necessarily needs action; **let the user decide on minor warnings**. For a presentation to a manager, at least address `text-overflow-estimate`, `text-unexpected-wrap`, and chart/table risks.
 

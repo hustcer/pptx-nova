@@ -402,8 +402,8 @@ gradient stop 可用 `schemeClr` 引用主题色。普通 shape 的 `picture` fi
 | `set-text-frame`（`frame.wordWrap`）       | 布尔值控制换行；`null` 清除                                                                                              |
 | `fit-text`                                 | 给 text frame 算合适字号（`maxFontSize` / `minFontSize`，可选 `strategy: "estimate" / "font-metrics"`，默认 `estimate`） |
 
-`fit-text` 直接计算并写死字号。`shape` autofit 的原生测量边界、锚点、失败条件与
-回读验证见 `inspect-and-edit.md`；不要把它描述为只写属性后等待 PowerPoint 调整。
+`fit-text` 默认固定字号并关闭 autofit，最小字号仍溢出也会写入。支持时先用 `apply: false`
+[试算](inspect-and-edit.md#52d-固定字号试算)，确认 `overflow: false`。`shape` autofit 则调整框几何，见 `inspect-and-edit.md`。
 
 ---
 

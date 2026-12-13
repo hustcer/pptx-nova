@@ -1382,6 +1382,48 @@ nativeTest(
   },
 )
 
+nativeTest('fit-text distinguishes preview, overflowing writeback and missing metrics', (t) => {
+  const s = scenario(t)
+  const source = s.create('Quarterly review')
+  const fit = {
+    op: 'fit-text',
+    slide: 0,
+    shape: s.body(source).id,
+    minFontSize: '96pt',
+    maxFontSize: '100pt',
+  }
+  const preview = s.apply([{ ...fit, apply: false }], source, { dryRun: true }).report.opResults[0]
+  assert.equal(preview.status, 'skipped')
+  assert.deepEqual(preview.changedParts, [])
+  assert.equal(preview.analysis.applied, false)
+  assert.equal(preview.analysis.strategy, 'estimate')
+  assert.equal(preview.analysis.overflow, true)
+  assert.equal(preview.analysis.chosenFontSizePt, 96)
+
+  const written = s.apply([fit], source)
+  const { analysis } = written.report.opResults[0]
+  assert.equal(analysis.applied, true)
+  assert.equal(analysis.overflow, true)
+  assert.equal(s.body(written.output).fontFacts[0].font.sizePt, preview.analysis.chosenFontSizePt)
+
+  s.apply([{ ...fit, strategy: 'font-metrics', apply: false }], source, {
+    dryRun: true,
+    error: 'invalid_operation',
+  })
+})
+
+nativeTest('set-theme omits byte-identical themes on repeat', (t) => {
+  const s = scenario(t)
+  const ops = [{ op: 'set-theme', colors: { accent1: '1A73E8' } }]
+  const changed = s.apply(ops, s.create())
+  const [theme] = s.inspect(changed.output).presentation.themes
+  assert.equal(theme.colors.find((color) => color.scheme === 'accent1').value, '1A73E8')
+  assert.deepEqual(changed.report.opResults[0].changedParts, [theme.partName])
+  const repeat = s.apply(ops, changed.output, { dryRun: true }).report.opResults[0]
+  assert.equal(repeat.status, 'success')
+  assert.deepEqual(repeat.changedParts, [])
+})
+
 nativeTest(
   'text layout policy preserves geometry and autofit without cancelling pending reflow',
   (t) => {

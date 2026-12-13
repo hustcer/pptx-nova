@@ -4,9 +4,9 @@ Each tagged release is compared with the preceding `v*.*.*` version tag. Tagged 
 
 For current Agent workflows, use the installed executable's `xdoc schema` and `xdoc pptx <action> --help` to discover its actual contract. Names and examples below describe each historical release; follow later migration entries when upgrading. These notes highlight migrations, new operations, report changes, and failure boundaries. PDF rendering fixes also affect PPTX PNG previews produced through the PDF pipeline; static previews do not verify animation playback or PowerPoint fidelity.
 
-## v0.33.0 - 2026/12/12
+## v0.35.0 - 2026/12/12
 
-Compared with `v0.32.0` (`827dd5220`), through tag `v0.33.0` (`8396e9a38`).
+Compared with `v0.32.0` (`827dd5220`), through tag `v0.35.0` (`bd07ae6c8`).
 
 ### Bulk token replacement diagnostics and hardening
 

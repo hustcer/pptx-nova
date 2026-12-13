@@ -30815,6 +30815,10 @@
                         "op": {
                           "const": "fit-text"
                         },
+                        "apply": {
+                          "type": "boolean",
+                          "description": "Defaults to true. Set false to report the chosen font size and overflow without modifying the frame."
+                        },
                         "fontFamily": {
                           "type": "string"
                         },
@@ -30836,7 +30840,8 @@
                         },
                         "strategy": {
                           "$ref": "#/$defs/fitTextStrategy",
-                          "type": "string"
+                          "type": "string",
+                          "description": "Use estimate by default or font-metrics for glyph advances from available fonts. Missing dependencies fail the measured request."
                         }
                       },
                       "required": ["op", "slide", "shape", "maxFontSize", "minFontSize"],
@@ -41527,6 +41532,10 @@
                       "op": {
                         "const": "fit-text"
                       },
+                      "apply": {
+                        "type": "boolean",
+                        "description": "Defaults to true. Set false to report the chosen font size and overflow without modifying the frame."
+                      },
                       "fontFamily": {
                         "type": "string"
                       },
@@ -41548,7 +41557,8 @@
                       },
                       "strategy": {
                         "$ref": "#/$defs/fitTextStrategy",
-                        "type": "string"
+                        "type": "string",
+                        "description": "Use estimate by default or font-metrics for glyph advances from available fonts. Missing dependencies fail the measured request."
                       }
                     },
                     "required": ["op", "slide", "shape", "maxFontSize", "minFontSize"],
@@ -53653,7 +53663,7 @@
             "summary": "Fit text within a target shape.",
             "required": ["op", "slide", "shape", "maxFontSize", "minFontSize"],
             "constraints": [],
-            "optional": ["fontFamily", "lineHeightFactor", "strategy"],
+            "optional": ["apply", "fontFamily", "lineHeightFactor", "strategy"],
             "level": "patch"
           },
           {
@@ -94705,6 +94715,7 @@
                         "kind",
                         "applied",
                         "evidence",
+                        "fallback",
                         "overflow",
                         "strategy",
                         "lineCount",
@@ -94733,8 +94744,11 @@
                         },
                         "strategy": {
                           "type": "string",
-                          "enum": ["estimate", "font-metrics-fallback"],
+                          "enum": ["estimate", "font-metrics"],
                           "strict": true
+                        },
+                        "fallback": {
+                          "type": "boolean"
                         },
                         "applied": {
                           "type": "boolean"
@@ -96913,6 +96927,7 @@
                         "kind",
                         "applied",
                         "evidence",
+                        "fallback",
                         "overflow",
                         "strategy",
                         "lineCount",
@@ -96941,8 +96956,11 @@
                         },
                         "strategy": {
                           "type": "string",
-                          "enum": ["estimate", "font-metrics-fallback"],
+                          "enum": ["estimate", "font-metrics"],
                           "strict": true
+                        },
+                        "fallback": {
+                          "type": "boolean"
                         },
                         "applied": {
                           "type": "boolean"
@@ -98954,6 +98972,7 @@
                         "kind",
                         "applied",
                         "evidence",
+                        "fallback",
                         "overflow",
                         "strategy",
                         "lineCount",
@@ -98982,8 +99001,11 @@
                         },
                         "strategy": {
                           "type": "string",
-                          "enum": ["estimate", "font-metrics-fallback"],
+                          "enum": ["estimate", "font-metrics"],
                           "strict": true
+                        },
+                        "fallback": {
+                          "type": "boolean"
                         },
                         "applied": {
                           "type": "boolean"
@@ -111549,6 +111571,7 @@
                         "kind",
                         "applied",
                         "evidence",
+                        "fallback",
                         "overflow",
                         "strategy",
                         "lineCount",
@@ -111577,8 +111600,11 @@
                         },
                         "strategy": {
                           "type": "string",
-                          "enum": ["estimate", "font-metrics-fallback"],
+                          "enum": ["estimate", "font-metrics"],
                           "strict": true
+                        },
+                        "fallback": {
+                          "type": "boolean"
                         },
                         "applied": {
                           "type": "boolean"
@@ -113002,6 +113028,7 @@
                         "kind",
                         "applied",
                         "evidence",
+                        "fallback",
                         "overflow",
                         "strategy",
                         "lineCount",
@@ -113030,8 +113057,11 @@
                         },
                         "strategy": {
                           "type": "string",
-                          "enum": ["estimate", "font-metrics-fallback"],
+                          "enum": ["estimate", "font-metrics"],
                           "strict": true
+                        },
+                        "fallback": {
+                          "type": "boolean"
                         },
                         "applied": {
                           "type": "boolean"
@@ -115805,6 +115835,7 @@
                             "kind",
                             "applied",
                             "evidence",
+                            "fallback",
                             "overflow",
                             "strategy",
                             "lineCount",
@@ -115833,8 +115864,11 @@
                             },
                             "strategy": {
                               "type": "string",
-                              "enum": ["estimate", "font-metrics-fallback"],
+                              "enum": ["estimate", "font-metrics"],
                               "strict": true
+                            },
+                            "fallback": {
+                              "type": "boolean"
                             },
                             "applied": {
                               "type": "boolean"
@@ -123466,7 +123500,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.33.0 (8396e9a3)",
+  "version": "0.35.0 (bd07ae6c)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {

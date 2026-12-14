@@ -264,7 +264,8 @@ export function compileJournalLayout(design, family, id, variant, d, path = 'dat
         kind: 'chart',
         name: 'Comparison',
         frame: [f[0], f[1] + 0.3, f[2], f[3] - 0.3],
-        chartKind: 'bar',
+        chartKind: d.chartKind ?? 'bar',
+        ...(d.chartKind === 'line' ? { focusPoint: d.points.length - 1 } : {}),
         data: {
           categories: d.points.map((v) => v.label),
           series: [{ name: d.seriesName, values: d.points.map((v) => v.value) }],

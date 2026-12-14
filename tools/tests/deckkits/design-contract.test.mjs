@@ -396,3 +396,35 @@ test('native readback follows appended rich text units per paragraph across shap
   inspect.slides[0].shapes[0].fontFacts[1].text = ' lb'
   assert.equal(checkDesignReadback(plan, patch, inspect).status, 'fail')
 })
+
+test('readback checks text created on a shape, including after a frame update and rename', async () => {
+  const { designHash } =
+    await import('../../../pptx-nova/assets/deckkits/shared/design-contract.mjs')
+  const patch = {
+    ops: [
+      { op: 'add-slide' },
+      { op: 'add-shape', slide: 0, name: 'Tag', kind: 'rectangle', text: 'Local' },
+      {
+        op: 'set-text-frame',
+        slide: 0,
+        shape: { name: 'Tag' },
+        frame: { verticalAnchor: 'middle' },
+      },
+      { op: 'set-shape', slide: 0, shape: { name: 'Tag' }, name: '!!Tag' },
+    ],
+  }
+  const plan = {
+    patchHash: designHash(patch),
+    objects: [{ slide: 0, name: 'Tag', kind: 'add-shape', frame: [0, 0, 1, 1] }],
+  }
+  const tag = {
+    name: '!!Tag',
+    bbox: { xEmu: 0, yEmu: 0, wEmu: 914400, hEmu: 914400 },
+    fontFacts: [{ scope: 'textRun', text: 'Local' }],
+    textFrame: { verticalAnchor: 'middle' },
+  }
+  const inspect = { slides: [{ index: 0, shapes: [tag] }] }
+  assert.equal(checkDesignReadback(plan, patch, inspect).status, 'pass')
+  tag.fontFacts = []
+  assert.equal(checkDesignReadback(plan, patch, inspect).status, 'fail')
+})

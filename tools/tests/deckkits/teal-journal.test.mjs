@@ -186,6 +186,14 @@ test('teal-journal: registered source signatures and native evidence remain edit
       b.patch.ops.some((o) => o.name?.endsWith(name)),
       name,
     )
+  for (const [slide, layout] of b.designPlan.layouts.entries()) {
+    for (const c of layout.components.filter((item) => item.kind === 'owned')) {
+      const name = `S${slide}_${c.name}`
+      const shape = b.patch.ops.find((o) => o.op === 'add-shape' && o.name === name)
+      assert.equal(shape.text, c.text)
+      assert.ok(!b.patch.ops.some((o) => o.shape?.name === name && o.text !== undefined))
+    }
+  }
   const cta = b.patch.ops.find(
     (o) => o.op === 'set-text-frame' && o.frame && o.shape.name.endsWith('SampleCTA'),
   )
@@ -326,6 +334,42 @@ test('teal-journal: rules, palette, font, shapes and source photo leakage are gu
       ),
       /travel-green-handbook\.jpg|3562cb89fb6f3d26|\/Users\//,
     )
+})
+test('teal-journal: outlook chart choices preserve raw data and the default bar', () => {
+  for (const layoutId of ['leadLeft', 'leadRight']) {
+    const slide = fixture().slides[1]
+    slide.layoutId = layoutId
+    slide.data.points = [
+      { label: 'Apr', value: -1.25 },
+      { label: 'May', value: 0 },
+      { label: 'Jun', value: 3.75 },
+    ]
+    const content = excerpt([slide])
+    const original = createDeck(content).patch
+    for (const kind of ['bar', 'column', 'line']) {
+      slide.data.chartKind = kind
+      const validation = validateDeckkitContent(content, { mode: 'delivery' })
+      assert.ok(validation.valid, JSON.stringify(validation.errors))
+      const built = createDeck(content)
+      assert.equal(built.designCheck.status, 'pass')
+      const { ops } = built.patch
+      const charts = ops.filter((o) => o.op === 'add-chart')
+      assert.equal(charts.length, 1)
+      assert.equal(charts[0].kind, kind)
+      assert.deepEqual(charts[0].data.categories, ['Apr', 'May', 'Jun'])
+      assert.deepEqual(charts[0].data.series[0].values, [-1.25, 0, 3.75])
+      if (kind === 'bar') assert.deepEqual(built.patch, original)
+      if (kind === 'line') {
+        assert.equal(charts[0].variant, 'markers')
+        assert.equal(ops.find((o) => o.op === 'set-chart').series[0].points[0].point, 2)
+      }
+    }
+    slide.data.chartKind = 'pie'
+    assert.equal(validateDeckkitContent(content, { mode: 'delivery' }).valid, false)
+    const invalid = structuredClone(original)
+    invalid.ops.find((o) => o.op === 'add-chart').kind = 'pie'
+    assert.equal(checkDesignPatch(DESIGN, invalid).status, 'fail')
+  }
 })
 test('teal-journal: finite raw values, zero/negative/tiny signs and proportional geometry', () => {
   const c = fixture()

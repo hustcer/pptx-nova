@@ -89,8 +89,11 @@ function assertJournal(design, { assertFrame }) {
 }
 function checkJournal(design, op, fail) {
   const name = op.name ?? op.shape?.name ?? ''
-  if (op.op === 'add-chart' && (op.kind !== 'bar' || !/_Comparison$/.test(name)))
-    fail('Journal registers one native comparison chart family')
+  if (
+    op.op === 'add-chart' &&
+    (!['bar', 'column', 'line'].includes(op.kind) || !/_Comparison$/.test(name))
+  )
+    fail('Journal comparisons require a native bar, column or line chart')
   if (op.op === 'add-shape' && !['rectangle', 'ellipse'].includes(op.kind))
     fail('Journal uses square fields and functional circular endpoints')
   if (

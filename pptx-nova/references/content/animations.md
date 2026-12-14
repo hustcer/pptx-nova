@@ -647,6 +647,13 @@ finalize 也须带原来的 `--choreography`。
 第三组组首 `with-previous/80`，各组其余成员均为 `with-previous/0`；三个分节分别从
 0/80/160 ms 开始。inspect、实际 timing 与播放顺序仍须回读核对。
 
+**内容变动后重新核对动画覆盖。** 如果约定整组逐项入场，按最新 content 的项目数和本次 build
+生成的对象名编排，不把样稿的项目数写死。每组核对标题、正文、可选图标等实际成员及其起点，
+显式保留应当静止的对象。改了项目数、布局、图标或对象名后，重新对照最终 inspect 的动画目标与
+预期集合。已有选择器仍然有效，也可能漏掉新加的一组，使末项在前几项入场前就可见。
+自动放映时再核对各页的 advanceAfterMs、末组动画结束后的阅读时间和末页行为。需要循环时，
+单独验证播放器循环设置，逐页定时本身不能证明会循环。
+
 Cartesian Agenda 可设置 `data.textLayout: "paragraphs"`，生成单一原生对象
 `S{0-based slide index}_AgendaParagraphs`。每个 item 对应一个段落，可声明 `level: 0..8`，默认 0；
 编号随段落播放，装饰线仅在整个框下方。省略该字段或使用 `rows` 保留逐行版式。

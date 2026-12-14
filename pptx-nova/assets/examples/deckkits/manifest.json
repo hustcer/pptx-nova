@@ -1603,13 +1603,13 @@
       "files": {
         "deck": {
           "path": "teal-journal/deck.pptx",
-          "bytes": 34748,
-          "sha256": "167136555258e858ecf599b4a63d35ae3393317fdc0df721a9cd085b7aaaa184"
+          "bytes": 33080,
+          "sha256": "64bb2ef4077cfd1adeba39be865d23e83c8935917bd2efe988f23b05cc7cfed1"
         },
         "contactSheet": {
           "path": "teal-journal/contact-sheet.webp",
-          "bytes": 595954,
-          "sha256": "cbbb817ef7569bae2300827ba43e8f318fc9b76d85d3d06a029ab9e38118d700",
+          "bytes": 595916,
+          "sha256": "6d71208d0748a84e453973d7c74e83be02c8b0baf6706127551e02edf0b83b76",
           "quality": 86
         },
         "content": {
@@ -1620,12 +1620,12 @@
         "brief": {
           "path": "teal-journal/brief.md",
           "bytes": 728,
-          "sha256": "55f32187e9bcd62def7f0d71ba1807abbe7428ec61ed7f0d547492ae6565920c"
+          "sha256": "7e3f34f4c5a08f1f0d4868072c08bcf70d571ed6b21b6cdb44fcd5b92ed4168c"
         },
         "summary": {
           "path": "teal-journal/summary.json",
           "bytes": 2768,
-          "sha256": "947a35c9ec62e460153ef8fc98a6ab19b0f960234b4bb83b41c0801e0650273d"
+          "sha256": "6060e0fec8060fe4dbfa40e8e5a831268ae2bee2e4f954cd0a9fd838957beaa1"
         }
       },
       "validation": {
@@ -1637,7 +1637,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1050
+        "ops": 1043
       },
       "vision": {
         "status": "success",
@@ -1901,8 +1901,8 @@
       "files": {
         "deck": {
           "path": "paper-scholar/deck.pptx",
-          "bytes": 41059,
-          "sha256": "79d4d167714c04ed7851b91a8f5d7185f749804409ae17e95d7c773a6b0f3ebd"
+          "bytes": 38160,
+          "sha256": "2b22ce51041cf195ea2fa58515babc57bef63185df100e539e7bf4164053b148"
         },
         "contactSheet": {
           "path": "paper-scholar/contact-sheet.webp",

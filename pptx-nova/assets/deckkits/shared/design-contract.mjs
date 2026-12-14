@@ -733,7 +733,10 @@ function readbackObjectState(object, patch) {
   for (const op of patch.ops) {
     if (op.slide !== object.slide) continue
     if (!created) {
-      if (op.op === object.kind && op.name === object.name) created = true
+      if (op.op === object.kind && op.name === object.name) {
+        created = true
+        if (op.op === 'add-shape' && typeof op.text === 'string') state.text = op.text
+      }
       continue
     }
     if (op.shape?.name !== state.name) continue

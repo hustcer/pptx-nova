@@ -4,7 +4,7 @@ DeckKit: `teal-journal`
 Showcase case: `teal-journal.golden-handbook`
 Readiness: `default`
 Slides: 8
-Patch ops: 1050
+Patch ops: 1043
 Title: VISIT ONCE, RETURN ALL YEAR.
 
 ## Best For

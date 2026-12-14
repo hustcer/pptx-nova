@@ -1,6 +1,8 @@
 import { renderNativeEvidencePlan } from '../shared/native-evidence-plan.mjs'
 export function renderJournalPlan(design, layouts) {
-  const patch = renderNativeEvidencePlan(design, layouts, design.journal)
+  const patch = renderNativeEvidencePlan(design, layouts, design.journal, {
+    inlineOwnedText: true,
+  })
   for (const op of patch.ops) {
     if (op.op === 'set-table')
       for (const cell of op.cells ?? [])

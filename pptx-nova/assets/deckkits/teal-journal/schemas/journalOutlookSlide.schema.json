@@ -109,6 +109,13 @@
       "required": ["label", "value", "unit", "note"],
       "additionalProperties": false
     },
+    "chartKind": {
+      "type": "string",
+      "enum": ["bar", "column", "line"],
+      "default": "bar",
+      "x-slotRole": "control",
+      "description": "Single native series in input order. Use bar for categories, column for discrete periods or line for an ordered trend. A line highlights the final point."
+    },
     "seriesName": {
       "type": "string",
       "minLength": 1,

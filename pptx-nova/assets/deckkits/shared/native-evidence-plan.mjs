@@ -1,7 +1,7 @@
 import { createOps } from './core-primitives.kit.mjs'
 import { designTheme } from './design-contract.mjs'
 
-export function renderNativeEvidencePlan(design, layouts, b) {
+export function renderNativeEvidencePlan(design, layouts, b, { inlineOwnedText = false } = {}) {
   const p = createOps({ textbox: design.textFrame }),
     C = design.colors
   p.ops.push(designTheme(design))
@@ -14,7 +14,7 @@ export function renderNativeEvidencePlan(design, layouts, b) {
     italic: false,
   })
   const text = (s, name, c) => {
-    p.setText(s, name, c.text)
+    if (!inlineOwnedText || c.kind !== 'owned') p.setText(s, name, c.text)
     c.text.split(/\r\n|\r|\n/).forEach((line, i) => {
       // Empty paragraphs own spacing/format but contain no run to address.
       if (line.length) p.runFont(s, name, font(c.paragraphStyles?.[i] ?? c.style), i)
@@ -53,7 +53,16 @@ export function renderNativeEvidencePlan(design, layouts, b) {
         p.textbox(s, name, x, y, w, h)
         text(s, name, c)
       } else if (c.kind === 'owned') {
+        const start = p.ops.length
         p.box(s, name, c.shapeKind ?? 'ellipse', x, y, w, h, C[c.color])
+        // Write the first text at creation. Replacing the shape's empty paragraph
+        // discards its default formatting and triggers a dry-run formatting risk.
+        if (inlineOwnedText) {
+          const shape = p.ops[start]
+          if (shape.op !== 'add-shape' || shape.name !== name)
+            throw Error(`Missing owned shape creation: ${name}`)
+          shape.text = c.text
+        }
         text(s, name, { ...c, anchor: 'middle' })
       } else if (c.kind === 'path') {
         p.ops.push({

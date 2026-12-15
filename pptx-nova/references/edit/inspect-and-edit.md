@@ -115,7 +115,7 @@ xdoc pptx inspect input.pptx --daemon --json > inspect.json
 非标准目录，甚至没有 `.xml` 扩展名；身份由 OPC Content Types 和 relationship 决定。
 保留报告中的 `partName`，不要从 `slideN.xml` 的 N 推导页码，也不要按文件名或 ZIP 顺序排序。
 
-- `slides[].index`、patch 的 `slide`、`presentation.masters` 和 `presentation.layouts`
+- `slides[].index`、patch 的整数 `slide`、`presentation.masters` 和 `presentation.layouts`
   的选择索引是 **0-based**。CLI `--slides` / preview 的 `--layout`、i18n 的 `slide` / `referencedBySlides` 和
   PowerPoint 截图页码是 **1-based**，均按演示文稿页序。
 - master 按 presentation 的注册顺序；layout 按该 master 顺序逐个展开各自注册的
@@ -338,11 +338,52 @@ query 复用 patch 的 `ShapeQuery`：
 
 ## 2. shape selector 的定位方式
 
-按"先确定再模糊"的顺序选：
-
 一个 selector 只能选择一种定位方式。不要组合 `id + name`、`id + query`、
 `name + placeholder`，也不要将 `query` 与外层查询字段混用；即使额外字段的值是 `null`，
 混合定位也会被拒绝。需要多个条件共同约束目标时，使用下文的显式或内联查询。
+
+### Local references
+
+同一份原生 patch 内需要继续操作新建或复制的页、形状时，先用
+`xdoc schema --mode ops --ops add-slide,add-text-box,set-text-frame`（换成实际操作）
+确认创建操作支持 `as`，后续操作的 `slideSelector` / `shapeSelector` 接受独立的 `{ref}`。
+这样可以一次写完，无需预测 ID 或为取 ID 单独落盘。例如：
+
+```json
+{
+  "schemaVersion": "pptx-patch/v1",
+  "ops": [
+    { "op": "add-slide", "as": "page" },
+    {
+      "op": "add-text-box",
+      "slide": { "ref": "page" },
+      "as": "title",
+      "x": "1in",
+      "y": "1in",
+      "w": "5in",
+      "h": "1in",
+      "text": "季度回顾"
+    },
+    {
+      "op": "set-text-frame",
+      "slide": { "ref": "page" },
+      "shape": { "ref": "title" },
+      "font": { "size": "28pt", "bold": true }
+    }
+  ]
+}
+```
+
+- 页与形状共用名称，区分大小写，长 1–64 字符，不能全为空白。同一作用域绑定一次，可多次引用，
+  失效后也不能重新绑定。连接线端点、组合成员、动画目标等嵌套字段也按各自的 selector 定义判断。
+  `as` 不会设置 PowerPoint 对象名。跨 patch、Edit Contract 和编排文件仍用各自规定的身份。
+- 页引用跟随移页，`move-slide.from` 可用引用，`to` 仍用整数。形状引用只在所属页有效，
+  复制页不会继承原页的形状绑定。`populate-slide` 仅在整数 `slide` 等于执行时页数、追加新页时可用 `as`。
+- 删除页或组会使下属引用一起失效，取消组合只使组引用失效。原始 `patch-ooxml` 修改会使全部
+  活动引用失效。分支、循环和宏的作用域见[控制流](control-flow-and-raw-xml.md)。
+- 用 dry-run 和 apply 的 `createdObjects[]`、`resolvedSelectors[]` 核对实际身份，回显可能已是
+  数字 ID。最后 inspect 候选确认页序和内容。未披露引用时使用可验证的唯一名称或分阶段回读。
+  [图表和表格终检](../common-workflow.md)需要可回读的页号和对象名。
 
 ### 2.1 `{ "id": ... }` —— 最稳
 
@@ -526,9 +567,10 @@ run，导致 `i18n-style-diff` 的 OOXML 签名失败。需要 `target-text-styl
 
 ### 5.2a 源段落保护与稳定 selector
 
-普通 `set-run` 可以使用 name、query 或 placeholder。只要提供 `sourceText`、
-`sourceHash` 或 `unitId` 任一字段（空字符串也算提供），就必须用输入 PPTX 的
-`shape: { "id": <id> }` 或数字简写。ID 来自 inspect/i18n plan 的 OOXML
+普通 `set-run` 可按 schema 使用 name、query、placeholder 或局部引用。带 `sourceText`、`sourceHash` 或 `unitId`
+任一字段的 `set-run`（空字符串也算提供）和所有 `replace-paragraph-text` 都必须用
+输入 PPTX 的 0-based 整数 `slide` 和 `shape: { "id": <id> }` 或数字简写，二者都不能用
+`{ref}`。ID 来自 inspect/i18n plan 的 OOXML
 `cNvPr/@id`，不是 shapes 数组索引；不要给 ID selector 混入其他查找方式。
 先查询完整 `set-run` schema 的 `sourceGuardShapeSelector` 和交叉约束；字段投影
 不能代替完整验证或 dry-run。
@@ -546,8 +588,8 @@ run，导致 `i18n-style-diff` 的 OOXML 签名失败。需要 `target-text-styl
 
 错误按机器事实处理：
 
-- name/query 配 guard：`invalid_parameter`，`details.field` 指向实际
-  `/ops/<index>/shape`，`reason: "unsupported"`，`expected` 给出稳定 selector schema。
+- guard 使用局部引用或按 name/query 选形状：`invalid_parameter`，`details.field` 指向
+  `/ops/<index>/slide` 或 `/ops/<index>/shape`，`reason: "unsupported"`。
   重新 inspect **同一输入**后修正 selector；这不是源内容冲突。
 - ID 能解析但内容过期：`i18n_source_guard_mismatch`；按 `details.field`、
   `details.reason`（`source_text_mismatch` / `source_hash_mismatch`）、`opIndex`

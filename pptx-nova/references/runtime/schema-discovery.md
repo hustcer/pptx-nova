@@ -423,6 +423,8 @@ schema 全集时，可以在 `apply --dry-run` 上加 `--explain`：
 大 patch 失败时先读 `status`、`error.code`、`error.details.reason` 和 `error.message`。
 嵌套执行失败时，`error.opIndex` 指向外层操作，`error.path`（如有）定位原 patch 中的节点，
 如 `/ops/0/then/1` 或 `/ops/0/do/0`。宏调用的索引与宏定义的路径可能指向不同的顶层操作。
+重复绑定或解析[局部引用](../edit/inspect-and-edit.md#local-references)失败时，按 `opIndex`
+核对 `opResults[]` 的错误项。报告预算耗尽时可能没有外层条目，优先保留原始 `error` 和路径。
 保存完整报告，按需单独查看修复建议，避免重复加载其中的完整请求。不要仅因建议移除某项操作
 就删掉用户要求的功能。
 
@@ -430,7 +432,7 @@ schema 全集时，可以在 `apply --dry-run` 上加 `--explain`：
 xdoc pptx apply -p patch.json -i in.pptx --dry-run --explain --json > dry.json
 ```
 
-报告顶层会新增 `explanations[]`，按条目的 `opIndex` 与 `opResults[]` 对照，每项形如
+报告顶层会新增 `explanations[]`，按条目的 `opIndex` 与 `opResults[]` 对照。以下为节选
 （`expandedOps` 只在 `if` / `foreach` / `try` / `use-macro` / recipe 等会展开的元 op 上出现）：
 
 ```json
@@ -443,30 +445,28 @@ xdoc pptx apply -p patch.json -i in.pptx --dry-run --explain --json > dry.json
   "schema": {
     "level": "patch",
     "requiredFields": ["slide", "x", "y", "w", "h"],
-    "optionalFields": ["marginBottom", "marginLeft", "marginRight", "marginTop", "name", "text"],
+    "optionalFields": [
+      "as",
+      "bullet",
+      "fill",
+      "font",
+      "format",
+      "line",
+      "marginBottom",
+      "marginLeft",
+      "marginRight",
+      "marginTop",
+      "name",
+      "paragraphs",
+      "text"
+    ],
     "fieldNotes": [
       {
         "name": "slide",
         "required": true,
-        "type": "integer",
-        "schemaRef": "",
-        "description": "0-based slide index.",
-        "strict": false
-      },
-      {
-        "name": "x",
-        "required": true,
-        "type": "string",
-        "schemaRef": "#/$defs/length",
-        "description": "Length value: a unit suffix is required, ...",
-        "strict": false
-      },
-      {
-        "name": "text",
-        "required": false,
-        "type": "string",
-        "schemaRef": "",
-        "description": "",
+        "type": "integer|object",
+        "schemaRef": "#/$defs/slideSelector",
+        "description": "0-based index or {ref}.",
         "strict": false
       }
     ]

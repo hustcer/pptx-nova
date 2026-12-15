@@ -7,7 +7,8 @@ table setter 已全部并入对应的聚合 op
 
 > 通用：所有 patch op 都嵌进 `{ "schemaVersion": "pptx-patch/v1", "ops": [ { "op": "...", ... } ] }`。
 >
-> 通用：`slide` 字段是 **0-based** 索引；`paragraph` / `run` / `row` / `column` 同样 0-based。
+> 整数 `slide` 与 `paragraph` / `run` / `row` / `column` 均为 **0-based**。
+> 同一 patch 新建或复制的页与形状可按 schema 用 [`as` 和 `{ref}`](inspect-and-edit.md#local-references)。
 >
 > 通用：schema 类型为 `length` 的几何字段只接受带单位的
 > 字符串：`"1in"` / `"2cm"` / `"96px"` / `"72pt"` / `"914400emu"`。
@@ -25,7 +26,7 @@ table setter 已全部并入对应的聚合 op
 | ------------------------- | ----------------------------------------------------------------------------------------------- |
 | `add-slide`               | 加一页，`layout` 可按 `{ index }` / `{ name }` / `{ type }` 选                                  |
 | `remove-slide`            | 删除指定 slide                                                                                  |
-| `move-slide`              | 改 slide 顺序（`from` / `to` 都是 0-based）                                                     |
+| `move-slide`              | 改页序，`from` 可用页引用或 0-based 索引，`to` 只用 0-based 整数                                |
 | `duplicate-slide`         | 复制 slide（保留全部内容，包括 notes）                                                          |
 | `set-slide-size`          | 改 deck 尺寸（`slideSize` 字段）：`"wide"`(16:9) / `"standard"`(4:3) / `{ w, h }`               |
 | `set-slide-background`    | 用 `fill` 设置本地背景（按 schema 支持图片），或单独用 `followMaster: true` 恢复继承            |
@@ -387,8 +388,8 @@ gradient stop 可用 `schemeClr` 引用主题色。普通 shape 的 `picture` fi
 }
 ```
 
-带 `sourceText` / `sourceHash` / `unitId` 的 `set-run` 必须使用输入的 numeric shape ID，
-并放在顶层 `ops[]`；guard 对应整个源段落。`replace-paragraph-text` 也只允许顶层执行。
+带 `sourceText` / `sourceHash` / `unitId` 的 `set-run` 和所有 `replace-paragraph-text`
+必须放在顶层 `ops[]`，使用输入的整数页索引和数字形状 ID。guard 对应整个源段落。
 具体 selector、快照和错误处理见 `inspect-and-edit.md` 的源段落保护章节。
 
 ### Text frame 行为

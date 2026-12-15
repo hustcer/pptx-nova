@@ -87,9 +87,10 @@ For operation lookup, schema projections, or CLI output flags, read
 and the saved op index; projected schemas discover fields but do not prove patch validity.
 For direct CLI calls, use explicit commands and action-local options; follow that reference's
 CLI invocation guidance for literal paths, typed arguments, and parser failures.
-Derive selectors from inspect, the target op schema, then dry-run suggestions.
-Choose one selector lookup method; do not combine `id`, `name`, or `query` with another method.
-Combine AND predicates inside one query or its supported inline form, and pair `idx` with `placeholder`.
+Use inspect, the op schema and dry-run suggestions for existing objects. To reuse new slides or shapes
+in one patch, prefer [`as` and `{"ref":"key"}`](references/edit/inspect-and-edit.md#local-references)
+when the schema and workflow gates allow it. Use one lookup method per selector.
+Combine AND predicates in one query or its inline form. Pair `idx` with `placeholder`.
 
 Block only when the caller explicitly
 requires a strict gate and a task-critical capability is still undisclosed; otherwise keep exploring or
@@ -133,8 +134,8 @@ Use these only to choose the entry reference; the routing table owns details.
   The runner prepares canonical candidate evidence first; after actual PNG review, use its
   `--finalize --visual-review` phase to publish the same hash-bound candidate without rendering again.
 - **Edit or micro-edit**: inspect/select, normalize the Edit Contract, dry-run, apply in the run,
-  collect scoped evidence, run the contract gate, then review changed slides. Source-guarded
-  `set-run` / `replace-paragraph-text` edits require top-level operations and input-bound numeric
+  collect scoped evidence, run the contract gate, then review changed slides. Guarded `set-run` and
+  all `replace-paragraph-text` edits require top-level ops, zero-based input slide indexes and numeric
   shape IDs. Read `references/edit/inspect-and-edit.md` for paragraph guards and `textLayout`: ordinary edits
   respect autofit; geometry-preserving edits require the disclosed policy and final fit checks.
   For a unique literal across equivalent runs, try the disclosed `replace-paragraph-text-range`

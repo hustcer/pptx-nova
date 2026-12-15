@@ -19,6 +19,10 @@
 **解释顺序**：patch 按数组顺序执行。宏与 `foreach` 可递归产生子 op；执行器到达
 `if` 时才求值条件，到达 `try` 时在独立候选上执行 `body`。
 
+`foreach.as` 命名循环变量。创建操作的 [`as`](inspect-and-edit.md#local-references) 绑定新页或形状，
+可在当前分支、单次迭代或宏调用内使用，不能传回外层或遮蔽外层绑定。内层可引用外层对象。
+`try` 回滚会恢复外层引用，提交则保留删除等操作造成的失效。
+
 dry-run 和 apply 成功时，从 `opResults[].expandedOps[]` 核对实际采纳的展开操作。
 失败报告也可能列出操作名和 `changedParts`，不能据此认定已写入。
 `try` 回滚后只保留 `catch` 的结果。若 `warnings[]` 提示回退，按原清单复核所有必填项。
@@ -79,7 +83,7 @@ dry-run 和 apply 成功时，从 `opResults[].expandedOps[]` 核对实际采纳
 | `selector-match` 存在 | 不提供 `value/op`                                           | 必填 `slide/shape`；至少命中一个即 true                                                |
 | `property-compare`    | string；`eq/ne/contains/not-contains/starts-with/ends-with` | 必填 `slide/shape/property/value`，`property` 为 `name/text`；0 匹配 false，多匹配报错 |
 
-`slide` 为 0-based，`shape` 沿用互斥 selector 契约。各分支拒绝不适用字段、旧别名和错误类型；
+整数 `slide` 为 0-based，条件中的 `slide` / `shape` 也可按 schema 使用局部引用。各分支拒绝不适用字段、旧别名和错误类型；
 属性比较不会把数字或布尔转成字符串。模板在替换前检查符号结构，替换后仍按上述运行时条件校验。
 独立 `xdoc pptx recipe` 只静态展开建页 recipe；条件应放在普通 patch 中执行。
 
@@ -277,8 +281,7 @@ dry-run 和 apply 成功时，从 `opResults[].expandedOps[]` 核对实际采纳
 **宏的边界**：
 
 - `{{args.*}}` 只做字符串插值，**不做算术**（要算坐标用 JS 生成器在外面算好）
-- 宏体内引用的 selector / id 仍然要遵守 `nm()` 命名规范，否则 resolvedSelectors
-  会报 not-found（见 `../create/deck-generator-workflow.md` 的命名 helper 规范）
+- 按名称选取生成器创建的对象时，沿用 `../create/deck-generator-workflow.md` 的 `nm()` 规则。
 - 宏 **不会被持久化**到生成的 PPTX 里 — 它纯粹是 patch JSON 的"复用快捷方式"
 
 ### 5.4 常见错误

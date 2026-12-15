@@ -8,8 +8,10 @@ import { writeJsonOutput } from '../../lib/runtime/output-files.mjs'
 const SCHEMA_VERSION = 'pptx-nova-semantic-audit/v1'
 const CHART_OPS_WITH_DATA = new Set(['add-chart', 'set-chart-data'])
 const TABLE_OPS_WITH_DATA = new Set(['add-table', 'set-table-data'])
-const CHART_SHAPE_TYPES = new Set(['chart', 'graphicFrameChart'])
-const TABLE_SHAPE_TYPES = new Set(['table', 'graphicFrameTable'])
+const NATIVE_SHAPE_TYPES = {
+  chart: new Set(['chart', 'graphicFrameChart']),
+  table: new Set(['table', 'graphicFrameTable']),
+}
 
 const usage =
   'Usage:\n' +
@@ -135,6 +137,7 @@ function sourceStatus(source) {
 
 function tableRowsOf(op) {
   if (Array.isArray(op.data)) return op.data
+  if (op.op === 'set-table-data' && Array.isArray(op.data?.values)) return op.data.values
   if (Array.isArray(op.json)) {
     if (op.json.every((row) => isPlainObject(row))) {
       const headers = Object.keys(op.json[0] ?? {})
@@ -182,6 +185,41 @@ function findNativeShape(inspect, slideIndex, expectedTypes, name) {
 
 function addCheck(item, name, status, details = {}) {
   item.checks[name] = { status, ...details }
+}
+
+function checkNativeObject(item, op, inspect, kind) {
+  // Inspect contains persisted identities. A local ref can neither select a page
+  // there nor justify falling back to the first object of the same type.
+  if (op.slide?.ref !== undefined || op.shape?.ref !== undefined) {
+    issue(
+      item,
+      inspect ? 'error' : 'warning',
+      'native-target-local-ref',
+      'Final inspect cannot resolve patch-local references. Use a verified slide index and stable object name for the audited operation.',
+    )
+    addCheck(item, 'finalNativeObject', inspect ? 'failed' : 'not-checked', {
+      inspectStatus: 'unresolved-local-ref',
+    })
+    return
+  }
+  const native = findNativeShape(inspect, item.slide, NATIVE_SHAPE_TYPES[kind], item.shape)
+  if (native.status === 'wrong-type' || native.status === 'missing') {
+    issue(
+      item,
+      'error',
+      `${kind}-native-object-missing`,
+      `final inspect does not show a native ${kind} object`,
+      {
+        inspectStatus: native.status,
+        shapeType: normalizedShapeType(native.shape) || null,
+      },
+    )
+    addCheck(item, 'finalNativeObject', 'failed', { inspectStatus: native.status })
+  } else if (native.status === 'not-checked') {
+    addCheck(item, 'finalNativeObject', 'not-checked')
+  } else {
+    addCheck(item, 'finalNativeObject', 'passed', { inspectStatus: native.status })
+  }
 }
 
 function finalizeItem(item) {
@@ -241,25 +279,7 @@ function auditChartOp(op, index, lock, inspect) {
   }
   addCheck(item, 'claimSupport', supportsClaim ? 'passed' : 'warning')
 
-  const native = findNativeShape(inspect, slideIndex, CHART_SHAPE_TYPES, item.shape)
-  if (native.status === 'wrong-type' || native.status === 'missing') {
-    issue(
-      item,
-      'error',
-      'chart-native-object-missing',
-      'final inspect does not show a native chart object',
-      {
-        inspectStatus: native.status,
-        shapeType: normalizedShapeType(native.shape) || null,
-      },
-    )
-    addCheck(item, 'finalNativeObject', 'failed', { inspectStatus: native.status })
-  } else if (native.status === 'not-checked') {
-    addCheck(item, 'finalNativeObject', 'not-checked')
-  } else {
-    addCheck(item, 'finalNativeObject', 'passed', { inspectStatus: native.status })
-  }
-
+  checkNativeObject(item, op, inspect, 'chart')
   finalizeItem(item)
   return item
 }
@@ -386,25 +406,7 @@ function auditTableOp(op, index, lock, inspect) {
   }
   addCheck(item, 'unitOrTimeContext', hasUnitOrTime ? 'passed' : 'warning')
 
-  const native = findNativeShape(inspect, slideIndex, TABLE_SHAPE_TYPES, item.shape)
-  if (native.status === 'wrong-type' || native.status === 'missing') {
-    issue(
-      item,
-      'error',
-      'table-native-object-missing',
-      'final inspect does not show a native table object',
-      {
-        inspectStatus: native.status,
-        shapeType: normalizedShapeType(native.shape) || null,
-      },
-    )
-    addCheck(item, 'finalNativeObject', 'failed', { inspectStatus: native.status })
-  } else if (native.status === 'not-checked') {
-    addCheck(item, 'finalNativeObject', 'not-checked')
-  } else {
-    addCheck(item, 'finalNativeObject', 'passed', { inspectStatus: native.status })
-  }
-
+  checkNativeObject(item, op, inspect, 'table')
   finalizeItem(item)
   return item
 }

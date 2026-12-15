@@ -371,7 +371,10 @@ The newer runtime distinguishes missing from invalid values: an invalid `add-tex
 
 ### 6a. Source Guard or Shape Autofit Failure
 
-`invalid_parameter` with `details.field: "/ops/<index>/shape"` and `reason: "unsupported"` means the guard requires a numeric ID rather than name/query; `i18n_source_guard_mismatch` indicates source verification failure. Use the structured fields to inspect/scan the same input; see `../edit/inspect-and-edit.md` for complete rules. Do not remove the guard.
+For guarded edits, `invalid_parameter` with `reason: "unsupported"` on `/ops/<index>/slide` or
+`/ops/<index>/shape` requires a zero-based input slide index and numeric shape ID. Neither accepts
+`{ref}`. For `i18n_source_guard_mismatch`, rescan the same input and check the source paragraph.
+Follow `../edit/inspect-and-edit.md` and keep the guard.
 
 When a nested guarded text edit reports `invalid_argument`, explicitly place the operation in top-level `ops[]`. Native shape autofit measurement can return top-level `invalid_operation` after opResults already show local operation success; local success does not mean the candidate was published. Check top-level status and actual files, retain the report, and repair according to its horizontal, single-column rectangular-box and font-metric boundaries. Do not treat a failed candidate as output.
 

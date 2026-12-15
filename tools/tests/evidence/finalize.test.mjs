@@ -6,6 +6,74 @@ import { test } from 'node:test'
 import { runNode, runNodeStatus, skillPath, writeJson, fileIdentity } from '../helpers/common.mjs'
 import { writeFinalizeSemanticFixtures } from '../helpers/runner-fixtures.mjs'
 
+test('final semantic audit cannot verify patch-local targets from inspect alone', () => {
+  const root = mkdtempSync(join(tmpdir(), 'pptx-nova-local-refs-'))
+  const patch = join(root, 'patch.json')
+  const inspect = join(root, 'inspect.json')
+  const shapes = [
+    { name: 'Sales', shapeType: 'chart' },
+    { name: 'Rows', shapeType: 'table' },
+  ]
+  writeJson(inspect, { status: 'success', slides: [{ index: 0, shapes }] })
+  writeJson(patch, {
+    schemaVersion: 'pptx-patch/v1',
+    ops: [
+      { op: 'add-slide', as: 'page' },
+      {
+        op: 'add-chart',
+        slide: { ref: 'page' },
+        name: 'Sales',
+        kind: 'column',
+        x: '1in',
+        y: '1in',
+        w: '4in',
+        h: '3in',
+        data: { categories: ['Q1'], series: [{ name: 'Revenue', values: [42] }] },
+      },
+      {
+        op: 'add-table',
+        slide: 0,
+        name: 'Rows',
+        as: 'rows',
+        x: '6in',
+        y: '1in',
+        w: '3in',
+        h: '1in',
+        rows: 1,
+        columns: 1,
+      },
+      {
+        op: 'set-table-data',
+        slide: 0,
+        shape: { ref: 'rows' },
+        data: { format: 'matrix', values: [['42']] },
+      },
+    ],
+  })
+  const args = [skillPath('scripts/cli/review/semantic-audit.mjs'), '--patch', patch, '--json']
+  const preflight = JSON.parse(runNode([...args, '--output', join(root, 'preflight.json')]).stdout)
+  assert.equal(preflight.tables[1].checks.rowColumnShape.status, 'passed')
+  assert.deepEqual(
+    preflight.warnings.filter((w) => w.code === 'native-target-local-ref').map((w) => w.opIndex),
+    [1, 3],
+  )
+  const result = runNodeStatus(
+    [...args, '--final-inspect', inspect, '--output', join(root, 'audit.json')],
+    1,
+  )
+  const audit = JSON.parse(result.stdout)
+  assert.deepEqual(
+    audit.errors.map((error) => [error.opIndex, error.code]),
+    [
+      [1, 'native-target-local-ref'],
+      [3, 'native-target-local-ref'],
+    ],
+  )
+  assert.equal(audit.charts[0].checks.finalNativeObject.status, 'failed')
+  assert.equal(audit.tables[0].checks.finalNativeObject.status, 'passed')
+  assert.equal(audit.tables[1].checks.finalNativeObject.status, 'failed')
+})
+
 test('evidence writers require explicit overwrite for current-run artifacts', () => {
   const root = mkdtempSync(join(tmpdir(), 'pptx-nova-evidence-overwrite-'))
 

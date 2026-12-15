@@ -197,16 +197,20 @@ xdoc pptx template-fill data.json \
 
 ## 路径 2：`bind-data` op（推荐：临时一次性 deck）
 
-一次 patch 同时定义模板 + 数据，不需要预先做 template.pptx：
+一次 patch 同时定义模板和数据。先查创建操作与 `bind-data` 的完整 schema。支持
+[局部引用](../edit/inspect-and-edit.md#local-references)时，直接绑定刚创建的对象。
+图表和表格创建时保留整数页索引和名称，供最终语义审计使用。未披露引用时去掉 `as`，
+按上例使用整数页索引和唯一名称。独立 `template-fill` 不能沿用另一次执行的引用。
 
 ```json
 {
   "schemaVersion": "pptx-patch/v1",
   "ops": [
-    { "op": "add-slide" },
+    { "op": "add-slide", "as": "page" },
     {
       "op": "add-text-box",
-      "slide": 0,
+      "slide": { "ref": "page" },
+      "as": "headline",
       "x": "0.5in",
       "y": "0.5in",
       "w": "4in",
@@ -217,22 +221,24 @@ xdoc pptx template-fill data.json \
     {
       "op": "add-table",
       "slide": 0,
-      "rows": 1,
-      "columns": 1,
+      "as": "metrics",
+      "rows": 2,
+      "columns": 2,
       "x": "0.5in",
       "y": "1.3in",
       "w": "4in",
-      "h": "1in",
+      "h": "1.4in",
       "name": "Metrics"
     },
     {
       "op": "add-chart",
       "slide": 0,
+      "as": "sales",
       "kind": "column",
-      "x": "5in",
+      "x": "5.2in",
       "y": "1.3in",
-      "w": "4in",
-      "h": "3in",
+      "w": "5.5in",
+      "h": "3.5in",
       "name": "Sales",
       "data": {
         "categories": ["placeholder"],
@@ -252,18 +258,18 @@ xdoc pptx template-fill data.json \
         "series": [{ "name": "Revenue", "values": [10, 20] }]
       },
       "bindings": [
-        { "type": "text", "slide": 0, "shape": { "name": "Headline" } },
+        { "type": "text", "slide": { "ref": "page" }, "shape": { "ref": "headline" } },
         {
           "type": "table",
-          "slide": 0,
-          "shape": { "name": "Metrics" },
+          "slide": { "ref": "page" },
+          "shape": { "ref": "metrics" },
           "data": "{{rows}}",
-          "resize": true
+          "resize": false
         },
         {
           "type": "chart",
-          "slide": 0,
-          "shape": { "name": "Sales" },
+          "slide": { "ref": "page" },
+          "shape": { "ref": "sales" },
           "data": { "categories": "{{quarters}}", "series": "{{series}}" }
         }
       ]
@@ -272,10 +278,12 @@ xdoc pptx template-fill data.json \
 }
 ```
 
-执行：
+按最终行列数预留表格。若用 `resize: true` 扩表，回读最终 bbox 并检查 PNG，避免遮挡邻近图表。
+先 dry-run，核对结果后再写入。绑定可能只报告应用数量，需回读标题、表格单元格和图表数据。
 
 ```bash
-xdoc pptx apply -p patch.json -o out.pptx
+xdoc pptx apply -p patch.json --dry-run --json > dry.json
+xdoc pptx apply -p patch.json -o out.pptx --json > apply.json
 ```
 
 `bind-data` op 也支持把 data 放外部文件：

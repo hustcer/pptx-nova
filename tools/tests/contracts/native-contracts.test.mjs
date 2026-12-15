@@ -547,6 +547,20 @@ nativeTest(
   },
 )
 
+function referenceExample(reference, matches) {
+  const doc = new URL(`../../../pptx-nova/references/${reference}`, import.meta.url)
+  for (const [, json] of readFileSync(doc, 'utf8').matchAll(/```json\r?\n([\s\S]*?)\r?\n```/g)) {
+    let example
+    try {
+      example = JSON.parse(json)
+    } catch {
+      continue // Some reference blocks are excerpts.
+    }
+    if (matches(example)) return example
+  }
+  assert.fail(`Missing executable example in ${reference}`)
+}
+
 nativeTest('current authoring enums reject aliases without publishing partial files', (t) => {
   const s = scenario(t)
   const source = s.create()
@@ -582,20 +596,7 @@ nativeTest('current authoring enums reject aliases without publishing partial fi
 
   // Execute the user-facing font examples, so aliases cannot silently return.
   for (const reference of ['content/styles-and-themes.md', 'edit/patch-ops-cheatsheet.md']) {
-    const markdown = readFileSync(
-      fileURLToPath(new URL(`../../../pptx-nova/references/${reference}`, import.meta.url)),
-      'utf8',
-    )
-    const example = [...markdown.matchAll(/```json\n([\s\S]*?)\n```/g)]
-      .map((match) => {
-        try {
-          return JSON.parse(match[1])
-        } catch {
-          return null
-        }
-      })
-      .find((op) => op?.op === 'set-run' && op.font?.underline)
-    assert.ok(example, reference)
+    const example = referenceExample(reference, (op) => op?.op === 'set-run' && op.font?.underline)
     s.apply([{ ...example, shape: { name: 'Body' } }], source)
   }
 })
@@ -1201,6 +1202,57 @@ nativeTest(
   { visual: true },
 )
 
+nativeTest('local references follow a moved page and reject a shape on another page', (t) => {
+  const s = scenario(t)
+  const source = s.create()
+  const page = { ref: 'page' }
+  const setup = [
+    { op: 'populate-slide', slide: 1, layout: 'title-only', content: { title: 'Q2' }, as: 'page' },
+    { op: 'add-text-box', slide: page, as: 'label', x: '1in', y: '3in', w: '4in', h: '1in' },
+    { op: 'move-slide', from: page, to: 0 },
+  ]
+  const edit = { op: 'set-text-frame', slide: page, shape: { ref: 'label' }, text: 'Results' }
+  const ops = [...setup, edit]
+  const dry = s.apply(ops, source, { dryRun: true }).report
+  const created = dry.opResults.find((op) => op.op === 'add-text-box').createdObjects[0]
+  const resolved = dry.opResults.find((op) => op.opIndex === setup.length).resolvedSelectors[0]
+    .resolved
+  assert.equal(created.slide, 1)
+  assert.equal(resolved.slide, 0)
+  assert.equal(resolved.id, created.id)
+  const { output } = s.apply(ops, source)
+  const slides = s.inspect(output).slides
+  assert.equal(slides[0].shapes.find((shape) => shape.id === created.id).textPreview, 'Results')
+  assert.ok(slides[1].shapes.some((shape) => shape.textPreview === 'Quarterly review'))
+
+  const wrongPage = [...setup, { ...edit, slide: 1 }]
+  const { report } = s.apply(wrongPage, source, { dryRun: true, error: 'invalid_argument' })
+  assert.equal(report.error.opIndex, setup.length)
+  assert.equal(report.opResults.find((op) => op.opIndex === setup.length).status, 'error')
+})
+
+nativeTest(
+  'documented bind-data references fill native objects without expanding into the chart',
+  (t) => {
+    const s = scenario(t)
+    const { ops } = referenceExample('content/data-driven.md', (patch) =>
+      patch?.ops?.some(
+        (op) => op.op === 'bind-data' && op.bindings?.some((b) => b.slide?.ref && b.shape?.ref),
+      ),
+    )
+    s.apply(ops, undefined, { dryRun: true })
+    const { output } = s.apply(ops)
+    const shapes = s.inspect(output).slides[0].shapes
+    const table = shapes.find((shape) => shape.name === 'Metrics')
+    const chart = shapes.find((shape) => shape.name === 'Sales')
+    assert.equal(shapes.find((shape) => shape.name === 'Headline').textPreview, 'QBR / $42M')
+    assert.equal(table.shapeType, 'table')
+    assert.match(nativeParts(output).get('ppt/slides/slide1.xml').toString(), /<a:t>42<\/a:t>/)
+    assert.deepEqual(chart.chart.series[0].values, [10, 20])
+    assert.ok(table.bbox.xEmu + table.bbox.wEmu < chart.bbox.xEmu)
+  },
+)
+
 nativeTest(
   'source guards use stable IDs and the original complete paragraph across run edits',
   (t) => {
@@ -1225,12 +1277,18 @@ nativeTest(
         dryRun,
       })
       if (!dryRun) assert.equal(s.body(changed.output).textPreview, 'Annual summary')
-      const invalid = s.apply([{ ...edit, shape: { name: 'Body' } }], source, {
-        dryRun,
-        error: 'invalid_parameter',
-      })
-      assert.equal(invalid.report.error.details.field, '/ops/0/shape')
-      assert.equal(invalid.report.error.details.reason, 'unsupported')
+      for (const [field, selector] of [
+        ['shape', { name: 'Body' }],
+        ['shape', { ref: 'body' }],
+        ['slide', { ref: 'page' }],
+      ]) {
+        const invalid = s.apply([{ ...edit, [field]: selector }], source, {
+          dryRun,
+          error: 'invalid_parameter',
+        })
+        assert.equal(invalid.report.error.details.field, `/ops/0/${field}`)
+        assert.equal(invalid.report.error.details.reason, 'unsupported')
+      }
       const stale = s.apply([{ ...edit, sourceText: 'Quarterly ' }], source, {
         dryRun,
         error: 'i18n_source_guard_mismatch',

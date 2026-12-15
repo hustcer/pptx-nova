@@ -6269,7 +6269,7 @@
             "bboxNearSchema": {
               "type": "object",
               "additionalProperties": false,
-              "description": "Coordinates are explicit-unit lengths. Radius must be nonnegative; signed zero remains zero. Omission uses the existing 0.25in proximity radius. A point inside a shape bbox matches directly; otherwise distance is measured from the bbox center.",
+              "description": "Use explicit units. Points inside the box match. Otherwise measure from its center. Radius ≥ 0 (signed zero allowed), default 0.25in.",
               "required": ["x", "y"],
               "properties": {
                 "x": {
@@ -21961,9 +21961,9 @@
                 "required": ["kind", "slide", "shape", "value"],
                 "properties": {
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
@@ -21986,9 +21986,9 @@
                 "required": ["kind", "slide", "shape"],
                 "properties": {
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
@@ -22004,9 +22004,9 @@
                 "required": ["kind", "slide", "shape", "property", "value"],
                 "properties": {
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
@@ -22130,6 +22130,39 @@
               }
             ]
           },
+          "localRefName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S",
+            "description": "Bind once with as. Case-sensitive across pages and shapes."
+          },
+          "slideSelector": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["ref"],
+                "properties": {
+                  "ref": {
+                    "$ref": "#/$defs/localRefName"
+                  }
+                }
+              }
+            ],
+            "description": "0-based index or {ref} to a new page. Follows moves."
+          },
+          "existingShapeSelector": {
+            "$ref": "#/$defs/shapeSelector",
+            "not": {
+              "type": "object",
+              "required": ["ref"]
+            },
+            "description": "Select an existing shape without a local reference. Input text guards require a numeric shape ID."
+          },
           "sourceGuardShapeSelector": {
             "oneOf": [
               {
@@ -22163,9 +22196,13 @@
                 "additionalProperties": false,
                 "properties": {
                   "id": {
-                    "description": "Numeric shape id as emitted by inspect; string ids are not accepted.",
+                    "description": "Shape ID from inspect.",
                     "type": "integer",
                     "$ref": "#/$defs/sourceGuardShapeSelector"
+                  },
+                  "ref": {
+                    "$ref": "#/$defs/localRefName",
+                    "description": "Earlier as on this slide."
                   },
                   "name": {
                     "type": "string"
@@ -22176,7 +22213,7 @@
                   "idx": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                    "description": "OOXML idx identity, not a position."
                   },
                   "query": {
                     "$ref": "#/$defs/shapeQuery"
@@ -22194,6 +22231,9 @@
                 "oneOf": [
                   {
                     "required": ["id"]
+                  },
+                  {
+                    "required": ["ref"]
                   },
                   {
                     "required": ["name"]
@@ -22223,7 +22263,7 @@
                 }
               }
             ],
-            "description": "Choose one lookup method: id, name, query, or placeholder/inline predicates. Inline predicates combine with AND; idx requires same-level placeholder. Integers are OOXML shape IDs, not array indexes. Consumers enforce match cardinality."
+            "description": "Choose one method. Inline predicates use AND. Pair idx with placeholder. Integers are shape IDs, not positions."
           },
           "dataBindingData": {
             "type": "object",
@@ -22266,9 +22306,9 @@
                     "strict": true
                   },
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
@@ -22290,9 +22330,9 @@
                     "strict": true
                   },
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "layout": {
                     "$ref": "#/$defs/layoutContractSelector"
@@ -22318,15 +22358,16 @@
                     "strict": true
                   },
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
                   },
                   "tableId": {
-                    "$ref": "#/$defs/tableSelector"
+                    "$ref": "#/$defs/tableSelector",
+                    "description": "Alias for shape. When using a local target, supply only one of shape and tableId."
                   },
                   "data": {
                     "$ref": "#/$defs/dataBindingTemplateValue"
@@ -22338,10 +22379,32 @@
                 "required": ["type", "slide", "data"],
                 "anyOf": [
                   {
-                    "required": ["shape"]
+                    "oneOf": [
+                      {
+                        "required": ["shape"]
+                      },
+                      {
+                        "required": ["tableId"]
+                      }
+                    ]
                   },
                   {
-                    "required": ["tableId"]
+                    "required": ["shape", "tableId"],
+                    "properties": {
+                      "shape": {
+                        "$ref": "#/$defs/existingShapeSelector"
+                      },
+                      "tableId": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/existingShapeSelector"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
               },
@@ -22355,9 +22418,9 @@
                     "strict": true
                   },
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
@@ -22402,7 +22465,7 @@
                       "idx": {
                         "type": "integer",
                         "minimum": 0,
-                        "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                        "description": "OOXML idx identity, not a position."
                       }
                     },
                     "required": ["type"]
@@ -22427,12 +22490,12 @@
                 "required": ["bboxNear"]
               }
             ],
-            "description": "All given predicates must match the same shape; add more keys to disambiguate when several shapes qualify."
+            "description": "All predicates must match the same shape."
           },
           "bboxNearQuery": {
             "type": "object",
             "additionalProperties": false,
-            "description": "Coordinates are explicit-unit lengths. Radius must be nonnegative; signed zero remains zero. Omission uses the existing 0.25in proximity radius. A point inside a shape bbox matches directly; otherwise distance is measured from the bbox center.",
+            "description": "Use explicit units. Points inside the box match. Otherwise measure from its center. Radius ≥ 0 (signed zero allowed), default 0.25in.",
             "required": ["x", "y"],
             "properties": {
               "x": {
@@ -29591,6 +29654,11 @@
                         "op": {
                           "const": "add-chart"
                         },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                        },
                         "categoryAxis": {
                           "$ref": "#/$defs/chartDateAxis"
                         },
@@ -29614,8 +29682,8 @@
                           "type": "string"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "title": {
                           "type": "string"
@@ -29744,6 +29812,11 @@
                         "op": {
                           "const": "add-connector"
                         },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                        },
                         "begin": {
                           "$ref": "#/$defs/connectorCreationEndpoint"
                         },
@@ -29757,8 +29830,8 @@
                           "type": "string"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide", "begin", "end"],
@@ -29769,6 +29842,11 @@
                       "properties": {
                         "op": {
                           "const": "add-equation"
+                        },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
                         },
                         "assetSource": {
                           "$ref": "#/$defs/svgAssetSource"
@@ -29797,8 +29875,8 @@
                           "type": "string"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "w": {
                           "$ref": "#/$defs/length"
@@ -29878,6 +29956,11 @@
                         "op": {
                           "const": "add-freeform"
                         },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                        },
                         "h": {
                           "$ref": "#/$defs/length"
                         },
@@ -29888,8 +29971,8 @@
                           "$ref": "#/$defs/freeformPath"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "w": {
                           "$ref": "#/$defs/length"
@@ -29911,6 +29994,11 @@
                         "op": {
                           "const": "add-group"
                         },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                        },
                         "name": {
                           "type": "string"
                         },
@@ -29918,8 +30006,8 @@
                           "$ref": "#/$defs/addGroupShapes"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide"],
@@ -29930,6 +30018,11 @@
                       "properties": {
                         "op": {
                           "const": "add-image"
+                        },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
                         },
                         "assetSource": {
                           "$ref": "#/$defs/assetSource",
@@ -29954,8 +30047,8 @@
                           "description": "Optional aspect-ratio sizing mode. Omit to keep legacy 2in fallback for omitted dimensions. Use 'auto-aspect' to derive an omitted w or h proportionally from intrinsic dimensions (PNG/JPEG/GIF/BMP/TIFF or sized SVG), or 'contain' to center-fit proportionally inside w and h. JPEG and TIFF use display orientation. Derived extents beyond the OOXML limit are rejected."
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "w": {
                           "$ref": "#/$defs/length",
@@ -30049,7 +30142,7 @@
                         },
                         "idx": {
                           "type": "integer",
-                          "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                          "description": "OOXML idx identity, not a position."
                         },
                         "layout": {
                           "$ref": "#/$defs/layoutSelector"
@@ -30082,6 +30175,11 @@
                       "properties": {
                         "op": {
                           "const": "add-ole-object"
+                        },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
                         },
                         "assetSource": {
                           "$ref": "#/$defs/assetSource",
@@ -30125,8 +30223,8 @@
                           "$ref": "#/$defs/oleProgId"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "w": {
                           "$ref": "#/$defs/length"
@@ -30196,8 +30294,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "text": {
                           "type": "string"
@@ -30212,16 +30310,21 @@
                         "op": {
                           "const": "add-placeholder"
                         },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                        },
                         "idx": {
                           "type": "integer",
-                          "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                          "description": "OOXML idx identity, not a position."
                         },
                         "name": {
                           "type": "string"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "text": {
                           "type": "string"
@@ -30255,8 +30358,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "text": {
                           "type": "string"
@@ -30270,6 +30373,11 @@
                       "properties": {
                         "op": {
                           "const": "add-shape"
+                        },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
                         },
                         "cornerRadius": {
                           "$ref": "#/$defs/length"
@@ -30305,8 +30413,8 @@
                           "description": "Clockwise rotation in degrees applied on creation, as with set-shape.rotation."
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "text": {
                           "type": "string",
@@ -30349,6 +30457,11 @@
                         "op": {
                           "const": "add-slide"
                         },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind the new slide for later {ref} selectors. Names are local to each loop iteration, macro call or branch."
+                        },
                         "layout": {
                           "$ref": "#/$defs/layoutSelector"
                         },
@@ -30372,6 +30485,11 @@
                         "op": {
                           "const": "add-table"
                         },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                        },
                         "columns": {
                           "type": "integer",
                           "description": "Number of columns in the grid. Omit together with rows to derive both from a non-empty rectangular data array."
@@ -30391,8 +30509,8 @@
                           "description": "Number of rows in the grid. Omit together with columns to derive both from a non-empty rectangular data array."
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "style": {
                           "$ref": "#/$defs/tableStylePatch",
@@ -30435,6 +30553,11 @@
                       "properties": {
                         "op": {
                           "const": "add-text-box"
+                        },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
                         },
                         "bullet": {
                           "$ref": "#/$defs/paragraphBullet",
@@ -30482,8 +30605,8 @@
                           "description": "Structured multi-run rich text paragraphs, mutually exclusive with text. Each paragraph carries an ordered runs array (each run may set text, font and hyperlink) and an optional paragraph format."
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "text": {
                           "type": "string",
@@ -30550,6 +30673,11 @@
                         "op": {
                           "const": "add-video"
                         },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                        },
                         "assetSource": {
                           "$ref": "#/$defs/assetSource",
                           "description": "Video bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
@@ -30581,8 +30709,8 @@
                           "description": "Image MIME type for posterFrameBytesBase64 (defaults to 'image/gif' when omitted)."
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "w": {
                           "$ref": "#/$defs/length"
@@ -30644,8 +30772,8 @@
                           "const": "append-slide-notes"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "text": {
                           "type": "string"
@@ -30717,8 +30845,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide", "shape"],
@@ -30781,6 +30909,11 @@
                         "op": {
                           "const": "duplicate-shape"
                         },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                        },
                         "name": {
                           "type": "string"
                         },
@@ -30788,8 +30921,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide", "shape"],
@@ -30801,9 +30934,14 @@
                         "op": {
                           "const": "duplicate-slide"
                         },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind the new slide for later {ref} selectors. Names are local to each loop iteration, macro call or branch."
+                        },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide"],
@@ -30817,7 +30955,7 @@
                         },
                         "apply": {
                           "type": "boolean",
-                          "description": "Defaults to true. Set false to report the chosen font size and overflow without modifying the frame."
+                          "description": "False previews size and overflow. Default true."
                         },
                         "fontFamily": {
                           "type": "string"
@@ -30835,13 +30973,13 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "strategy": {
                           "$ref": "#/$defs/fitTextStrategy",
                           "type": "string",
-                          "description": "Use estimate by default or font-metrics for glyph advances from available fonts. Missing dependencies fail the measured request."
+                          "description": "Default estimate. Use font-metrics for glyph advances. Missing fonts fail measured requests."
                         }
                       },
                       "required": ["op", "slide", "shape", "maxFontSize", "minFontSize"],
@@ -30904,8 +31042,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "startColumn": {
                           "type": "integer",
@@ -30934,8 +31072,8 @@
                           "const": "move-slide"
                         },
                         "from": {
-                          "type": "integer",
-                          "description": "0-based current slide position."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "to": {
                           "type": "integer",
@@ -31138,6 +31276,11 @@
                         "op": {
                           "const": "populate-slide"
                         },
+                        "as": {
+                          "$ref": "#/$defs/localRefName",
+                          "type": "string",
+                          "description": "Bind the appended page for later {ref} selectors. Only valid when slide equals the current slide count."
+                        },
                         "content": {
                           "$ref": "#/$defs/layoutContractContent"
                         },
@@ -31148,12 +31291,33 @@
                           "$ref": "#/$defs/populateSlideMode"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide", "layout", "content"],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "required": ["as", "slide"],
+                              "properties": {
+                                "slide": {
+                                  "type": "integer",
+                                  "description": "0-based append index equal to the current slide count."
+                                }
+                              }
+                            },
+                            {
+                              "required": ["slide"],
+                              "not": {
+                                "required": ["as"]
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "type": "object",
@@ -31184,8 +31348,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide", "shape"],
@@ -31198,8 +31362,8 @@
                           "const": "remove-slide"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide"],
@@ -31212,8 +31376,8 @@
                           "const": "remove-slide-notes"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide"],
@@ -31239,8 +31403,8 @@
                           "description": "Top-level shape on the slide to move (a group moves as a whole; group members are rejected)."
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "anchor", "placement", "shape", "slide"],
@@ -31267,7 +31431,7 @@
                           "type": "array"
                         },
                         "shape": {
-                          "$ref": "#/$defs/shapeSelector"
+                          "$ref": "#/$defs/existingShapeSelector"
                         },
                         "slide": {
                           "type": "integer",
@@ -31325,8 +31489,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "sourceText": {
                           "type": "string",
@@ -31453,8 +31617,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "style": {
                           "$ref": "#/$defs/chartStyle"
@@ -31541,8 +31705,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide", "shape"],
@@ -31584,8 +31748,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "title": {
                           "type": "string"
@@ -31648,8 +31812,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide", "shape"],
@@ -31785,8 +31949,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "text": {
                           "type": "string",
@@ -31847,8 +32011,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "sourceHash": {
                           "type": "string",
@@ -31925,6 +32089,9 @@
                             "properties": {
                               "shape": {
                                 "$ref": "#/$defs/sourceGuardShapeSelector"
+                              },
+                              "slide": {
+                                "type": "integer"
                               }
                             }
                           }
@@ -31980,8 +32147,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "w": {
                           "$ref": "#/$defs/positiveLength",
@@ -32132,8 +32299,8 @@
                           "$ref": "#/$defs/animationRemoveIds"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide"],
@@ -32229,8 +32396,8 @@
                           "type": "boolean"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide"],
@@ -32277,8 +32444,8 @@
                           "$ref": "#/$defs/slideNotesParagraphs"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "text": {
                           "type": "string"
@@ -32345,8 +32512,8 @@
                           "type": "string"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "speed": {
                           "$ref": "#/$defs/transitionSpeed",
@@ -32740,8 +32907,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "style": {
                           "$ref": "#/$defs/tableStylePatch",
@@ -32828,8 +32995,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide", "shape", "data"],
@@ -32856,8 +33023,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         },
                         "text": {
                           "type": "string",
@@ -32963,8 +33130,8 @@
                           "$ref": "#/$defs/shapeSelector"
                         },
                         "slide": {
-                          "type": "integer",
-                          "description": "0-based slide index."
+                          "$ref": "#/$defs/slideSelector",
+                          "description": "0-based index or {ref}."
                         }
                       },
                       "required": ["op", "slide", "shape"],
@@ -33056,6 +33223,13 @@
             "minLength": 1,
             "maxLength": 256,
             "pattern": "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+          },
+          "localRefName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S",
+            "description": "Bind once with as. Case-sensitive across pages and shapes."
           },
           "chartDateAxis": {
             "type": "object",
@@ -33175,6 +33349,24 @@
             "enum": ["right", "left", "top", "bottom", "top-right"],
             "strict": true,
             "description": "Serialized as c:legendPos (top-right = 'tr'); setting a position implies the legend is shown."
+          },
+          "slideSelector": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["ref"],
+                "properties": {
+                  "ref": {
+                    "$ref": "#/$defs/localRefName"
+                  }
+                }
+              }
+            ],
+            "description": "0-based index or {ref} to a new page. Follows moves."
           },
           "chartVariant": {
             "type": "string",
@@ -33628,9 +33820,13 @@
                 "additionalProperties": false,
                 "properties": {
                   "id": {
-                    "description": "Numeric shape id as emitted by inspect; string ids are not accepted.",
+                    "description": "Shape ID from inspect.",
                     "type": "integer",
                     "$ref": "#/$defs/sourceGuardShapeSelector"
+                  },
+                  "ref": {
+                    "$ref": "#/$defs/localRefName",
+                    "description": "Earlier as on this slide."
                   },
                   "name": {
                     "type": "string"
@@ -33641,7 +33837,7 @@
                   "idx": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                    "description": "OOXML idx identity, not a position."
                   },
                   "query": {
                     "$ref": "#/$defs/shapeQuery"
@@ -33659,6 +33855,9 @@
                 "oneOf": [
                   {
                     "required": ["id"]
+                  },
+                  {
+                    "required": ["ref"]
                   },
                   {
                     "required": ["name"]
@@ -33688,7 +33887,7 @@
                 }
               }
             ],
-            "description": "Choose one lookup method: id, name, query, or placeholder/inline predicates. Inline predicates combine with AND; idx requires same-level placeholder. Integers are OOXML shape IDs, not array indexes. Consumers enforce match cardinality."
+            "description": "Choose one method. Inline predicates use AND. Pair idx with placeholder. Integers are shape IDs, not positions."
           },
           "runHyperlinkTarget": {
             "oneOf": [
@@ -34916,9 +35115,9 @@
                 "required": ["kind", "slide", "shape", "value"],
                 "properties": {
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
@@ -34941,9 +35140,9 @@
                 "required": ["kind", "slide", "shape"],
                 "properties": {
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
@@ -34959,9 +35158,9 @@
                 "required": ["kind", "slide", "shape", "property", "value"],
                 "properties": {
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
@@ -35345,6 +35544,14 @@
             "items": {
               "$ref": "#/$defs/structuredParagraphReplacement"
             }
+          },
+          "existingShapeSelector": {
+            "$ref": "#/$defs/shapeSelector",
+            "not": {
+              "type": "object",
+              "required": ["ref"]
+            },
+            "description": "Select an existing shape without a local reference. Input text guards require a numeric shape ID."
           },
           "textLayoutPolicy": {
             "type": "string",
@@ -36851,7 +37058,7 @@
                       "idx": {
                         "type": "integer",
                         "minimum": 0,
-                        "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                        "description": "OOXML idx identity, not a position."
                       }
                     },
                     "required": ["type"]
@@ -36876,12 +37083,12 @@
                 "required": ["bboxNear"]
               }
             ],
-            "description": "All given predicates must match the same shape; add more keys to disambiguate when several shapes qualify."
+            "description": "All predicates must match the same shape."
           },
           "bboxNearQuery": {
             "type": "object",
             "additionalProperties": false,
-            "description": "Coordinates are explicit-unit lengths. Radius must be nonnegative; signed zero remains zero. Omission uses the existing 0.25in proximity radius. A point inside a shape bbox matches directly; otherwise distance is measured from the bbox center.",
+            "description": "Use explicit units. Points inside the box match. Otherwise measure from its center. Radius ≥ 0 (signed zero allowed), default 0.25in.",
             "required": ["x", "y"],
             "properties": {
               "x": {
@@ -37122,9 +37329,9 @@
                     "strict": true
                   },
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
@@ -37146,9 +37353,9 @@
                     "strict": true
                   },
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "layout": {
                     "$ref": "#/$defs/layoutContractSelector"
@@ -37174,15 +37381,16 @@
                     "strict": true
                   },
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
                   },
                   "tableId": {
-                    "$ref": "#/$defs/tableSelector"
+                    "$ref": "#/$defs/tableSelector",
+                    "description": "Alias for shape. When using a local target, supply only one of shape and tableId."
                   },
                   "data": {
                     "$ref": "#/$defs/dataBindingTemplateValue"
@@ -37194,10 +37402,32 @@
                 "required": ["type", "slide", "data"],
                 "anyOf": [
                   {
-                    "required": ["shape"]
+                    "oneOf": [
+                      {
+                        "required": ["shape"]
+                      },
+                      {
+                        "required": ["tableId"]
+                      }
+                    ]
                   },
                   {
-                    "required": ["tableId"]
+                    "required": ["shape", "tableId"],
+                    "properties": {
+                      "shape": {
+                        "$ref": "#/$defs/existingShapeSelector"
+                      },
+                      "tableId": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/existingShapeSelector"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
               },
@@ -37211,9 +37441,9 @@
                     "strict": true
                   },
                   "slide": {
-                    "type": "integer",
+                    "$ref": "#/$defs/slideSelector",
                     "minimum": 0,
-                    "description": "0-based slide index."
+                    "description": "0-based index or {ref}."
                   },
                   "shape": {
                     "$ref": "#/$defs/shapeSelector"
@@ -40308,6 +40538,11 @@
                       "op": {
                         "const": "add-chart"
                       },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                      },
                       "categoryAxis": {
                         "$ref": "#/$defs/chartDateAxis"
                       },
@@ -40331,8 +40566,8 @@
                         "type": "string"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "title": {
                         "type": "string"
@@ -40461,6 +40696,11 @@
                       "op": {
                         "const": "add-connector"
                       },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                      },
                       "begin": {
                         "$ref": "#/$defs/connectorCreationEndpoint"
                       },
@@ -40474,8 +40714,8 @@
                         "type": "string"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide", "begin", "end"],
@@ -40486,6 +40726,11 @@
                     "properties": {
                       "op": {
                         "const": "add-equation"
+                      },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
                       },
                       "assetSource": {
                         "$ref": "#/$defs/svgAssetSource"
@@ -40514,8 +40759,8 @@
                         "type": "string"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "w": {
                         "$ref": "#/$defs/length"
@@ -40595,6 +40840,11 @@
                       "op": {
                         "const": "add-freeform"
                       },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                      },
                       "h": {
                         "$ref": "#/$defs/length"
                       },
@@ -40605,8 +40855,8 @@
                         "$ref": "#/$defs/freeformPath"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "w": {
                         "$ref": "#/$defs/length"
@@ -40628,6 +40878,11 @@
                       "op": {
                         "const": "add-group"
                       },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                      },
                       "name": {
                         "type": "string"
                       },
@@ -40635,8 +40890,8 @@
                         "$ref": "#/$defs/addGroupShapes"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide"],
@@ -40647,6 +40902,11 @@
                     "properties": {
                       "op": {
                         "const": "add-image"
+                      },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
                       },
                       "assetSource": {
                         "$ref": "#/$defs/assetSource",
@@ -40671,8 +40931,8 @@
                         "description": "Optional aspect-ratio sizing mode. Omit to keep legacy 2in fallback for omitted dimensions. Use 'auto-aspect' to derive an omitted w or h proportionally from intrinsic dimensions (PNG/JPEG/GIF/BMP/TIFF or sized SVG), or 'contain' to center-fit proportionally inside w and h. JPEG and TIFF use display orientation. Derived extents beyond the OOXML limit are rejected."
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "w": {
                         "$ref": "#/$defs/length",
@@ -40766,7 +41026,7 @@
                       },
                       "idx": {
                         "type": "integer",
-                        "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                        "description": "OOXML idx identity, not a position."
                       },
                       "layout": {
                         "$ref": "#/$defs/layoutSelector"
@@ -40799,6 +41059,11 @@
                     "properties": {
                       "op": {
                         "const": "add-ole-object"
+                      },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
                       },
                       "assetSource": {
                         "$ref": "#/$defs/assetSource",
@@ -40842,8 +41107,8 @@
                         "$ref": "#/$defs/oleProgId"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "w": {
                         "$ref": "#/$defs/length"
@@ -40913,8 +41178,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "text": {
                         "type": "string"
@@ -40929,16 +41194,21 @@
                       "op": {
                         "const": "add-placeholder"
                       },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                      },
                       "idx": {
                         "type": "integer",
-                        "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                        "description": "OOXML idx identity, not a position."
                       },
                       "name": {
                         "type": "string"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "text": {
                         "type": "string"
@@ -40972,8 +41242,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "text": {
                         "type": "string"
@@ -40987,6 +41257,11 @@
                     "properties": {
                       "op": {
                         "const": "add-shape"
+                      },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
                       },
                       "cornerRadius": {
                         "$ref": "#/$defs/length"
@@ -41022,8 +41297,8 @@
                         "description": "Clockwise rotation in degrees applied on creation, as with set-shape.rotation."
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "text": {
                         "type": "string",
@@ -41066,6 +41341,11 @@
                       "op": {
                         "const": "add-slide"
                       },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind the new slide for later {ref} selectors. Names are local to each loop iteration, macro call or branch."
+                      },
                       "layout": {
                         "$ref": "#/$defs/layoutSelector"
                       },
@@ -41089,6 +41369,11 @@
                       "op": {
                         "const": "add-table"
                       },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                      },
                       "columns": {
                         "type": "integer",
                         "description": "Number of columns in the grid. Omit together with rows to derive both from a non-empty rectangular data array."
@@ -41108,8 +41393,8 @@
                         "description": "Number of rows in the grid. Omit together with columns to derive both from a non-empty rectangular data array."
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "style": {
                         "$ref": "#/$defs/tableStylePatch",
@@ -41152,6 +41437,11 @@
                     "properties": {
                       "op": {
                         "const": "add-text-box"
+                      },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
                       },
                       "bullet": {
                         "$ref": "#/$defs/paragraphBullet",
@@ -41199,8 +41489,8 @@
                         "description": "Structured multi-run rich text paragraphs, mutually exclusive with text. Each paragraph carries an ordered runs array (each run may set text, font and hyperlink) and an optional paragraph format."
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "text": {
                         "type": "string",
@@ -41267,6 +41557,11 @@
                       "op": {
                         "const": "add-video"
                       },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                      },
                       "assetSource": {
                         "$ref": "#/$defs/assetSource",
                         "description": "Video bytes: inline bytesBase64, or a path the host resolves (a file under the xdoc asset root, or a key of the Writer task assets)."
@@ -41298,8 +41593,8 @@
                         "description": "Image MIME type for posterFrameBytesBase64 (defaults to 'image/gif' when omitted)."
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "w": {
                         "$ref": "#/$defs/length"
@@ -41361,8 +41656,8 @@
                         "const": "append-slide-notes"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "text": {
                         "type": "string"
@@ -41434,8 +41729,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide", "shape"],
@@ -41498,6 +41793,11 @@
                       "op": {
                         "const": "duplicate-shape"
                       },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind this shape for later {ref} on this slide. Local to iteration, call or branch."
+                      },
                       "name": {
                         "type": "string"
                       },
@@ -41505,8 +41805,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide", "shape"],
@@ -41518,9 +41818,14 @@
                       "op": {
                         "const": "duplicate-slide"
                       },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind the new slide for later {ref} selectors. Names are local to each loop iteration, macro call or branch."
+                      },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide"],
@@ -41534,7 +41839,7 @@
                       },
                       "apply": {
                         "type": "boolean",
-                        "description": "Defaults to true. Set false to report the chosen font size and overflow without modifying the frame."
+                        "description": "False previews size and overflow. Default true."
                       },
                       "fontFamily": {
                         "type": "string"
@@ -41552,13 +41857,13 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "strategy": {
                         "$ref": "#/$defs/fitTextStrategy",
                         "type": "string",
-                        "description": "Use estimate by default or font-metrics for glyph advances from available fonts. Missing dependencies fail the measured request."
+                        "description": "Default estimate. Use font-metrics for glyph advances. Missing fonts fail measured requests."
                       }
                     },
                     "required": ["op", "slide", "shape", "maxFontSize", "minFontSize"],
@@ -41621,8 +41926,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "startColumn": {
                         "type": "integer",
@@ -41651,8 +41956,8 @@
                         "const": "move-slide"
                       },
                       "from": {
-                        "type": "integer",
-                        "description": "0-based current slide position."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "to": {
                         "type": "integer",
@@ -41855,6 +42160,11 @@
                       "op": {
                         "const": "populate-slide"
                       },
+                      "as": {
+                        "$ref": "#/$defs/localRefName",
+                        "type": "string",
+                        "description": "Bind the appended page for later {ref} selectors. Only valid when slide equals the current slide count."
+                      },
                       "content": {
                         "$ref": "#/$defs/layoutContractContent"
                       },
@@ -41865,12 +42175,33 @@
                         "$ref": "#/$defs/populateSlideMode"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide", "layout", "content"],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "required": ["as", "slide"],
+                            "properties": {
+                              "slide": {
+                                "type": "integer",
+                                "description": "0-based append index equal to the current slide count."
+                              }
+                            }
+                          },
+                          {
+                            "required": ["slide"],
+                            "not": {
+                              "required": ["as"]
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "type": "object",
@@ -41901,8 +42232,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide", "shape"],
@@ -41915,8 +42246,8 @@
                         "const": "remove-slide"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide"],
@@ -41929,8 +42260,8 @@
                         "const": "remove-slide-notes"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide"],
@@ -41956,8 +42287,8 @@
                         "description": "Top-level shape on the slide to move (a group moves as a whole; group members are rejected)."
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "anchor", "placement", "shape", "slide"],
@@ -41984,7 +42315,7 @@
                         "type": "array"
                       },
                       "shape": {
-                        "$ref": "#/$defs/shapeSelector"
+                        "$ref": "#/$defs/existingShapeSelector"
                       },
                       "slide": {
                         "type": "integer",
@@ -42042,8 +42373,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "sourceText": {
                         "type": "string",
@@ -42170,8 +42501,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "style": {
                         "$ref": "#/$defs/chartStyle"
@@ -42258,8 +42589,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide", "shape"],
@@ -42301,8 +42632,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "title": {
                         "type": "string"
@@ -42365,8 +42696,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide", "shape"],
@@ -42502,8 +42833,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "text": {
                         "type": "string",
@@ -42564,8 +42895,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "sourceHash": {
                         "type": "string",
@@ -42642,6 +42973,9 @@
                           "properties": {
                             "shape": {
                               "$ref": "#/$defs/sourceGuardShapeSelector"
+                            },
+                            "slide": {
+                              "type": "integer"
                             }
                           }
                         }
@@ -42697,8 +43031,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "w": {
                         "$ref": "#/$defs/positiveLength",
@@ -42849,8 +43183,8 @@
                         "$ref": "#/$defs/animationRemoveIds"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide"],
@@ -42946,8 +43280,8 @@
                         "type": "boolean"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide"],
@@ -42994,8 +43328,8 @@
                         "$ref": "#/$defs/slideNotesParagraphs"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "text": {
                         "type": "string"
@@ -43062,8 +43396,8 @@
                         "type": "string"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "speed": {
                         "$ref": "#/$defs/transitionSpeed",
@@ -43457,8 +43791,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "style": {
                         "$ref": "#/$defs/tableStylePatch",
@@ -43545,8 +43879,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide", "shape", "data"],
@@ -43573,8 +43907,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       },
                       "text": {
                         "type": "string",
@@ -43680,8 +44014,8 @@
                         "$ref": "#/$defs/shapeSelector"
                       },
                       "slide": {
-                        "type": "integer",
-                        "description": "0-based slide index."
+                        "$ref": "#/$defs/slideSelector",
+                        "description": "0-based index or {ref}."
                       }
                     },
                     "required": ["op", "slide", "shape"],
@@ -44547,9 +44881,9 @@
                   "required": ["kind", "slide", "shape", "value"],
                   "properties": {
                     "slide": {
-                      "type": "integer",
+                      "$ref": "#/$defs/slideSelector",
                       "minimum": 0,
-                      "description": "0-based slide index."
+                      "description": "0-based index or {ref}."
                     },
                     "shape": {
                       "$ref": "#/$defs/shapeSelector"
@@ -44572,9 +44906,9 @@
                   "required": ["kind", "slide", "shape"],
                   "properties": {
                     "slide": {
-                      "type": "integer",
+                      "$ref": "#/$defs/slideSelector",
                       "minimum": 0,
-                      "description": "0-based slide index."
+                      "description": "0-based index or {ref}."
                     },
                     "shape": {
                       "$ref": "#/$defs/shapeSelector"
@@ -44590,9 +44924,9 @@
                   "required": ["kind", "slide", "shape", "property", "value"],
                   "properties": {
                     "slide": {
-                      "type": "integer",
+                      "$ref": "#/$defs/slideSelector",
                       "minimum": 0,
-                      "description": "0-based slide index."
+                      "description": "0-based index or {ref}."
                     },
                     "shape": {
                       "$ref": "#/$defs/shapeSelector"
@@ -44716,6 +45050,39 @@
                 }
               ]
             },
+            "localRefName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S",
+              "description": "Bind once with as. Case-sensitive across pages and shapes."
+            },
+            "slideSelector": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["ref"],
+                  "properties": {
+                    "ref": {
+                      "$ref": "#/$defs/localRefName"
+                    }
+                  }
+                }
+              ],
+              "description": "0-based index or {ref} to a new page. Follows moves."
+            },
+            "existingShapeSelector": {
+              "$ref": "#/$defs/shapeSelector",
+              "not": {
+                "type": "object",
+                "required": ["ref"]
+              },
+              "description": "Select an existing shape without a local reference. Input text guards require a numeric shape ID."
+            },
             "sourceGuardShapeSelector": {
               "oneOf": [
                 {
@@ -44749,9 +45116,13 @@
                   "additionalProperties": false,
                   "properties": {
                     "id": {
-                      "description": "Numeric shape id as emitted by inspect; string ids are not accepted.",
+                      "description": "Shape ID from inspect.",
                       "type": "integer",
                       "$ref": "#/$defs/sourceGuardShapeSelector"
+                    },
+                    "ref": {
+                      "$ref": "#/$defs/localRefName",
+                      "description": "Earlier as on this slide."
                     },
                     "name": {
                       "type": "string"
@@ -44762,7 +45133,7 @@
                     "idx": {
                       "type": "integer",
                       "minimum": 0,
-                      "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                      "description": "OOXML idx identity, not a position."
                     },
                     "query": {
                       "$ref": "#/$defs/shapeQuery"
@@ -44780,6 +45151,9 @@
                   "oneOf": [
                     {
                       "required": ["id"]
+                    },
+                    {
+                      "required": ["ref"]
                     },
                     {
                       "required": ["name"]
@@ -44809,7 +45183,7 @@
                   }
                 }
               ],
-              "description": "Choose one lookup method: id, name, query, or placeholder/inline predicates. Inline predicates combine with AND; idx requires same-level placeholder. Integers are OOXML shape IDs, not array indexes. Consumers enforce match cardinality."
+              "description": "Choose one method. Inline predicates use AND. Pair idx with placeholder. Integers are shape IDs, not positions."
             },
             "dataBindingData": {
               "type": "object",
@@ -44852,9 +45226,9 @@
                       "strict": true
                     },
                     "slide": {
-                      "type": "integer",
+                      "$ref": "#/$defs/slideSelector",
                       "minimum": 0,
-                      "description": "0-based slide index."
+                      "description": "0-based index or {ref}."
                     },
                     "shape": {
                       "$ref": "#/$defs/shapeSelector"
@@ -44876,9 +45250,9 @@
                       "strict": true
                     },
                     "slide": {
-                      "type": "integer",
+                      "$ref": "#/$defs/slideSelector",
                       "minimum": 0,
-                      "description": "0-based slide index."
+                      "description": "0-based index or {ref}."
                     },
                     "layout": {
                       "$ref": "#/$defs/layoutContractSelector"
@@ -44904,15 +45278,16 @@
                       "strict": true
                     },
                     "slide": {
-                      "type": "integer",
+                      "$ref": "#/$defs/slideSelector",
                       "minimum": 0,
-                      "description": "0-based slide index."
+                      "description": "0-based index or {ref}."
                     },
                     "shape": {
                       "$ref": "#/$defs/shapeSelector"
                     },
                     "tableId": {
-                      "$ref": "#/$defs/tableSelector"
+                      "$ref": "#/$defs/tableSelector",
+                      "description": "Alias for shape. When using a local target, supply only one of shape and tableId."
                     },
                     "data": {
                       "$ref": "#/$defs/dataBindingTemplateValue"
@@ -44924,10 +45299,32 @@
                   "required": ["type", "slide", "data"],
                   "anyOf": [
                     {
-                      "required": ["shape"]
+                      "oneOf": [
+                        {
+                          "required": ["shape"]
+                        },
+                        {
+                          "required": ["tableId"]
+                        }
+                      ]
                     },
                     {
-                      "required": ["tableId"]
+                      "required": ["shape", "tableId"],
+                      "properties": {
+                        "shape": {
+                          "$ref": "#/$defs/existingShapeSelector"
+                        },
+                        "tableId": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/existingShapeSelector"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      }
                     }
                   ]
                 },
@@ -44941,9 +45338,9 @@
                       "strict": true
                     },
                     "slide": {
-                      "type": "integer",
+                      "$ref": "#/$defs/slideSelector",
                       "minimum": 0,
-                      "description": "0-based slide index."
+                      "description": "0-based index or {ref}."
                     },
                     "shape": {
                       "$ref": "#/$defs/shapeSelector"
@@ -44988,7 +45385,7 @@
                         "idx": {
                           "type": "integer",
                           "minimum": 0,
-                          "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                          "description": "OOXML idx identity, not a position."
                         }
                       },
                       "required": ["type"]
@@ -45013,12 +45410,12 @@
                   "required": ["bboxNear"]
                 }
               ],
-              "description": "All given predicates must match the same shape; add more keys to disambiguate when several shapes qualify."
+              "description": "All predicates must match the same shape."
             },
             "bboxNearQuery": {
               "type": "object",
               "additionalProperties": false,
-              "description": "Coordinates are explicit-unit lengths. Radius must be nonnegative; signed zero remains zero. Omission uses the existing 0.25in proximity radius. A point inside a shape bbox matches directly; otherwise distance is measured from the bbox center.",
+              "description": "Use explicit units. Points inside the box match. Otherwise measure from its center. Radius ≥ 0 (signed zero allowed), default 0.25in.",
               "required": ["x", "y"],
               "properties": {
                 "x": {
@@ -50717,6 +51114,40 @@
         "experimentalOps": [],
         "examples": [
           {
+            "title": "Append a slide and edit a text box using local references",
+            "patch": {
+              "schemaVersion": "pptx-patch/v1",
+              "ops": [
+                {
+                  "as": "page",
+                  "op": "add-slide"
+                },
+                {
+                  "slide": {
+                    "ref": "page"
+                  },
+                  "as": "title",
+                  "x": "1in",
+                  "y": "1in",
+                  "w": "5in",
+                  "h": "1in",
+                  "text": "Draft",
+                  "op": "add-text-box"
+                },
+                {
+                  "slide": {
+                    "ref": "page"
+                  },
+                  "shape": {
+                    "ref": "title"
+                  },
+                  "text": "Quarterly results",
+                  "op": "set-text-frame"
+                }
+              ]
+            }
+          },
+          {
             "title": "Normalize East Asian font families",
             "patch": {
               "schemaVersion": "pptx-patch/v1",
@@ -53075,7 +53506,16 @@
                 "summary": "dataEx must match add-chart.kind; a supplied hierarchy kind cannot select a different chart type."
               }
             ],
-            "optional": ["categoryAxis", "data", "dataEx", "legend", "name", "title", "variant"],
+            "optional": [
+              "as",
+              "categoryAxis",
+              "data",
+              "dataEx",
+              "legend",
+              "name",
+              "title",
+              "variant"
+            ],
             "level": "patch"
           },
           {
@@ -53084,7 +53524,7 @@
             "summary": "Add a connector between points or shapes.",
             "required": ["op", "slide", "begin", "end"],
             "constraints": [],
-            "optional": ["kind", "name"],
+            "optional": ["as", "kind", "name"],
             "level": "patch"
           },
           {
@@ -53157,6 +53597,7 @@
               }
             ],
             "optional": [
+              "as",
               "assetSource",
               "bytesBase64",
               "display",
@@ -53174,7 +53615,7 @@
             "description": "x/y/w/h place the shape on the slide. path.width/height define an absolute local coordinate viewport; points outside it are not clipped or auto-fitted. Each contour starts with move, draws line/cubic segments and optionally closes explicitly. Style with set-shape fill/line. No SVG strings, quadratic/arc commands or guide formulas.",
             "required": ["op", "slide", "x", "y", "w", "h", "path"],
             "constraints": [],
-            "optional": ["name"],
+            "optional": ["as", "name"],
             "level": "patch"
           },
           {
@@ -53183,7 +53624,7 @@
             "summary": "Add an empty group shape.",
             "required": ["op", "slide"],
             "constraints": [],
-            "optional": ["name", "shapes"],
+            "optional": ["as", "name", "shapes"],
             "level": "patch"
           },
           {
@@ -53235,7 +53676,16 @@
                 "summary": "sizing='contain' requires both w and h; sizing='auto-aspect' requires at least one of w or h."
               }
             ],
-            "optional": ["assetSource", "bytesBase64", "h", "mimeType", "name", "sizing", "w"],
+            "optional": [
+              "as",
+              "assetSource",
+              "bytesBase64",
+              "h",
+              "mimeType",
+              "name",
+              "sizing",
+              "w"
+            ],
             "level": "patch"
           },
           {
@@ -53314,6 +53764,7 @@
               }
             ],
             "optional": [
+              "as",
               "assetSource",
               "bytesBase64",
               "icon",
@@ -53342,7 +53793,7 @@
             "description": "Copy a matching layout/master placeholder onto an ordinary slide. Uses canonical PresentationML type tokens; notes/handout-only hdr and sldImg are rejected before mutation.",
             "required": ["op", "slide", "type"],
             "constraints": [],
-            "optional": ["idx", "name", "text"],
+            "optional": ["as", "idx", "name", "text"],
             "level": "patch"
           },
           {
@@ -53383,6 +53834,7 @@
               }
             ],
             "optional": [
+              "as",
               "cornerRadius",
               "fill",
               "font",
@@ -53406,7 +53858,7 @@
                 "summary": "layout and recipe cannot be used together."
               }
             ],
-            "optional": ["layout", "recipe"],
+            "optional": ["as", "layout", "recipe"],
             "level": "patch"
           },
           {
@@ -53432,7 +53884,7 @@
                 "summary": "rows and columns must be provided together."
               }
             ],
-            "optional": ["columns", "data", "name", "rows", "style"],
+            "optional": ["as", "columns", "data", "name", "rows", "style"],
             "level": "patch"
           },
           {
@@ -53488,6 +53940,7 @@
               }
             ],
             "optional": [
+              "as",
               "bullet",
               "fill",
               "font",
@@ -53564,6 +54017,7 @@
               }
             ],
             "optional": [
+              "as",
               "assetSource",
               "bytesBase64",
               "mimeType",
@@ -53645,7 +54099,7 @@
             "summary": "Duplicate and reposition a shape.",
             "required": ["op", "slide", "shape"],
             "constraints": [],
-            "optional": ["name"],
+            "optional": ["as", "name"],
             "level": "patch"
           },
           {
@@ -53654,7 +54108,7 @@
             "summary": "Duplicate a slide and append the copy.",
             "required": ["op", "slide"],
             "constraints": [],
-            "optional": [],
+            "optional": ["as"],
             "level": "patch"
           },
           {
@@ -53765,10 +54219,35 @@
           {
             "op": "populate-slide",
             "category": "layout",
-            "summary": "Populate a built-in layout content contract.",
+            "summary": "Fill an existing slide or append one at the current slide count using a built-in layout.",
             "required": ["op", "slide", "layout", "content"],
-            "constraints": [],
-            "optional": ["mode"],
+            "constraints": [
+              {
+                "kind": "json-schema",
+                "fields": ["as", "slide"],
+                "schema": {
+                  "anyOf": [
+                    {
+                      "required": ["as", "slide"],
+                      "properties": {
+                        "slide": {
+                          "type": "integer",
+                          "description": "0-based append index equal to the current slide count."
+                        }
+                      }
+                    },
+                    {
+                      "required": ["slide"],
+                      "not": {
+                        "required": ["as"]
+                      }
+                    }
+                  ]
+                },
+                "summary": "With as, slide must be the numeric slide count at execution. Filling an existing slide cannot create a binding."
+              }
+            ],
+            "optional": ["as", "mode"],
             "level": "patch"
           },
           {
@@ -54137,7 +54616,7 @@
               },
               {
                 "kind": "json-schema",
-                "fields": ["sourceText", "sourceHash", "unitId", "shape"],
+                "fields": ["sourceText", "sourceHash", "unitId", "shape", "slide"],
                 "schema": {
                   "if": {
                     "anyOf": [
@@ -54156,11 +54635,14 @@
                     "properties": {
                       "shape": {
                         "$ref": "#/$defs/sourceGuardShapeSelector"
+                      },
+                      "slide": {
+                        "type": "integer"
                       }
                     }
                   }
                 },
-                "summary": "sourceText, sourceHash or unitId requires shape.id or a numeric shape ID from the input PPTX; name and query selectors are only supported without source guards."
+                "summary": "sourceText, sourceHash or unitId requires a numeric slide index and shape.id or a numeric shape ID from the input PPTX. Local refs, names and queries require an unguarded edit."
               }
             ],
             "optional": [
@@ -57639,7 +58121,7 @@
                     "type": "array"
                   },
                   "shape": {
-                    "$ref": "#/$defs/shapeSelector"
+                    "$ref": "#/$defs/existingShapeSelector"
                   },
                   "slide": {
                     "type": "integer",
@@ -57706,8 +58188,8 @@
                     "$ref": "#/$defs/shapeSelector"
                   },
                   "slide": {
-                    "type": "integer",
-                    "description": "0-based slide index."
+                    "$ref": "#/$defs/slideSelector",
+                    "description": "0-based index or {ref}."
                   },
                   "sourceHash": {
                     "type": "string",
@@ -57784,6 +58266,9 @@
                       "properties": {
                         "shape": {
                           "$ref": "#/$defs/sourceGuardShapeSelector"
+                        },
+                        "slide": {
+                          "type": "integer"
                         }
                       }
                     }
@@ -58013,78 +58498,13 @@
               "$ref": "#/$defs/structuredParagraphReplacement"
             }
           },
-          "shapeSelector": {
-            "oneOf": [
-              {
-                "type": "integer",
-                "$ref": "#/$defs/sourceGuardShapeSelector"
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "id": {
-                    "description": "Numeric shape id as emitted by inspect; string ids are not accepted.",
-                    "type": "integer",
-                    "$ref": "#/$defs/sourceGuardShapeSelector"
-                  },
-                  "name": {
-                    "type": "string"
-                  },
-                  "placeholder": {
-                    "$ref": "#/$defs/placeholderType"
-                  },
-                  "idx": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
-                  },
-                  "query": {
-                    "$ref": "#/$defs/shapeQuery"
-                  },
-                  "nameRegex": {
-                    "type": "string"
-                  },
-                  "textRegex": {
-                    "type": "string"
-                  },
-                  "bboxNear": {
-                    "$ref": "#/$defs/bboxNearQuery"
-                  }
-                },
-                "oneOf": [
-                  {
-                    "required": ["id"]
-                  },
-                  {
-                    "required": ["name"]
-                  },
-                  {
-                    "required": ["query"]
-                  },
-                  {
-                    "anyOf": [
-                      {
-                        "required": ["placeholder"]
-                      },
-                      {
-                        "required": ["nameRegex"]
-                      },
-                      {
-                        "required": ["textRegex"]
-                      },
-                      {
-                        "required": ["bboxNear"]
-                      }
-                    ]
-                  }
-                ],
-                "dependentRequired": {
-                  "idx": ["placeholder"]
-                }
-              }
-            ],
-            "description": "Choose one lookup method: id, name, query, or placeholder/inline predicates. Inline predicates combine with AND; idx requires same-level placeholder. Integers are OOXML shape IDs, not array indexes. Consumers enforce match cardinality."
+          "existingShapeSelector": {
+            "$ref": "#/$defs/shapeSelector",
+            "not": {
+              "type": "object",
+              "required": ["ref"]
+            },
+            "description": "Select an existing shape without a local reference. Input text guards require a numeric shape ID."
           },
           "textLayoutPolicy": {
             "type": "string",
@@ -58206,6 +58626,104 @@
               }
             ]
           },
+          "shapeSelector": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "$ref": "#/$defs/sourceGuardShapeSelector"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "description": "Shape ID from inspect.",
+                    "type": "integer",
+                    "$ref": "#/$defs/sourceGuardShapeSelector"
+                  },
+                  "ref": {
+                    "$ref": "#/$defs/localRefName",
+                    "description": "Earlier as on this slide."
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "placeholder": {
+                    "$ref": "#/$defs/placeholderType"
+                  },
+                  "idx": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "OOXML idx identity, not a position."
+                  },
+                  "query": {
+                    "$ref": "#/$defs/shapeQuery"
+                  },
+                  "nameRegex": {
+                    "type": "string"
+                  },
+                  "textRegex": {
+                    "type": "string"
+                  },
+                  "bboxNear": {
+                    "$ref": "#/$defs/bboxNearQuery"
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": ["id"]
+                  },
+                  {
+                    "required": ["ref"]
+                  },
+                  {
+                    "required": ["name"]
+                  },
+                  {
+                    "required": ["query"]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "required": ["placeholder"]
+                      },
+                      {
+                        "required": ["nameRegex"]
+                      },
+                      {
+                        "required": ["textRegex"]
+                      },
+                      {
+                        "required": ["bboxNear"]
+                      }
+                    ]
+                  }
+                ],
+                "dependentRequired": {
+                  "idx": ["placeholder"]
+                }
+              }
+            ],
+            "description": "Choose one method. Inline predicates use AND. Pair idx with placeholder. Integers are shape IDs, not positions."
+          },
+          "slideSelector": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["ref"],
+                "properties": {
+                  "ref": {
+                    "$ref": "#/$defs/localRefName"
+                  }
+                }
+              }
+            ],
+            "description": "0-based index or {ref} to a new page. Follows moves."
+          },
           "sourceGuardShapeSelector": {
             "oneOf": [
               {
@@ -58267,101 +58785,6 @@
               },
               "text": {
                 "type": "string"
-              }
-            }
-          },
-          "placeholderType": {
-            "type": "string",
-            "enum": [
-              "title",
-              "body",
-              "ctrTitle",
-              "subTitle",
-              "dt",
-              "ftr",
-              "sldNum",
-              "obj",
-              "pic",
-              "chart",
-              "tbl",
-              "clipArt",
-              "media",
-              "hdr",
-              "dgm",
-              "sldImg"
-            ],
-            "strict": true,
-            "description": "PresentationML placeholder identities for lookup, including notes/handout types in preserved input. Authoring uses slidePlaceholderType."
-          },
-          "shapeQuery": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "nameRegex": {
-                "type": "string"
-              },
-              "textRegex": {
-                "type": "string"
-              },
-              "placeholder": {
-                "oneOf": [
-                  {
-                    "$ref": "#/$defs/placeholderType"
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "properties": {
-                      "type": {
-                        "$ref": "#/$defs/placeholderType"
-                      },
-                      "idx": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
-                      }
-                    },
-                    "required": ["type"]
-                  }
-                ]
-              },
-              "bboxNear": {
-                "$ref": "#/$defs/bboxNearQuery"
-              }
-            },
-            "anyOf": [
-              {
-                "required": ["nameRegex"]
-              },
-              {
-                "required": ["textRegex"]
-              },
-              {
-                "required": ["placeholder"]
-              },
-              {
-                "required": ["bboxNear"]
-              }
-            ],
-            "description": "All given predicates must match the same shape; add more keys to disambiguate when several shapes qualify."
-          },
-          "bboxNearQuery": {
-            "type": "object",
-            "additionalProperties": false,
-            "description": "Coordinates are explicit-unit lengths. Radius must be nonnegative; signed zero remains zero. Omission uses the existing 0.25in proximity radius. A point inside a shape bbox matches directly; otherwise distance is measured from the bbox center.",
-            "required": ["x", "y"],
-            "properties": {
-              "x": {
-                "$ref": "#/$defs/length"
-              },
-              "y": {
-                "$ref": "#/$defs/length"
-              },
-              "radius": {
-                "$ref": "#/$defs/length",
-                "not": {
-                  "pattern": "^-.*[1-9]"
-                }
               }
             }
           },
@@ -58438,6 +58861,108 @@
             "properties": {
               "type": {
                 "const": "none"
+              }
+            }
+          },
+          "localRefName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S",
+            "description": "Bind once with as. Case-sensitive across pages and shapes."
+          },
+          "placeholderType": {
+            "type": "string",
+            "enum": [
+              "title",
+              "body",
+              "ctrTitle",
+              "subTitle",
+              "dt",
+              "ftr",
+              "sldNum",
+              "obj",
+              "pic",
+              "chart",
+              "tbl",
+              "clipArt",
+              "media",
+              "hdr",
+              "dgm",
+              "sldImg"
+            ],
+            "strict": true,
+            "description": "PresentationML placeholder identities for lookup, including notes/handout types in preserved input. Authoring uses slidePlaceholderType."
+          },
+          "shapeQuery": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "nameRegex": {
+                "type": "string"
+              },
+              "textRegex": {
+                "type": "string"
+              },
+              "placeholder": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/placeholderType"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "$ref": "#/$defs/placeholderType"
+                      },
+                      "idx": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "OOXML idx identity, not a position."
+                      }
+                    },
+                    "required": ["type"]
+                  }
+                ]
+              },
+              "bboxNear": {
+                "$ref": "#/$defs/bboxNearQuery"
+              }
+            },
+            "anyOf": [
+              {
+                "required": ["nameRegex"]
+              },
+              {
+                "required": ["textRegex"]
+              },
+              {
+                "required": ["placeholder"]
+              },
+              {
+                "required": ["bboxNear"]
+              }
+            ],
+            "description": "All predicates must match the same shape."
+          },
+          "bboxNearQuery": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Use explicit units. Points inside the box match. Otherwise measure from its center. Radius ≥ 0 (signed zero allowed), default 0.25in.",
+            "required": ["x", "y"],
+            "properties": {
+              "x": {
+                "$ref": "#/$defs/length"
+              },
+              "y": {
+                "$ref": "#/$defs/length"
+              },
+              "radius": {
+                "$ref": "#/$defs/length",
+                "not": {
+                  "pattern": "^-.*[1-9]"
+                }
               }
             }
           },
@@ -59277,7 +59802,7 @@
                     "type": "array"
                   },
                   "shape": {
-                    "$ref": "#/$defs/shapeSelector"
+                    "$ref": "#/$defs/existingShapeSelector"
                   },
                   "slide": {
                     "type": "integer",
@@ -59344,8 +59869,8 @@
                     "$ref": "#/$defs/shapeSelector"
                   },
                   "slide": {
-                    "type": "integer",
-                    "description": "0-based slide index."
+                    "$ref": "#/$defs/slideSelector",
+                    "description": "0-based index or {ref}."
                   },
                   "sourceHash": {
                     "type": "string",
@@ -59422,6 +59947,9 @@
                       "properties": {
                         "shape": {
                           "$ref": "#/$defs/sourceGuardShapeSelector"
+                        },
+                        "slide": {
+                          "type": "integer"
                         }
                       }
                     }
@@ -59442,78 +59970,13 @@
               "$ref": "#/$defs/structuredParagraphReplacement"
             }
           },
-          "shapeSelector": {
-            "oneOf": [
-              {
-                "type": "integer",
-                "$ref": "#/$defs/sourceGuardShapeSelector"
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "id": {
-                    "description": "Numeric shape id as emitted by inspect; string ids are not accepted.",
-                    "type": "integer",
-                    "$ref": "#/$defs/sourceGuardShapeSelector"
-                  },
-                  "name": {
-                    "type": "string"
-                  },
-                  "placeholder": {
-                    "$ref": "#/$defs/placeholderType"
-                  },
-                  "idx": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
-                  },
-                  "query": {
-                    "$ref": "#/$defs/shapeQuery"
-                  },
-                  "nameRegex": {
-                    "type": "string"
-                  },
-                  "textRegex": {
-                    "type": "string"
-                  },
-                  "bboxNear": {
-                    "$ref": "#/$defs/bboxNearQuery"
-                  }
-                },
-                "oneOf": [
-                  {
-                    "required": ["id"]
-                  },
-                  {
-                    "required": ["name"]
-                  },
-                  {
-                    "required": ["query"]
-                  },
-                  {
-                    "anyOf": [
-                      {
-                        "required": ["placeholder"]
-                      },
-                      {
-                        "required": ["nameRegex"]
-                      },
-                      {
-                        "required": ["textRegex"]
-                      },
-                      {
-                        "required": ["bboxNear"]
-                      }
-                    ]
-                  }
-                ],
-                "dependentRequired": {
-                  "idx": ["placeholder"]
-                }
-              }
-            ],
-            "description": "Choose one lookup method: id, name, query, or placeholder/inline predicates. Inline predicates combine with AND; idx requires same-level placeholder. Integers are OOXML shape IDs, not array indexes. Consumers enforce match cardinality."
+          "existingShapeSelector": {
+            "$ref": "#/$defs/shapeSelector",
+            "not": {
+              "type": "object",
+              "required": ["ref"]
+            },
+            "description": "Select an existing shape without a local reference. Input text guards require a numeric shape ID."
           },
           "textLayoutPolicy": {
             "type": "string",
@@ -59635,6 +60098,104 @@
               }
             ]
           },
+          "shapeSelector": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "$ref": "#/$defs/sourceGuardShapeSelector"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "description": "Shape ID from inspect.",
+                    "type": "integer",
+                    "$ref": "#/$defs/sourceGuardShapeSelector"
+                  },
+                  "ref": {
+                    "$ref": "#/$defs/localRefName",
+                    "description": "Earlier as on this slide."
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "placeholder": {
+                    "$ref": "#/$defs/placeholderType"
+                  },
+                  "idx": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "OOXML idx identity, not a position."
+                  },
+                  "query": {
+                    "$ref": "#/$defs/shapeQuery"
+                  },
+                  "nameRegex": {
+                    "type": "string"
+                  },
+                  "textRegex": {
+                    "type": "string"
+                  },
+                  "bboxNear": {
+                    "$ref": "#/$defs/bboxNearQuery"
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": ["id"]
+                  },
+                  {
+                    "required": ["ref"]
+                  },
+                  {
+                    "required": ["name"]
+                  },
+                  {
+                    "required": ["query"]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "required": ["placeholder"]
+                      },
+                      {
+                        "required": ["nameRegex"]
+                      },
+                      {
+                        "required": ["textRegex"]
+                      },
+                      {
+                        "required": ["bboxNear"]
+                      }
+                    ]
+                  }
+                ],
+                "dependentRequired": {
+                  "idx": ["placeholder"]
+                }
+              }
+            ],
+            "description": "Choose one method. Inline predicates use AND. Pair idx with placeholder. Integers are shape IDs, not positions."
+          },
+          "slideSelector": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["ref"],
+                "properties": {
+                  "ref": {
+                    "$ref": "#/$defs/localRefName"
+                  }
+                }
+              }
+            ],
+            "description": "0-based index or {ref} to a new page. Follows moves."
+          },
           "sourceGuardShapeSelector": {
             "oneOf": [
               {
@@ -59696,101 +60257,6 @@
               },
               "text": {
                 "type": "string"
-              }
-            }
-          },
-          "placeholderType": {
-            "type": "string",
-            "enum": [
-              "title",
-              "body",
-              "ctrTitle",
-              "subTitle",
-              "dt",
-              "ftr",
-              "sldNum",
-              "obj",
-              "pic",
-              "chart",
-              "tbl",
-              "clipArt",
-              "media",
-              "hdr",
-              "dgm",
-              "sldImg"
-            ],
-            "strict": true,
-            "description": "PresentationML placeholder identities for lookup, including notes/handout types in preserved input. Authoring uses slidePlaceholderType."
-          },
-          "shapeQuery": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "nameRegex": {
-                "type": "string"
-              },
-              "textRegex": {
-                "type": "string"
-              },
-              "placeholder": {
-                "oneOf": [
-                  {
-                    "$ref": "#/$defs/placeholderType"
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "properties": {
-                      "type": {
-                        "$ref": "#/$defs/placeholderType"
-                      },
-                      "idx": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
-                      }
-                    },
-                    "required": ["type"]
-                  }
-                ]
-              },
-              "bboxNear": {
-                "$ref": "#/$defs/bboxNearQuery"
-              }
-            },
-            "anyOf": [
-              {
-                "required": ["nameRegex"]
-              },
-              {
-                "required": ["textRegex"]
-              },
-              {
-                "required": ["placeholder"]
-              },
-              {
-                "required": ["bboxNear"]
-              }
-            ],
-            "description": "All given predicates must match the same shape; add more keys to disambiguate when several shapes qualify."
-          },
-          "bboxNearQuery": {
-            "type": "object",
-            "additionalProperties": false,
-            "description": "Coordinates are explicit-unit lengths. Radius must be nonnegative; signed zero remains zero. Omission uses the existing 0.25in proximity radius. A point inside a shape bbox matches directly; otherwise distance is measured from the bbox center.",
-            "required": ["x", "y"],
-            "properties": {
-              "x": {
-                "$ref": "#/$defs/length"
-              },
-              "y": {
-                "$ref": "#/$defs/length"
-              },
-              "radius": {
-                "$ref": "#/$defs/length",
-                "not": {
-                  "pattern": "^-.*[1-9]"
-                }
               }
             }
           },
@@ -59867,6 +60333,108 @@
             "properties": {
               "type": {
                 "const": "none"
+              }
+            }
+          },
+          "localRefName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S",
+            "description": "Bind once with as. Case-sensitive across pages and shapes."
+          },
+          "placeholderType": {
+            "type": "string",
+            "enum": [
+              "title",
+              "body",
+              "ctrTitle",
+              "subTitle",
+              "dt",
+              "ftr",
+              "sldNum",
+              "obj",
+              "pic",
+              "chart",
+              "tbl",
+              "clipArt",
+              "media",
+              "hdr",
+              "dgm",
+              "sldImg"
+            ],
+            "strict": true,
+            "description": "PresentationML placeholder identities for lookup, including notes/handout types in preserved input. Authoring uses slidePlaceholderType."
+          },
+          "shapeQuery": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "nameRegex": {
+                "type": "string"
+              },
+              "textRegex": {
+                "type": "string"
+              },
+              "placeholder": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/placeholderType"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "$ref": "#/$defs/placeholderType"
+                      },
+                      "idx": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "OOXML idx identity, not a position."
+                      }
+                    },
+                    "required": ["type"]
+                  }
+                ]
+              },
+              "bboxNear": {
+                "$ref": "#/$defs/bboxNearQuery"
+              }
+            },
+            "anyOf": [
+              {
+                "required": ["nameRegex"]
+              },
+              {
+                "required": ["textRegex"]
+              },
+              {
+                "required": ["placeholder"]
+              },
+              {
+                "required": ["bboxNear"]
+              }
+            ],
+            "description": "All predicates must match the same shape."
+          },
+          "bboxNearQuery": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Use explicit units. Points inside the box match. Otherwise measure from its center. Radius ≥ 0 (signed zero allowed), default 0.25in.",
+            "required": ["x", "y"],
+            "properties": {
+              "x": {
+                "$ref": "#/$defs/length"
+              },
+              "y": {
+                "$ref": "#/$defs/length"
+              },
+              "radius": {
+                "$ref": "#/$defs/length",
+                "not": {
+                  "pattern": "^-.*[1-9]"
+                }
               }
             }
           },
@@ -104920,8 +105488,8 @@
                     "$ref": "#/$defs/shapeSelector"
                   },
                   "slide": {
-                    "type": "integer",
-                    "description": "0-based slide index."
+                    "$ref": "#/$defs/slideSelector",
+                    "description": "0-based index or {ref}."
                   },
                   "w": {
                     "$ref": "#/$defs/positiveLength",
@@ -105265,9 +105833,13 @@
                 "additionalProperties": false,
                 "properties": {
                   "id": {
-                    "description": "Numeric shape id as emitted by inspect; string ids are not accepted.",
+                    "description": "Shape ID from inspect.",
                     "type": "integer",
                     "$ref": "#/$defs/sourceGuardShapeSelector"
+                  },
+                  "ref": {
+                    "$ref": "#/$defs/localRefName",
+                    "description": "Earlier as on this slide."
                   },
                   "name": {
                     "type": "string"
@@ -105278,7 +105850,7 @@
                   "idx": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                    "description": "OOXML idx identity, not a position."
                   },
                   "query": {
                     "$ref": "#/$defs/shapeQuery"
@@ -105296,6 +105868,9 @@
                 "oneOf": [
                   {
                     "required": ["id"]
+                  },
+                  {
+                    "required": ["ref"]
                   },
                   {
                     "required": ["name"]
@@ -105325,7 +105900,25 @@
                 }
               }
             ],
-            "description": "Choose one lookup method: id, name, query, or placeholder/inline predicates. Inline predicates combine with AND; idx requires same-level placeholder. Integers are OOXML shape IDs, not array indexes. Consumers enforce match cardinality."
+            "description": "Choose one method. Inline predicates use AND. Pair idx with placeholder. Integers are shape IDs, not positions."
+          },
+          "slideSelector": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["ref"],
+                "properties": {
+                  "ref": {
+                    "$ref": "#/$defs/localRefName"
+                  }
+                }
+              }
+            ],
+            "description": "0-based index or {ref} to a new page. Follows moves."
           },
           "shadowEffect": {
             "type": "object",
@@ -105605,6 +106198,13 @@
             ],
             "description": "Stable OOXML shape identity from inspect or an i18n plan: an object containing only id, or the numeric ID shorthand. IDs are not array indexes. Required by guarded text replacements; names and queries are not stable source identities."
           },
+          "localRefName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S",
+            "description": "Bind once with as. Case-sensitive across pages and shapes."
+          },
           "placeholderType": {
             "type": "string",
             "enum": [
@@ -105653,7 +106253,7 @@
                       "idx": {
                         "type": "integer",
                         "minimum": 0,
-                        "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                        "description": "OOXML idx identity, not a position."
                       }
                     },
                     "required": ["type"]
@@ -105678,12 +106278,12 @@
                 "required": ["bboxNear"]
               }
             ],
-            "description": "All given predicates must match the same shape; add more keys to disambiguate when several shapes qualify."
+            "description": "All predicates must match the same shape."
           },
           "bboxNearQuery": {
             "type": "object",
             "additionalProperties": false,
-            "description": "Coordinates are explicit-unit lengths. Radius must be nonnegative; signed zero remains zero. Omission uses the existing 0.25in proximity radius. A point inside a shape bbox matches directly; otherwise distance is measured from the bbox center.",
+            "description": "Use explicit units. Points inside the box match. Otherwise measure from its center. Radius ≥ 0 (signed zero allowed), default 0.25in.",
             "required": ["x", "y"],
             "properties": {
               "x": {
@@ -106578,8 +107178,8 @@
                     "$ref": "#/$defs/shapeSelector"
                   },
                   "slide": {
-                    "type": "integer",
-                    "description": "0-based slide index."
+                    "$ref": "#/$defs/slideSelector",
+                    "description": "0-based index or {ref}."
                   },
                   "w": {
                     "$ref": "#/$defs/positiveLength",
@@ -106923,9 +107523,13 @@
                 "additionalProperties": false,
                 "properties": {
                   "id": {
-                    "description": "Numeric shape id as emitted by inspect; string ids are not accepted.",
+                    "description": "Shape ID from inspect.",
                     "type": "integer",
                     "$ref": "#/$defs/sourceGuardShapeSelector"
+                  },
+                  "ref": {
+                    "$ref": "#/$defs/localRefName",
+                    "description": "Earlier as on this slide."
                   },
                   "name": {
                     "type": "string"
@@ -106936,7 +107540,7 @@
                   "idx": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                    "description": "OOXML idx identity, not a position."
                   },
                   "query": {
                     "$ref": "#/$defs/shapeQuery"
@@ -106954,6 +107558,9 @@
                 "oneOf": [
                   {
                     "required": ["id"]
+                  },
+                  {
+                    "required": ["ref"]
                   },
                   {
                     "required": ["name"]
@@ -106983,7 +107590,25 @@
                 }
               }
             ],
-            "description": "Choose one lookup method: id, name, query, or placeholder/inline predicates. Inline predicates combine with AND; idx requires same-level placeholder. Integers are OOXML shape IDs, not array indexes. Consumers enforce match cardinality."
+            "description": "Choose one method. Inline predicates use AND. Pair idx with placeholder. Integers are shape IDs, not positions."
+          },
+          "slideSelector": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["ref"],
+                "properties": {
+                  "ref": {
+                    "$ref": "#/$defs/localRefName"
+                  }
+                }
+              }
+            ],
+            "description": "0-based index or {ref} to a new page. Follows moves."
           },
           "shadowEffect": {
             "type": "object",
@@ -107263,6 +107888,13 @@
             ],
             "description": "Stable OOXML shape identity from inspect or an i18n plan: an object containing only id, or the numeric ID shorthand. IDs are not array indexes. Required by guarded text replacements; names and queries are not stable source identities."
           },
+          "localRefName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S",
+            "description": "Bind once with as. Case-sensitive across pages and shapes."
+          },
           "placeholderType": {
             "type": "string",
             "enum": [
@@ -107311,7 +107943,7 @@
                       "idx": {
                         "type": "integer",
                         "minimum": 0,
-                        "description": "OOXML placeholder idx attribute value (identity, not a positional index)."
+                        "description": "OOXML idx identity, not a position."
                       }
                     },
                     "required": ["type"]
@@ -107336,12 +107968,12 @@
                 "required": ["bboxNear"]
               }
             ],
-            "description": "All given predicates must match the same shape; add more keys to disambiguate when several shapes qualify."
+            "description": "All predicates must match the same shape."
           },
           "bboxNearQuery": {
             "type": "object",
             "additionalProperties": false,
-            "description": "Coordinates are explicit-unit lengths. Radius must be nonnegative; signed zero remains zero. Omission uses the existing 0.25in proximity radius. A point inside a shape bbox matches directly; otherwise distance is measured from the bbox center.",
+            "description": "Use explicit units. Points inside the box match. Otherwise measure from its center. Radius ≥ 0 (signed zero allowed), default 0.25in.",
             "required": ["x", "y"],
             "properties": {
               "x": {
@@ -123500,7 +124132,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.35.0 (bd07ae6c)",
+  "version": "0.36.0 (8219b80e)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {

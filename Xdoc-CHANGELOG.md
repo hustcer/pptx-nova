@@ -4,9 +4,60 @@ Each tagged release is compared with the preceding `v*.*.*` version tag. Tagged 
 
 For current Agent workflows, use the installed executable's `xdoc schema` and `xdoc pptx <action> --help` to discover its actual contract. Names and examples below describe each historical release; follow later migration entries when upgrading. These notes highlight migrations, new operations, report changes, and failure boundaries. PDF rendering fixes also affect PPTX PNG previews produced through the PDF pipeline; static previews do not verify animation playback or PowerPoint fidelity.
 
-## v0.35.0 - 2026/12/12
+## v0.36.0 - 2026/12/15
 
-Compared with `v0.32.0` (`827dd5220`), through tag `v0.35.0` (`bd07ae6c8`).
+Compared with `v0.35.0` (`bd07ae6c0`), through HEAD `8219b80e1` (source version `0.36.0`).
+
+### Transaction-local slide and shape references (`as` / `{ref}`)
+
+- **Bind newly created slides and shapes (`as`):** 16 creation and duplication operations now accept an optional `as` string (`#/$defs/localRefName`: 1–64 characters with at least one non-whitespace character, case-sensitive across slides and shapes, bound once per scope): `add-slide`, `duplicate-slide`, `populate-slide`, `add-shape`, `add-text-box`, `add-placeholder`, `add-image`, `add-equation`, `add-ole-object`, `add-table`, `add-chart`, `add-group`, `add-connector`, `add-freeform`, `add-video`, and `duplicate-shape`. On `populate-slide`, `as` is allowed only when `slide` is an integer equal to the current slide count at execution time (appending a new slide); filling an existing slide cannot create a binding.
+- **Select bound objects in later operations (`{ "ref": "<name>" }`):** Follow-up operations in the same patch can target a bound slide wherever `#/$defs/slideSelector` is accepted (including `move-slide.from`, `if` conditions, and `bind-data` bindings) and a bound shape wherever `#/$defs/shapeSelector` is accepted (including `reorder-shape.anchor`, `add-group.shapes`, `add-connector`/`set-connector` `begin` and `end`, `set-slide-animations` targets, `if` conditions, and `bind-data` `shape`/`tableId`). Slide references track the underlying slide part across insertions and `move-slide` reorders. Shape references verify that the target belongs to the selected slide so a coincident shape ID on another slide is rejected instead of matched.
+- **Scoping, rollback, and retirement rules:**
+  - References exist only for the duration of one patch execution and are scoped per block; bindings created inside a control-flow body (`if`, `foreach`, `try`, or macro expansion) do not escape to outer scopes.
+  - Inside `try`, a rolled-back branch discards its changes without retiring outer bindings, while a committed branch preserves any outer retirements it performed.
+  - `remove-slide` retires the slide reference and all shape references on that slide; `remove-shape` retires the shape and any grouped descendants; `ungroup-shapes` retires the group reference while keeping child shape references valid; and raw `patch-ooxml` mutations (outside the guarded repair actions) retire all active references. Retired names remain occupied for the rest of the scope so a later object reusing the same OOXML ID cannot rebind or hijack an old reference.
+- **Source-guarded text edits reject local references:** Guarded `set-run` (carrying `sourceText`, `sourceHash`, or `unitId`) and `replace-paragraph-text` validate against the original input snapshot and require a zero-based integer `slide` index and a stable numeric shape ID (`shape.id` or integer). Passing `{ "ref": "..." }` (or any non-integer or out-of-range value) for `slide` or `shape` on a guarded edit fails immediately with `invalid_parameter` (`details.reason: "unsupported"`) instead of a source-guard mismatch. **Agent guidance:** Use unguarded text edits (`set-text-frame`, `set-paragraph`, or unguarded `set-run`) when editing shapes created in the same patch, and reserve source guards for existing shapes inspected from the input deck.
+- **Discovery, dry-run, and sidecar replay:** `xdoc schema --mode examples` now includes an executable local-reference example (`add-slide` → `add-text-box` → `set-text-frame`), and `xdoc schema --mode ops` exposes `slideSelector`, `shapeSelector`, and `localRefName`. Local references are supported across `xdoc pptx apply`, `--dry-run --explain`, and `xdoc pptx replay --from-sidecar` against the original input.
+
+### Operation reports, shape identity, and XML boundary fixes
+
+- **Consistent `opResults` failure entries and report budgets:** Deferred `{ref}` resolution errors, duplicate `as` names, and binding failures now emit a `status: "error"` entry in `opResults` at the authored `opIndex` (matching ordinary selector and mutation errors), and top-level `changedParts` is merged only after binding succeeds. Failed control-flow operations (`if`, `foreach`, `try`, `use-macro`, `populate-slide`) now also check active report-budget guards before publishing their enclosing `opResults` entry, and a terminal guard rejection inside a control body suppresses any unreserved parent entry while preserving the original error and source path.
+- **Direct created-shape identity:** `opResults[].createdObjects` and `as` bindings for all created and duplicated shapes (including empty and populated `add-group` and `duplicate-shape`) now read directly from the created shape object rather than predicting shape IDs before mutation.
+- **ChartEx counting and opaque extension isolation:** Top-level shape counting now matches shape indexing for wrapped ChartEx frames (counting each frame once without its compatibility fallback). Shape search and removal-ID collection now skip `<extLst>` vendor extension subtrees so foreign elements cannot be counted as shapes, targeted by selectors, or mistakenly trigger timing cleanup or reference retirement for live shape IDs.
+
+### Bundled PDFium runtime
+
+- **Static PDFium upgrade (`155.0.8039.0` → `161.0.8216.0`):** Updated the bundled static PDFium pin to `161.0.8216.0-static` across Linux x64/arm64, macOS arm64, and Windows x64. Because PDFium backs `xdoc pdf` commands and PPTX-to-PNG previews, regenerate and verify affected PDF/PNG artifacts if automation compares rendered pixels across releases.
+
+## v0.35.0 - 2026/12/13
+
+Compared with `v0.33.0` (`8396e9a38`), through tag `v0.35.0` (`bd07ae6c0`).
+
+### Measured `fit-text` with embedded fonts and preview mode
+
+- **Migration (`font-metrics` no longer falls back to estimates):** `fit-text` with `strategy: "font-metrics"` now executes synchronous glyph-advance measurement using the presentation's embedded TrueType fonts (raw TrueType sfnt, face 0 of a TrueType collection, or uncompressed EOT payloads) instead of silently falling back to the heuristic estimator. `xdoc` never scans system fonts or downloads remote fonts for `fit-text`. Update automation that checked for `"font-metrics-fallback"` in `opResults[].analysis.strategy`: the report schema enum is now `["estimate", "font-metrics"]` and adds a boolean `fallback` field (`xdoc schema --mode ops --ops fit-text` and `xdoc schema --command pptx.apply`).
+- **Preview mode (`apply: false`):** `fit-text` adds an optional boolean `apply` field (default `true`). Pass `apply: false` to evaluate `chosenFontSize`, `chosenFontSizePt`, `overflow`, `lineCount`, `strategy`, `fallback`, and `evidence` in `opResults[].analysis` without modifying the shape (`applied: false`, `status: "skipped"`, and no changed parts). Because `apply: true` writes the smallest representable size in range even when `overflow` is `true`, Agents that want to reject overflowing minimums should preview with `apply: false` first.
+- **Measured sizing rules and writeback:**
+  - Searches on the OOXML centipoint grid (`0.01 pt` steps, bounded to `1..4000 pt`) across constant-kerning intervals, re-resolving percentage line spacing (`100%` = `1.2×` font size) and character bullets (inherited bullet font and size, hanging indent, and a `0.3em` gap when no left margin is set) at each trial size.
+  - `lineHeightFactor` must be positive and finite (non-positive, `NaN`, and infinite values are rejected as invalid arguments). Under `font-metrics`, a custom `lineHeightFactor` applies only to paragraphs without explicit authored line spacing and adjusts the solver condition without rewriting paragraph line spacing.
+  - When `apply: true` runs on a frame with content (including bullet-only empty paragraphs or blank paragraphs inside a multi-paragraph box), `fit-text` disables autofit (`noAutofit`) and writes the chosen size (plus Latin `fontFamily`, when supplied) onto `<a:endParaRPr>` for empty paragraphs as well as runs. Completely empty frames (no text runs and no bullet markers) still validate structure, bounds, and embedded-font budgets, then skip mutation (`applied: false`, `lineCount: 0`, `status: "skipped"`).
+- **Failure boundaries and measurement budgets:**
+  - Missing required glyphs, invalid embedded font metrics, unsupported layouts (missing size, non-rectangular shapes, vertical text, multiple columns, rotated text bodies, text warps, tabs/carriage returns, fields, math, auto-numbered or picture bullets), invalid frame/paragraph/run bounds, or exceeded budgets fail the operation atomically. Error messages distinguish missing glyphs, invalid layout bounds, and invalid embedded fonts with zero-based `slide` and `shape` IDs rather than collapsing layout failures into embedded-font messages.
+  - Per-request limits cap embedded font loading at 16 face records (counting duplicates; the first parseable record per family and style wins) and 64 MiB total bytes, 131,072 cmap or kerning entries per face, 8,192 resolved spans and 262,144 source UTF-16 code units per frame, 1,048,576 serialized UTF-16 units per probe, and 8,388,608 cumulative probe units per task.
+  - **Agent guidance:** Keep the default `strategy: "estimate"` on presentations that do not embed TrueType fonts, and confirm final layout with `xdoc pptx preview` or `xdoc pptx visual-audit`. Use `strategy: "font-metrics"` only when the target deck embeds the fonts referenced by the shape.
+
+### Theme edits and no-op preservation
+
+- **`set-theme` preserves unchanged theme parts:** `set-theme` now compares serialized theme XML against each existing theme part's bytes and skips writing byte-identical parts (omitting them from `changedParts`), avoiding unnecessary invalidation of slides that already match the requested theme slots.
+
+### Layout parity and runtime optimizations
+
+- **Shared TrueType measurement and PDF parity:** Extracted a shared TrueType measurement, line-breaking, and uncompressed-EOT parsing layer used by both embedded-font `fit-text` and PDF/PNG rendering, aligning list-bullet first-line text offsets, ignorable zero-width codepoints, and automatic line-height rules across both paths.
+- **Allocation and dispatch optimizations:** Removed temporary font-table maps and invalid cmap allocations during TrueType parsing; moved 62-operation patch dispatch, paragraph range-formatting attribute lookups, and non-painting SVG element filtering onto sorted binary search tables; eliminated JSON serialization roundtrips during native `fit-text` probes; and separated synchronous execution cores from async I/O wrappers across PPTX CLI action handlers (`slide-copy`, `vision-diff`, `refurbish-audit`, `chrome-detect`, `extract-style`, and `audit`).
+
+## v0.33.0 - 2026/12/12
+
+Compared with `v0.32.0` (`827dd5220`), through tag `v0.33.0` (`8396e9a38`).
 
 ### Bulk token replacement diagnostics and hardening
 

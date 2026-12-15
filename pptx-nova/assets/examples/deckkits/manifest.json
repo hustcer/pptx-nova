@@ -1603,8 +1603,8 @@
       "files": {
         "deck": {
           "path": "teal-journal/deck.pptx",
-          "bytes": 33080,
-          "sha256": "64bb2ef4077cfd1adeba39be865d23e83c8935917bd2efe988f23b05cc7cfed1"
+          "bytes": 35048,
+          "sha256": "2e3c3dfcc9970db63d36e9eadb8fa42c39629e077a346f9a1d42f38c2763b95d"
         },
         "contactSheet": {
           "path": "teal-journal/contact-sheet.webp",

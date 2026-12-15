@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { normalizeShowcaseArchive } from './lib/showcase-archive.mjs'
 
 const __filename = fileURLToPath(import.meta.url)
 const REPO_ROOT = resolve(dirname(__filename), '..')
@@ -554,7 +555,7 @@ async function main() {
     const deckRecord = stageFile({
       targetRoot: EXAMPLES_ROOT,
       relativePath: `${dir}/deck.pptx`,
-      bytes: readFileSync(deckPath),
+      bytes: normalizeShowcaseArchive(readFileSync(deckPath)),
       mode: args.mode,
       staged,
     })

@@ -4,6 +4,38 @@ Each tagged release is compared with the preceding `v*.*.*` version tag. Tagged 
 
 For current Agent workflows, use the installed executable's `xdoc schema` and `xdoc pptx <action> --help` to discover its actual contract. Names and examples below describe each historical release; follow later migration entries when upgrading. These notes highlight migrations, new operations, report changes, and failure boundaries. PDF rendering fixes also affect PPTX PNG previews produced through the PDF pipeline; static previews do not verify animation playback or PowerPoint fidelity.
 
+## v0.37.0 - 2026/12/17
+
+Compared with `v0.36.0` (`8219b80e1`), through tag `v0.37.0` (`9b2516fa9`).
+
+### Conflicting outline edits and schema validation
+
+- **Migration (conflicting `line` outline edits rejected):** Outline overrides across shapes, tables, and charts (`set-shape`, `add-shape`, `add-text-box`, `set-table` cell/border outlines, and `set-chart` / `set-chart-text` title, series, and data-point outlines) now reject mutually exclusive fields during schema validation:
+  - Omit `noLine` (or set `noLine: false`) when setting `color`; `noLine: true` may still carry `width` and `dash`, but cannot be combined with `color`.
+  - Omit `clearDash` (or set `clearDash: false`) when setting a concrete `dash` pattern; only `dash: "none"` can accompany `clearDash: true`.
+  - On `set-shape`, `line` now references `#/$defs/lineChange`, so disabled outline flags alone (such as `{ "noLine": false }` or `{ "clearDash": false }` without `color`, `width`, `dash`, or a `true` clear flag) no longer count as a shape mutation.
+  - **Agent guidance:** Query `xdoc schema --mode ops --ops set-shape` (or the target operation) before authoring outline patches. Remove `noLine: true` when setting a visible `color`, and omit `clearDash: true` when setting a dash pattern.
+- **Validation ordering and clearer conflict diagnostics:** Patch schema validation now checks object and array properties before `allOf` constraints, evaluates direct `allOf` conflicts before `dependentRequired` checks, and runs `dependentRequired` before union (`anyOf`/`oneOf`) alternatives. Direct `allOf` conflict clauses now report their repair description (naming both conflicting fields) instead of a single branch's `const` mismatch, while preserving unknown-field and nested condition errors.
+- **Self-contained field-projected schemas:** `xdoc schema --mode ops --ops <op> --fields <fields>` now simplifies unrequested single-field mutation branches in `constraints` to key-only `required` entries, keeping the complete list of valid mutation keys without pulling in unrelated nested definitions (such as `#/$defs/lineChange` when querying only name or geometry fields). The `add-text-box` schema description also documents binding with `as` and following up with `set-text-frame` (`shape: { "ref": "..." }`) when `verticalAnchor`, `wordWrap`, `autofit`, or `direction` is needed.
+
+### Extended inspection for local transforms, hyperlinks, and ChartEx
+
+- **Local shape transforms and group descendants (`pptx-inspect/v1`):** `xdoc pptx inspect <input> --json` now reports explicit local `rotation` (degrees, `rot / 60000`, preserving explicit `0`) and `flip` (`horizontal` and/or `vertical`, omitting absent attributes rather than defaulting to `false`) from each shape's own `<a:xfrm>`, never inheriting from layouts, masters, or parent groups and omitting invalid values. Group shapes also emit `groupChildTransforms` listing descendants in document order (`id`, `parentId`, `name`, plus optional local `rotation` and `flip` relative to `parentId`), traversing only the first `mc:Choice` inside `mc:AlternateContent`.
+- **Shape and text-run click hyperlinks:** Top-level shapes now emit optional `clickAction` and `fontFacts[]` entries with `scope: "textRun"` emit optional `hyperlink`, resolved lazily from slide relationships (supporting both Transitional and Strict OOXML slide jumps) into three discriminated variants: `{ "type": "hyperlink", "url": "..." }`, `{ "type": "slide", "targetSlide": <0-based int> }`, or `{ "type": "action", "action": <string|null> }` for other PowerPoint actions and blank, mismatched, or unresolved relationships. **Agent guidance:** Non-blank `hyperlink` and `slide` values match the write-back patch format for text runs and non-group shapes; group containers do not accept `clickAction` edits, and `type: "action"` entries are read-only diagnostics.
+- **Extended chart (`chartEx`) cached data and options:** `shapes[].chart` now inspects cached data and layout options for extended charts (waterfall, funnel, histogram, treemap, sunburst, and box-and-whisker) within the chart point allowance (exceeding the allowance falls back to empty `categories` and `series` arrays):
+  - `categories` reports the first series's cached labels (leaf-most non-empty labels for multi-level hierarchies; empty for histograms and scatter charts).
+  - `series[]` adds optional `categories` (per-series categories such as multi-series box-and-whisker), `categoryLevels` (root-to-leaf label arrays for treemap/sunburst), deduplicated `subtotals` point indices (waterfall), and per-series `statistics` (`quartileMethod`, `showMean`, `showOutliers`) when series settings differ.
+  - Top-level `chart` adds optional `binning` (`binCount`, `binWidth`, `underflow`, `overflow`, `intervalClosed`) for histograms and shared `statistics` when all box-and-whisker series share the same options.
+
+### Semantic diff coverage (`xdoc pptx diff`)
+
+- **Expanded shape, hyperlink, and cached chart comparison:** `xdoc pptx diff` (`pptx-diff/v1`) now compares and fingerprints `rotation`, `flip`, `groupChildTransforms`, `clickAction`, `runHyperlinks` (per-paragraph/per-run text hyperlinks), and cached `chart` data/layout (including extended chart categories, series values, hierarchy levels, subtotals, binning, and statistics).
+- **Updated unsupported-region scope:** `pptx-diff/v1` schema metadata (`chartData`, `nonGoals`, and report description) and `slides[].unsupported` disclosures (`chart-internals`, `group-internals`) now reflect that cached chart data/layout and group descendant local transforms are compared, while embedded chart workbooks, full chart styling internals, and other nested group internals remain unsupported. **Agent guidance:** `pptx diff` compares cached chart values rather than embedded workbooks; continue using `xdoc pptx preview` or `xdoc pptx visual-audit` to verify rendered chart and group appearance.
+
+### Runtime, schema, and internal maintenance
+
+- **Unified CLI routing, serializers, and rendering internals:** Consolidated PPTX subcommand dispatch, sidecar request builders, `pptx-inspect/v1` JSON serializers, and PDF subcommand schema builders (`pdf inspect` stdout schema now emits `schemaVersion` before `schemaRef`, matching other PDF subcommands); replaced dense PDF pattern-fill coordinate tables with parametric helpers; and streamlined daemon/preview async loops and indexed local-reference tracking with no changes to CLI flags or exit codes.
+
 ## v0.36.0 - 2026/12/15
 
 Compared with `v0.35.0` (`bd07ae6c0`), through HEAD `8219b80e1` (source version `0.36.0`).

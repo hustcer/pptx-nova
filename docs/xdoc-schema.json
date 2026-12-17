@@ -7263,7 +7263,7 @@
             "backgroundPicture": "embedded media SHA-256 and picture fill settings; unavailable linked media is unsupported",
             "mediaSummary": "summary",
             "mediaBinary": "unsupported",
-            "chartData": "summary",
+            "chartData": "cached chart data and layout are compared; embedded chart workbooks are unsupported",
             "tableSummary": "summary",
             "tableCells": "unsupported",
             "smartArt": "unsupported",
@@ -7278,7 +7278,7 @@
           "nonGoals": [
             "raw OOXML diff",
             "pixel diff",
-            "chart workbook/data internals",
+            "embedded chart workbook internals",
             "table cell internals",
             "embedded media binary equality",
             "custom geometry outside the canonical freeform path subset"
@@ -22755,13 +22755,53 @@
                 "type": "string"
               },
               "clearDash": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Set true to remove the local dash pattern. Omit dash or use the equivalent dash: 'none'."
               },
               "noLine": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Set true to hide the outline. Omit color. Width and dash can still be stored."
               }
             },
-            "description": "Sparse outline override; width follows the length rules ('1pt'). noLine removes the outline; clearDash resets an inherited dash."
+            "allOf": [
+              {
+                "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "clearDash": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "dash": {
+                        "const": "none"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "description": "Choose noLine: true to hide the outline or color to show it. Remove the other field.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "noLine": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": ["color"]
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
           },
           "shapeEffect": {
             "type": "object",
@@ -24600,13 +24640,19 @@
             }
           },
           "chartOutlinePatch": {
+            "$ref": "#/$defs/lineChange",
+            "allOf": [
+              {
+                "$ref": "#/$defs/chartLineMarkerFieldExclusions"
+              }
+            ],
+            "description": "Title, series, or data-point outline override. Set color, width, dash, clearDash: true, or noLine: true. A false clear flag on its own makes no edit."
+          },
+          "lineChange": {
             "$ref": "#/$defs/line",
             "allOf": [
               {
                 "minProperties": 1
-              },
-              {
-                "$ref": "#/$defs/chartLineMarkerFieldExclusions"
               },
               {
                 "anyOf": [
@@ -24637,8 +24683,7 @@
                   }
                 ]
               }
-            ],
-            "description": "Title, series, or data-point outline override. Set color, width, dash, clearDash: true, or noLine: true. A false clear flag on its own makes no edit."
+            ]
           },
           "chartStyle": {
             "oneOf": [
@@ -30624,7 +30669,7 @@
                       },
                       "required": ["op", "slide", "x", "y", "w", "h"],
                       "additionalProperties": false,
-                      "description": "The box wraps text inside its width (wrap=square) and stores no explicit insets, so PowerPoint applies its defaults of 0.1in left/right and 0.05in top/bottom; marginLeft/Right/Top/Bottom override them. Each line break in text starts a paragraph. font, format and bullet style the new box in the same operation and produce the same text, font and paragraph facts as the equivalent set-text-frame.font and per-paragraph set-paragraph operations, without selecting the box again by name.",
+                      "description": "The box wraps text inside its width (wrap=square) and stores no explicit insets, so PowerPoint applies its defaults of 0.1in left/right and 0.05in top/bottom; marginLeft/Right/Top/Bottom override them. Each line break in text starts a paragraph. font, format and bullet style the new box in the same operation and produce the same text, font and paragraph facts as the equivalent set-text-frame.font and per-paragraph set-paragraph operations, without selecting the box again by name. For verticalAnchor, wordWrap, autofit or direction, bind the box with as: 'card' and use set-text-frame with shape: {ref: 'card'} and frame in the same patch.",
                       "allOf": [
                         {
                           "not": {
@@ -32262,7 +32307,7 @@
                               "required": ["line"],
                               "properties": {
                                 "line": {
-                                  "minProperties": 1
+                                  "$ref": "#/$defs/lineChange"
                                 }
                               }
                             },
@@ -33938,13 +33983,53 @@
                 "type": "string"
               },
               "clearDash": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Set true to remove the local dash pattern. Omit dash or use the equivalent dash: 'none'."
               },
               "noLine": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Set true to hide the outline. Omit color. Width and dash can still be stored."
               }
             },
-            "description": "Sparse outline override; width follows the length rules ('1pt'). noLine removes the outline; clearDash resets an inherited dash."
+            "allOf": [
+              {
+                "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "clearDash": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "dash": {
+                        "const": "none"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "description": "Choose noLine: true to hide the outline or color to show it. Remove the other field.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "noLine": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": ["color"]
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
           },
           "slideRecipe": {
             "oneOf": [
@@ -36241,6 +36326,43 @@
             "pattern": "^(?:0*[1-9]\\d*(?:\\.\\d+)?(?:emu|in|cm|mm|pt|px)|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:109361329833770778652668416447944006999125)*(?:[2-9]|1(?:[1-9]|09(?:[4-9]|3(?:[7-9]|6(?:[2-9]|1(?:[4-9]|3(?:[3-9]|29(?:9|8(?:[4-9]|3(?:[4-9]|3(?:[8-9]|7(?:[8-9]|7(?:[1-9]|0(?:[8-9]|7(?:[8-9]|7(?:9|8(?:[7-9]|6(?:[6-9]|5(?:[3-9]|2(?:[7-9]|6(?:[7-9]|6(?:9|8(?:[5-9]|4(?:[2-9]|1(?:[7-9]|6(?:[5-9]|4(?:[5-9]|4(?:[8-9]|79(?:[5-9]|4(?:[5-9]|4(?:[1-9]|0(?:[1-9]|0(?:[7-9]|6999(?:[2-9]|1(?:[3-9]|2[6-9])))))))))))))))))))))))))))))))))))))))))\\d*in|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:7)*[8-9])))))))\\d*cm|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:7)*[8-9]))))))\\d*mm|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:007874015748031496062992125984251968503937)*(?:[1-9]|0(?:[1-9]|0(?:[8-9]|7(?:9|8(?:[8-9]|7(?:[5-9]|4(?:[1-9]|0(?:[2-9]|1(?:[6-9]|5(?:[8-9]|7(?:[5-9]|4(?:9|8(?:[1-9]|0(?:[4-9]|3(?:[2-9]|1(?:[5-9]|49(?:[7-9]|6(?:[1-9]|0(?:[7-9]|6(?:[3-9]|299(?:[3-9]|2(?:[2-9]|1(?:[3-9]|2(?:[6-9]|59(?:9|8(?:[5-9]|4(?:[3-9]|2(?:[6-9]|5(?:[2-9]|19(?:[7-9]|6(?:9|8(?:[6-9]|5(?:[1-9]|0(?:[4-9]|39(?:[4-9]|3[8-9]))))))))))))))))))))))))))))))))))))))\\d*pt|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:010498687664041994750656167979002624671916)*(?:[1-9]|0(?:[2-9]|1(?:[1-9]|0(?:[5-9]|49(?:9|8(?:[7-9]|6(?:9|8(?:[8-9]|7(?:[7-9]|6(?:[7-9]|6(?:[5-9]|4(?:[1-9]|0(?:[5-9]|4(?:[2-9]|199(?:[5-9]|4(?:[8-9]|7(?:[6-9]|5(?:[1-9]|0(?:[7-9]|6(?:[6-9]|5(?:[7-9]|6(?:[2-9]|1(?:[7-9]|6(?:[8-9]|79(?:[8-9]|79(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:[7-9]|6(?:[3-9]|2(?:[5-9]|4(?:[7-9]|6(?:[8-9]|7(?:[2-9]|19(?:[2-9]|1[7-9]))))))))))))))))))))))))))))))))))))))\\d*px)$",
             "description": "A length that remains at least one EMU after fractional EMUs are truncated."
           },
+          "lineChange": {
+            "$ref": "#/$defs/line",
+            "allOf": [
+              {
+                "minProperties": 1
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": ["color"]
+                  },
+                  {
+                    "required": ["width"]
+                  },
+                  {
+                    "required": ["dash"]
+                  },
+                  {
+                    "required": ["clearDash"],
+                    "properties": {
+                      "clearDash": {
+                        "const": true
+                      }
+                    }
+                  },
+                  {
+                    "required": ["noLine"],
+                    "properties": {
+                      "noLine": {
+                        "const": true
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
           "slideAnimationPatches": {
             "type": "array",
             "items": {
@@ -37913,42 +38035,10 @@
             }
           },
           "chartOutlinePatch": {
-            "$ref": "#/$defs/line",
+            "$ref": "#/$defs/lineChange",
             "allOf": [
               {
-                "minProperties": 1
-              },
-              {
                 "$ref": "#/$defs/chartLineMarkerFieldExclusions"
-              },
-              {
-                "anyOf": [
-                  {
-                    "required": ["color"]
-                  },
-                  {
-                    "required": ["width"]
-                  },
-                  {
-                    "required": ["dash"]
-                  },
-                  {
-                    "required": ["clearDash"],
-                    "properties": {
-                      "clearDash": {
-                        "const": true
-                      }
-                    }
-                  },
-                  {
-                    "required": ["noLine"],
-                    "properties": {
-                      "noLine": {
-                        "const": true
-                      }
-                    }
-                  }
-                ]
               }
             ],
             "description": "Title, series, or data-point outline override. Set color, width, dash, clearDash: true, or noLine: true. A false clear flag on its own makes no edit."
@@ -41508,7 +41598,7 @@
                     },
                     "required": ["op", "slide", "x", "y", "w", "h"],
                     "additionalProperties": false,
-                    "description": "The box wraps text inside its width (wrap=square) and stores no explicit insets, so PowerPoint applies its defaults of 0.1in left/right and 0.05in top/bottom; marginLeft/Right/Top/Bottom override them. Each line break in text starts a paragraph. font, format and bullet style the new box in the same operation and produce the same text, font and paragraph facts as the equivalent set-text-frame.font and per-paragraph set-paragraph operations, without selecting the box again by name.",
+                    "description": "The box wraps text inside its width (wrap=square) and stores no explicit insets, so PowerPoint applies its defaults of 0.1in left/right and 0.05in top/bottom; marginLeft/Right/Top/Bottom override them. Each line break in text starts a paragraph. font, format and bullet style the new box in the same operation and produce the same text, font and paragraph facts as the equivalent set-text-frame.font and per-paragraph set-paragraph operations, without selecting the box again by name. For verticalAnchor, wordWrap, autofit or direction, bind the box with as: 'card' and use set-text-frame with shape: {ref: 'card'} and frame in the same patch.",
                     "allOf": [
                       {
                         "not": {
@@ -43146,7 +43236,7 @@
                             "required": ["line"],
                             "properties": {
                               "line": {
-                                "minProperties": 1
+                                "$ref": "#/$defs/lineChange"
                               }
                             }
                           },
@@ -45675,13 +45765,53 @@
                   "type": "string"
                 },
                 "clearDash": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Set true to remove the local dash pattern. Omit dash or use the equivalent dash: 'none'."
                 },
                 "noLine": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Set true to hide the outline. Omit color. Width and dash can still be stored."
                 }
               },
-              "description": "Sparse outline override; width follows the length rules ('1pt'). noLine removes the outline; clearDash resets an inherited dash."
+              "allOf": [
+                {
+                  "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "clearDash": {
+                          "const": false
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "dash": {
+                          "const": "none"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "description": "Choose noLine: true to hide the outline or color to show it. Remove the other field.",
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "noLine": {
+                          "const": false
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "required": ["color"]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
             },
             "shapeEffect": {
               "type": "object",
@@ -47520,13 +47650,19 @@
               }
             },
             "chartOutlinePatch": {
+              "$ref": "#/$defs/lineChange",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/chartLineMarkerFieldExclusions"
+                }
+              ],
+              "description": "Title, series, or data-point outline override. Set color, width, dash, clearDash: true, or noLine: true. A false clear flag on its own makes no edit."
+            },
+            "lineChange": {
               "$ref": "#/$defs/line",
               "allOf": [
                 {
                   "minProperties": 1
-                },
-                {
-                  "$ref": "#/$defs/chartLineMarkerFieldExclusions"
                 },
                 {
                   "anyOf": [
@@ -47557,8 +47693,7 @@
                     }
                   ]
                 }
-              ],
-              "description": "Title, series, or data-point outline override. Set color, width, dash, clearDash: true, or noLine: true. A false clear flag on its own makes no edit."
+              ]
             },
             "chartStyle": {
               "oneOf": [
@@ -53891,7 +54026,7 @@
             "op": "add-text-box",
             "category": "text",
             "summary": "Add a text box with optional initial text and inline text styling.",
-            "description": "The box wraps text inside its width (wrap=square) and stores no explicit insets, so PowerPoint applies its defaults of 0.1in left/right and 0.05in top/bottom; marginLeft/Right/Top/Bottom override them. Each line break in text starts a paragraph. font, format and bullet style the new box in the same operation and produce the same text, font and paragraph facts as the equivalent set-text-frame.font and per-paragraph set-paragraph operations, without selecting the box again by name.",
+            "description": "The box wraps text inside its width (wrap=square) and stores no explicit insets, so PowerPoint applies its defaults of 0.1in left/right and 0.05in top/bottom; marginLeft/Right/Top/Bottom override them. Each line break in text starts a paragraph. font, format and bullet style the new box in the same operation and produce the same text, font and paragraph facts as the equivalent set-text-frame.font and per-paragraph set-paragraph operations, without selecting the box again by name. For verticalAnchor, wordWrap, autofit or direction, bind the box with as: 'card' and use set-text-frame with shape: {ref: 'card'} and frame in the same patch.",
             "required": ["op", "slide", "x", "y", "w", "h"],
             "constraints": [
               {
@@ -54750,7 +54885,7 @@
                       "required": ["line"],
                       "properties": {
                         "line": {
-                          "minProperties": 1
+                          "$ref": "#/$defs/lineChange"
                         }
                       }
                     },
@@ -54767,7 +54902,7 @@
                     }
                   ]
                 },
-                "summary": "An empty line or effect object does not count as a shape mutation."
+                "summary": "An empty line or effect object and disabled line flags alone do not count as shape mutations."
               },
               {
                 "kind": "target-field-compatibility",
@@ -101587,6 +101722,128 @@
                       "lineNoFill": {
                         "type": "boolean"
                       },
+                      "rotation": {
+                        "type": "number",
+                        "description": "Explicit local rotation in degrees (signed 32-bit rot / 60000). Zero is preserved. Absent, invalid or inherited values are omitted."
+                      },
+                      "flip": {
+                        "type": "object",
+                        "description": "Explicit local flip flags from the shape's own <a:xfrm> (flipH / flipV). Omitted attributes stay absent rather than defaulting to false. Never inherits from layouts, masters, or parent groups.",
+                        "additionalProperties": false,
+                        "properties": {
+                          "horizontal": {
+                            "type": "boolean"
+                          },
+                          "vertical": {
+                            "type": "boolean"
+                          }
+                        },
+                        "anyOf": [
+                          {
+                            "required": ["horizontal"]
+                          },
+                          {
+                            "required": ["vertical"]
+                          }
+                        ]
+                      },
+                      "groupChildTransforms": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["id", "parentId", "name"],
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "parentId": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "rotation": {
+                              "type": "number",
+                              "description": "Local rotation in degrees relative to the direct parent group (parentId)."
+                            },
+                            "flip": {
+                              "type": "object",
+                              "description": "Explicit local flip flags from the shape's own <a:xfrm> (flipH / flipV). Omitted attributes stay absent rather than defaulting to false. Never inherits from layouts, masters, or parent groups.",
+                              "additionalProperties": false,
+                              "properties": {
+                                "horizontal": {
+                                  "type": "boolean"
+                                },
+                                "vertical": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "anyOf": [
+                                {
+                                  "required": ["horizontal"]
+                                },
+                                {
+                                  "required": ["vertical"]
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "clickAction": {
+                        "description": "Click hyperlink or action read from <a:hlinkClick> on a text run or shape. Nonblank external hyperlinks and resolved slide jumps match the write patch format. Group containers do not accept clickAction edits. Other actions and blank, mismatched or unresolved relationships report type='action'.",
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["type", "url"],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": ["hyperlink"],
+                                "strict": true
+                              },
+                              "url": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["type", "targetSlide"],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": ["slide"],
+                                "strict": true
+                              },
+                              "targetSlide": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["type", "action"],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": ["action"],
+                                "strict": true
+                              },
+                              "action": {
+                                "type": ["string", "null"]
+                              }
+                            }
+                          }
+                        ]
+                      },
                       "accessibility": {
                         "type": "object",
                         "description": "Local non-inherited accessibility metadata from cNvPr. Null title/description means the explicit attribute is absent. Null decorative means the recognised Office 2019 adec:decorative extension is absent; false remains an explicit authored value.",
@@ -101637,7 +101894,7 @@
                       },
                       "chart": {
                         "type": "object",
-                        "description": "Chart kind, cached data and the explicit c:view3D scene. Cached categories and series are empty for extended charts or a cache that cannot be read within the report's chart point allowance. Authoring a 3D view does not imply the bundled Viewer/PDF renderers reproduce the projection; see capabilityTruth chart-3d/pdf-rendering and chart-3d/viewer-rendering.",
+                        "description": "Chart kind, cached data (classic c:chartSpace and extended cx:chartSpace), chartEx binning and statistics, and the explicit c:view3D scene. Categories can be empty even when series have values. Statistics appear on the chart when shared, otherwise on each series with explicit settings. Both cached arrays are empty if the chart point allowance is exceeded. Authoring a 3D view does not imply the bundled Viewer/PDF renderers reproduce the projection. See capabilityTruth chart-3d/pdf-rendering and chart-3d/viewer-rendering.",
                         "additionalProperties": false,
                         "required": ["supportsView3D", "categories", "series"],
                         "properties": {
@@ -101649,7 +101906,7 @@
                             "items": {
                               "type": "string"
                             },
-                            "description": "Cached category labels of the first plot. Empty for charts without categories and for extended (chartEx) charts."
+                            "description": "Cached category labels of the first plot (classic) or first series (chartEx). For multi-level hierarchies (treemap, sunburst), each entry is the leaf-most non-empty label while series[].categoryLevels carries all root-to-leaf levels. Empty for histograms and scatter charts."
                           },
                           "series": {
                             "type": "array",
@@ -101657,7 +101914,7 @@
                               "type": "object",
                               "additionalProperties": false,
                               "required": ["name", "values"],
-                              "description": "One series with the values cached in the chart part; a missing or non-numeric point is null. Scatter and bubble series report their y values in values and, when cached, their x values in xValues. Bubble series can also report bubbleSizes. Empty for extended (chartEx) charts.",
+                              "description": "One series with the values cached in the chart part; a missing or non-numeric point is null. Scatter and bubble series report their y values in values and, when cached, their x values in xValues. Bubble series can also report bubbleSizes. Extended (chartEx) series can additionally report per-series categories (multi-series box-whisker), root-to-leaf categoryLevels (treemap, sunburst), and waterfall subtotals point indices.",
                               "properties": {
                                 "name": {
                                   "type": "string"
@@ -101679,7 +101936,81 @@
                                   "items": {
                                     "type": ["number", "null"]
                                   }
+                                },
+                                "categories": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "categoryLevels": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "subtotals": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "statistics": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "quartileMethod": {
+                                      "type": "string"
+                                    },
+                                    "showMean": {
+                                      "type": "boolean"
+                                    },
+                                    "showOutliers": {
+                                      "type": "boolean"
+                                    }
+                                  }
                                 }
+                              }
+                            }
+                          },
+                          "binning": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "binCount": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "binWidth": {
+                                "type": "number"
+                              },
+                              "underflow": {
+                                "type": "number"
+                              },
+                              "overflow": {
+                                "type": "number"
+                              },
+                              "intervalClosed": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "statistics": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "quartileMethod": {
+                                "type": "string"
+                              },
+                              "showMean": {
+                                "type": "boolean"
+                              },
+                              "showOutliers": {
+                                "type": "boolean"
                               }
                             }
                           },
@@ -102116,6 +102447,57 @@
                             },
                             "text": {
                               "type": "string"
+                            },
+                            "hyperlink": {
+                              "description": "Click hyperlink or action read from <a:hlinkClick> on a text run or shape. Nonblank external hyperlinks and resolved slide jumps match the write patch format. Group containers do not accept clickAction edits. Other actions and blank, mismatched or unresolved relationships report type='action'.",
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": ["type", "url"],
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": ["hyperlink"],
+                                      "strict": true
+                                    },
+                                    "url": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": ["type", "targetSlide"],
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": ["slide"],
+                                      "strict": true
+                                    },
+                                    "targetSlide": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": ["type", "action"],
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": ["action"],
+                                      "strict": true
+                                    },
+                                    "action": {
+                                      "type": ["string", "null"]
+                                    }
+                                  }
+                                }
+                              ]
                             },
                             "font": {
                               "type": "object",
@@ -105603,7 +105985,7 @@
                         "required": ["line"],
                         "properties": {
                           "line": {
-                            "minProperties": 1
+                            "$ref": "#/$defs/lineChange"
                           }
                         }
                       },
@@ -105814,13 +106196,53 @@
                 "type": "string"
               },
               "clearDash": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Set true to remove the local dash pattern. Omit dash or use the equivalent dash: 'none'."
               },
               "noLine": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Set true to hide the outline. Omit color. Width and dash can still be stored."
               }
             },
-            "description": "Sparse outline override; width follows the length rules ('1pt'). noLine removes the outline; clearDash resets an inherited dash."
+            "allOf": [
+              {
+                "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "clearDash": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "dash": {
+                        "const": "none"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "description": "Choose noLine: true to hide the outline or color to show it. Remove the other field.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "noLine": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": ["color"]
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
           },
           "shapeSelector": {
             "oneOf": [
@@ -105919,6 +106341,43 @@
               }
             ],
             "description": "0-based index or {ref} to a new page. Follows moves."
+          },
+          "lineChange": {
+            "$ref": "#/$defs/line",
+            "allOf": [
+              {
+                "minProperties": 1
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": ["color"]
+                  },
+                  {
+                    "required": ["width"]
+                  },
+                  {
+                    "required": ["dash"]
+                  },
+                  {
+                    "required": ["clearDash"],
+                    "properties": {
+                      "clearDash": {
+                        "const": true
+                      }
+                    }
+                  },
+                  {
+                    "required": ["noLine"],
+                    "properties": {
+                      "noLine": {
+                        "const": true
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "shadowEffect": {
             "type": "object",
@@ -107293,7 +107752,7 @@
                         "required": ["line"],
                         "properties": {
                           "line": {
-                            "minProperties": 1
+                            "$ref": "#/$defs/lineChange"
                           }
                         }
                       },
@@ -107504,13 +107963,53 @@
                 "type": "string"
               },
               "clearDash": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Set true to remove the local dash pattern. Omit dash or use the equivalent dash: 'none'."
               },
               "noLine": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Set true to hide the outline. Omit color. Width and dash can still be stored."
               }
             },
-            "description": "Sparse outline override; width follows the length rules ('1pt'). noLine removes the outline; clearDash resets an inherited dash."
+            "allOf": [
+              {
+                "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "clearDash": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "dash": {
+                        "const": "none"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "description": "Choose noLine: true to hide the outline or color to show it. Remove the other field.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "noLine": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": ["color"]
+                    }
+                  }
+                ]
+              }
+            ],
+            "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
           },
           "shapeSelector": {
             "oneOf": [
@@ -107609,6 +108108,43 @@
               }
             ],
             "description": "0-based index or {ref} to a new page. Follows moves."
+          },
+          "lineChange": {
+            "$ref": "#/$defs/line",
+            "allOf": [
+              {
+                "minProperties": 1
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": ["color"]
+                  },
+                  {
+                    "required": ["width"]
+                  },
+                  {
+                    "required": ["dash"]
+                  },
+                  {
+                    "required": ["clearDash"],
+                    "properties": {
+                      "clearDash": {
+                        "const": true
+                      }
+                    }
+                  },
+                  {
+                    "required": ["noLine"],
+                    "properties": {
+                      "noLine": {
+                        "const": true
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "shadowEffect": {
             "type": "object",
@@ -109521,7 +110057,7 @@
             }
           }
         ],
-        "description": "Semantic PPTX diff report. Success criteria: deterministic conclusions are emitted only for stably identified slide/shape/text/media/table/chart summaries; unstable matches and unsupported structures are reported as uncertain/unsupported instead of presented as facts. Matching: slides match by 0-based index; shapes match by unique shape id + element kind, falling back to unique shape name + element kind, and ambiguous or non-unique fallback keys are reported as uncertain instead of guessed. Coverage: text/shapeGeometry/shapeStyle reliable; shapeOrder compares relative order of uniquely identified top-level shapes; backgroundPicture compares embedded image hashes and picture fill settings and flags unavailable media; freeform move/line/cubic/close paths include control points, while preserve-only custom geometry is unsupported; mediaSummary/chartData/tableSummary summary-level; mediaBinary/tableCells/smartArt/animations unsupported; themeInheritance partial; for visual rendering use xdoc pptx preview or the visual-audit evidence flow. CI policy: use only reliability=reliable entries (summary.reliableChanges, slides[].summaryChanges/shapeChanges/changes where reliability == reliable) as machine facts and never treat uncertain or unsupported entries (summary.uncertainChanges, summary.unsupportedRegions, slides[].shapeChanges where reliability == uncertain, slides[].unsupported) as pass-gate evidence. Review policy: this semantic report is advisory and never authorizes delivery; run the canonical visual-evidence command from agentGate.visualEvidence and consume manifest.decision before acceptance.",
+        "description": "Semantic PPTX diff report. Success criteria: deterministic conclusions are emitted only for stably identified slide/shape/text/media/table/chart summaries; unstable matches and unsupported structures are reported as uncertain/unsupported instead of presented as facts. Matching: slides match by 0-based index; shapes match by unique shape id + element kind, falling back to unique shape name + element kind, and ambiguous or non-unique fallback keys are reported as uncertain instead of guessed. Coverage: text/shapeGeometry/shapeStyle reliable; shapeOrder compares relative order of uniquely identified top-level shapes; backgroundPicture compares embedded image hashes and picture fill settings and flags unavailable media; freeform move/line/cubic/close paths include control points, while preserve-only custom geometry is unsupported; cached chart data/layout and group descendant local transforms are compared; mediaSummary/tableSummary summary-level; mediaBinary/tableCells/smartArt/animations unsupported; themeInheritance partial; for visual rendering use xdoc pptx preview or the visual-audit evidence flow. CI policy: use only reliability=reliable entries (summary.reliableChanges, slides[].summaryChanges/shapeChanges/changes where reliability == reliable) as machine facts and never treat uncertain or unsupported entries (summary.uncertainChanges, summary.unsupportedRegions, slides[].shapeChanges where reliability == uncertain, slides[].unsupported) as pass-gate evidence. Review policy: this semantic report is advisory and never authorizes delivery; run the canonical visual-evidence command from agentGate.visualEvidence and consume manifest.decision before acceptance.",
         "required": [
           "schemaVersion",
           "status",
@@ -118068,8 +118604,8 @@
           "ioContract": {
             "stdout": {
               "usage": "pdf-inspect/v1 with --json; unused otherwise",
-              "schemaRef": "#/commands/pdf/inspectReportSchema",
               "schemaVersion": "pdf-inspect/v1",
+              "schemaRef": "#/commands/pdf/inspectReportSchema",
               "when": {
                 "properties": {
                   "json": {
@@ -124132,7 +124668,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.36.0 (8219b80e)",
+  "version": "0.37.0 (9b2516fa)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {

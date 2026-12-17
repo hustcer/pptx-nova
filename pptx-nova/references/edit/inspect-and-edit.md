@@ -214,6 +214,13 @@ Chart 3D 和 GLB 使用各自契约。
 
 注意：
 
+- `rotation`（度）和 `flip.horizontal/vertical` 只反映对象自身的声明。保留显式的
+  `0` 和 `false`，缺失值不要补默认值。组内对象按 `groupChildTransforms[]` 的
+  `id`、`parentId` 逐层定位，子对象角度相对直接父组，不能直接当作页面角度。
+- 检查跳转时分别看顶层形状的 `clickAction` 和 `fontFacts[]` 中 `scope: "textRun"`
+  的 `hyperlink`。回写前核实 `type: "hyperlink"` 的网址或 `type: "slide"` 的零基
+  `targetSlide`，调页后按最终页序复查。`type: "action"` 可能表示未解析的关系，
+  只作诊断。组容器不接受 `clickAction` 写入。
 - shape `bbox` 用 `xEmu / yEmu / wEmu / hEmu`（整数，单位 EMU；1 in = 914400 EMU）；`presentation.slideSize.{wEmu,hEmu}` 则是数字字符串
 - shape 只有在本身是 placeholder 时才带 `placeholder: { type, idx? }` 字段；普通 shape 没有该字段。**写 patch** 时可直接用 `{ "placeholder": "<type>", "idx": <idx> }` selector
 - 普通 RGB 颜色在 inspect 中输出为不带 `#` 的 6 位大写十六进制；主题色输出在 `fillSchemeColor` /

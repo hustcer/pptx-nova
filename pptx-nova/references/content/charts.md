@@ -672,6 +672,10 @@ lowering。对照参考 deck 时，以 PowerPoint 生成的 `chartEx*.xml` 语�
 
 ChartEx 语义要点：
 
+- 快速核对数据时先读 `inspect` 的 `shapes[].chart`。顶层 `categories` 只代表首个系列，
+  按图种再查 `series[].categories`、层级路径 `categoryLevels`、瀑布图小计索引 `subtotals`、
+  直方图 `chart.binning` 或箱线图共享或分系列的 `statistics`。直方图可无分类标签。
+  超出点数预算时 `categories` 和 `series` 可能同时为空，先核对 ChartEx XML 再判断是否缺数据。
 - 非空 `title` 会写入原生 `cx:title/cx:tx/cx:txData/cx:v`。省略或传空白标题时
   不写空 `cx:title`，避免 PowerPoint 合成 “Chart Title”；后续
   `set-chart-data.dataEx` 会保留既有标题。

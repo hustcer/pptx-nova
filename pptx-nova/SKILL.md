@@ -91,6 +91,8 @@ Use inspect, the op schema and dry-run suggestions for existing objects. To reus
 in one patch, prefer [`as` and `{"ref":"key"}`](references/edit/inspect-and-edit.md#local-references)
 when the schema and workflow gates allow it. Use one lookup method per selector.
 Combine AND predicates in one query or its inline form. Pair `idx` with `placeholder`.
+For shape, table and chart outlines, omit `noLine: true` when setting a color and
+omit `clearDash: true` when setting a dash pattern. See [outline edits](references/edit/patch-ops-cheatsheet.md#outline-edits).
 
 Block only when the caller explicitly
 requires a strict gate and a task-critical capability is still undisclosed; otherwise keep exploring or

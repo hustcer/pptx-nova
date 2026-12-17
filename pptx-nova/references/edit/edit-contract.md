@@ -344,6 +344,13 @@ has per-slide rollups without `shapeChanges[]` and cannot prove object locality;
 the gate returns `collect-full-semantic-diff` rather than treating omitted changes
 as an empty list. A normal final edit needs one full diff, not summary plus full.
 
+Review `slides[].shapeChanges[].changes[].field` even inside an allowed category.
+For example, a copy edit can lose a link while staying within `text` (`runHyperlinks`).
+Check `shape` changes for `clickAction`, `rotation`, `flip` and `groupChildTransforms`.
+Verify unexpected link changes against both inspect reports. The `chart` field covers
+cached data and layout. Verify embedded workbooks separately and retain visual checks
+for chart styling and nested group content. Older runtimes may omit these fields.
+
 For visible edits, prefer a changed-scope differential visual gate:
 
 ```bash

@@ -221,7 +221,7 @@ cloud-callout`。
 | `set-shape`（`fill`）          | 改 fill：solid / gradient / pattern / picture / none                        |
 | `set-shape`（`line`）          | 改边框（`line: { width, color, dash }`；`line: { noLine: true }` = 无边框） |
 | `set-shape`（`effect`）        | 阴影 / 发光 / 反射 / 柔化（`effect: { shadow / glow / ... }`）              |
-| `set-shape`（`clickAction`）   | 点击跳转（链接 / 跳页 / 运行宏）                                            |
+| `set-shape`（`clickAction`）   | 设置网址、跳页或用 `{ "type": "none" }` 清除点击动作                        |
 | `set-shape`（`accessibility`） | 写标题、描述、装饰性标记                                                    |
 | `remove-shape`                 | 删除                                                                        |
 
@@ -236,6 +236,17 @@ Group target 支持 `name`、`accessibility`、`x` / `y` / `dx` / `dy` / `w` / `
 `invalid_operation`；先 inspect/select 组内子形状，再分别对这些子形状设置对应字段。以当前
 `xdoc schema --mode ops --ops set-shape --minimal` 中的 `target-field-compatibility` constraint
 和 dry-run 结果为准。
+
+<a id="outline-edits"></a>
+
+### 轮廓与边框
+
+形状、文本框、表格边框和图表轮廓共用以下规则。合并样式时先移除冲突字段：
+
+- `noLine: true` 可保留宽度和线型，但不能同时指定 `color`。
+- `clearDash: true` 时省略 `dash`，或仅用 `dash: "none"`。设置具体线型时去掉清除标志。
+- 如果只改 `set-shape.line`，至少指定 `color`、`width`、`dash` 之一，或将一个清除标志设为
+  `true`。仅传 `noLine: false` 不能恢复可见边框，应明确给出目标颜色。
 
 ### 对象层叠顺序
 

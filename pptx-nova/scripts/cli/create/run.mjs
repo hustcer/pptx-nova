@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
+import { fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
+import { verifyInputs, verifyPictures } from '../../lib/images/binding.mjs'
 import { ensureRenderContext } from '../../lib/review/render-context.mjs'
 import { DESIGN_MODES } from '../../lib/review/design-quality.mjs'
 import {
@@ -64,6 +66,7 @@ Options:
   --content <path>        DeckKit content JSON.
   --lock <path>           deck_lock.json for drift checks.
   --assets <path>         Optional assets_manifest.json.
+  --image-binding <path>  Required with Nova Images inputs, including on finalize.
   --choreography <path>   Optional native animation/Morph operations JSON.
   --output <path>         Final PPTX published after canonical checks and actual visual review.
   --finalize              Publish the previously generated candidate without rendering again.
@@ -135,6 +138,7 @@ const valueFlags = {
   '--content': 'content',
   '--lock': 'lock',
   '--assets': 'assets',
+  '--image-binding': 'imageBinding',
   '--choreography': 'choreography',
   '--output': 'output',
   '--run-dir': 'runDir',
@@ -280,6 +284,7 @@ function normalizeArgs(inputArgs) {
     content,
     lock: resolveFilesystemPath(inputArgs.lock, cwd),
     assets: inputArgs.assets ? resolveFilesystemPath(inputArgs.assets, cwd) : '',
+    imageBinding: inputArgs.imageBinding ? resolveFilesystemPath(inputArgs.imageBinding, cwd) : '',
     choreography: inputArgs.choreography ? resolveFilesystemPath(inputArgs.choreography, cwd) : '',
     visualReview: inputArgs.visualReview ? resolveFilesystemPath(inputArgs.visualReview, cwd) : '',
     output: resolveFilesystemPath(inputArgs.output, cwd),
@@ -333,6 +338,7 @@ function artifactPaths(runDir) {
     designContract: join(runDir, 'design-contract.json'),
     designCheck: join(runDir, 'design-check.json'),
     designReadback: join(runDir, 'design-readback.json'),
+    imageReadback: join(runDir, 'image-readback.json'),
     designSemantic: join(runDir, 'design-semantic.json'),
     designInspect: join(runDir, 'design-inspect.json'),
     designModel: join(runDir, 'design-model.json'),
@@ -965,6 +971,15 @@ function runCreate(inputArgs) {
   if (args.finalize) {
     const summary = readJson(artifacts.summary)
     validateCreateDelivery(summary, args, artifacts)
+    const imageReport = verifyPictures(args, artifacts)
+    if (summary.imageBinding || imageReport) {
+      if (
+        !imageReport ||
+        imageReport.binding !== summary.imageBinding?.sha256 ||
+        summary.imageBinding.manifest !== fileSha256(artifacts.canonicalManifest)
+      )
+        throw new Error('Image binding or visual evidence changed')
+    }
     publishCandidate(summary, args, artifacts)
     summary.status = 'delivered'
     summary.deliveryReady = true
@@ -986,6 +1001,7 @@ function runCreate(inputArgs) {
 
   try {
     const { artDirection } = readJson(args.lock)
+    verifyInputs(args)
     if (artDirection !== undefined && !DESIGN_MODES.includes(artDirection?.mode)) {
       throw new PhaseFailure(
         'preflight',
@@ -1013,9 +1029,19 @@ function runCreate(inputArgs) {
     runDryRun(summary, args, artifacts)
     runApply(summary, args, artifacts)
     runDesignReadback(summary, args, artifacts)
+    const imageReport = verifyPictures(args, artifacts)
+    if (imageReport) {
+      writeFileSync(artifacts.imageReadback, JSON.stringify(imageReport, null, 2) + '\n')
+      requireGate(summary, 'image-readback', true, { count: imageReport.rows.length })
+    }
     runVision(summary, args, artifacts)
     if (summary.canonicalCreateAvailable) {
       canonicalCreatePreview(summary, args, artifacts, runJsonPhase)
+      if (imageReport)
+        summary.imageBinding = {
+          sha256: imageReport.binding,
+          manifest: fileSha256(artifacts.canonicalManifest),
+        }
       requireGate(summary, 'canonical-create', true, {
         count: summary.slideCount,
         expectedCount: summary.slideCount,

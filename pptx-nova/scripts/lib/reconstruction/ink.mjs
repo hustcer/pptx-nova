@@ -64,6 +64,9 @@ export function readInkPixels(bytes) {
   return {
     width,
     height,
+    alpha(x, y) {
+      return channels === 4 ? raw[y * stride + 1 + x * channels + 3] : 255
+    },
     pixel(x, y) {
       const offset = y * stride + 1 + x * channels
       if (channels === 4 && raw[offset + 3] !== 255) return -1

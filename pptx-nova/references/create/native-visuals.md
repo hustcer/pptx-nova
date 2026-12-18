@@ -1,8 +1,7 @@
 # Native visuals in place of generated images
 
-Until an image-generation integration is deliberately added to this workflow, **native PowerPoint
-composition is the only authoring route for new picture/illustration assets that would otherwise
-require image generation**. This includes decorative pictures,
+Use [Nova Images](nova-images.md) for authorized Create tasks in its registered slots.
+Native PowerPoint composition remains the default offline route for decorative pictures,
 illustrations, image holders and image-led layouts. Use the current xdoc contract to create a finished
 visual; a colored rectangle, crossed shell or caption alone is not a delivered picture replacement.
 This does not replace supplied photographs, approved brand assets or source-deck pictures during edits.

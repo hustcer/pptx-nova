@@ -1,0 +1,228 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pptx-nova-image-plan/v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "pptx-nova-image-plan/v1"
+    },
+    "deckkit": {
+      "enum": ["cartesian", "midnight-pulse"]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
+          },
+          "priority": {
+            "enum": ["required", "optional"]
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourcePolicy": {
+            "enum": ["generate", "user", "licensed", "manual"]
+          },
+          "requestRatio": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{1,4}:\\d{1,4}$"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "translations": {
+            "type": "object"
+          },
+          "variant": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "textPolicy": {
+            "enum": ["none", "incidental", "figure-internal"]
+          },
+          "allowedText": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "background": {
+            "enum": ["transparent", "opaque", "auto"]
+          },
+          "references": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "placements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "placementId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
+                },
+                "slideKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
+                },
+                "slideType": {
+                  "enum": ["cartesianImageStatsSlide", "pulseCoverSlide"]
+                },
+                "layoutId": {
+                  "enum": ["auto", "image-left", "image-right", "photoRail", "widePhoto"]
+                },
+                "slotId": {
+                  "enum": ["image.editorial", "cover.photo"]
+                },
+                "fitPolicy": {
+                  "enum": ["contain", "cover"]
+                },
+                "visualRole": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "composition": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "shot": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "viewpoint": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "continuityGroup": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minEffectivePpi": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "maxCropFraction": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "maxEmptyFraction": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "minSubjectRetention": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": ["placementId", "slideKey", "slideType", "slotId"],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": ["id", "priority", "purpose", "sourcePolicy", "requestRatio", "placements"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "style": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
+        },
+        "lighting": {
+          "type": "string",
+          "minLength": 1
+        },
+        "medium": {
+          "type": "string",
+          "minLength": 1
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "avoid": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": ["preset"],
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "maxImages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxRequests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxRetriesPerImage": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxConcurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "maxCostUSD": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "slideMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "promptLanguage": {
+      "enum": ["auto", "preserve", "zh-CN", "en"]
+    },
+    "preferredLanguage": {
+      "enum": ["zh-CN", "en"]
+    },
+    "preserveTerms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": ["schemaVersion", "deckkit", "items"],
+  "additionalProperties": false
+}

@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pptx-nova-image-config/v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "pptx-nova-image-config/v1"
+    },
+    "mode": {
+      "enum": ["manual", "host-native", "api", "auto"]
+    },
+    "allowedModes": {
+      "type": "array",
+      "items": {
+        "enum": ["manual", "host-native"]
+      }
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
+    },
+    "providers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": ["openai-images", "gemini"]
+          },
+          "model": {
+            "type": "string"
+          },
+          "apiKeyEnv": {
+            "type": "string",
+            "minLength": 1
+          },
+          "baseUrl": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ratio": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tier": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["width", "height"],
+              "additionalProperties": false
+            }
+          },
+          "transparent": {
+            "type": "boolean"
+          },
+          "format": {
+            "enum": ["png", "jpeg"]
+          },
+          "quality": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxMicrosPerRequest": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["type", "model", "apiKeyEnv", "sizes"],
+        "additionalProperties": false
+      }
+    },
+    "allowExternal": {
+      "type": "boolean"
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "maxImages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxRequests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxRetriesPerImage": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxConcurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "maxCostUSD": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": ["schemaVersion", "mode"],
+  "additionalProperties": false
+}

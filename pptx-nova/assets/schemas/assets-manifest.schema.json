@@ -130,6 +130,15 @@
     "pptxUse": {
       "type": "object",
       "properties": {
+        "sourcePixels": {
+          "type": "object",
+          "required": ["width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "type": "integer", "minimum": 1, "maximum": 8192 },
+            "height": { "type": "integer", "minimum": 1, "maximum": 8192 }
+          }
+        },
         "role": {
           "type": "string"
         },

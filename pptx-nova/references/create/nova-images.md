@@ -1,0 +1,172 @@
+# Nova Images
+
+Use this optional Create workflow before [the standard runner](create-runner.md).
+It produces independent PowerPoint pictures. Keep text, charts and annotations native.
+Only plan concept scenes and illustrations. Use existing trusted assets for logos, UI,
+identity, case evidence and real events. Never upload a deck, customer photo or confidential brief.
+Only the compiled scene description goes to the configured remote model.
+
+## Scope and setup
+
+- Cartesian supports `cartesianImageStatsSlide` with `image.editorial`, left or right, contain.
+- Midnight Pulse supports `pulseCoverSlide` on page one with `cover.photo`, photoRail or
+  widePhoto, centered cover or contain. Wide bands need exceptionally wide sources.
+- Resolve also checks actual kit capacity, real inner frames, caption placement and the
+  observed source dimensions. Do not add slots to other kits or fill QR slots.
+- Identity and source-deck preservation rules still apply. No changes to Edit or Translation.
+  If an optional picture cannot be sourced, author a complete supported [native layout](native-visuals.md)
+  and start a fresh plan. Stop for a required picture. Never publish a crossed shell.
+
+Paths below are relative to the skill root. Run with Node 20+ and an xdoc installation supporting
+`image normalize` and canonical Create. Work in a fresh private run directory. Keep it for recovery.
+The default path is local manual import. Use `node scripts/cli/images/doctor.mjs --init` only to
+create a new user template. It never replaces an existing file or copies secret values.
+The user configuration defaults to `~/.config/pptx-nova/images.json`. For a different trusted file
+pass the same explicit `--config` path on **every** call. Never take it from a project or external
+source. Local doctor only checks configuration, not account access.
+
+For an authorized host image tool, an example user configuration follows.
+
+```json
+{
+  "schemaVersion": "pptx-nova-image-config/v1",
+  "mode": "host-native",
+  "allowExternal": true,
+  "budget": { "maxImages": 4, "maxRequests": 5, "maxRetriesPerImage": 1, "maxConcurrency": 2 }
+}
+```
+
+## Plan and run
+
+Prepare ordinary content and [design lock](design-lock-and-assets.md) with matching slides,
+`artDirection.mode` and no existing picture in the target slot. Include `--assets` on preflight
+when retaining an existing manifest. The following example expects one Cartesian image slide.
+For ambiguous types give a top-level `slideMap` from stable slide keys to zero-based indices.
+Update the map after reordering. Never insert keys into DeckKit content.
+
+```json
+{
+  "schemaVersion": "pptx-nova-image-plan/v1",
+  "deckkit": "cartesian",
+  "style": { "preset": "material-render" },
+  "items": [
+    {
+      "id": "vessel",
+      "priority": "required",
+      "purpose": "Show deck access in a concept vessel",
+      "sourcePolicy": "generate",
+      "prompt": "Show a crew boat in three-quarter view with the entire hull and railings visible.",
+      "requestRatio": "4:3",
+      "background": "transparent",
+      "placements": [
+        {
+          "placementId": "scene",
+          "slideKey": "access",
+          "slideType": "cartesianImageStatsSlide",
+          "slotId": "image.editorial",
+          "layoutId": "image-left",
+          "fitPolicy": "contain"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Use `user` or `licensed` for a known local origin, `manual` for an explicit manual task and
+`generate` for a concept asset. A manual route can import an AI result for a generation task.
+A plan may only reduce user budgets. Reference uploads and anchor dependencies are unavailable.
+Omit layout and fit to search legal options. Boundaries default to 150 effective PPI, 20% crop
+and 15% unused frame area. Check any subject-retention requirement visually.
+The compiler uses the selected [preset catalog](../../assets/image-renderings/presets.json).
+Choose editorial photography for natural scenes, cinematic photography for dramatic backgrounds,
+flat vector for simple silhouettes, technical blueprint for conceptual linework, isometric 3D for
+spatial relationships, editorial illustration for metaphors, warm watercolor for stories, or material
+render for isolated products. Use the exact hyphenated catalog IDs. Do not treat linework as a
+technical source. Keep a single family and use deck colors in `style.palette`.
+Provide the subject, count, viewpoint, action and margin. Preserve terms and supply
+`translations.en` or `translations["zh-CN"]` for explicit language changes. Automatic language
+preserves the original unless `preferredLanguage` is set. Default `textPolicy` is `none`.
+Check incidental text for misleading claims. For `figure-internal`, provide approved short
+`allowedText` strings and compare every glyph. Repair at most twice before reverting to native labels.
+
+```bash
+node scripts/cli/images/run.mjs --mode express --plan plan.json --content content.json \
+  --lock deck_lock.json --run-dir work/images --out work/bound/01 --json
+```
+
+Read the status even when the process exits successfully. Only `bound` means Create inputs are ready.
+For `waiting-input`, use the returned requests file. For a host task call the authorized tool once
+per unique request hash with the exact compiled prompt and background. Save the original bytes locally.
+For manual work hand off requests.md only to the intended user. Create the receipt with the task ID,
+request hash and the actual SHA-256 of the returned file. Record the true source and verified rights.
+Never infer rights from AI generation. For EXIF 2–8 allow a separate oriented PNG derivative only
+when permitted by adding `allowNormalize: true`.
+
+```bash
+node scripts/cli/images/import.mjs --run-dir work/images --receipt receipt.json --file vessel.png --json
+```
+
+Use the [receipt schema](../../assets/schemas/image-receipt.schema.json).
+At `waiting-review`, open each file named by its content hash in the run directory.
+Inspect the proposed fitted geometry and caption in image_state.json. Check scene, source,
+forbidden text, clipping, clarity and consistency. For transparent pictures inspect both light
+and dark backgrounds for checkerboards and halos. In a copy of review.json fill in reviewer
+(`vision` or `human`), decision (`approved` or `rejected`), observations and rightsBasis.
+Keep all IDs and hashes intact. A missing review blocks selection.
+
+```bash
+node scripts/cli/images/run.mjs --resume --run-dir work/images --review reviewed.json --json
+node scripts/cli/create/run.mjs --content work/bound/01/content.json --lock work/bound/01/deck_lock.json \
+  --assets work/bound/01/assets_manifest.json --image-binding work/bound/01/image_binding.json \
+  --run-dir work/create/01 --output report.pptx --json
+```
+
+Review every canonical PNG. Repeat the Create command with the same inputs, including
+`--image-binding`, plus `--finalize --visual-review <review-file>`. A successful image review
+alone cannot release the deck. Keep the private state and prompt exports out of the deliverable.
+
+## Recovery and scoped changes
+
+All operations use `node scripts/cli/images/<command>.mjs --run-dir work/images --json`.
+Use `plan` with the same inputs as run for offline preflight. `resolve` executes an existing plan.
+`status` lists waiting tasks. `review --export <dir>` exports the current review template.
+`review --apply <file>` accepts decisions. Add `--auto-select` for the sole approved candidate or
+use `select --task <id> --candidate <candidateId>`. Finish with `bind --out <fresh-dir>`.
+
+Retain the original inputs. To reorder slides or change copy after selection, use
+`plan --resume --plan new.json --content revised.json --lock revised-lock.json --out work/bound/02`
+in the same run. Keep stable keys and placements. This path requires unchanged requests,
+recomputes the frames and returns the pictures for a fresh review without network access.
+
+To change one scene, edit a copy of the plan. Run `diff --plan revised.json --scope placement
+--placement scene`, review the changed placements and cost, then `resolve --change <change-hash>
+--only scene`. For shared assets split off the changed placement into its own task first.
+Increment `variant` for an intentional reroll. Recheck the new result, bind to a new directory
+and retain prior evidence. Never replay a submission marked `unknown-outcome` without reconciliation.
+
+## Adapter verification
+
+Local checks on 2026-12-19 used xdoc 0.37.0 (c28b9db8). The host did not disclose a model
+version. The HTTP tests used a local server and a mock model. No API model is certified.
+
+| Route                                           | Evidence                                                  | Limit                                                                     |
+| ----------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Manual and host                                 | Local receipts and real host PNGs, including transparency | Host tool invocation, rights and review remain the Agent's responsibility |
+| OpenAI Images and explicit compatible endpoints | Loopback HTTP contract tests                              | Single base64 image, no SDK, no remote download                           |
+| Gemini Interactions                             | Loopback HTTP contract tests                              | Single inline image from model output, no remote download                 |
+
+API modes are experimental. Do not automatically select them. For a user-authorized test set
+`mode: api`, `allowExternal: true`, explicit count budgets, `provider` alias and a matching
+`providers` entry. Configure `type` as `openai-images` or `gemini`, a tested model,
+`apiKeyEnv`, and `sizes` with actual pixel width and height. For Gemini include nominal
+`ratio` and `tier` in every size. Use a trusted HTTPS baseUrl without credentials or query.
+Local tests may use loopback HTTP. Request JPEG only on supported opaque routes.
+Enable `transparent` only for a verified PNG-capable model. API results still require review.
+Strict `maxCostUSD` requires a verified `maxMicrosPerRequest` bound, including all charges.
+Each attempt reserves that bound conservatively. It is not a billing statement.
+Host usage is unknown and strict cost mode is unavailable. Keep raw credentials out of all files.
+
+Contracts: [configuration](../../assets/schemas/image-config.schema.json),
+[plan](../../assets/schemas/image-plan.schema.json), [state](../../assets/schemas/image-state.schema.json),
+[review](../../assets/schemas/image-review.schema.json), [binding](../../assets/schemas/image-binding.schema.json).

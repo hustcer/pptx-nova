@@ -18,8 +18,8 @@ scripts/
 ```
 
 CLI workflows are runtime, create, edit, refurbish, translation, deckkits, review, assets,
-animation, reconstruction, and office. Internal domains are runtime, create, edit, refurbish, translation,
-review, pptx, assets, animation, reconstruction, and deckkits. Use concise names inside these namespaces; do not add
+images, animation, reconstruction, and office. Internal domains are runtime, create, edit, refurbish, translation,
+review, pptx, assets, images, animation, reconstruction, and deckkits. Use concise names inside these namespaces; do not add
 flat scripts or repeat the pptx-nova prefix. Internal modules must not import CLI entries or
 run a CLI on import. Shared resources and child commands use lib/runtime/skill-paths.mjs,
 anchored to the installed skill rather than the caller's working directory.
@@ -33,6 +33,8 @@ frame, motif and palette. See [native visuals](../references/create/native-visua
 component API and integration boundary; it does not apply a patch or bypass the owning workflow.
 
 ## Runtime and recovery
+
+- `cli/images/run.mjs` prepares reviewed local assets for Create. See [Nova Images](../references/create/nova-images.md) for trusted configuration, standalone operations and binding.
 
 - `cli/runtime/probe.mjs` - capture a compact runtime capability snapshot,
   including capability truth, schema-slicing support, patch operations, bundled

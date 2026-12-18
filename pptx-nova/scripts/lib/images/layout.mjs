@@ -1,0 +1,204 @@
+import { createDeck as cartesian } from '../../../assets/deckkits/cartesian/cartesian.kit.mjs'
+import { createDeck as pulse } from '../../../assets/deckkits/midnight-pulse/midnight-pulse.kit.mjs'
+import { contract, ensure, hash } from './common.mjs'
+import { measure } from './geometry.mjs'
+import { compile } from './prompt.mjs'
+import { checkDimensions } from './raster.mjs'
+const kits = {
+  cartesian: {
+    build: cartesian,
+    type: 'cartesianImageStatsSlide',
+    slot: 'image.editorial',
+    layouts: ['image-left', 'image-right'],
+    policies: ['contain'],
+  },
+  'midnight-pulse': {
+    build: pulse,
+    type: 'pulseCoverSlide',
+    slot: 'cover.photo',
+    layouts: ['photoRail', 'widePhoto'],
+    policies: ['cover', 'contain'],
+  },
+}
+const rect = (o) => [o.x, o.y, o.w, o.h].map(parseFloat)
+function probe(kit, content, p, index, layoutId) {
+  const copy = structuredClone(content),
+    slide = copy.slides[index]
+  slide.layoutId = layoutId
+  slide.imageSlots = { [p.slotId]: 'probe' }
+  const deck = kit.build(copy, {
+    assets: {
+      resolveImageSlot: () => ({
+        path: 'probe.png',
+        mime: 'image/png',
+        ratio: '1:1',
+        fitPolicy: 'cover',
+      }),
+    },
+  })
+  const ops = deck.patch.ops.filter((o) => o.slide === index)
+  const image = ops.find((o) => o.op === 'add-image' && o.assetSource?.path === 'probe.png')
+  const label = ops.find((o) => o.op === 'add-text-box' && o.name.endsWith('_ImageLabel'))
+  ensure(image && label, 'Layout omitted picture or caption')
+  const frame = rect(image),
+    caption = rect(label)
+  return {
+    ...p,
+    index,
+    layoutId,
+    name: image.name,
+    frame,
+    caption,
+    captionOverlay: caption[1] + caption[3] > frame[1],
+    designHash: deck.designPlan.contractHash,
+    designVersion: deck.designPlan.designVersion,
+    captionText: slide.data.imageLabel,
+  }
+}
+function placementOptions(plan, content, kit, p, taken) {
+  ensure(p.slotId === kit.slot && p.slideType === kit.type, 'Unsupported image slot or page type')
+  const matches = content.slides.flatMap((s, i) => (s.type === p.slideType ? [i] : []))
+  const index = plan.slideMap?.[p.slideKey] ?? (matches.length === 1 ? matches[0] : null)
+  ensure(
+    matches.includes(index) && !taken.has(index) && !taken.has(p.placementId),
+    'Duplicate placement or ambiguous slideKey',
+  )
+  taken.add(index)
+  taken.add(p.placementId)
+  const slide = content.slides[index]
+  ensure(!slide.imageSlots?.[kit.slot], 'Existing image is locked')
+  const layouts = kit.layouts.filter((id) =>
+    [p.layoutId, slide.layoutId].every((choice) => !choice || choice === 'auto' || choice === id),
+  )
+  const options = [],
+    errors = []
+  for (const id of layouts) {
+    try {
+      const resolved = probe(kit, content, p, index, id)
+      for (const fitPolicy of kit.policies)
+        if (!p.fitPolicy || p.fitPolicy === fitPolicy) options.push({ ...resolved, fitPolicy })
+    } catch (e) {
+      errors.push(e.message)
+    }
+  }
+  ensure(options.length, 'No legal layout: ' + errors.join(', '))
+  return options
+}
+
+export function makeTasks(plan, content, route) {
+  contract('plan', plan)
+  ensure(content.meta.deckkit === plan.deckkit, 'Unsupported plan or DeckKit')
+  const kit = kits[plan.deckkit],
+    taken = new Set(),
+    ids = new Set()
+  const tasks = plan.items.map((item) => {
+    ensure(!ids.has(item.id), 'Duplicate ID')
+    ids.add(item.id)
+    const choices = item.placements.map((p) => placementOptions(plan, content, kit, p, taken))
+    const ratio = item.requestRatio
+    ensure(/^\d{1,4}:\d{1,4}$/.test(ratio), 'Invalid requestRatio')
+    const [w, h] = ratio.split(':').map(Number)
+    ensure(w && h, 'Invalid ratio')
+    const api = route.mode === 'api' && item.sourcePolicy === 'generate'
+    // For handoffs only an aspect ratio is known. Defer the real PPI check until import.
+    const scale = Math.floor(8192 / Math.max(w, h))
+    ensure(scale > 0, 'Request ratio exceeds the supported raster range')
+    const sizes = api ? route.sizes : [{ width: w * scale, height: h * scale, ratio }]
+    const feasible = []
+    for (const size of sizes) {
+      if (api) checkDimensions(size)
+      const best = choices.map(
+        (options) =>
+          options
+            .flatMap((p) => {
+              try {
+                const m = measure(p, size)
+                return [{ p, loss: m.empty + m.cropped }]
+              } catch {
+                return []
+              }
+            })
+            .sort((a, b) => a.loss - b.loss)[0],
+      )
+      if (best.every(Boolean))
+        feasible.push({
+          size,
+          placements: best.map((b) => b.p),
+          score:
+            best.reduce((sum, b) => sum + b.loss, 0) +
+            Math.abs(Math.log(((size.width / size.height) * h) / w)),
+        })
+    }
+    const choice = feasible.sort((a, b) => a.score - b.score)[0]
+    ensure(choice, 'No feasible image dimensions for ' + item.id)
+    const { placements, size } = choice
+    const requested = size.ratio ?? size.width + ':' + size.height
+    const [rw, rh] = requested.split(':').map(Number)
+    ensure(
+      Math.abs((size.width * rh) / (size.height * rw) - 1) <= 0.02,
+      'Inconsistent provider ratio and dimensions',
+    )
+    const mode = item.sourcePolicy === 'generate' ? route.mode : 'manual'
+    const prompt =
+      item.sourcePolicy === 'generate' ? compile(plan, item, requested, placements) : ''
+    const transparent = item.background === 'transparent'
+    if (api && transparent) ensure(route.transparent === true, 'Unverified transparent output')
+    const request = {
+      mode,
+      protocol: api
+        ? route.type === 'gemini'
+          ? 'interactions/2026-05-20'
+          : 'images/generations/v1'
+        : mode + '/v1',
+      prompt,
+      ratio: requested,
+      background: item.background ?? 'auto',
+      format: transparent ? 'png' : (route.format ?? 'png'),
+      ...(api
+        ? {
+            size,
+            model: route.model,
+            endpoint: route.baseUrl,
+            type: route.type,
+            quality: route.quality,
+          }
+        : {}),
+      variant: item.variant ?? 0,
+      sourcePolicy: item.sourcePolicy,
+    }
+    return {
+      id: item.id,
+      priority: item.priority,
+      purpose: item.purpose,
+      request,
+      requestHash: hash({ ...request, ...(mode === 'manual' ? { id: item.id } : {}) }),
+      placements,
+      status: 'planned',
+    }
+  })
+  // Never deliver the crossed shell or empty photo region on an omitted page.
+  for (const [i, slide] of content.slides.entries())
+    if (slide.type === kit.type)
+      ensure(
+        taken.has(i) || slide.imageSlots?.[kit.slot],
+        'Missing binding for image slide ' + (i + 1),
+      )
+  return tasks
+}
+
+export function checkCandidate(task, file) {
+  const { width, height } = file.sourcePixels
+  const { size, ratio, mode, format } = task.request
+  if (size)
+    ensure(
+      width === size.width && height === size.height && format === file.format,
+      'Unexpected provider dimensions or format',
+    )
+  const [a, b] = ratio.split(':').map(Number)
+  if (mode !== 'manual')
+    ensure(Math.abs(((width / height) * b) / a - 1) <= 0.02, 'Wrong image ratio')
+  return task.placements.map((p) => {
+    const geometry = measure(p, file.sourcePixels)
+    return { ...p, ...geometry, placementHash: hash([file.contentHash, p, geometry]) }
+  })
+}

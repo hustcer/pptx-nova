@@ -356,6 +356,7 @@ Logo、客户 mark、产品 UI、产品截图、App icon、人物照片、活动
 
 - `pptxUse.slotId` 或 `slot.id`：语义槽位，如 `hero.full_bleed`、`product.mockup`、
   `case.study.photo`。
+- [Nova Images](nova-images.md) 使用 `pptxUse.sourcePixels` 记录实测正向 PNG/JPEG 宽高。若同时提供旧比例，必须与源图精确一致。普通旧清单继续支持以下比例。
 - `pptxUse.ratio` 或 `slot.ratio`：只用 `21:9`、`16:10`、`16:9`、`4:3`、`3:2`、
   `3:4`、`1:1`。
 - `pptxUse.fitPolicy` 或 `slot.fitPolicy`：只用 `cover`、`contain`、`no-crop`、

@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pptx-nova-image-state/v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "pptx-nova-image-state/v1"
+    },
+    "snapshot": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "paths": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lock": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assets": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["plan", "lock", "content"],
+      "additionalProperties": false
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
+          },
+          "priority": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "running",
+              "received",
+              "waiting-input",
+              "retryable",
+              "validated",
+              "approved",
+              "selected",
+              "rejected",
+              "unknown-outcome",
+              "blocked"
+            ]
+          },
+          "request": {
+            "type": "object"
+          },
+          "requestHash": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "placements": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": ["id", "priority", "status", "request", "requestHash", "placements"],
+        "additionalProperties": true
+      }
+    },
+    "ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
+          },
+          "requestHash": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "received",
+              "waiting-input",
+              "rate-limited",
+              "rejected",
+              "unknown-outcome"
+            ]
+          },
+          "reservedMicros": {
+            "type": ["integer", "null"],
+            "minimum": 0
+          }
+        },
+        "required": ["key", "task", "requestHash", "status"],
+        "additionalProperties": true
+      }
+    },
+    "out": {
+      "type": ["string", "null"]
+    },
+    "bound": {
+      "type": ["string", "null"]
+    }
+  },
+  "required": ["schemaVersion", "snapshot", "paths", "tasks", "ledger"],
+  "additionalProperties": false
+}

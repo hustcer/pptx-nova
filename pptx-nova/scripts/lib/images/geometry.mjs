@@ -1,0 +1,117 @@
+import { fitImageRect } from '../../../assets/deckkits/shared/core-primitives.kit.mjs'
+import { ensure } from './common.mjs'
+const unit = (x) => Number.isFinite(x) && x >= 0 && x <= 1
+const clamp = (x, a, b) => Math.max(a, Math.min(x, b))
+export function box(rect) {
+  ensure(
+    Array.isArray(rect) &&
+      rect.length === 4 &&
+      rect.every(unit) &&
+      rect[2] > 0 &&
+      rect[3] > 0 &&
+      rect[0] + rect[2] <= 1 &&
+      rect[1] + rect[3] <= 1,
+    'Invalid normalized box',
+  )
+  return rect
+}
+export function subjectCrop(
+  source,
+  frame,
+  {
+    mode = 'center',
+    focalPoint = [0.5, 0.5],
+    subjectBoxes = [],
+    protectedRegions = [],
+    minSubjectRetention = 0.98,
+  } = {},
+) {
+  ensure(
+    [source, frame].every((x) => Number.isFinite(x) && x > 0) &&
+      ['center', 'focal', 'subject-safe'].includes(mode) &&
+      focalPoint.length === 2 &&
+      focalPoint.every(unit),
+    'Invalid focal crop',
+  )
+  const axis = source > frame ? 0 : 1,
+    v = Math.min(source / frame, frame / source)
+  let lo = 0,
+    hi = 1 - v
+  if (mode === 'subject-safe') {
+    const constraints = [
+      ...subjectBoxes,
+      ...protectedRegions.map((rect) => ({ rect, minRetention: 1 })),
+    ]
+    ensure(constraints.length, 'Missing subject measurements')
+    for (const { rect, minRetention = minSubjectRetention } of constraints) {
+      const a = box(rect)[axis],
+        size = rect[axis + 2],
+        k = size * minRetention
+      ensure(unit(minRetention) && k > 0 && k <= v, 'Subject cannot fit')
+      lo = Math.max(lo, a + k - v)
+      hi = Math.min(hi, a + size - k)
+    }
+    ensure(lo <= hi + 1e-12, 'No feasible crop')
+  }
+  // Quantize to OOXML's thousandths of a percent. Recheck both edges after rounding.
+  const offset = clamp((mode === 'center' ? 0.5 : focalPoint[axis]) - v / 2, lo, hi)
+  const start = Math.round(offset * 1e5) / 1e5,
+    end = Math.round((1 - v - offset) * 1e5) / 1e5
+  if (mode === 'subject-safe')
+    for (const { rect, minRetention = minSubjectRetention } of [
+      ...subjectBoxes,
+      ...protectedRegions.map((rect) => ({ rect, minRetention: 1 })),
+    ]) {
+      const a = rect[axis],
+        size = rect[axis + 2]
+      ensure(
+        Math.min(a + size, 1 - end) - Math.max(a, start) >= size * minRetention - 1e-12,
+        'Rounded crop violates protected region',
+      )
+    }
+  return axis === 0 ? { left: start, right: end } : { top: start, bottom: end }
+}
+export function mapPoint([u, v], { x, y, w, h, crop = {} }) {
+  const { left: l = 0, right: r = 0, top: t = 0, bottom: b = 0 } = crop
+  ensure(
+    [x, y, w, h].every(Number.isFinite) &&
+      w > 0 &&
+      h > 0 &&
+      [l, r, t, b, u, v].every(unit) &&
+      l + r < 1 &&
+      t + b < 1 &&
+      u >= l &&
+      u <= 1 - r &&
+      v >= t &&
+      v <= 1 - b,
+    'Annotation outside visible image',
+  )
+  return [x + (w * (u - l)) / (1 - l - r), y + (h * (v - t)) / (1 - t - b)]
+}
+export function measure(p, { width, height }) {
+  const [x, y, w, h] = p.frame
+  const fit = fitImageRect(x, y, w, h, width + ':' + height, p.fitPolicy)
+  const { left: l = 0, right: r = 0, top: t = 0, bottom: b = 0 } = fit.crop ?? {}
+  const visible = (1 - l - r) * (1 - t - b),
+    empty = Math.max(0, 1 - (fit.w * fit.h) / (w * h))
+  const ppi = Math.min((width * (1 - l - r)) / fit.w, (height * (1 - t - b)) / fit.h)
+  const {
+    minEffectivePpi = 150,
+    maxCropFraction = 0.2,
+    maxEmptyFraction = 0.15,
+    minSubjectRetention = 0.98,
+  } = p
+  ensure(
+    Number.isFinite(minEffectivePpi) &&
+      minEffectivePpi > 0 &&
+      [maxCropFraction, maxEmptyFraction, minSubjectRetention].every(unit),
+    'Invalid placement limits',
+  )
+  ensure(
+    ppi >= minEffectivePpi - 1e-4 &&
+      1 - visible <= maxCropFraction + 1e-6 &&
+      empty <= maxEmptyFraction + 1e-6,
+    'Image PPI, crop or empty area outside placement limits',
+  )
+  return { fit, ppi, empty, cropped: 1 - visible }
+}

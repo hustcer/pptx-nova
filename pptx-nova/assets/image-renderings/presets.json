@@ -1,0 +1,34 @@
+{
+  "editorial-photography": [
+    "纪实编辑摄影，自然侧光、真实尺度，色彩克制。",
+    "Editorial photography with natural side light, credible scale and restrained color."
+  ],
+  "cinematic-photography": [
+    "电影感场景摄影，控制高光，用定向光分离前景、中景与远景。",
+    "Cinematic photography with controlled highlights and directional light separating foreground, middle distance and horizon."
+  ],
+  "flat-vector": [
+    "使用平涂色块与清晰几何轮廓，避免渐变或仿真材质。",
+    "Use flat color fields and crisp geometric silhouettes without gradients or realistic textures."
+  ],
+  "technical-blueprint": [
+    "技术蓝图风格，投影一致，线宽分级，克制底纹，不虚构尺寸或比例尺。",
+    "Draw a technical concept with coherent projection, graded line weights and subtle grid texture. Omit dimensions and scale bars."
+  ],
+  "isometric-3d": [
+    "等距三维视角，保持平行轴、统一材质和柔和投影。",
+    "Use an isometric view with parallel axes, consistent materials and soft contact shadows."
+  ],
+  "editorial-illustration": [
+    "用单一隐喻表达观点，轮廓清楚，仅保留少量纸纹。",
+    "Use one editorial metaphor, clear silhouettes and a hint of paper grain."
+  ],
+  "warm-watercolor": [
+    "暖调水彩薄涂，纸纹与柔边自然，主体与背景清楚分离。",
+    "Use warm watercolor washes, paper grain and soft edges, keeping subjects distinct from the background."
+  ],
+  "material-render": [
+    "精细单品渲染，用受控棚拍光表现材质、边缘和真实反射。",
+    "Render the object under controlled studio lighting with detailed materials, crisp edges and plausible reflections."
+  ]
+}

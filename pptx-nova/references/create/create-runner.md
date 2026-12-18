@@ -29,7 +29,8 @@ If these inputs are not prepared yet:
   rendered example selection and the design floor, including one-sentence Express;
 - read `references/create/presentation-expression.md` for every new deck: proactive icon choices,
   motion grammar, Morph opportunities and standard choreography preparation, including Express;
-- read [native visuals](native-visuals.md) when a page calls for a new image or contains an image holder;
+- read [native visuals](native-visuals.md) or [Nova Images](nova-images.md) for approved Create slots.
+  Pass the bound content, lock, assets and `--image-binding` together on build and finalize.
   author a finished native composition through registered slots instead of leaving a shell;
   labelled holders in DeckKit inspection samples are allowed, but require a content-specific asset
   decision for every corresponding page in the user's delivery;

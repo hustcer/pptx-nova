@@ -13,6 +13,8 @@ export function recordCreateInputs(args, artifacts) {
     args.content,
     args.lock,
     args.assets,
+    args.imageBinding,
+    args.imageBinding && artifacts.imageReadback,
     args.choreography,
     args.choreography ? artifacts.deckkitPatch : null,
     artifacts.patch,

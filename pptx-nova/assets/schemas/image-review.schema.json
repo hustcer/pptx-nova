@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pptx-nova-image-review/v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "pptx-nova-image-review/v1"
+    },
+    "snapshot": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
+          },
+          "candidateId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "contentHash": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "placements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "reviewer": {
+            "enum": ["vision", "human"]
+          },
+          "decision": {
+            "enum": ["approved", "rejected"]
+          },
+          "observations": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rightsBasis": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId",
+          "candidateId",
+          "contentHash",
+          "placements",
+          "reviewer",
+          "decision",
+          "observations",
+          "rightsBasis"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "snapshot", "entries"],
+  "additionalProperties": false
+}

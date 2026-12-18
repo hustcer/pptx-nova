@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, extname, isAbsolute, relative, sep } from 'node:path'
 import { resolveFilesystemPath } from '../runtime/filesystem-paths.mjs'
+import { checkDimensions, header } from '../images/raster.mjs'
+import { readBounded } from '../reconstruction/io.mjs'
 
 export const ASSETS_MANIFEST_SCHEMA_VERSION = 'pptx-nova-assets-manifest/v1'
 
@@ -163,13 +165,27 @@ function normalizeEntry(entry, manifest, manifestPath) {
     )
   }
   const slot = imageSlotOf(entry)
-  if (!slot.ratio) {
+  const pixels = entry.pptxUse?.sourcePixels
+  if (!slot.ratio && pixels === undefined) {
     throw new Error(
       `image asset "${id}" must declare pptxUse.ratio (for example 16:9) before it can fill a DeckKit slot`,
     )
   }
-  if (!IMAGE_RATIOS.has(String(slot.ratio))) {
+  if (slot.ratio && !IMAGE_RATIOS.has(String(slot.ratio))) {
     throw new Error(`asset "${id}" uses unsupported image ratio "${slot.ratio}"`)
+  }
+  if (pixels !== undefined) {
+    const measured = header(readBounded(path.absolutePath))
+    const [w, h] = String(slot.ratio).split(':').map(Number)
+    if (
+      measured.exif > 1 ||
+      measured.width !== pixels?.width ||
+      measured.height !== pixels?.height ||
+      mime !== 'image/' + measured.format ||
+      (slot.ratio && w * pixels.height !== h * pixels.width)
+    )
+      throw Error('sourcePixels mismatch for ' + id)
+    slot.ratio = checkDimensions(pixels)
   }
   if (!FIT_POLICIES.has(String(slot.fitPolicy))) {
     throw new Error(`asset "${id}" uses unsupported fitPolicy "${slot.fitPolicy}"`)

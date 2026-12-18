@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { SKILL_ROOT as skillRoot } from '../../lib/runtime/skill-paths.mjs'
+import { createAssetContext } from '../../lib/assets/asset-manifest.mjs'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { normalizeChartSemantics, validateChartSemantics } from '../../lib/pptx/chart-semantics.mjs'
@@ -711,13 +712,13 @@ function checkImageAssetSlot(entry, label, status, errors, warnings) {
       `image asset ${label} should declare pptxUse.slotId or slot.id`,
     )
   }
-  if (!slot.ratio) {
+  if (!slot.ratio && entry.pptxUse?.sourcePixels === undefined) {
     push(
       warnings,
       'asset-image-ratio-missing',
       `image asset ${label} should declare intended slot ratio`,
     )
-  } else if (!IMAGE_SLOT_RATIOS.has(String(slot.ratio))) {
+  } else if (slot.ratio && !IMAGE_SLOT_RATIOS.has(String(slot.ratio))) {
     push(
       warnings,
       'asset-image-ratio-unknown',
@@ -979,6 +980,13 @@ function checkAssets(assets, assetsPath, referenced, errors, warnings) {
       }
     }
     checkImageAssetSlot(entry, label, status, errors, warnings)
+    if (entry.pptxUse?.sourcePixels !== undefined) {
+      try {
+        createAssetContext(assets, join(baseDir, 'assets_manifest.json')).get(entry.id)
+      } catch (error) {
+        push(errors, 'asset-source-pixels', error.message)
+      }
+    }
 
     const sourceKind = entry.source?.kind ?? entry.sourceKind ?? ''
     const path = entry.path ?? entry.source?.path ?? ''

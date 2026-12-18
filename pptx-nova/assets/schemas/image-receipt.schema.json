@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pptx-nova-image-receipt/v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "pptx-nova-image-receipt/v1"
+    },
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
+    },
+    "requestHash": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "contentHash": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": ["ai", "user", "licensed"]
+        },
+        "licenseRisk": {
+          "enum": ["none"]
+        },
+        "licenseNote": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["kind", "licenseRisk", "licenseNote"],
+      "additionalProperties": false
+    },
+    "allowNormalize": {
+      "type": "boolean"
+    }
+  },
+  "required": ["schemaVersion", "taskId", "requestHash", "contentHash", "source"],
+  "additionalProperties": false
+}

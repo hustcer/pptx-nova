@@ -3,6 +3,8 @@
 > 设计提案 · 2026-12-19 修订 · 代码基线为 pptx-nova `8341066` 和 ppt-master `de4d0172`。
 > 本文规划后续开发。除明确标为现状的部分外，命令、契约、质量阈值和支持范围均为拟议设计，尚未发布。
 
+**M0 / M1 实现状态（2026-12-19）**。当前实现和可运行命令见 [Nova Images 使用说明](../pptx-nova/references/create/nova-images.md)。Cartesian 正文与 Midnight Pulse 封面已用宿主原图通过 Create 回读和正式视觉验收。OpenAI Images 和 Gemini Interactions 仅通过本地 HTTP 模拟，未开放自动选择。尚无真实 API、双制作 Agent 或正式盲测结论。下文保留完整路线图。
+
 ## 1. 产品决策
 
 用户说“做一份图文并茂的海上风电汇报”，制作 Agent 应能选出值得配图的页面，按真实版式生成一组风格协调的图片，把图片作为可独立替换的 PowerPoint 对象交付。用户随后说“第 5 页换成海上检修场景”，系统应能说明哪张图会改变、预计发出几次请求，并保留其他已确认的素材。

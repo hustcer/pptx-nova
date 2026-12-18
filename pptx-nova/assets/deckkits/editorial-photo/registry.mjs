@@ -1,0 +1,106 @@
+import { isSemanticIconOp } from '../shared/semantic-icons.mjs'
+import { resolvePhoto, compose, budget } from './layouts.mjs'
+const layouts = {
+  cover: ['hero-full', 'hero-split'],
+  chapter: ['chapter-scene'],
+  story: ['editorial-left', 'editorial-right', 'vertical-rail', 'panoramic-band'],
+  stat: ['image-stat'],
+  pair: ['paired-contrast'],
+  grid: ['image-grid'],
+  statement: ['statement'],
+  chart: ['chart'],
+  table: ['table'],
+}
+function assertPhoto(design, { assertFrame }) {
+  const b = design.photo
+  if (Object.keys(b.families).length !== Object.keys(layouts).length)
+    throw Error('Incomplete journal families')
+  for (const [type, f] of Object.entries(b.families)) {
+    const role = type.slice(5, -5).toLowerCase()
+    if (
+      !layouts[role] ||
+      role !== f.role ||
+      Object.keys(f.variants).length !== layouts[role].length
+    )
+      throw Error('Unknown journal family ' + type)
+    for (const id of layouts[role]) {
+      const r = f.variants[id]?.regions
+      const expected = [
+        'title',
+        'body',
+        ...({
+          grid: ['image', 'image2', 'image3'],
+          pair: ['image', 'image2'],
+          stat: ['image', 'layer', 'metric', 'unit'],
+          chart: ['chart'],
+          table: ['table'],
+          statement: [],
+        }[role] ?? ['image']),
+        ...(id === 'hero-full' ? ['plate'] : []),
+      ]
+      if (!r || Object.keys(r).length !== expected.length) throw Error('Invalid regions for ' + id)
+      for (const key of expected) assertFrame(design, r[key], id + '.' + key)
+    }
+  }
+}
+function projectedBudgets(design, family) {
+  const [id, { regions: r }] = Object.entries(family.variants)[0]
+  const dummy = { captions: ['x', 'x', 'x'], rows: [], source: r.chart || r.metric ? 'x' : null }
+  const fields = {}
+  for (const c of compose(design, id, r, dummy, 0).components)
+    if (c.path) fields[c.path] = budget(design, c.key, c.frame)
+  if (r.chart) {
+    fields['chart.categories[]'] = budget(design, 'data', [
+      0,
+      0,
+      r.chart[2] / design.photo.capacity.chartPoints[1],
+      0.36,
+    ])
+    fields['chart.series[].name'] = budget(design, 'data', [0, 0, r.chart[2] - 0.4, 0.36])
+  }
+  if (r.table)
+    for (const key of ['item', 'start', 'duration'])
+      fields['rows[].' + key] = budget(design, 'data', [
+        0,
+        0,
+        r.table[2] * (key === 'item' ? 0.46 : 0.27) - 0.32,
+        0.54,
+      ])
+  return fields
+}
+export const PHOTO_FAMILY = {
+  key: 'photo',
+  name: 'photo-journal/v1',
+  resolve: resolvePhoto,
+  assert: assertPhoto,
+  groups: {
+    anchor: ['cover', 'chapter'],
+    statement: ['statement'],
+    narrative: ['story', 'pair', 'grid'],
+    evidence: ['stat', 'chart', 'table'],
+  },
+  checks: {
+    'photo-language'(design, op, fail) {
+      if (
+        op.op === 'add-image' &&
+        !isSemanticIconOp(design, op) &&
+        !/^S\d+_Picture[123]$/.test(op.name)
+      )
+        fail('Unregistered picture')
+      if (op.op === 'add-chart' && op.kind !== 'column') fail('Unsupported chart')
+      if (
+        op.op === 'set-slide-background' &&
+        ![design.colors.ink, design.colors.paper].includes(op.fill?.color)
+      )
+        fail('Unsupported surface')
+    },
+  },
+  projectedBudgets,
+  projectedCapacities(design, { role }) {
+    const { chartPoints, rows } = design.photo.capacity
+    if (role === 'chart')
+      return { 'chart.categories': chartPoints, 'chart.series[].values': chartPoints }
+    if (role === 'table') return { rows }
+    return {}
+  },
+}

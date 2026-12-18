@@ -341,6 +341,9 @@
       },
       "required": ["bindings"],
       "additionalProperties": false
+    },
+    "photo": {
+      "$ref": "#/$defs/photo"
     }
   },
   "required": [
@@ -4197,10 +4200,22 @@
     "journalArtwork": {
       "type": "object",
       "properties": {
-        "region": { "$ref": "#/$defs/frame" },
-        "captionY": { "type": "number", "minimum": 0, "maximum": 1 },
-        "linePt": { "type": "number", "exclusiveMinimum": 0 },
-        "accentPt": { "type": "number", "exclusiveMinimum": 0 }
+        "region": {
+          "$ref": "#/$defs/frame"
+        },
+        "captionY": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "linePt": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "accentPt": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
       },
       "required": ["region", "captionY", "linePt", "accentPt"],
       "additionalProperties": false
@@ -4208,8 +4223,12 @@
     "journal": {
       "type": "object",
       "properties": {
-        "sampleArtwork": { "$ref": "#/$defs/journalArtwork" },
-        "coverArtwork": { "$ref": "#/$defs/journalArtwork" },
+        "sampleArtwork": {
+          "$ref": "#/$defs/journalArtwork"
+        },
+        "coverArtwork": {
+          "$ref": "#/$defs/journalArtwork"
+        },
         "family": {
           "const": "teal-editorial/v1"
         },
@@ -6067,6 +6086,144 @@
         "hierarchyTones",
         "families"
       ],
+      "additionalProperties": false
+    },
+    "photoStyle": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "enum": ["display", "body"]
+        },
+        "sizePt": {
+          "type": "number",
+          "minimum": 10
+        },
+        "bold": {
+          "type": "boolean"
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 1
+        }
+      },
+      "required": ["role", "sizePt", "bold", "lineHeight"],
+      "additionalProperties": false
+    },
+    "photo": {
+      "type": "object",
+      "properties": {
+        "family": {
+          "const": "photo-journal/v1"
+        },
+        "styles": {
+          "type": "object",
+          "properties": {
+            "pull": {
+              "$ref": "#/$defs/photoStyle"
+            },
+            "hero": {
+              "$ref": "#/$defs/photoStyle"
+            },
+            "title": {
+              "$ref": "#/$defs/photoStyle"
+            },
+            "statement": {
+              "$ref": "#/$defs/photoStyle"
+            },
+            "body": {
+              "$ref": "#/$defs/photoStyle"
+            },
+            "caption": {
+              "$ref": "#/$defs/photoStyle"
+            },
+            "label": {
+              "$ref": "#/$defs/photoStyle"
+            },
+            "metric": {
+              "$ref": "#/$defs/photoStyle"
+            },
+            "unit": {
+              "$ref": "#/$defs/photoStyle"
+            },
+            "small": {
+              "$ref": "#/$defs/photoStyle"
+            },
+            "data": {
+              "$ref": "#/$defs/photoStyle"
+            }
+          },
+          "required": [
+            "pull",
+            "hero",
+            "title",
+            "statement",
+            "body",
+            "caption",
+            "label",
+            "metric",
+            "unit",
+            "small",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        "capacity": {
+          "type": "object",
+          "properties": {
+            "chartPoints": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["chartPoints", "rows"],
+          "additionalProperties": false
+        },
+        "families": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "variants": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "regions": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "#/$defs/frame"
+                      }
+                    }
+                  },
+                  "required": ["regions"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["role", "variants"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["family", "styles", "capacity", "families"],
       "additionalProperties": false
     }
   }

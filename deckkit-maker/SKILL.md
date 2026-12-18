@@ -316,7 +316,9 @@ benchmark 覆盖；最终 catalog 必须把未覆盖内容写入 `knownLimits` �
 
 ### 图片资产原则
 
-当前新增图片式视觉统一走 [原生 PowerPoint 组合](../pptx-nova/references/create/native-visuals.md)。
+已支持的图文槽位按 [Nova Images](../pptx-nova/references/create/nova-images.md) 使用经授权和审查的独立图片。
+在私有目录执行实图 Create 和逐页 PNG 复核，检查裁剪、图注、遮罩、图层和换图。
+公开 golden 应另外验收缺图时可交付的 [原生 PowerPoint 组合](../pptx-nova/references/create/native-visuals.md)。
 空外壳只可用于开发时登记资产职责，不能作为交付完成态。复用主体相关的 shape/path、连接线、
 分组、文字、已注册图标及有真实数据依据的原生对象，维护对应套件合同和测试；保留用户提供的真实素材。
 

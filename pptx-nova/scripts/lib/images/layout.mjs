@@ -4,7 +4,9 @@ import { contract, ensure, hash } from './common.mjs'
 import { measure } from './geometry.mjs'
 import { compile } from './prompt.mjs'
 import { checkDimensions } from './raster.mjs'
+import { photoOptions, validateSequence, withQuietZone } from './storyboard.mjs'
 const kits = {
+  'editorial-photo': { photo: true },
   cartesian: {
     build: cartesian,
     type: 'cartesianImageStatsSlide',
@@ -56,16 +58,20 @@ function probe(kit, content, p, index, layoutId) {
   }
 }
 function placementOptions(plan, content, kit, p, taken) {
-  ensure(p.slotId === kit.slot && p.slideType === kit.type, 'Unsupported image slot or page type')
+  ensure(
+    kit.photo || (p.slotId === kit.slot && p.slideType === kit.type && !p.crop && !p.callout),
+    'Unsupported image slot or page type',
+  )
   const matches = content.slides.flatMap((s, i) => (s.type === p.slideType ? [i] : []))
   const index = plan.slideMap?.[p.slideKey] ?? (matches.length === 1 ? matches[0] : null)
   ensure(
-    matches.includes(index) && !taken.has(index) && !taken.has(p.placementId),
+    matches.includes(index) && !taken.has(index + ':' + p.slotId) && !taken.has(p.placementId),
     'Duplicate placement or ambiguous slideKey',
   )
-  taken.add(index)
+  taken.add(index + ':' + p.slotId)
   taken.add(p.placementId)
   const slide = content.slides[index]
+  if (kit.photo) return photoOptions(slide, p, index)
   ensure(!slide.imageSlots?.[kit.slot], 'Existing image is locked')
   const layouts = kit.layouts.filter((id) =>
     [p.layoutId, slide.layoutId].every((choice) => !choice || choice === 'auto' || choice === id),
@@ -91,9 +97,23 @@ export function makeTasks(plan, content, route) {
   const kit = kits[plan.deckkit],
     taken = new Set(),
     ids = new Set()
+  const profiles = new Map((plan.subjects ?? []).map((s) => [s.id, structuredClone(s)]))
+  ensure(profiles.size === (plan.subjects ?? []).length, 'Duplicate subject profile')
   const tasks = plan.items.map((item) => {
     ensure(!ids.has(item.id), 'Duplicate ID')
     ids.add(item.id)
+    for (const p of item.placements) {
+      if (p.callout)
+        ensure(
+          ['user', 'licensed'].includes(item.sourcePolicy),
+          'L1 requires an authorized base image',
+        )
+      if (p.crop?.mode === 'focal')
+        ensure(
+          p.crop.focalPoint && !p.crop.protectedRegions && !p.crop.subjectBoxes,
+          'Expected focal point only',
+        )
+    }
     const choices = item.placements.map((p) => placementOptions(plan, content, kit, p, taken))
     const ratio = item.requestRatio
     ensure(/^\d{1,4}:\d{1,4}$/.test(ratio), 'Invalid requestRatio')
@@ -113,7 +133,7 @@ export function makeTasks(plan, content, route) {
             .flatMap((p) => {
               try {
                 const m = measure(p, size)
-                return [{ p, loss: m.empty + m.cropped }]
+                return [{ p: withQuietZone(p, m.fit), loss: m.empty + m.cropped }]
               } catch {
                 return []
               }
@@ -131,7 +151,13 @@ export function makeTasks(plan, content, route) {
     }
     const choice = feasible.sort((a, b) => a.score - b.score)[0]
     ensure(choice, 'No feasible image dimensions for ' + item.id)
-    const { placements, size } = choice
+    const { size } = choice
+    const subjects = (item.subjectIds ?? []).map((id) => profiles.get(id))
+    ensure(
+      subjects.every(Boolean) && new Set(subjects).size === subjects.length,
+      'Invalid subjectIds',
+    )
+    const placements = choice.placements.map((p) => (subjects.length ? { ...p, subjects } : p))
     const requested = size.ratio ?? size.width + ':' + size.height
     const [rw, rh] = requested.split(':').map(Number)
     ensure(
@@ -180,9 +206,10 @@ export function makeTasks(plan, content, route) {
   for (const [i, slide] of content.slides.entries())
     if (slide.type === kit.type)
       ensure(
-        taken.has(i) || slide.imageSlots?.[kit.slot],
+        taken.has(i + ':' + kit.slot) || slide.imageSlots?.[kit.slot],
         'Missing binding for image slide ' + (i + 1),
       )
+  validateSequence(tasks, content)
   return tasks
 }
 
@@ -198,7 +225,15 @@ export function checkCandidate(task, file) {
   if (mode !== 'manual')
     ensure(Math.abs(((width / height) * b) / a - 1) <= 0.02, 'Wrong image ratio')
   return task.placements.map((p) => {
+    if (p.callout)
+      ensure(
+        file.source?.kind === task.request.sourcePolicy &&
+          p.callout.contentHash === file.contentHash,
+        'Unverified callout source',
+      )
+    if (p.crop) ensure(p.crop.contentHash === file.contentHash, 'Stale crop measurements')
     const geometry = measure(p, file.sourcePixels)
+    p = withQuietZone(p, geometry.fit)
     return { ...p, ...geometry, placementHash: hash([file.contentHash, p, geometry]) }
   })
 }

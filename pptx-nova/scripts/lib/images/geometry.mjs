@@ -88,9 +88,39 @@ export function mapPoint([u, v], { x, y, w, h, crop = {} }) {
   )
   return [x + (w * (u - l)) / (1 - l - r), y + (h * (v - t)) / (1 - t - b)]
 }
+export function quietZone([x, y, w, h], fit) {
+  const { left = 0, top = 0, right = 0, bottom = 0 } = fit.crop ?? {}
+  const sx = (1 - left - right) / fit.w,
+    sy = (1 - top - bottom) / fit.h
+  return box([left + (x - fit.x) * sx, top + (y - fit.y) * sy, w * sx, h * sy])
+}
+export function calloutEnd(callout, frame, fit) {
+  const point = mapPoint(callout.point, fit)
+  const units = Array.from(callout.label).reduce(
+    (n, ch) => n + (ch.codePointAt(0) > 255 ? 1 : 0.55),
+    0,
+  )
+  ensure(
+    callout.point.length === 2 &&
+      callout.label.trim() &&
+      !/[\r\n]/.test(callout.label) &&
+      units <= 8 &&
+      point[0] > frame[0] + 2.3,
+    'Invalid or occluded callout',
+  )
+  return point
+}
 export function measure(p, { width, height }) {
   const [x, y, w, h] = p.frame
   const fit = fitImageRect(x, y, w, h, width + ':' + height, p.fitPolicy)
+  if (p.crop) {
+    ensure(p.fitPolicy === 'cover', 'Crop requires cover')
+    fit.crop = subjectCrop(width / height, w / h, {
+      ...p.crop,
+      minSubjectRetention: p.minSubjectRetention,
+    })
+  }
+  if (p.callout) calloutEnd(p.callout, p.frame, fit)
   const { left: l = 0, right: r = 0, top: t = 0, bottom: b = 0 } = fit.crop ?? {}
   const visible = (1 - l - r) * (1 - t - b),
     empty = Math.max(0, 1 - (fit.w * fit.h) / (w * h))

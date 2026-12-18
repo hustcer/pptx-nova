@@ -11,6 +11,8 @@ Only the compiled scene description goes to the configured remote model.
 - Cartesian supports `cartesianImageStatsSlide` with `image.editorial`, left or right, contain.
 - Midnight Pulse supports `pulseCoverSlide` on page one with `cover.photo`, photoRail or
   widePhoto, centered cover or contain. Wide bands need exceptionally wide sources.
+- Editorial Photo is a candidate for photo essays. Use its ordered `photo.1` to `photo.3`
+  slots as described below. Keep a single kit for the full story.
 - Resolve also checks actual kit capacity, real inner frames, caption placement and the
   observed source dimensions. Do not add slots to other kits or fill QR slots.
 - Identity and source-deck preservation rules still apply. No changes to Edit or Translation.
@@ -125,6 +127,64 @@ node scripts/cli/create/run.mjs --content work/bound/01/content.json --lock work
 Review every canonical PNG. Repeat the Create command with the same inputs, including
 `--image-binding`, plus `--finalize --visual-review <review-file>`. A successful image review
 alone cannot release the deck. Keep the private state and prompt exports out of the deliverable.
+
+## Editorial Photo storyboard
+
+Use [the reading edition](../../assets/deckkits/editorial-photo/examples/content.json)
+for the content shape. Each numbered caption belongs to the corresponding numbered picture.
+The [composition map](../../assets/image-renderings/compositions.json) names the primary
+pattern for each layout. Keep `composition` consistent or let the planner derive it.
+
+| Page type                                             | Layouts                                                        | Pictures |
+| ----------------------------------------------------- | -------------------------------------------------------------- | -------- |
+| photoCoverSlide                                       | hero-full, hero-split                                          | 1        |
+| photoChapterSlide                                     | chapter-scene                                                  | 1        |
+| photoStorySlide                                       | editorial-left, editorial-right, vertical-rail, panoramic-band | 1        |
+| photoStatSlide                                        | image-stat                                                     | 1        |
+| photoPairSlide                                        | paired-contrast                                                | 2        |
+| photoGridSlide                                        | image-grid                                                     | 3        |
+| photoStatementSlide, photoChartSlide, photoTableSlide | statement, chart, table                                        | 0        |
+
+Use one task per independently replaceable image. Give every placement a unique ID, one
+stable `slideKey` per page and a zero-based `slideMap` when types repeat. For a pair use
+two placements with the same page key and layout, one each for `photo.1` and `photo.2`.
+Either bind every picture on the page or leave that page out of the plan and supply
+standalone observations for its reading layout. Replan a partial grid as a pair or story.
+Use a split cover or chapter for closing. Send a fully native deck straight to Create.
+
+Read `storyboard` in plan and status output. Check each visualRole, shot, viewpoint,
+continuityGroup and frame against the argument. Mark intentional returns with `echoOf`
+(an earlier placement ID). Use `distinctFrom` for placement IDs that need visibly different
+shots. Review warnings for repeated compositions and byte-identical sources before approval.
+Record recurring subjects in plan `subjects` with id, invariants and optional allowedChanges
+(string arrays). Reference them with item `subjectIds`. Profiles serve local review only.
+Put any authorized visual directions for generation in the actual prompt.
+
+Full covers use cover fit and a solid ink title plate. Keep the main subject outside
+the reported source-space quietZone. Verify all type on the rendered slide. For transparent
+equipment use image-stat with contain and a verified transparent PNG. Check separation
+from the native oval. For a cropped source add a placement field like the following after
+inspection. Use the actual normalized SHA-256 from the candidate and preview the change
+with diff. Each box uses left, top, width, height relative to the oriented original.
+
+```json
+{
+  "crop": {
+    "mode": "subject-safe",
+    "contentHash": "<64 lowercase hex digits>",
+    "focalPoint": [0.32, 0.48],
+    "subjectBoxes": [{ "rect": [0.2, 0.1, 0.4, 0.7], "minRetention": 0.98 }],
+    "protectedRegions": [[0.3, 0.1, 0.2, 0.15]]
+  }
+}
+```
+
+Omit crop for centered cover. For focal only, use mode `focal`, focalPoint and contentHash.
+A protected box must fit completely. Change the layout, fit or source if a crop fails.
+An optional L1 `callout` on editorial-left requires a user or licensed task, a verified
+normalized `point` pair, short `label`, verification `basis` and the matching `contentHash`.
+Keep the point to the right of the label plate. Inspect the endpoint at full size.
+Never use AI output as a source of part coordinates.
 
 ## Recovery and scoped changes
 

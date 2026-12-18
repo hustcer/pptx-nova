@@ -2166,6 +2166,99 @@
         "changedLowSamples": [],
         "resolvedLowSamples": []
       }
+    },
+    {
+      "id": "editorial-photo",
+      "deckkit": "editorial-photo",
+      "caseId": "editorial-photo.golden-library",
+      "kind": "golden",
+      "readiness": "candidate",
+      "version": "1.0.0",
+      "title": "The first proof",
+      "bestFor": ["photo essay", "field report", "illustrated feature", "visual case study"],
+      "defaultFor": [],
+      "files": {
+        "deck": {
+          "path": "editorial-photo/deck.pptx",
+          "bytes": 31640,
+          "sha256": "be9cb2b88befc8df29a0aa6cee076f43fd14b65f1fe0f8d67e014e00d8f91682"
+        },
+        "contactSheet": {
+          "path": "editorial-photo/contact-sheet.webp",
+          "bytes": 482852,
+          "sha256": "645f82135acc9cad6125ea196da32ee2cb99a1147ffb351a5314f258b955bf98",
+          "quality": 86
+        },
+        "content": {
+          "path": "editorial-photo/content.json",
+          "bytes": 5731,
+          "sha256": "774669d8dee58c79ddfe4302921b9f6d1d0b617b0f8e9869adeb50ff1c773d52"
+        },
+        "brief": {
+          "path": "editorial-photo/brief.md",
+          "bytes": 686,
+          "sha256": "2492c76fbd623f2f16f26543d858374dee326efafe95ffa10c3e760e85939137"
+        },
+        "summary": {
+          "path": "editorial-photo/summary.json",
+          "bytes": 2701,
+          "sha256": "596c7579223bb9a6407e8808e376c79d9ace42055e0d4932dc90738127956812"
+        }
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0,
+        "fitDiagnostics": 0,
+        "blockingFitDiagnostics": 0
+      },
+      "patch": {
+        "schemaVersion": "pptx-patch/v1",
+        "ops": 470
+      },
+      "vision": {
+        "status": "success",
+        "slideCount": 15,
+        "issueCount": 0,
+        "autoFixable": 0,
+        "bySeverity": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "lowBuckets": {
+          "total": 0,
+          "styleAllowed": 0,
+          "baselineKnown": 0,
+          "new": 0,
+          "changed": 0,
+          "resolved": 0,
+          "reviewable": 0,
+          "baselineUnavailable": true,
+          "baselineUpdated": false
+        },
+        "lowByFamily": {},
+        "newLowByFamily": {},
+        "changedLowByFamily": {},
+        "baseline": {
+          "schemaVersion": "",
+          "fingerprintVersion": "",
+          "path": "pptx-nova/benchmarks/visual/baselines/editorial-photo.golden-library.vision-baseline.json",
+          "available": false,
+          "issueCount": 0
+        },
+        "stylePolicy": {
+          "schemaVersion": "pptx-nova-vision-style-policy/v1",
+          "source": "catalog.qualityProfile",
+          "minFontPt": 10,
+          "labelFontPt": 10,
+          "sourceFontPt": 10,
+          "note": "Contract-driven typography with a 10pt floor; actual render review remains required."
+        },
+        "newLowSamples": [],
+        "changedLowSamples": [],
+        "resolvedLowSamples": []
+      }
     }
   ]
 }

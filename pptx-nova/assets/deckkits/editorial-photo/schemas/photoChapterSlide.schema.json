@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Editorial Photo chapter",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "widthIn": 10.63,
+        "heightIn": 0.32,
+        "lineHeight": 1.1,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 35,
+        "widthIn": 7.55,
+        "heightIn": 2.1,
+        "lineHeight": 1.1,
+        "maxLines": 3
+      }
+    },
+    "body": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 18,
+        "widthIn": 4.28,
+        "heightIn": 1.54,
+        "lineHeight": 1.1,
+        "maxLines": 4
+      }
+    },
+    "captions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S",
+        "x-slotBudget": {
+          "fontPt": 12,
+          "widthIn": 4.33,
+          "heightIn": 0.34,
+          "lineHeight": 1.1,
+          "maxLines": 1
+        }
+      },
+      "minItems": 1,
+      "maxItems": 1
+    }
+  },
+  "required": ["label", "title", "body", "captions"],
+  "additionalProperties": false
+}

@@ -27,7 +27,11 @@ export function compile(plan, item, ratio, placements) {
     phrases.push([style.medium, style.lighting].filter(Boolean).join(', '))
   phrases.push((en ? 'Compose for ' : '构图比例 ') + ratio)
   for (const p of placements) {
-    const direction = p.layoutId === 'image-left' ? 1 : p.layoutId === 'image-right' ? -1 : 0
+    const direction = ['image-left', 'editorial-left'].includes(p.layoutId)
+      ? 1
+      : ['image-right', 'editorial-right', 'hero-split', 'vertical-rail'].includes(p.layoutId)
+        ? -1
+        : 0
     if (direction)
       phrases.push(
         direction === 1
@@ -38,6 +42,19 @@ export function compile(plan, item, ratio, placements) {
             ? 'Face left, toward the adjacent copy.'
             : '主体朝左，朝向相邻正文。',
       )
+    if (p.quietZone) {
+      const [x, y, w, h] = p.quietZone.map((v) => Math.round(v * 100))
+      phrases.push(
+        en
+          ? 'Keep the subject clear of the quiet left title area. Use low texture'
+          : '主体避开左侧标题区，保持低纹理',
+      )
+      phrases.push(
+        (en
+          ? 'Quiet area in percent (left, top, width, height) '
+          : '留白区百分比（左、上、宽、高）') + [x, y, w, h].join(', '),
+      )
+    }
     if (p.captionOverlay)
       phrases.push(en ? 'Keep the lower caption band visually quiet.' : '底部图注区域保持简洁。')
     if (p.fitPolicy === 'cover')

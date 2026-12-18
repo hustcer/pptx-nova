@@ -1,0 +1,175 @@
+import { join } from 'node:path'
+import { SKILL_ROOT } from '../runtime/skill-paths.mjs'
+import { DESIGN } from '../../../assets/deckkits/editorial-photo/editorial-photo.kit.mjs'
+import { resolvePhoto, imagePolicies } from '../../../assets/deckkits/editorial-photo/layouts.mjs'
+import { designHash } from '../../../assets/deckkits/shared/design-contract.mjs'
+import { ensure, json } from './common.mjs'
+import { quietZone } from './geometry.mjs'
+
+const patterns = json(join(SKILL_ROOT, 'assets/image-renderings/compositions.json'))
+export function photoOptions(slide, p, index) {
+  const slots = Object.fromEntries(
+    (slide.data.captions ?? []).map((_, i) => ['photo.' + (i + 1), 'probe']),
+  )
+  ensure(
+    Object.hasOwn(slots, p.slotId) && !Object.keys(slide.imageSlots ?? {}).length,
+    'Invalid or locked photo slot',
+  )
+  const options = []
+  for (const layoutId of Object.keys(DESIGN.photo.families[slide.type]?.variants ?? {})) {
+    const composition = patterns[layoutId]
+    if (
+      !composition ||
+      [p.layoutId, slide.layoutId].some((id) => id && id !== 'auto' && id !== layoutId) ||
+      (p.composition && p.composition !== composition) ||
+      (p.callout && layoutId !== 'editorial-left')
+    )
+      continue
+    let layout
+    try {
+      layout = resolvePhoto(DESIGN, { slides: [{ ...slide, layoutId, imageSlots: slots }] })
+        .layouts[0]
+    } catch {
+      continue
+    }
+    const part = (name) => layout.components.find((c) => c.name === name)
+    const suffix = p.slotId.slice(-1),
+      prefix = 'S' + index + '_'
+    const image = part('Picture' + suffix),
+      label = part('Caption' + suffix)
+    const plate = part('Scrim'),
+      layer = part('Layer')
+    for (const fitPolicy of imagePolicies(layoutId)) {
+      if ((p.fitPolicy && p.fitPolicy !== fitPolicy) || (p.crop && fitPolicy !== 'cover')) continue
+      options.push({
+        ...p,
+        index,
+        layoutId,
+        composition,
+        fitPolicy,
+        visualRole: p.visualRole ?? layout.role,
+        name: prefix + image.name,
+        frame: image.frame,
+        caption: label.frame,
+        captionName: prefix + label.name,
+        captionText: label.value,
+        designHash: designHash(DESIGN),
+        designVersion: DESIGN.version,
+        ...(plate
+          ? {
+              scrim: {
+                frame: plate.frame,
+                color: DESIGN.colors[plate.color],
+                opacity: 1,
+                direction: 'solid',
+              },
+              title: part('Title').value,
+            }
+          : {}),
+        ...(layer ? { layer: layer.frame } : {}),
+      })
+    }
+  }
+  ensure(options.length, 'No legal editorial-photo layout or composition')
+  return options
+}
+export function withQuietZone(p, fit) {
+  if (!p.scrim) return p
+  const zone = quietZone(p.scrim.frame, fit)
+  const [x, y, w, h] = zone
+  for (const [u, v, a, b] of [
+    ...(p.crop?.protectedRegions ?? []),
+    ...(p.crop?.subjectBoxes ?? []).map((s) => s.rect),
+  ])
+    ensure(u >= x + w || v >= y + h || u + a <= x || v + b <= y, 'Subject hidden by title plate')
+  return { ...p, quietZone: zone }
+}
+export function validateSequence(tasks, content) {
+  const pages = new Map(),
+    ids = new Map(),
+    keys = new Map()
+  for (const task of tasks)
+    for (const p of task.placements) {
+      const page = pages.get(p.index) ?? []
+      ensure(
+        (!page.length || (page[0].slideKey === p.slideKey && page[0].layoutId === p.layoutId)) &&
+          (!keys.has(p.slideKey) || keys.get(p.slideKey) === p.index),
+        'Inconsistent slideKey or layout',
+      )
+      keys.set(p.slideKey, p.index)
+      page.push(p)
+      pages.set(p.index, page)
+      ids.set(p.placementId, p)
+    }
+  if (content.meta.deckkit === 'editorial-photo') {
+    // Validate native pages too, before a paid request can be submitted.
+    resolvePhoto(DESIGN, {
+      slides: content.slides.map((s, i) => {
+        const planned = pages.get(i)
+        if (!planned) return s
+        ensure(planned.length === s.data.captions.length, 'Bind every picture slot or replan')
+        return {
+          ...s,
+          layoutId: planned[0].layoutId,
+          imageSlots: Object.fromEntries(planned.map((p) => [p.slotId, p.placementId])),
+        }
+      }),
+    })
+  }
+  for (const p of ids.values()) {
+    for (const id of p.distinctFrom ?? [])
+      ensure(id !== p.placementId && ids.has(id) && id !== p.echoOf, 'Invalid distinctFrom')
+    if (p.echoOf)
+      ensure(ids.get(p.echoOf)?.index < p.index, 'echoOf must identify an earlier placement')
+  }
+}
+
+export function storyboard(content, tasks) {
+  const pages = content.slides.map((slide, index) => ({
+    index,
+    type: slide.type,
+    layout: slide.layoutId ?? 'auto',
+    placements: [],
+    warnings: [],
+  }))
+  const hashes = new Map()
+  for (const task of tasks)
+    for (const p of task.actual ?? task.placements) {
+      const page = pages[p.index]
+      page.slideKey = p.slideKey
+      page.layout = p.layoutId
+      const id = p.placementId
+      page.placements.push({
+        id,
+        slot: p.slotId,
+        role: p.visualRole,
+        composition: p.composition,
+        subjects: p.subjects,
+        shot: p.shot,
+        viewpoint: p.viewpoint,
+        continuityGroup: p.continuityGroup,
+        echoOf: p.echoOf,
+        distinctFrom: p.distinctFrom,
+        quietZone: p.quietZone,
+        callout: p.callout,
+      })
+      if (task.candidate) hashes.set(id, task.candidate.contentHash)
+    }
+  const seen = new Map()
+  for (const page of pages) {
+    page.placements.sort((a, b) => a.slot.localeCompare(b.slot))
+    const prev = pages[page.index - 1]?.placements[0]
+    for (const p of page.placements) {
+      const h = hashes.get(p.id)
+      if (h && seen.has(h) && !p.echoOf)
+        page.warnings.push('Repeated image: ' + p.id + ' / ' + seen.get(h))
+      if (h) seen.set(h, p.id)
+      if (h && p.distinctFrom?.some((id) => hashes.get(id) === h))
+        page.warnings.push('Identical distinctFrom: ' + p.id)
+      for (const k of ['shot', 'composition'])
+        if (!p.echoOf && p[k] && prev?.[k] === p[k])
+          page.warnings.push('Repeated ' + k + ': ' + p.id)
+    }
+  }
+  return pages
+}

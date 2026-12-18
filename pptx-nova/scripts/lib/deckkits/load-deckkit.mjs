@@ -12,6 +12,7 @@ import * as greenSlate from '../../../assets/deckkits/green-slate/green-slate.ki
 import * as longTable from '../../../assets/deckkits/long-table/long-table.kit.mjs'
 import * as mckinseyBlue from '../../../assets/deckkits/mckinsey-blue/mckinsey-blue.kit.mjs'
 import * as midnightPulse from '../../../assets/deckkits/midnight-pulse/midnight-pulse.kit.mjs'
+import * as photo from '../../../assets/deckkits/editorial-photo/editorial-photo.kit.mjs'
 import * as monochrome from '../../../assets/deckkits/monochrome/monochrome.kit.mjs'
 import * as paperScholar from '../../../assets/deckkits/paper-scholar/paper-scholar.kit.mjs'
 import * as pinkScript from '../../../assets/deckkits/pink-script/pink-script.kit.mjs'
@@ -39,6 +40,7 @@ const BUNDLED_DECKKIT_MODULES = new Map([
   ['long-table', longTable],
   ['mckinsey-blue', mckinseyBlue],
   ['midnight-pulse', midnightPulse],
+  ['editorial-photo', photo],
   ['monochrome', monochrome],
   ['paper-scholar', paperScholar],
   ['pink-script', pinkScript],

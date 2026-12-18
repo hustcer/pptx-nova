@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Editorial Photo chart",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "widthIn": 10.63,
+        "heightIn": 0.32,
+        "lineHeight": 1.1,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 35,
+        "widthIn": 4.7,
+        "heightIn": 1.88,
+        "lineHeight": 1.1,
+        "maxLines": 2
+      }
+    },
+    "body": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 18,
+        "widthIn": 4.42,
+        "heightIn": 2.5,
+        "lineHeight": 1.1,
+        "maxLines": 7
+      }
+    },
+    "chart": {
+      "type": "object",
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 14,
+              "widthIn": 1.1816666666666666,
+              "heightIn": 0.36,
+              "lineHeight": 1.1,
+              "maxLines": 1
+            }
+          },
+          "minItems": 3,
+          "maxItems": 6
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "\\S",
+                "x-slotBudget": {
+                  "fontPt": 14,
+                  "widthIn": 6.6899999999999995,
+                  "heightIn": 0.36,
+                  "lineHeight": 1.1,
+                  "maxLines": 1
+                }
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 6
+              }
+            },
+            "required": ["name", "values"],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "required": ["categories", "series"],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 11.85,
+        "heightIn": 0.36,
+        "lineHeight": 1.1,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": ["label", "title", "body", "chart", "source"],
+  "additionalProperties": false
+}

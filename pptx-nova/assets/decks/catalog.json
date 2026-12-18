@@ -200,6 +200,19 @@
       "status": "preview"
     },
     {
+      "id": "editorial-photo-showcase",
+      "name": "editorial-photo DeckKit Showcase",
+      "type": "deckkit-showcase",
+      "deckkit": "editorial-photo",
+      "caseId": "editorial-photo.golden-library",
+      "path": "../examples/deckkits/editorial-photo/deck.pptx",
+      "preview": "../examples/deckkits/editorial-photo/contact-sheet.webp",
+      "content": "../examples/deckkits/editorial-photo/content.json",
+      "summary": "../examples/deckkits/editorial-photo/summary.json",
+      "bestFor": ["photo essay", "field report", "illustrated feature", "visual case study"],
+      "status": "preview"
+    },
+    {
       "id": "green-slate-showcase",
       "name": "green-slate DeckKit Showcase",
       "type": "deckkit-showcase",

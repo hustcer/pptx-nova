@@ -319,6 +319,15 @@
       "buildPath": "../../assets/deckkits/warm-clay/examples/build.mjs",
       "expectedPath": "cases/warm-clay/golden-narrative/expected.json",
       "reviewPath": "cases/warm-clay/golden-narrative/review.md"
+    },
+    {
+      "id": "editorial-photo.golden-library",
+      "deckkit": "editorial-photo",
+      "kind": "golden",
+      "contentPath": "../../assets/deckkits/editorial-photo/examples/content.json",
+      "buildPath": "../../assets/deckkits/editorial-photo/examples/build.mjs",
+      "expectedPath": "cases/editorial-photo/golden-library/expected.json",
+      "reviewPath": "cases/editorial-photo/golden-library/review.md"
     }
   ]
 }

@@ -7,7 +7,7 @@
       "const": "pptx-nova-image-plan/v1"
     },
     "deckkit": {
-      "enum": ["cartesian", "midnight-pulse"]
+      "enum": ["cartesian", "midnight-pulse", "editorial-photo"]
     },
     "items": {
       "type": "array",
@@ -78,13 +78,38 @@
                   "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
                 },
                 "slideType": {
-                  "enum": ["cartesianImageStatsSlide", "pulseCoverSlide"]
+                  "enum": [
+                    "cartesianImageStatsSlide",
+                    "pulseCoverSlide",
+                    "photoCoverSlide",
+                    "photoStorySlide",
+                    "photoChapterSlide",
+                    "photoStatSlide",
+                    "photoPairSlide",
+                    "photoGridSlide"
+                  ]
                 },
                 "layoutId": {
-                  "enum": ["auto", "image-left", "image-right", "photoRail", "widePhoto"]
+                  "enum": [
+                    "auto",
+                    "image-left",
+                    "image-right",
+                    "photoRail",
+                    "widePhoto",
+                    "hero-full",
+                    "hero-split",
+                    "editorial-left",
+                    "editorial-right",
+                    "chapter-scene",
+                    "vertical-rail",
+                    "panoramic-band",
+                    "image-stat",
+                    "paired-contrast",
+                    "image-grid"
+                  ]
                 },
                 "slotId": {
-                  "enum": ["image.editorial", "cover.photo"]
+                  "enum": ["image.editorial", "cover.photo", "photo.1", "photo.2", "photo.3"]
                 },
                 "fitPolicy": {
                   "enum": ["contain", "cover"]
@@ -127,10 +152,128 @@
                   "type": "number",
                   "minimum": 0,
                   "maximum": 1
+                },
+                "distinctFrom": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "echoOf": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "callout": {
+                  "type": "object",
+                  "properties": {
+                    "point": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "contentHash": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "basis": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["point", "label", "contentHash", "basis"],
+                  "additionalProperties": false
+                },
+                "crop": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "enum": ["focal", "subject-safe"]
+                    },
+                    "focalPoint": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "contentHash": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "protectedRegions": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      }
+                    },
+                    "subjectBoxes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rect": {
+                            "type": "array",
+                            "minItems": 4,
+                            "maxItems": 4,
+                            "items": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          },
+                          "minRetention": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
+                          }
+                        },
+                        "required": ["rect"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["mode", "contentHash"],
+                  "additionalProperties": false
                 }
               },
               "required": ["placementId", "slideKey", "slideType", "slotId"],
               "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "subjectIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
             },
             "minItems": 1
           }
@@ -220,6 +363,37 @@
       "items": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "invariants"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"
+          },
+          "invariants": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "allowedChanges": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false
       }
     }
   },

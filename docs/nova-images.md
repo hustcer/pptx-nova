@@ -5,6 +5,8 @@
 
 **M0 / M1 实现状态（2026-12-19）**。当前实现和可运行命令见 [Nova Images 使用说明](../pptx-nova/references/create/nova-images.md)。Cartesian 正文与 Midnight Pulse 封面已用宿主原图通过 Create 回读和正式视觉验收。OpenAI Images 和 Gemini Interactions 仅通过本地 HTTP 模拟，未开放自动选择。尚无真实 API、双制作 Agent 或正式盲测结论。下文保留完整路线图。
 
+**M1.5 实现状态（2026-12-19）**　`editorial-photo` 1.0.0 已按 candidate 验收。十个图文布局对应八种主构图，另有三种原生布局。分镜、独立换图、遮罩、透明分层、偏心与保护区裁剪、授权底图 L1 引线的实际输入以[使用说明](../pptx-nova/references/create/nova-images.md#editorial-photo-storyboard)为准。15 页同图对照为开发样例，未计入盲测。主体档案供本地审查，重复提醒和视觉一致性仍需逐页判断。部分缺图要重排，首版没有自动识别部件、渐变遮罩或跨主体自动重绘。
+
 ## 1. 产品决策
 
 用户说“做一份图文并茂的海上风电汇报”，制作 Agent 应能选出值得配图的页面，按真实版式生成一组风格协调的图片，把图片作为可独立替换的 PowerPoint 对象交付。用户随后说“第 5 页换成海上检修场景”，系统应能说明哪张图会改变、预计发出几次请求，并保留其他已确认的素材。
@@ -322,6 +324,7 @@
 {
   "crop": {
     "mode": "subject-safe",
+    "contentHash": "<校正方向后的图片 SHA-256>",
     "focalPoint": [0.42, 0.36],
     "subjectBoxes": [{ "id": "turbine", "rect": [0.18, 0.06, 0.47, 0.86], "minRetention": 0.98 }],
     "protectedRegions": [[0.2, 0.06, 0.43, 0.35]]
@@ -668,7 +671,7 @@ node scripts/cli/images/select.mjs --run-dir run/images \
 
 ### 9.1 专用图文 DeckKit
 
-拟用 `editorial-photo` 作为开发代号。现有 [Midnight Pulse 注册规则](../pptx-nova/assets/deckkits/midnight-pulse/registry.mjs)限制照片只能出现在首张封面，Cartesian 试点侧重正文。两者继续承担兼容性回归。新套件用于验证整套图文叙事，接受授权照片、手工导入和已审生成图，渲染不感知 Provider。
+图文套件使用 `editorial-photo`。现有 [Midnight Pulse 注册规则](../pptx-nova/assets/deckkits/midnight-pulse/registry.mjs)限制照片只能出现在首张封面，Cartesian 试点侧重正文。两者继续承担兼容性回归。新套件用于验证整套图文叙事，接受授权照片、手工导入和已审生成图，渲染不感知 Provider。
 
 M1.5 冻结以下十个图文布局。先审参考成片，再逐个验证。结尾复用合格的封面或章节构图，单独校验结语内容。纯文字、原生图表与表格页另行保留。其余候选按实测缺口扩充。
 

@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Editorial Photo statement",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "widthIn": 10.63,
+        "heightIn": 0.32,
+        "lineHeight": 1.1,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 50,
+        "widthIn": 11.96,
+        "heightIn": 2.48,
+        "lineHeight": 1.1,
+        "maxLines": 2
+      }
+    },
+    "body": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 18,
+        "widthIn": 8.33,
+        "heightIn": 1.57,
+        "lineHeight": 1.1,
+        "maxLines": 4
+      }
+    }
+  },
+  "required": ["label", "title", "body"],
+  "additionalProperties": false
+}

@@ -132,6 +132,12 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 流程虚线及日期刻度；原生环图、趋势柱图、表格和数值派生形状支持编辑，独立标签须从 content 重建同步。
 当前为 default，可参与自动交付选择，字体不嵌入。详见 [设计与边界](sky-compass/intent.md) 及 [验收记录](../../benchmarks/visual/cases/sky-compass/golden-operations/review.md)。
 
+## Editorial Photo
+
+`editorial-photo` 1.0.0 为 candidate。采用 `photo-journal/v1` 合同，含十种图文布局及原生陈述、单系列柱图、三列表格。图表接收 3–6 个不同分类，表格含表头共 3–5 行。故事页可用一个 Tabler `icons` 数组项替换刊头标记。新套件无需迁移旧输入。
+
+参见 [Nova Images](../../references/create/nova-images.md) 的槽位、分镜、遮罩和坐标约定。每页图注数必须与所选页型匹配。无图时使用可独立阅读的短句，缺少部分图片时重新选择页型。公开 golden 用印刷作坊演示原生版本，独立图片、透明边缘和部件引线需在私有实图运行中验收。未注册原页换肤或保真迁移。
+
 ## Midnight Pulse
 
 Midnight Pulse 提供深黑蓝运营报告、叠层深蓝／深青薄雾、青蓝仪表、开放式衬线诊断表、

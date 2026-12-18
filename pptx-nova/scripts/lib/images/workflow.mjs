@@ -1,3 +1,4 @@
+import { storyboard } from './storyboard.mjs'
 import { spawnSync } from 'node:child_process'
 import {
   existsSync,
@@ -205,6 +206,7 @@ function report(ctx) {
   return {
     status,
     tasks,
+    storyboard: storyboard(ctx.inputs.content, state.tasks),
     pending: tasks.filter((t) => t.status === 'validated').length,
     snapshot: state.snapshot,
     unique,
@@ -265,10 +267,14 @@ function difference(ctx, path, placement) {
     review = []
   for (const task of tasks) {
     const previous = state.tasks.find((t) => t.id === task.id)
-    if (previous?.status === 'selected' && previous.requestHash === task.requestHash) {
+    if (
+      ['selected', 'validated'].includes(previous?.status) &&
+      previous.requestHash === task.requestHash
+    ) {
       bytesOf(ctx.root, previous.candidate.contentHash)
       accept(task, previous.candidate)
       if (
+        previous.status === 'selected' &&
         task.candidateId === previous.candidateId &&
         task.purpose === previous.purpose &&
         task.priority === previous.priority
@@ -279,7 +285,14 @@ function difference(ctx, path, placement) {
       }
     }
     if (task.status === 'validated') review.push(task.id)
-    if (task.status !== 'selected') changed.push(...task.placements.map((p) => p.placementId))
+    const pendingUnchanged =
+      task.status === 'validated' &&
+      previous?.status === 'validated' &&
+      task.candidateId === previous.candidateId &&
+      task.purpose === previous.purpose &&
+      task.priority === previous.priority
+    if (task.status !== 'selected' && !pendingUnchanged)
+      changed.push(...task.placements.map((p) => p.placementId))
   }
   const ids = (ts) => ts.flatMap((t) => t.placements.map((p) => p.placementId)).sort()
   ensure(hash(ids(tasks)) === hash(ids(state.tasks)), 'Edit must preserve placements')

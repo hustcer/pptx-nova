@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Editorial Photo cover",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "widthIn": 3.59,
+        "heightIn": 0.32,
+        "lineHeight": 1.1,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 47,
+        "widthIn": 5.38,
+        "heightIn": 2.11,
+        "lineHeight": 1.1,
+        "maxLines": 2
+      }
+    },
+    "body": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 18,
+        "widthIn": 5.2,
+        "heightIn": 1.24,
+        "lineHeight": 1.1,
+        "maxLines": 3
+      }
+    },
+    "captions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S",
+        "x-slotBudget": {
+          "fontPt": 12,
+          "widthIn": 5.26,
+          "heightIn": 0.32,
+          "lineHeight": 1.1,
+          "maxLines": 1
+        }
+      },
+      "minItems": 1,
+      "maxItems": 1
+    }
+  },
+  "required": ["label", "title", "body", "captions"],
+  "additionalProperties": false
+}

@@ -9771,6 +9771,351 @@
         "monochrome/examples/alternate-content.json",
         "monochrome/examples/community-content.json"
       ]
+    },
+    {
+      "id": "editorial-photo",
+      "version": "1.0.0",
+      "path": "editorial-photo/editorial-photo.kit.mjs",
+      "designContract": "editorial-photo/design.json",
+      "primitiveDependency": "core-primitives@0.1.0",
+      "readiness": "candidate",
+      "qualityProfile": {
+        "minFontPt": 10,
+        "labelFontPt": 10,
+        "sourceFontPt": 10,
+        "baseline": "Contract-driven typography with a 10pt floor; actual render review remains required."
+      },
+      "defaultFor": [],
+      "bestFor": ["photo essay", "field report", "illustrated feature", "visual case study"],
+      "coverage": {
+        "languages": ["en", "zh", "mixed"],
+        "density": ["normal", "dense"],
+        "slideTypes": [
+          "photoCoverSlide",
+          "photoChapterSlide",
+          "photoStorySlide",
+          "photoStatSlide",
+          "photoPairSlide",
+          "photoGridSlide",
+          "photoStatementSlide",
+          "photoChartSlide",
+          "photoTableSlide"
+        ]
+      },
+      "visualGrammar": {
+        "schemaVersion": "pptx-nova-visual-grammar/v1",
+        "positioning": "Field journal with editable photographs",
+        "mood": ["Maritime", "Documentary", "Precise"],
+        "layoutPrinciples": [
+          "Reserve uninterrupted space for the subject",
+          "Anchor captions outside the crop",
+          "Change distance across the sequence"
+        ],
+        "signatureElements": [
+          "Petrol title plate",
+          "Persimmon signal rule",
+          "Independent image captions",
+          "Georgia display with numbered folios"
+        ],
+        "compositionRules": [
+          "Use a whole image set or the native reading spread",
+          "Retain source and unit for numbers"
+        ],
+        "avoid": ["Rasterized text", "Mirrored evidence", "Unreviewed images"],
+        "slideRhythm": {
+          "anchor": ["photoCoverSlide", "photoChapterSlide"],
+          "statement": ["photoStatementSlide"],
+          "narrative": ["photoStorySlide", "photoPairSlide", "photoGridSlide"],
+          "evidence": ["photoStatSlide", "photoChartSlide", "photoTableSlide"]
+        }
+      },
+      "layoutContract": {
+        "schemaVersion": "pptx-nova-layout-contract/v1",
+        "slideTypes": {
+          "photoCoverSlide": {
+            "assetSlots": {
+              "photo.1": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "fitPolicy": "cover",
+                "placeholderBehavior": "Native typographic spread when no pictures are requested. Explicit bindings require every slot.",
+                "labelSlot": "data.captions[0]"
+              }
+            },
+            "requiredSlots": ["data.label", "data.title", "data.body", "data.captions"],
+            "allowedLayoutIds": ["auto", "hero-full", "hero-split"],
+            "semanticIconSlots": []
+          },
+          "photoChapterSlide": {
+            "assetSlots": {
+              "photo.1": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "fitPolicy": "cover",
+                "placeholderBehavior": "Native typographic spread when no pictures are requested. Explicit bindings require every slot.",
+                "labelSlot": "data.captions[0]"
+              }
+            },
+            "requiredSlots": ["data.label", "data.title", "data.body", "data.captions"],
+            "allowedLayoutIds": ["auto", "chapter-scene"],
+            "semanticIconSlots": []
+          },
+          "photoStorySlide": {
+            "assetSlots": {
+              "photo.1": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "fitPolicy": "cover",
+                "placeholderBehavior": "Native typographic spread when no pictures are requested. Explicit bindings require every slot.",
+                "labelSlot": "data.captions[0]"
+              }
+            },
+            "requiredSlots": ["data.label", "data.title", "data.body", "data.captions"],
+            "allowedLayoutIds": [
+              "auto",
+              "editorial-left",
+              "editorial-right",
+              "vertical-rail",
+              "panoramic-band"
+            ],
+            "semanticIconSlots": [
+              {
+                "path": "data.icons[]",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "photoStatSlide": {
+            "assetSlots": {
+              "photo.1": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "fitPolicy": "contain",
+                "placeholderBehavior": "Native typographic spread when no pictures are requested. Explicit bindings require every slot.",
+                "labelSlot": "data.captions[0]"
+              }
+            },
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.body",
+              "data.captions",
+              "data.metric",
+              "data.unit",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "image-stat"],
+            "semanticIconSlots": []
+          },
+          "photoPairSlide": {
+            "assetSlots": {
+              "photo.1": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "fitPolicy": "cover",
+                "placeholderBehavior": "Native typographic spread when no pictures are requested. Explicit bindings require every slot.",
+                "labelSlot": "data.captions[0]"
+              },
+              "photo.2": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "fitPolicy": "cover",
+                "placeholderBehavior": "Native typographic spread when no pictures are requested. Explicit bindings require every slot.",
+                "labelSlot": "data.captions[1]"
+              }
+            },
+            "requiredSlots": ["data.label", "data.title", "data.body", "data.captions"],
+            "allowedLayoutIds": ["auto", "paired-contrast"],
+            "semanticIconSlots": []
+          },
+          "photoGridSlide": {
+            "assetSlots": {
+              "photo.1": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "fitPolicy": "cover",
+                "placeholderBehavior": "Native typographic spread when no pictures are requested. Explicit bindings require every slot.",
+                "labelSlot": "data.captions[0]"
+              },
+              "photo.2": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "fitPolicy": "cover",
+                "placeholderBehavior": "Native typographic spread when no pictures are requested. Explicit bindings require every slot.",
+                "labelSlot": "data.captions[1]"
+              },
+              "photo.3": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "fitPolicy": "cover",
+                "placeholderBehavior": "Native typographic spread when no pictures are requested. Explicit bindings require every slot.",
+                "labelSlot": "data.captions[2]"
+              }
+            },
+            "requiredSlots": ["data.label", "data.title", "data.body", "data.captions"],
+            "allowedLayoutIds": ["auto", "image-grid"],
+            "semanticIconSlots": []
+          },
+          "photoStatementSlide": {
+            "requiredSlots": ["data.label", "data.title", "data.body"],
+            "allowedLayoutIds": ["auto", "statement"],
+            "semanticIconSlots": []
+          },
+          "photoChartSlide": {
+            "requiredSlots": ["data.label", "data.title", "data.body", "data.chart", "data.source"],
+            "allowedLayoutIds": ["auto", "chart"],
+            "semanticIconSlots": []
+          },
+          "photoTableSlide": {
+            "requiredSlots": ["data.label", "data.title", "data.body", "data.rows"],
+            "allowedLayoutIds": ["auto", "table"],
+            "semanticIconSlots": []
+          }
+        }
+      },
+      "diversityGate": {
+        "schemaVersion": "pptx-nova-layout-diversity/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "maxConsecutiveSameGroup": 4,
+        "groups": {
+          "anchor": ["photoCoverSlide", "photoChapterSlide"],
+          "statement": ["photoStatementSlide"],
+          "narrative": ["photoStorySlide", "photoPairSlide", "photoGridSlide"],
+          "evidence": ["photoStatSlide", "photoChartSlide", "photoTableSlide"]
+        },
+        "thresholds": []
+      },
+      "density": {
+        "soft": {
+          "titleMaxChars": 76
+        },
+        "hard": {
+          "titleMaxChars": 124
+        }
+      },
+      "validatedWith": {
+        "xdoc": "0.37.0",
+        "report": "../../benchmarks/visual/cases/editorial-photo/golden-library/review.md"
+      },
+      "quality": {
+        "knownBlockingLimits": [],
+        "lastBenchmark": "2026-12-19",
+        "vision": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "lowBuckets": {
+            "total": 0,
+            "styleAllowed": 0,
+            "baselineKnown": 0,
+            "new": 0,
+            "changed": 0,
+            "resolved": 0,
+            "reviewable": 0,
+            "baselineUnavailableCases": 1,
+            "baselineUpdatedCases": 0
+          }
+        },
+        "manualHardDefects": 0,
+        "benchmark": {
+          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
+          "date": "2026-12-19",
+          "source": {
+            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
+            "out": ".tmp/deckkit-editorial-photo-1219/benchmark/06"
+          },
+          "minimumRequiredKinds": ["golden"],
+          "requiredKinds": ["golden"],
+          "gatedKinds": ["golden"],
+          "passed": true,
+          "vision": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "lowBuckets": {
+              "total": 0,
+              "styleAllowed": 0,
+              "baselineKnown": 0,
+              "new": 0,
+              "changed": 0,
+              "resolved": 0,
+              "reviewable": 0,
+              "baselineUnavailableCases": 1,
+              "baselineUpdatedCases": 0
+            }
+          },
+          "cases": [
+            {
+              "caseId": "editorial-photo.golden-library",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-editorial-photo-1219/benchmark/06/editorial-photo/golden-library/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/editorial-photo/golden-library/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 0,
+                "lowBuckets": {
+                  "total": 0,
+                  "styleAllowed": 0,
+                  "baselineKnown": 0,
+                  "new": 0,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 0,
+                  "baselineUnavailable": true,
+                  "baselineUpdated": false
+                }
+              },
+              "previews": {
+                "count": 15,
+                "expectedCount": 15,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 233095
+              },
+              "patchOps": 470,
+              "p50TotalMs": 114.98
+            }
+          ],
+          "blockers": []
+        }
+      },
+      "knownLimits": [
+        "Original 16:9 maritime journal study. Create only.",
+        "Pictures are supplied per run through Nova Images. The bundled golden uses native reading layouts.",
+        "Fixed sets of two or three pictures. Replan missing optional images as a smaller set.",
+        "Only reviewed source coordinates on the left story support one native leader. No automatic part recognition."
+      ],
+      "examples": ["editorial-photo/examples/content.json"],
+      "supportedSlideTypes": [
+        "photoCoverSlide",
+        "photoChapterSlide",
+        "photoStorySlide",
+        "photoStatSlide",
+        "photoPairSlide",
+        "photoGridSlide",
+        "photoStatementSlide",
+        "photoChartSlide",
+        "photoTableSlide"
+      ]
     }
   ]
 }

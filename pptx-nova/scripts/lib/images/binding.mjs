@@ -15,6 +15,7 @@ import {
 import { createAssetContext, ASSETS_MANIFEST_SCHEMA_VERSION } from '../assets/asset-manifest.mjs'
 import { decode } from './raster.mjs'
 import { bytesOf } from './queue.mjs'
+import { calloutEnd } from './geometry.mjs'
 import { checkCandidate } from './layout.mjs'
 import { readPptxPackage } from '../pptx/pptx-package.mjs'
 import { fileSha256 } from '../review/canonical-visual-evidence.mjs'
@@ -119,6 +120,8 @@ export function bind(ctx, out) {
           sourcePixels: file.sourcePixels,
           fitPolicy: p.fitPolicy,
           noSlideChrome: true,
+          ...(p.crop ? { resolvedCrop: p.fit.crop } : {}),
+          ...(p.callout ? { callout: p.callout } : {}),
         },
       })
       rows.push({
@@ -214,13 +217,13 @@ export function verifyInputs(args) {
     const slide = content.slides[r.index],
       review = r.review
     ensure(
-      !seen.has(r.index) &&
+      !seen.has(r.index + ':' + r.slotId) &&
         slide.type === r.slideType &&
         slide.layoutId === r.layoutId &&
         slide.imageSlots?.[r.slotId] === r.assetId,
       'Image placement mismatch',
     )
-    seen.add(r.index)
+    seen.add(r.index + ':' + r.slotId)
     ensure(
       review.decision === 'approved' &&
         review.taskId === r.taskId &&
@@ -251,6 +254,8 @@ export function verifyInputs(args) {
     ensure(
       asset.entry.licenseRisk === 'none' &&
         asset.fitPolicy === r.fitPolicy &&
+        hash(asset.entry.pptxUse.resolvedCrop ?? null) === hash(r.crop ? fit.crop : null) &&
+        hash(asset.entry.pptxUse.callout ?? null) === hash(r.callout ?? null) &&
         digest(readBounded(asset.absolutePath)) === r.contentHash,
       'Image bytes or policy changed',
     )
@@ -261,6 +266,71 @@ export function verifyInputs(args) {
 const attr = (node, name) => node?.attrs.find((a) => a.local === name)?.value
 function nodes(root, tag) {
   return [...(root.local === tag ? [root] : []), ...root.children.flatMap((c) => nodes(c, tag))]
+}
+function checkLayers(tree, r, picture) {
+  if (!r.scrim && !r.layer && !r.callout) return
+  const objects = nodes(tree, 'spTree')[0].children
+  const find = (name, kind = 'sp') => {
+    const matches = objects.filter(
+      (o) => o.local === kind && attr(nodes(o, 'cNvPr')[0], 'name') === 'S' + r.index + '_' + name,
+    )
+    ensure(matches.length === 1, 'Missing or duplicate layer ' + name)
+    return matches[0]
+  }
+  const before = (a, b) =>
+    ensure(objects.indexOf(a) < objects.indexOf(b), 'Wrong picture stacking order')
+  const text = (o) =>
+    nodes(o, 't')
+      .map((t) => t.text)
+      .join('')
+      .replace(/\s+/gu, '')
+  const bounds = (o) => {
+    const xf = nodes(o, 'xfrm')[0]
+    return ['x', 'y', 'cx', 'cy'].map(
+      (k, i) => Number(attr(nodes(xf, i < 2 ? 'off' : 'ext')[0], k)) / 914400,
+    )
+  }
+  const close = (a, b) =>
+    ensure(
+      a.every((v, i) => Math.abs(v - b[i]) < 0.00002),
+      'Changed layer geometry',
+    )
+  if (r.scrim) {
+    const plate = find('Scrim'),
+      title = find('Title')
+    before(picture, plate)
+    before(plate, title)
+    before(plate, find('Caption1'))
+    close(bounds(plate), r.scrim.frame)
+    const fill = nodes(plate, 'solidFill')[0]
+    ensure(
+      fill &&
+        attr(nodes(fill, 'srgbClr')[0], 'val') === r.scrim.color &&
+        !nodes(fill, 'alpha').length &&
+        text(title) === r.title.replace(/\s+/gu, ''),
+      'Changed title or scrim',
+    )
+  }
+  if (r.layer) {
+    const bg = find('Layer')
+    before(bg, picture)
+    close(bounds(bg), r.layer)
+  }
+  if (r.callout) {
+    const line = find('Leader', 'cxnSp'),
+      label = find('Part')
+    before(picture, find('KeyPlate'))
+    before(find('KeyPlate'), label)
+    before(picture, line)
+    ensure(text(label) === r.callout.label.replace(/\s+/gu, ''), 'Changed callout text')
+    const [x, y, w, h] = bounds(line)
+    const xf = nodes(line, 'xfrm')[0]
+    const flip = (k) => ['true', '1'].includes(attr(xf, k))
+    const dx = flip('flipH') ? w : 0,
+      dy = flip('flipV') ? h : 0
+    close([x + dx, y + dy], [r.frame[0] + 2.19, r.frame[1] + 0.62])
+    close([x + w - dx, y + h - dy], calloutEnd(r.callout, r.frame, r.fit))
+  }
 }
 export function verifyPictures(args, artifacts) {
   const binding = verifyInputs(args)
@@ -315,8 +385,10 @@ export function verifyPictures(args, artifacts) {
         Math.abs(Number(attr(crop, side[0]) ?? 0) / 100000 - (r.fit.crop?.[side] ?? 0)) <= 0.000011,
         'Picture crop mismatch ' + r.name,
       )
+    checkLayers(tree, r, picture)
     const captions = nodes(tree, 'sp').filter(
-      (n) => attr(nodes(n, 'cNvPr')[0], 'name') === 'S' + r.index + '_ImageLabel',
+      (n) =>
+        attr(nodes(n, 'cNvPr')[0], 'name') === (r.captionName ?? 'S' + r.index + '_ImageLabel'),
     )
     const normalize = (s) => s.replace(/\s+/gu, '')
     ensure(
@@ -325,7 +397,7 @@ export function verifyPictures(args, artifacts) {
           nodes(captions[0], 't')
             .map((t) => t.text)
             .join(''),
-        ) === normalize(required(slide.data.imageLabel, 'Image caption')),
+        ) === normalize(required(r.captionText ?? slide.data.imageLabel, 'Image caption')),
       'Missing or altered editable image caption',
     )
     return { placementId: r.placementId, name: r.name, part, media, contentHash: r.contentHash }

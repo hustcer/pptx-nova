@@ -308,7 +308,16 @@
               "monoHierarchySlide",
               "monoClosingSlide",
               "journalNarrativeSlide",
-              "clayNarrativeSlide"
+              "clayNarrativeSlide",
+              "photoCoverSlide",
+              "photoChapterSlide",
+              "photoStorySlide",
+              "photoStatSlide",
+              "photoPairSlide",
+              "photoGridSlide",
+              "photoStatementSlide",
+              "photoChartSlide",
+              "photoTableSlide"
             ]
           },
           "data": {

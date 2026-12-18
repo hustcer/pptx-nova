@@ -1,0 +1,224 @@
+import { readFileSync } from 'node:fs'
+import { assertDesignValue, designHash, selectDesignLayout } from '../shared/design-contract.mjs'
+import { estimateSlotBudgetTextFit } from '../shared/core-primitives.kit.mjs'
+import { wrapCjkText } from '../shared/design-text.mjs'
+const schemas = new Map()
+export function imagePolicies(layoutId) {
+  if (layoutId === 'hero-full') return ['cover']
+  if (layoutId === 'image-stat') return ['contain']
+  return ['cover', 'contain']
+}
+export function budget(design, key, frame) {
+  const { sizePt: fontPt, lineHeight } = design.photo.styles[key]
+  return {
+    fontPt,
+    widthIn: frame[2],
+    heightIn: frame[3],
+    lineHeight,
+    maxLines: Math.max(1, Math.floor((frame[3] * 72) / (fontPt * 1.35))),
+  }
+}
+function fit(design, c) {
+  const b = budget(design, c.key, c.frame)
+  const text = wrapCjkText(c.value, (b.widthIn * 70) / b.fontPt)
+  const { estimatedLines } = estimateSlotBudgetTextFit(text, b)
+  if (
+    estimatedLines > b.maxLines ||
+    text
+      .split(/\s+/)
+      .some(
+        (word) =>
+          Array.from(word).reduce((sum, ch) => sum + (ch.codePointAt(0) > 255 ? 1 : 0.48), 0) *
+            b.fontPt >
+          b.widthIn * 72,
+      )
+  )
+    throw Error((c.path ?? c.name) + ' exceeds frame')
+  Object.assign(c, {
+    value: text,
+    estimatedLines,
+    requiredHeight: (estimatedLines * b.fontPt * 1.32) / 72,
+  })
+}
+// Without a requested photo set, present captions as pull quotes on the reading spread.
+function reading(layers, id) {
+  const frames = layers.filter((c) => c.kind === 'image')
+  const captions = layers.filter((c) => c.path === 'captions[]')
+  const other = layers.filter(
+    (c) => !['image', 'oval'].includes(c.kind) && c.path !== 'captions[]' && c.name !== 'Scrim',
+  )
+  for (const [i, c] of frames.entries()) {
+    let [x, y, w, h] = c.frame
+    if (id === 'hero-full') [x, y, w, h] = [6.7, 1.5, 6, 4.6]
+    if (id === 'hero-split') [x, y, w, h] = [6.45, 1.2, 6.3, 5.3]
+    if (id === 'chapter-scene') [x, y, w, h] = [0.3, 0.3, 12.65, 3.95]
+    const dark = ['hero-full', 'chapter-scene'].includes(id)
+    const color = dark ? 'signal' : 'accent'
+    const a = x + 0.33,
+      top = y + h * 0.24
+    other.push({ kind: 'rectangle', name: 'PullRule' + i, frame: [a, top, w - 0.66, 0.025], color })
+    other.push({
+      ...captions[i],
+      key: w > 9 ? 'title' : 'pull',
+      color: dark ? 'mint' : 'sea',
+      frame: [a, top + 0.22, w - 0.84, h * 0.48],
+      align: 'left',
+    })
+  }
+  return other
+}
+function validateData(design, slide) {
+  const { type, data } = slide
+  if (!schemas.has(type))
+    schemas.set(
+      type,
+      JSON.parse(readFileSync(new URL('./schemas/' + type + '.schema.json', import.meta.url))),
+    )
+  assertDesignValue(data, schemas.get(type))
+  const cell = (value, w) =>
+    fit(design, { path: 'data label', value, key: 'data', frame: [0, 0, w, 0.36] })
+  if (data.chart) {
+    const { categories, series } = data.chart
+    if (
+      categories.length !== series[0].values.length ||
+      new Set(categories).size !== categories.length
+    )
+      throw Error('Column categories must be distinct and match values')
+    categories.forEach((t) => cell(t, 6.3 / categories.length))
+    cell(series[0].name, 6.2)
+  }
+  if (data.rows)
+    for (const row of data.rows)
+      for (const key of Object.keys(row)) cell(row[key], key === 'item' ? 5.15 : 2.91)
+}
+export function resolvePhoto(design, content) {
+  const layouts = [],
+    warnings = []
+  for (const [i, slide] of content.slides.entries()) {
+    const family = design.photo.families[slide.type]
+    if (!Object.hasOwn(design.photo.families, slide.type))
+      throw Error('Unknown journal slide ' + slide.type)
+    validateData(design, slide)
+    const keys = Object.keys(slide.imageSlots ?? {}),
+      N = slide.data.captions?.length ?? 0
+    if (
+      keys.length &&
+      (keys.length !== N ||
+        !Array.from({ length: N }, (_, j) => 'photo.' + (j + 1)).every(
+          (k) => typeof slide.imageSlots[k] === 'string' && slide.imageSlots[k].trim(),
+        ))
+    )
+      throw Error('Bind every registered picture slot or replan the page')
+    const errors = []
+    const candidates = Object.entries(family.variants).flatMap(([layoutId, { regions }]) => {
+      try {
+        const plan = compose(design, layoutId, regions, slide.data, i)
+        if (!keys.length && N) plan.components = reading(plan.components, layoutId)
+        for (const c of plan.components) if (c.kind === 'text') fit(design, c)
+        return [
+          {
+            ...plan,
+            layoutId,
+            role: family.role,
+            slideIndex: i,
+            slideType: slide.type,
+            fingerprint: designHash([family.role, plan.components.map((c) => c.frame)]),
+          },
+        ]
+      } catch (e) {
+        errors.push(layoutId + ' ' + e.message)
+        return []
+      }
+    })
+    const wanted = slide.layoutId ?? 'auto'
+    if (!candidates.some((c) => wanted === 'auto' || c.layoutId === wanted))
+      throw Error('No layout fits slide ' + (i + 1) + ': ' + errors.join(', '))
+    const chosen = selectDesignLayout(candidates, wanted, layouts)
+    chosen.candidates = candidates.map((c) => c.layoutId)
+    chosen.reason = wanted === 'auto' ? 'fit-and-rhythm' : 'explicit'
+    if (chosen.repeated) warnings.push('Repeated composition at slide ' + (i + 1))
+    layouts.push(chosen)
+  }
+  return { layouts, warnings }
+}
+// Frame data drives both the image planner and the native renderer.
+export function compose(design, id, r, d, n) {
+  const layers = []
+  const add = (kind, name, frame, extra) => layers.push({ kind, name, frame, ...extra })
+  const text = (name, frame, value, key, color = 'ink', path = name, align = 'left') =>
+    add('text', name, frame, { value, key, color, path, align })
+  const full = id === 'hero-full',
+    split = id === 'hero-split',
+    chapter = id === 'chapter-scene',
+    rail = id === 'vertical-rail',
+    band = id === 'panoramic-band',
+    statement = id === 'statement'
+  const dark = full || chapter || statement
+  const ink = dark ? 'white' : 'ink',
+    muted = dark ? 'mint' : 'body'
+  const frames = [r.image, r.image2, r.image3].filter(Boolean)
+  if (r.layer) add('oval', 'Layer', r.layer, { color: 'mint' })
+  for (const [j, f] of frames.entries())
+    add('image', 'Picture' + (j + 1), f, { slotId: 'photo.' + (j + 1) })
+  if (r.plate) add('rectangle', 'Scrim', r.plate, { color: 'ink' })
+  const y = full ? 1.56 : chapter ? 4.57 : 0.4
+  const w = full || split ? 5.04 : rail ? 6.66 : 12.08
+  add('rectangle', 'Signal0', [0.62, y + 0.055, 0.36, 0.073], { color: dark ? 'signal' : 'accent' })
+  text('Label', [1.12, y, w - 1.45, 0.32], d.label, 'label', dark ? 'mint' : 'sea', 'label')
+  text(
+    'Folio',
+    [0.6 + w - 0.8, y, 0.8, 0.32],
+    String(n + 1).padStart(2, '0'),
+    'label',
+    muted,
+    null,
+    'right',
+  )
+  if (!full && !split && !chapter)
+    add('rectangle', 'Rule', [0.62, 0.782, w, 0.012], { color: dark ? 'sea' : 'line' })
+  text(
+    'Title',
+    r.title,
+    d.title,
+    statement ? 'statement' : full || split || rail ? 'hero' : 'title',
+    ink,
+    'title',
+  )
+  text('Body', r.body, d.body, 'body', muted, 'body')
+  for (const [j, [x, fy, width, height]] of frames.entries()) {
+    let frame = [x + 0.02, fy + height + 0.13, width - 0.04, 0.36]
+    if (full) frame = [0.67, 5.81, 5.26, 0.32]
+    if (split) frame = [0.66, 6.7, 5.08, 0.34]
+    if (chapter) frame = [8.48, 6.76, 4.33, 0.34]
+    if (rail) frame = [0.64, 6.64, 6.52, 0.4]
+    if (band) frame = [9.4, 6, 3.33, 0.58]
+    text(
+      'Caption' + (j + 1),
+      frame,
+      d.captions[j],
+      'caption',
+      muted,
+      'captions[]',
+      band ? 'right' : 'left',
+    )
+  }
+  if (r.metric) {
+    text('Metric', r.metric, d.metric, 'metric', 'accent', 'metric')
+    text('Unit', r.unit, d.unit, 'unit', 'sea', 'unit')
+  }
+  if (d.source)
+    text(
+      'Source',
+      r.metric ? [7.28, 6.7, 5.4, 0.38] : [0.64, 6.66, 11.85, 0.36],
+      d.source,
+      'small',
+      'body',
+      'source',
+    )
+  if (r.table)
+    add('table', 'Log', r.table, {
+      cells: d.rows.map((row) => [row.item, row.start, row.duration]),
+    })
+  if (r.chart) add('chart', 'Time', r.chart, { data: d.chart })
+  return { components: layers, dark }
+}

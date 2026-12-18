@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Editorial Photo stat",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "widthIn": 10.63,
+        "heightIn": 0.32,
+        "lineHeight": 1.1,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 35,
+        "widthIn": 5.45,
+        "heightIn": 1.7,
+        "lineHeight": 1.1,
+        "maxLines": 2
+      }
+    },
+    "body": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 18,
+        "widthIn": 5.34,
+        "heightIn": 1.42,
+        "lineHeight": 1.1,
+        "maxLines": 4
+      }
+    },
+    "captions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S",
+        "x-slotBudget": {
+          "fontPt": 12,
+          "widthIn": 6.21,
+          "heightIn": 0.36,
+          "lineHeight": 1.1,
+          "maxLines": 1
+        }
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "metric": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 72,
+        "widthIn": 5.45,
+        "heightIn": 1.5,
+        "lineHeight": 1.1,
+        "maxLines": 1
+      }
+    },
+    "unit": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 17,
+        "widthIn": 5.41,
+        "heightIn": 0.51,
+        "lineHeight": 1.1,
+        "maxLines": 1
+      }
+    },
+    "source": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 5.4,
+        "heightIn": 0.38,
+        "lineHeight": 1.1,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": ["label", "title", "body", "captions", "metric", "unit", "source"],
+  "additionalProperties": false
+}

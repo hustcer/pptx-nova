@@ -338,7 +338,7 @@ These rules apply to all new decks, including Express and Studio:
   preservation scope.
 - Plan real composition changes: statements, relationships/processes, native data, open comparisons or
   authentic product visuals. Judge overview geometry/density; changing markers alone does not create variety.
-- For approved Create picture tasks in Cartesian image.editorial or Midnight Pulse cover.photo,
+- For approved Create picture tasks in Editorial Photo, Cartesian image.editorial or Midnight Pulse cover.photo,
   read [Nova Images](references/create/nova-images.md) before building. Use local imports or the
   authorized host first. Direct API adapters are experimental and require explicit configuration.
   Never send private material or treat generated scenes as factual evidence.

@@ -28,7 +28,7 @@ import {
 import { resolve, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { contract, ensure, hash, json, save, required, version, regular } from './common.mjs'
-import { configure, routeFor } from './providers.mjs'
+import { configure, diagnostics, routeFor } from './providers.mjs'
 import { directScenes, makeTasks, checkCandidate } from './layout.mjs'
 import {
   accept,
@@ -532,6 +532,7 @@ export async function execute(cmd, a, expectedConfigHash) {
       mode: route.mode,
       credentialsPresent: !!(route.apiKeyEnv && process.env[route.apiKeyEnv]),
       verification: 'local-only',
+      providers: diagnostics(config),
     }
   }
   const dir = fileArg(a, 'run-dir')

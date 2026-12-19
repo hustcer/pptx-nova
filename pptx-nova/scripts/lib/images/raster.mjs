@@ -128,15 +128,21 @@ export function decode(bytes, { transparent = false, allowNormalize = false, xdo
     if (transparent) {
       const pixels = readInkPixels(png)
       ensure(pixels, 'Unsupported alpha analysis')
-      let solid = false,
-        clear = false
-      for (let y = 0; y < height && !(solid && clear); y++)
+      // Host cutouts can have a nearly opaque body (253/254). Require actual
+      // coverage on both sides so a stray pixel cannot certify an opaque photo.
+      const minimum = Math.ceil((width * height) / 1000)
+      let solid = 0,
+        clear = 0
+      for (let y = 0; y < height && (solid < minimum || clear < minimum); y++)
         for (let x = 0; x < width; x++) {
           const alpha = pixels.alpha(x, y)
-          if (alpha === 0) clear = true
-          if (alpha === 255) solid = true
+          if (alpha === 0) clear++
+          if (alpha >= 253) solid++
         }
-      ensure(solid && clear, 'Transparent image needs both visible and transparent pixels')
+      ensure(
+        solid >= minimum && clear >= minimum,
+        'Transparent image needs both visible and transparent pixels',
+      )
     }
     const data = normalize ? png : bytes
     ensure(data.length <= 16 * 1024 ** 2, 'Normalized image exceeds size limit')

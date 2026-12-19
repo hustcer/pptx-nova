@@ -53,9 +53,11 @@ async function api(t, type = 'openai-images', count = 2, colors = []) {
       ? await Promise.all(
           form.getAll('image[]').map(async (b) => digest(Buffer.from(await b.arrayBuffer()))),
         )
-      : (body.input ?? [])
-          .filter((x) => x.type === 'image')
-          .map((x) => digest(Buffer.from(x.data, 'base64')))
+      : type === 'seedream'
+        ? [body.image ?? []].flat().map((s) => digest(Buffer.from(s.split(',')[1], 'base64')))
+        : (body.input ?? [])
+            .filter((x) => x.type === 'image')
+            .map((x) => digest(Buffer.from(x.data, 'base64')))
     calls.push({
       path: req.url,
       images,
@@ -165,7 +167,7 @@ test('optional unsupported references use explicit text without creating a depen
   assert.doesNotMatch(items[1].prompt, /Yellow hull|Weather/)
 })
 
-for (const type of ['openai-images', 'gemini'])
+for (const type of ['openai-images', 'gemini', 'seedream'])
   test(
     type + ' sends two approved images in role order and binds three pictures',
     live,
@@ -202,7 +204,14 @@ for (const type of ['openai-images', 'gemini'])
       assert.equal(next.pending, 1)
       assert.equal(f.calls.length, 3)
       assert.deepEqual(f.calls[2].images, [first.tasks[2].contentHash, first.tasks[1].contentHash])
-      assert.equal(f.calls[2].path, type === 'gemini' ? '/interactions' : '/images/edits')
+      assert.equal(
+        f.calls[2].path,
+        type === 'gemini'
+          ? '/interactions'
+          : type === 'seedream'
+            ? '/images/generations'
+            : '/images/edits',
+      )
       assert.match(
         f.calls[2].prompt,
         /Yellow hull.*Weather.*Reference 1: preserve.*Reference 2: match/,

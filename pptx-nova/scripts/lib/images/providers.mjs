@@ -3,10 +3,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { contract, ensure, json, version, required, checkId, regular, fields } from './common.mjs'
 
-const defaults = {
-  'openai-images': 'https://api.openai.com/v1',
-  gemini: 'https://generativelanguage.googleapis.com/v1beta',
-}
+import { checkDimensions } from './raster.mjs'
+import { catalog, certification, capabilityId } from './provider-catalog.mjs'
 export const defaultConfig = join(homedir(), '.config/pptx-nova/images.json')
 export function configure(path = defaultConfig, init = false) {
   if (init) {
@@ -20,6 +18,7 @@ export function configure(path = defaultConfig, init = false) {
           providers: {
             studio: { type: 'openai-images', model: '', apiKeyEnv: 'OPENAI_API_KEY', sizes: [] },
             google: { type: 'gemini', model: '', apiKeyEnv: 'GEMINI_API_KEY', sizes: [] },
+            ark: { type: 'seedream', model: '', apiKeyEnv: 'ARK_API_KEY', sizes: [] },
           },
           budget: { maxImages: 4, maxRequests: 6, maxRetriesPerImage: 1, maxConcurrency: 2 },
         },
@@ -36,10 +35,31 @@ export function configure(path = defaultConfig, init = false) {
 }
 
 export function routeFor(config, plan = {}) {
-  const mode =
-    config.mode === 'auto'
-      ? ((config.allowedModes ?? []).find((m) => ['host-native', 'manual'].includes(m)) ?? 'manual')
-      : config.mode
+  if (config.mode === 'auto') {
+    const allowed = config.allowExternal && config.budget?.maxRequests && config.budget.maxImages
+    for (const mode of config.allowedModes ?? []) {
+      if (!allowed || mode === 'manual') break
+      if (mode === 'host-native') {
+        if (config.budget.maxCostUSD === undefined && plan.budget?.maxCostUSD === undefined)
+          return routeFor({ ...config, mode }, plan)
+        continue
+      }
+      if (
+        mode === 'api' &&
+        config.provider &&
+        Object.hasOwn(config.providers ?? {}, config.provider)
+      ) {
+        // Unfinished templates are not routes. No ambient credential lookup
+        // before a maintainer has verified this exact capability set.
+        const info = diagnostics(config)[config.provider]
+        if (!info?.autoEligible) continue
+        const route = routeFor({ ...config, mode }, plan)
+        if (process.env[route.apiKeyEnv]) return route
+      }
+    }
+    return routeFor({ ...config, mode: 'manual' }, plan)
+  }
+  const mode = config.mode
   ensure(['api', 'manual', 'host-native'].includes(mode), 'Unsupported image mode')
   const budget = {
     maxImages: 8,
@@ -81,13 +101,13 @@ export function routeFor(config, plan = {}) {
     return { mode, budget, ...policy, referencePolicy: config.hostPolicy }
   }
   const provider = config.providers?.[checkId(config.provider)]
-  ensure(provider && Object.hasOwn(defaults, provider.type), 'Unknown provider')
+  ensure(provider && Object.hasOwn(catalog, provider.type), 'Unknown provider')
   const {
     type,
     apiKeyEnv,
     sizes,
     model,
-    format = 'png',
+    format = provider.fixedJpeg ? 'jpeg' : 'png',
     transparent = false,
     quality,
     maxMicrosPerRequest,
@@ -105,7 +125,42 @@ export function routeFor(config, plan = {}) {
       (Number.isSafeInteger(maxMicrosPerRequest) && maxMicrosPerRequest > 0),
     'Strict budget requires verified maximum request cost in USD micros',
   )
-  const url = new URL(provider.baseUrl ?? defaults[type])
+  for (const size of sizes) {
+    checkDimensions(size)
+    if (size.ratio !== undefined) {
+      const [a, b] = size.ratio.split(':').map(Number)
+      ensure(
+        /^\d{1,4}:\d{1,4}$/.test(size.ratio) &&
+          a > 0 &&
+          b > 0 &&
+          Math.abs((size.width * b) / (size.height * a) - 1) <= 0.02,
+        'Inconsistent provider ratio and dimensions',
+      )
+    }
+  }
+  ensure(!transparent || format === 'png', 'Transparency requires configured PNG output')
+  ensure(provider.fixedJpeg === undefined || type === 'seedream', 'Fixed JPEG requires Seedream')
+  ensure(
+    !provider.fixedJpeg || (type === 'seedream' && format === 'jpeg'),
+    'Fixed JPEG only applies to Seedream JPEG',
+  )
+  ensure(type === 'openai-images' || quality === undefined, 'Provider quality is not configurable')
+  const url = new URL(provider.baseUrl ?? catalog[type].endpoint)
+  if (provider.downloadOrigins !== undefined) {
+    ensure(
+      type === 'seedream' && provider.downloadOrigins.length > 0,
+      'Only Seedream supports URL downloads',
+    )
+    for (const origin of provider.downloadOrigins) {
+      const u = new URL(origin)
+      ensure(
+        u.origin === origin &&
+          (u.protocol === 'https:' ||
+            (u.protocol === 'http:' && u.hostname === '127.0.0.1' && u.origin === url.origin)),
+        'Unsafe download origin',
+      )
+    }
+  }
   ensure(
     !url.username &&
       !url.password &&
@@ -114,7 +169,6 @@ export function routeFor(config, plan = {}) {
       (url.protocol === 'https:' || (url.protocol === 'http:' && url.hostname === '127.0.0.1')),
     'Unsafe provider URL',
   )
-  if (type === 'gemini') ensure(quality === undefined, 'Gemini quality is not configurable')
   if (type === 'gemini')
     for (const s of sizes)
       ensure(
@@ -128,6 +182,9 @@ export function routeFor(config, plan = {}) {
     model,
     ...policy,
     referencePolicy: provider.referencePolicy,
+    ...(type === 'seedream'
+      ? { fixedJpeg: !!provider.fixedJpeg, downloadOrigins: provider.downloadOrigins }
+      : {}),
     baseUrl: url.href.replace(/\/$/, ''),
     budget,
     sizes,
@@ -138,9 +195,84 @@ export function routeFor(config, plan = {}) {
   }
 }
 
+export function diagnostics(config) {
+  return Object.fromEntries(
+    Object.entries(config.providers ?? {}).map(([name, p]) => {
+      const adapter = catalog[p.type]
+      const base = {
+        type: p.type,
+        model: p.model,
+        verification: 'simulated',
+        lastSimulation: adapter.lastSimulation,
+        autoEligible: false,
+        verifiedOn: null,
+      }
+      try {
+        // Validate protocol options independently of whether the user permits submission.
+        const route = routeFor({
+          ...config,
+          provider: name,
+          mode: 'api',
+          allowExternal: true,
+          budget: { ...config.budget, maxImages: 1, maxRequests: 1 },
+        })
+        const proof = certification(route)
+        return [
+          name,
+          {
+            ...base,
+            configured: true,
+            endpointOrigin: new URL(route.baseUrl).origin,
+            customEndpoint: route.baseUrl !== adapter.endpoint,
+            capabilityId: capabilityId(route),
+            autoEligible: !!proof,
+            verification: proof ? 'live' : 'simulated',
+            verifiedOn: proof?.date ?? null,
+            sizes: route.sizes,
+            format: route.format,
+            transparent: route.transparent,
+            references: route.referencePolicy?.allowReferenceUpload
+              ? (route.referencePolicy.roles ?? [])
+              : [],
+            transport: route.downloadOrigins ? 'url' : 'inline',
+            costBound: !!route.maxMicrosPerRequest,
+          },
+        ]
+      } catch {
+        return [
+          name,
+          {
+            ...base,
+            configured: false,
+            hint: 'Check model, key variable, sizes, endpoint, format and cost bound.',
+          },
+        ]
+      }
+    }),
+  )
+}
 export function prepare(request, key, images = []) {
   const { type, model, prompt, background, format, size, quality } = request
   const google = type === 'gemini'
+  if (type === 'seedream') {
+    const refs = images.map(
+      (image) => 'data:image/' + image.format + ';base64,' + image.bytes.toString('base64'),
+    )
+    return {
+      url: request.endpoint + '/images/generations',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+      body: JSON.stringify({
+        model,
+        prompt,
+        size: size.width + 'x' + size.height,
+        sequential_image_generation: 'disabled',
+        response_format: request.downloadOrigins ? 'url' : 'b64_json',
+        output_format: request.fixedJpeg ? undefined : format,
+        background: request.fixedJpeg || background === 'auto' ? undefined : background,
+        image: refs.length === 1 ? refs[0] : refs.length ? refs : undefined,
+      }),
+    }
+  }
   if (!google && images.length) {
     const body = new FormData()
     for (const [name, value] of Object.entries({
@@ -206,14 +338,50 @@ export function prepare(request, key, images = []) {
   }
 }
 
-export async function generate(request, key, inputs) {
+async function bounded(response, max) {
+  const chunks = []
+  let length = 0
+  for await (const chunk of response.body) {
+    length += chunk.length
+    ensure(length <= max, 'Provider response too large')
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks)
+}
+
+async function download(request, value, signal) {
+  ensure(typeof value === 'string' && value.length <= 16384, 'Missing download URL')
+  const url = new URL(value)
+  ensure(
+    (url.protocol === 'https:' || url.protocol === 'http:') &&
+      !url.username &&
+      !url.password &&
+      !url.hash &&
+      request.downloadOrigins.includes(url.origin),
+    'Download origin not allowed',
+  )
+  // Never forward the API headers or follow redirects, including same-origin ones.
+  const response = await fetch(url, { redirect: 'error', credentials: 'omit', signal })
+  if (
+    response.status !== 200 ||
+    response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !==
+      'image/' + request.format
+  ) {
+    await response.body?.cancel()
+    throw Error('Invalid image download')
+  }
+  return bounded(response, 16 * 1024 ** 2)
+}
+
+export async function generate(request, key, inputs, beforeDownload) {
   const { url, headers, body } = prepare(request, key, inputs)
+  const signal = AbortSignal.timeout(180000)
   const response = await fetch(url, {
     method: 'POST',
     headers,
     body,
     redirect: 'error',
-    signal: AbortSignal.timeout(180000),
+    signal,
   })
   const status = response.status
   if (!response.ok) {
@@ -224,17 +392,20 @@ export async function generate(request, key, inputs) {
         : /^\d+$/.test(retry)
           ? Math.min(8e15, Number(retry) * 1000)
           : Math.max(0, Date.parse(retry) - Date.now()) || 0
-    await response.body?.cancel()
-    return { status, retryMs }
+    let quota = false
+    if (status === 429) {
+      try {
+        const error = JSON.parse(await bounded(response, 65536)).error
+        quota = [error?.code, error?.type].some((c) =>
+          ['insufficient_quota', 'billing_hard_limit_reached', 'QuotaExceeded'].includes(c),
+        )
+      } catch {
+        /* Plain or empty throttle responses still honor Retry-After. */
+      }
+    } else await response.body?.cancel()
+    return { status, retryMs, quota }
   }
-  let length = 0
-  const chunks = []
-  for await (const chunk of response.body) {
-    length += chunk.length
-    ensure(length <= 24 * 1024 ** 2, 'Provider response too large')
-    chunks.push(chunk)
-  }
-  const data = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  const data = JSON.parse(await bounded(response, 24 * 1024 ** 2))
   const google = request.type === 'gemini'
   const images = google
     ? (data.steps ?? [])
@@ -246,18 +417,44 @@ export async function generate(request, key, inputs) {
   const usage = Object.fromEntries(
     Object.entries(data.usage ?? {}).filter(
       ([k, v]) =>
-        /^(total|input|output)(_tokens|_tokens_count)$/.test(k) && Number.isSafeInteger(v),
+        /^(?:(?:total|input|output)(?:_tokens|_tokens_count)|generated_images|input_images)$/.test(
+          k,
+        ) &&
+        Number.isSafeInteger(v) &&
+        v >= 0,
     ),
   )
-  const id = response.headers.get('x-request-id') ?? data.id
-  const encoded = images[0]
-  return {
+  const id = response.headers.get('x-request-id') ?? response.headers.get('x-tt-logid') ?? data.id
+  const result = {
     status,
     usage,
-    remoteId: typeof id === 'string' && /^[\w-]{1,160}$/.test(id) ? id : null,
-    bytes:
-      images.length === 1 && typeof encoded === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(encoded)
-        ? Buffer.from(encoded, 'base64')
-        : null,
+    remoteId: typeof id === 'string' && /^[\w-]{1,160}$/.test(id) && id !== key ? id : null,
+    bytes: null,
   }
+  if (
+    data.error ||
+    (!google && data.data?.[0]?.error) ||
+    images.length !== 1 ||
+    (request.type === 'seedream' &&
+      usage.generated_images !== undefined &&
+      usage.generated_images !== 1)
+  )
+    return result
+  const encoded = images[0]
+  if (request.type === 'seedream' && request.downloadOrigins) {
+    beforeDownload?.({ httpStatus: status, remoteId: result.remoteId, usage })
+    try {
+      ensure(encoded === undefined, 'Ambiguous response')
+      result.bytes = await download(request, data.data[0].url, signal)
+    } catch {
+      result.failure = 'Image download failed or disallowed'
+    }
+  } else if (
+    typeof encoded === 'string' &&
+    /^[A-Za-z0-9+/]+={0,2}$/.test(encoded) &&
+    !data.data?.[0]?.url
+  ) {
+    result.bytes = Buffer.from(encoded, 'base64')
+  }
+  return result
 }

@@ -24,17 +24,18 @@ function chunk(name, data) {
 }
 export function png(w = 1200, h = 900, color = 0, alpha = 'solid') {
   const line = Buffer.alloc(w * 4 + 1)
+  const [left, right] = {
+    solid: [255, 255],
+    clear: [0, 0],
+    partial: [0, 255],
+    haze: [254, 255],
+    cutout: [0, 253],
+    faint: [0, 120],
+    trace: [255, 255],
+  }[alpha]
   for (let x = 0; x < w; x++) {
-    line.writeUInt32BE(
-      (color * 256 +
-        (alpha === 'clear' || (alpha === 'partial' && x < w / 2)
-          ? 0
-          : alpha === 'haze' && x < w / 2
-            ? 254
-            : 255)) >>>
-        0,
-      1 + 4 * x,
-    )
+    const opacity = alpha === 'trace' && x === 0 ? 0 : x < w / 2 ? left : right
+    line.writeUInt32BE((color * 256 + opacity) >>> 0, 1 + 4 * x)
   }
   return Buffer.concat([
     Buffer.from('89504e470d0a1a0a', 'hex'),

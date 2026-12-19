@@ -221,13 +221,21 @@ export async function resolveQueue(ctx, only) {
   let resumeAt = latestThrottle?.retryAt ?? 0
   if (latestThrottle) concurrency = Math.min(concurrency, latestThrottle.concurrency ?? 1)
   ensure(Number.isSafeInteger(concurrency) && concurrency > 0, 'Invalid recovered concurrency')
-  const denied = state.ledger.some((r) => [401, 402, 403].includes(r.httpStatus))
+  const denied = state.ledger.some(
+    (r) => [401, 402, 403].includes(r.httpStatus) || r.quota === true,
+  )
   async function execute(t) {
     const requestHash = inputHash(t)
     let row = state.ledger.findLast((r) => r.requestHash === requestHash)
     if (row?.status === 'running') {
       row.status = 'unknown-outcome'
-      return stop(t, 'Interrupted submission', 'unknown-outcome')
+      return stop(
+        t,
+        row.download === 'pending'
+          ? 'Submitted but download interrupted; reconcile the original request'
+          : 'Interrupted submission',
+        'unknown-outcome',
+      )
     }
     if (row?.status === 'unknown-outcome')
       return stop(t, 'Check the original request', 'unknown-outcome')
@@ -278,13 +286,22 @@ export async function resolveQueue(ctx, only) {
       if (!row) return stop(t, 'Budget exhausted')
       let result
       try {
-        result = await generate(t.request, key, images)
+        result = await generate(t.request, key, images, (receipt) => {
+          Object.assign(row, receipt, { download: 'pending' })
+          persist()
+        })
       } catch {
         row.status = 'unknown-outcome'
         return stop(t, 'Submission outcome unknown', 'unknown-outcome')
       }
       const { status, bytes, remoteId, usage } = result
-      row.httpStatus = status
+      Object.assign(row, { httpStatus: status, remoteId, usage })
+      if (row.download) row.download = bytes ? 'received' : 'failed'
+      if (result.quota) {
+        halt = true
+        Object.assign(row, { status: 'rejected', quota: true })
+        return stop(t, 'Provider quota exhausted')
+      }
       if (status === 429) {
         row.status = 'rate-limited'
         concurrency = Math.max(1, Math.floor(concurrency / 2))
@@ -315,9 +332,12 @@ export async function resolveQueue(ctx, only) {
       }
       if (status >= 300 || !bytes) {
         row.status = 'rejected'
-        return stop(t, status >= 300 ? 'HTTP ' + status : 'No single image returned')
+        return stop(
+          t,
+          status >= 300 ? 'HTTP ' + status : (result.failure ?? 'No single image returned'),
+        )
       }
-      Object.assign(row, { remoteId, usage, status: 'received', blob: storeBlob(root, bytes) })
+      Object.assign(row, { status: 'received', blob: storeBlob(root, bytes) })
       t.status = 'received'
       persist()
       try {

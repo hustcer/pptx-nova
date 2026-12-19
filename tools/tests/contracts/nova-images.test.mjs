@@ -137,11 +137,12 @@ test(
       assert.equal(f.format, i === 1 ? 'jpeg' : 'png')
     }
     assert.throws(() => decode(jpeg(6)), /requires approved/)
-    for (const mode of ['solid', 'clear', 'haze'])
+    for (const mode of ['solid', 'clear', 'haze', 'faint', 'trace'])
       assert.throws(
-        () => decode(png(32, 32, 0, mode), { transparent: true }),
+        () => decode(png(mode === 'trace' ? 1200 : 32, 32, 0, mode), { transparent: true }),
         /visible and transparent/,
       )
+    assert.equal(decode(png(32, 32, 0, 'cutout'), { transparent: true }).format, 'png')
     assert.equal(decode(png(32, 32, 0, 'partial'), { transparent: true }).format, 'png')
   },
 )
@@ -195,4 +196,63 @@ test('layout recommendations obey content locks and do not change request identi
   const open = makeTasks(plan, content, { mode: 'manual' })
   const [page] = directScenes({ plan, content }, open)
   assert.deepEqual(page.placements[0].options.map((o) => o.facing).sort(), ['left', 'right'])
+})
+
+test('certifications match exact provider capabilities, never a compatible alias by name', async () => {
+  const { routeFor, prepare } = await import('../../../pptx-nova/scripts/lib/images/providers.mjs')
+  const { capabilityId, certification } =
+    await import('../../../pptx-nova/scripts/lib/images/provider-catalog.mjs')
+  const p = {
+    type: 'seedream',
+    model: 'mock',
+    apiKeyEnv: 'TEST_ONLY',
+    sizes: [{ width: 2048, height: 2048 }],
+  }
+  const route = (props) =>
+    routeFor({
+      mode: 'api',
+      allowExternal: true,
+      provider: 'a',
+      providers: { a: { ...p, ...props } },
+      budget: { maxImages: 1, maxRequests: 1 },
+    })
+  const r = route({})
+  const record = { id: capabilityId(r), model: r.model, date: '2026-12-19', evidence: 'fixture' }
+  assert.equal(certification(r), undefined)
+  assert.equal(certification(r, [record]), record)
+  for (const change of [
+    { baseUrl: 'https://other.example/v1' },
+    { model: 'another' },
+    { transparent: true },
+    { format: 'jpeg' },
+    { referencePolicy: { allowReferenceUpload: true } },
+    { type: 'openai-images' },
+  ]) {
+    assert.equal(certification(route(change), [record]), undefined)
+  }
+  for (const change of [
+    { format: 'jpeg', transparent: true },
+    { quality: 'low' },
+    { downloadOrigins: ['http://untrusted.example'] },
+    { downloadOrigins: ['https://example.com/path'] },
+    { sizes: [{ width: 0, height: 0 }] },
+    { sizes: [{ width: 1024, height: 1024, ratio: '3:2' }] },
+  ])
+    assert.throws(() => route(change))
+  const legacy = route({ fixedJpeg: true })
+  const body = JSON.parse(
+    prepare(
+      {
+        ...legacy,
+        endpoint: legacy.baseUrl,
+        prompt: 'test',
+        background: 'auto',
+        size: legacy.sizes[0],
+      },
+      'fake',
+    ).body,
+  )
+  assert.equal(body.output_format, undefined)
+  assert.equal(body.background, undefined)
+  assert.equal(legacy.format, 'jpeg')
 })

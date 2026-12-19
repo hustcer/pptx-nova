@@ -188,11 +188,13 @@ export function makeTasks(plan, content, route) {
     const request = {
       mode,
       protocol: api
-        ? route.type === 'gemini'
-          ? 'interactions/2026-05-20'
-          : instructions?.references.length
-            ? 'images/edits/v1'
-            : 'images/generations/v1'
+        ? route.type === 'seedream'
+          ? 'ark/images/generations/v3'
+          : route.type === 'gemini'
+            ? 'interactions/2026-05-20'
+            : instructions?.references.length
+              ? 'images/edits/v1'
+              : 'images/generations/v1'
         : mode + '/v1',
       prompt,
       ratio: requested,
@@ -205,6 +207,9 @@ export function makeTasks(plan, content, route) {
             endpoint: route.baseUrl,
             type: route.type,
             quality: route.quality,
+            ...(route.type === 'seedream'
+              ? { fixedJpeg: route.fixedJpeg, downloadOrigins: route.downloadOrigins }
+              : {}),
           }
         : {}),
       variant: item.variant ?? 0,

@@ -19,6 +19,8 @@
 
 **Batch 6 实现状态（2026-12-19）**　分镜按相邻配图页的全部槽位检查景别、视角和构图，提供连续性组回看和受约束的布局建议。候选比较展示实测裁剪窗口。Studio 对每个放置要求图文语义观察，改图、改文后按当前成片重新审核。旧表需重新导出。语义、画面漂移与有意呼应仍由人或视觉模型判断，详见[分镜与候选预览](../pptx-nova/references/create/nova-images.md#storyboard-diagnostics-and-candidate-framing)。
 
+**Batch 7A 实现状态（2026-12-19）**　OpenAI Images、Gemini Interactions、火山方舟 Seedream 均已通过本地 HTTP 模拟。配置模板默认手工模式，`doctor` 区分配置、模拟记录和真实认证，三家均未开放自动选用。方舟支持内联图片或限定来源下载。参考图探针见第 12.3 节。宿主三张实图已通过四页 Create 回读及逐页审查。Batch 7B 仍需逐家验证实际模型、费用、成图与恢复行为。
+
 **Batch 8 实现状态（2026-12-19）**　已提供独立十题、版本和预算冻结、匿名配对、局部改稿核对及多评审统计工具，见第 13 节。已用 15 页开发样例跑通同图核验，未执行正式 30 对盲评。
 
 ## 1. 产品决策
@@ -406,24 +408,26 @@ OpenAI 兼容端点复用同一协议适配器，按实际测试的功能子集�
       "type": "openai-images",
       "baseUrl": "https://api.openai.com/v1",
       "model": "<configured-model>",
-      "apiKeyEnv": "OPENAI_API_KEY"
+      "apiKeyEnv": "OPENAI_API_KEY",
+      "sizes": []
     },
     "google": {
       "type": "gemini",
       "model": "<configured-model>",
-      "apiKeyEnv": "GEMINI_API_KEY"
+      "apiKeyEnv": "GEMINI_API_KEY",
+      "sizes": []
     },
     "ark": {
-      "type": "volcengine-ark",
+      "type": "seedream",
       "model": "<configured-model-or-endpoint>",
-      "apiKeyEnv": "ARK_API_KEY"
+      "apiKeyEnv": "ARK_API_KEY",
+      "sizes": []
     }
   },
   "mediaBudget": {
     "warnImageBytes": 2097152,
     "warnTotalMediaBytes": 20971520,
-    "maxImageBytes": 12582912,
-    "maxTotalMediaBytes": null
+    "maxImageBytes": 12582912
   },
   "budget": {
     "maxImages": 8,
@@ -810,9 +814,22 @@ node tools/nova-images-probe.mjs --config "$HOME/.config/pptx-nova/images.json" 
 node tools/nova-images-probe.mjs --config "$HOME/.config/pptx-nova/images.json" --out .tmp/images-live-01 --live
 ```
 
-首条只做离线预检。先按[配置说明](../pptx-nova/references/create/nova-images.md#adapter-verification)指定 OpenAI Images 或 Gemini、实际型号和可用尺寸。第二条会产生费用，仅在授权后运行，要求配置有效凭据、`allowExternal`、明确次数预算、已核实的 `maxMicrosPerRequest` 和足以覆盖一次请求的 `budget.maxCostUSD`。固定提交一张虚构茶壶，禁用重试。可单独加 `--transparent` 验证已配置的透明 PNG 能力。不得使用真实客户素材。
+首条只做离线预检。先按[配置说明](../pptx-nova/references/create/nova-images.md#adapter-verification)指定 OpenAI Images、Gemini 或 Seedream、实际型号和可用尺寸。第二条会产生费用，仅在授权后运行，要求配置有效凭据、`allowExternal`、明确次数预算、已核实的 `maxMicrosPerRequest` 和足以覆盖一次请求的 `budget.maxCostUSD`。固定提交一张虚构茶壶，禁用重试。可单独加 `--transparent` 验证已配置的透明 PNG 能力。不得使用真实客户素材。
 
-检查输出目录内的 `probe.json` 与私有 `images/`。报告包含运行时、端点来源、模型、规格、预留、用量与实际文件信息。`waiting-review` 只表示文件通过机器检查，人工仍须检查图片和实际放置。状态未知时先核实账单，禁止换目录盲目重试。工具不验证参考图或自动认证模型，不向外发布报告。
+检查输出目录内的 `probe.json` 与私有 `images/`。报告包含运行时、端点来源、模型、规格、预留、用量与实际文件信息。`waiting-review` 只表示文件通过机器检查，人工仍须检查图片和实际放置。状态未知时先核实账单，禁止换目录盲目重试。工具不自动认证模型，不向外发布报告。可用 `--size 1200x900` 核对指定规格，需换成实际配置的尺寸。若规划选择了其他规格，先将验证配置缩减至单一尺寸。
+
+### 12.3 参考图验证
+
+在提供方的 `referencePolicy` 中明确设置 `allowReferenceUpload: true`、`roles: ["style"]`、`maxReferences: 1`。图片和请求上限均至少为 2，金额上限须覆盖两次最坏费用。以下第一条只预检，后两条各需单独授权，每次最多提交一张。
+
+```bash
+node tools/nova-images-probe.mjs --config "$HOME/.config/pptx-nova/images.json" --out .tmp/style-check-01 --reference
+node tools/nova-images-probe.mjs --config "$HOME/.config/pptx-nova/images.json" --out .tmp/style-live-01 --reference --live
+# 审核首张图片并将审核表副本填好后，才能执行下一条。
+node tools/nova-images-probe.mjs --config "$HOME/.config/pptx-nova/images.json" --out .tmp/style-live-01 --reference --live --review approved.json
+```
+
+首张通过机器检查后，将本次 `images/review.json` 复制到 `approved.json`，填写审核人、观察、权利依据和 `continuity` 的主体、风格与动作。确认可上传后才标记 `decision: approved` 和 `allowReference: true`。续跑须保持目录、配置与规格不变。核对 `reference-probe.json` 的锚图哈希、请求数、用量与输出，再人工比较两图。
 
 ## 13. 配对评测工具
 

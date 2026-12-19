@@ -534,10 +534,11 @@ version. The HTTP tests used a local server and a mock model. No API model is ce
 | Manual and host                                 | Local receipts and real host PNGs, including transparency | Host tool invocation, rights and review remain the Agent's responsibility |
 | OpenAI Images and explicit compatible endpoints | Loopback generation and multipart edit tests              | Ordered image inputs, one base64 image, no remote download                |
 | Gemini Interactions                             | Loopback generation and inline reference tests            | Ordered inline inputs, one inline image from model output                 |
+| Seedream via Volcengine Ark                     | Loopback inline, reference and download tests             | One image, ordered data URI inputs, explicit download origins             |
 
 API modes are experimental. Do not automatically select them. For a user-authorized test set
 `mode: api`, `allowExternal: true`, explicit count budgets, `provider` alias and a matching
-`providers` entry. Configure `type` as `openai-images` or `gemini`, a tested model,
+`providers` entry. Configure `type` as `openai-images`, `gemini` or `seedream`, a tested model,
 `apiKeyEnv`, and `sizes` with actual pixel width and height. For Gemini include nominal
 `ratio` and `tier` in every size. Use a trusted HTTPS baseUrl without credentials or query.
 Local tests may use loopback HTTP. Request JPEG only on supported opaque routes.
@@ -545,6 +546,23 @@ Enable `transparent` only for a verified PNG-capable model. API results still re
 Strict `maxCostUSD` requires a verified `maxMicrosPerRequest` bound, including all charges.
 Each attempt reserves that bound conservatively. It is not a billing statement.
 Host usage is unknown and strict cost mode is unavailable. Keep raw credentials out of all files.
+
+`doctor --init` creates a manual template with three inactive entries. Fill in only the chosen
+entry. The default key variables are `OPENAI_API_KEY`, `GEMINI_API_KEY` and `ARK_API_KEY`.
+`doctor` checks local configuration. A simulation date describes the adapter tests. A
+configured route or a successful request does not certify a model. In `auto` mode,
+`allowedModes` is ordered. API selection requires a matching maintainer verification record
+for the endpoint, model, protocol revision and capabilities. There are currently none.
+Host handoff requires external permission, count budgets and no strict monetary cap.
+The fallback is manual.
+
+For Seedream, set `model` to the authorized model or endpoint ID. Inline base64 is the default.
+Use `fixedJpeg: true` for older JPEG-only routes that omit output format and background.
+Only enable reference uploads for a supported model and authorized roles. To request URL
+delivery, list exact trusted HTTPS origins in `downloadOrigins` without paths or trailing
+slashes. The download shares the 180-second request timeout and is limited to 16 MiB.
+It sends no API authorization and follows no redirects. Signed links are not saved.
+After a failed download, reconcile the recorded request with the service before resubmitting.
 
 Contracts: [configuration](../../assets/schemas/image-config.schema.json),
 [plan](../../assets/schemas/image-plan.schema.json), [state](../../assets/schemas/image-state.schema.json),

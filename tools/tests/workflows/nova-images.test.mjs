@@ -676,7 +676,7 @@ test(
   'API probe stays offline by default and limits each explicit probe to one attempt',
   live,
   async (t) => {
-    for (const type of ['openai-images', 'gemini']) {
+    for (const type of ['openai-images', 'gemini', 'seedream']) {
       const f = await httpFixture(
         t,
         (res) => {
@@ -854,3 +854,251 @@ test(
     assert.equal(f.calls.length, 3)
   },
 )
+
+test(
+  'seedream uses one explicit raster and retains bounded accounting without leaking remote fields',
+  live,
+  async (t) => {
+    const f = await httpFixture(
+      t,
+      (res) =>
+        res.end(
+          JSON.stringify({
+            data: [{ b64_json: png(1200, 900, 0, 'partial').toString('base64') }],
+            usage: {
+              generated_images: 1,
+              input_images: 0,
+              total_tokens: 42,
+              detail: 'private',
+              input_tokens: -2,
+            },
+          }),
+        ),
+      'seedream',
+    )
+    f.config.providers.test.transparent = true
+    Object.assign(f.plan.items[0], { prompt: '海面上的船', background: 'transparent' })
+    f.save()
+    assert.equal((await execute('run', f.args)).status, 'waiting-review')
+    const [call] = f.calls
+    assert.equal(call.headers.authorization, 'Bearer only-for-loopback')
+    assert.equal(call.path, '/images/generations')
+    assert.match(call.body.prompt, /海面上的船/)
+    assert.deepEqual(
+      { ...call.body, prompt: null },
+      {
+        prompt: null,
+        model: 'mock',
+        size: '1200x900',
+        response_format: 'b64_json',
+        output_format: 'png',
+        background: 'transparent',
+        sequential_image_generation: 'disabled',
+      },
+    )
+    const [row] = json(f.file('run/image_state.json')).ledger
+    assert.deepEqual(row.usage, { generated_images: 1, input_images: 0, total_tokens: 42 })
+  },
+)
+test('auto cannot promote a simulated service or rely on project certification', async (t) => {
+  const f = await httpFixture(t, () => assert.fail('unexpected call'), 'seedream')
+  Object.assign(f.config, { mode: 'auto', allowedModes: ['api', 'manual'] })
+  f.save()
+  const info = await execute('doctor', { config: f.args.config })
+  assert.equal(info.mode, 'manual')
+  assert.equal(info.providers.test.autoEligible, false)
+  assert.equal(info.providers.test.verification, 'simulated')
+  assert.equal(info.providers.test.model, 'mock')
+  assert.ok(!JSON.stringify(info).includes('only-for-loopback'))
+  assert.equal((await execute('run', f.args)).status, 'waiting-input')
+  f.config.providers.test.verified = true
+  f.save()
+  await assert.rejects(execute('doctor', { config: f.args.config }), /unexpected field/)
+  assert.equal(f.calls.length, 0)
+})
+
+test(
+  'seedream downloads only from pinned origins without forwarding headers, redirects or signed links',
+  live,
+  async (t) => {
+    for (const mode of [
+      'ok',
+      'redirect',
+      'unauthorized',
+      'wrong-mime',
+      'oversize',
+      'blob',
+      'credentials',
+    ]) {
+      const f = fixture(t, 'api')
+      const calls = []
+      const server = createServer((req, res) => {
+        calls.push({
+          method: req.method,
+          key: req.headers.authorization,
+          path: req.url,
+          ledger: json(f.file('run/image_state.json')).ledger[0],
+        })
+        if (req.method === 'POST') {
+          const url =
+            mode === 'unauthorized'
+              ? 'http://127.0.0.1:1/forbidden'
+              : (mode === 'blob' ? 'blob:' : '') +
+                origin.replace('://', mode === 'credentials' ? '://user:password@' : '://') +
+                '/asset?secret=signed-value'
+          res.setHeader('x-request-id', 'download-test')
+          res.end(JSON.stringify({ data: [{ url }], usage: { generated_images: 1 } }))
+        } else if (mode === 'redirect') {
+          res.writeHead(302, { location: origin + '/other' })
+          res.end()
+        } else {
+          res.writeHead(200, { 'content-type': mode === 'wrong-mime' ? 'text/html' : 'image/png' })
+          res.end(mode === 'oversize' ? Buffer.alloc(16 * 1024 ** 2 + 1) : png())
+        }
+      })
+      server.listen(0, '127.0.0.1')
+      await once(server, 'listening')
+      const origin = 'http://127.0.0.1:' + server.address().port
+      const env = 'TEST_DOWNLOAD_' + server.address().port
+      process.env[env] = 'local-only-secret'
+      t.after(() => {
+        server.close()
+        delete process.env[env]
+      })
+      const profile = {
+        type: 'seedream',
+        model: 'mock',
+        baseUrl: origin,
+        apiKeyEnv: env,
+        sizes: [{ width: 1200, height: 900 }],
+        downloadOrigins: [origin],
+      }
+      Object.assign(f.config, { provider: 'test', providers: { test: profile } })
+      f.save()
+      const result = await execute('run', f.args)
+      assert.equal(result.status, mode === 'ok' ? 'waiting-review' : 'blocked', mode)
+      await execute('resolve', f.resume)
+      assert.equal(calls.length, ['credentials', 'unauthorized', 'blob'].includes(mode) ? 1 : 2)
+      assert.equal(calls[1]?.key, undefined)
+      if (calls[1]) {
+        assert.equal(calls[1].ledger.download, 'pending')
+        assert.equal(calls[1].ledger.remoteId, 'download-test')
+        assert.equal(calls[1].ledger.usage.generated_images, 1)
+      }
+      assert.doesNotMatch(
+        readFileSync(f.file('run/image_state.json'), 'utf8'),
+        /signed-value|local-only-secret/,
+      )
+      assert.equal(json(f.file('run/image_state.json')).ledger[0].usage.generated_images, 1)
+    }
+  },
+)
+test('an explicit quota denial is not retried as a throttle across resume', async (t) => {
+  const f = await httpFixture(t, (res) => {
+    res.writeHead(429)
+    res.end(JSON.stringify({ error: { code: 'insufficient_quota', message: 'do not log' } }))
+  })
+  f.config.budget.maxConcurrency = 1
+  double(f, false)
+  const r = await execute('run', f.args)
+  assert.equal(r.status, 'blocked')
+  await execute('resolve', f.resume)
+  assert.equal(f.calls.length, 1)
+  assert.doesNotMatch(readFileSync(f.file('run/image_state.json'), 'utf8'), /do not log/)
+})
+test(
+  'reference probe pins size, approval, budget and original bytes before its single follow-up',
+  live,
+  async (t) => {
+    const f = await httpFixture(t, (res, c, i) => send(res, png(1200, 900, i)), 'seedream')
+    Object.assign(f.config.providers.test, {
+      maxMicrosPerRequest: 5000,
+      referencePolicy: { allowReferenceUpload: true, roles: ['style'], maxReferences: 1 },
+    })
+    f.config.budget.maxCostUSD = 0.005
+    f.save()
+    const probe = (name, ...flags) =>
+      promisify(execFile)(
+        process.execPath,
+        [
+          'tools/nova-images-probe.mjs',
+          '--config',
+          f.args.config,
+          '--out',
+          f.file(name),
+          '--reference',
+          ...flags,
+        ],
+        { cwd: repoRoot },
+      )
+    await assert.rejects(probe('wrong', '--size', '1x1'), /configured/)
+    await assert.rejects(probe('under', '--live'), /maxCostUSD/)
+    assert.equal(f.calls.length, 0)
+    f.config.budget.maxCostUSD = 0.01
+    f.save()
+    const start = (...flags) => probe('two', '--size', '1200x900', '--live', ...flags)
+    await start()
+    assert.equal(f.calls.length, 1)
+    const form = json(f.file('two/images/review.json'))
+    const review = f.file('approve.json')
+    writeJson(review, form)
+    await assert.rejects(start('--review', review), /approval/)
+    assert.equal(f.calls.length, 1)
+    Object.assign(form.entries[0], {
+      reviewer: 'vision',
+      decision: 'approved',
+      allowReference: true,
+      observations: 'Fixture',
+      rightsBasis: 'Synthetic',
+      continuity: { subject: 'teapot', style: 'orange', action: 'upright' },
+    })
+    writeJson(review, form)
+    await start('--review', review)
+    assert.equal(f.calls.length, 2)
+    assert.equal(
+      f.calls[1].body.image,
+      'data:image/png;base64,' + png(1200, 900, 1).toString('base64'),
+    )
+    const record = json(f.file('two/reference-probe.json'))
+    assert.equal(record.attempts, 2)
+    assert.equal(record.anchorHash, digest(png(1200, 900, 1)))
+    await assert.rejects(start('--review', review), /consumed/)
+    assert.equal(f.calls.length, 2)
+  },
+)
+
+test('empty provider templates remain offline and auto falls through to allowed host handoff', async (t) => {
+  const f = fixture(t, 'manual')
+  const config = f.file('template.json')
+  const report = await execute('doctor', { init: true, config })
+  assert.deepEqual(Object.keys(report.providers), ['studio', 'google', 'ark'])
+  assert.equal(report.providers.ark.configured, false)
+  await assert.rejects(execute('doctor', { init: true, config }), /EEXIST/)
+  const template = json(config)
+  Object.assign(template, {
+    mode: 'auto',
+    allowedModes: ['api', 'host-native', 'manual'],
+    provider: 'ark',
+    allowExternal: true,
+  })
+  writeJson(config, template)
+  assert.equal((await execute('doctor', { config })).mode, 'host-native')
+  template.allowExternal = false
+  writeJson(config, template)
+  assert.equal((await execute('doctor', { config })).mode, 'manual')
+})
+test('seedream rejects extra images, inconsistent usage and unrequested links without reissuing', async (t) => {
+  const b64_json = png().toString('base64')
+  for (const reply of [
+    { data: [{ b64_json }, { b64_json }] },
+    { data: [{ b64_json }], usage: { generated_images: 2 } },
+    { data: [{ b64_json, url: 'https://example.invalid/image' }] },
+    { data: [{ b64_json, error: { code: 'rejected' } }] },
+    { data: [{ url: 'https://example.invalid/image' }] },
+  ]) {
+    const f = await httpFixture(t, (res) => res.end(JSON.stringify(reply)), 'seedream')
+    assert.equal((await execute('run', f.args)).status, 'blocked')
+    await execute('resolve', f.resume)
+    assert.equal(f.calls.length, 1)
+  }
+})

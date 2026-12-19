@@ -1,11 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { writeFileSync, existsSync } from 'node:fs'
+import { writeFileSync, existsSync, statSync } from 'node:fs'
+import { storedZip } from '../helpers/pptx-package.mjs'
 import { fixture, png, rasterAvailable } from '../helpers/image-inputs.mjs'
 import { writeJson, skillPath, runNode, runNodeStatus } from '../helpers/common.mjs'
 import { json } from '../../../pptx-nova/scripts/lib/images/common.mjs'
 import { replacePicture } from '../../../pptx-nova/scripts/lib/images/replace.mjs'
+import {
+  verifyPictureDiff,
+  verifyPictureEvidence,
+} from '../../../pptx-nova/scripts/lib/edit/picture-evidence.mjs'
 import {
   REVIEW_CHECKS,
   fileSha256,
@@ -76,6 +81,7 @@ test(
       runNode([skillPath('scripts/cli/images/replace.mjs'), '--source', source]).stdout,
     )
     assert.equal(inspect.pictures.length, 3)
+    assert.equal(inspect.pictures[0].mediaReferenceCount, 3)
     const args = {
       source,
       slide: '1',
@@ -94,17 +100,53 @@ test(
     writeFileSync(file, png(1200, 900, 0xfa3000))
     assert.throws(() => replacePicture({ ...args, 'license-risk': 'unknown' }), /verified rights/)
     const preview = replacePicture(args)
+    const shared = replacePicture({ ...args, 'prune-unused-media': true })
+    assert.deepEqual(shared.mediaPruning, { removed: [], savedBytes: 0 })
+    assert.notEqual(shared.change, preview.change)
     assert.equal(preview.shared.length, 2)
     assert.equal(preview.ppi, 240)
     const run = { ...args, change: preview.change, 'run-dir': f.file('replace') }
+    assert.throws(() => replacePicture({ ...run, 'prune-unused-media': true }), /Stale/)
     assert.throws(() => replacePicture({ ...run, observations: 'Changed' }), /Stale/)
     assert.throws(() => replacePicture({ ...args, 'shape-id': '4' }), /Expected one/)
     const result = replacePicture(run)
     assert.equal(result.status, 'needs-visual-review')
     assert.equal(result.readback.status, 'pass')
+    assert.equal(result.readback.beforeReferences, 3)
+    assert.equal(result.readback.remainingReferences, 2)
+    assert.equal(result.readback.afterReferences, 1)
+    const inconsistent = json(f.file('replace/pptx-diff.json'))
+    const missing = structuredClone(inconsistent)
+    missing.slides[1].shapeChanges = []
+    assert.throws(
+      () =>
+        verifyPictureDiff(
+          missing,
+          result.readback,
+          result.sourceHash,
+          fileSha256(result.candidate),
+        ),
+      /shared picture/,
+    )
+    inconsistent.slides[1].shapeChanges[0].target.image.mediaReferenceCount = 3
+    assert.throws(
+      () =>
+        verifyPictureDiff(
+          inconsistent,
+          result.readback,
+          result.sourceHash,
+          fileSha256(result.candidate),
+        ),
+      /shared picture/,
+    )
+    assert.equal(result.mediaPruning, null)
+    assert.equal(result.media.after.packageBytes > 0, true)
     assert.equal(fileSha256(source), inspect.sourceHash)
     const after = replacePicture({ source: result.candidate })
-    assert.deepEqual(after.pictures.slice(1), inspect.pictures.slice(1))
+    assert.deepEqual(
+      after.pictures.slice(1),
+      inspect.pictures.slice(1).map((p) => ({ ...p, mediaReferenceCount: 2 })),
+    )
     const target = after.pictures[0]
     assert.equal(target.contentHash, preview.approval.afterHash)
     assert.deepEqual(target.crop, preview.target.crop)
@@ -159,6 +201,8 @@ test(
     })
     for (const [name, mutate] of [
       ['apply', (v) => delete v.semanticIssues],
+      ['dry-run', (v) => (v.mediaPruning = { removed: [], savedBytes: 0 })],
+      ['pptx-diff', (v) => delete v.slides[0].shapeChanges[0].baseline.image.mediaSha256],
       ['assets_manifest', (v) => (v.entries[0].status = 'forbidden')],
     ]) {
       const path = f.file('replace/' + name + '.json')
@@ -172,5 +216,204 @@ test(
     }
     runNode([...finalize, '--report', f.file('delivery.json')])
     assert.equal(fileSha256(output), fileSha256(result.candidate))
+  },
+)
+
+function uniqueSwap(f) {
+  const shared = sourceDeck(f)
+  writeFileSync(f.file('red.png'), png(1200, 900, 0xfa3000))
+  const source = patch(
+    f,
+    'unique',
+    [
+      {
+        op: 'set-image',
+        slide: 0,
+        shape: { id: 2 },
+        assetSource: { path: 'red.png', mimeType: 'image/png' },
+      },
+    ],
+    shared,
+  )
+  const file = f.file('green.png')
+  writeFileSync(file, png(1200, 900, 0x009955))
+  return {
+    source,
+    file,
+    config: f.args.config,
+    slide: '1',
+    'shape-id': '2',
+    reviewer: 'human',
+    observations: 'Synthetic green image',
+    'source-kind': 'user',
+    'license-risk': 'none',
+    'rights-basis': 'Test only',
+  }
+}
+
+test(
+  'single-picture pruning binds the plan and enforces exact media and ZIP budgets at replay',
+  { skip: !rasterAvailable },
+  (t) => {
+    const f = fixture(t)
+    const args = uniqueSwap(f)
+    const original = readPptxPackage(args.source)
+    const plain = replacePicture(args)
+    const old = plain.target.media
+    const bytes = original.partBytes(old).length
+    const keep = replacePicture({ ...args, change: plain.change, 'run-dir': f.file('keep') })
+    assert.ok(readPptxPackage(keep.candidate).partNames().includes(old))
+    assert.equal(keep.mediaPruning, null)
+    const cli = [
+      skillPath('scripts/cli/images/replace.mjs'),
+      ...Object.entries(args).flatMap(([key, value]) => ['--' + key, value]),
+      '--prune-unused-media',
+      '--json',
+    ]
+    const preview = JSON.parse(runNode(cli).stdout)
+    assert.equal(preview.target.mediaReferenceCount, 1)
+    assert.equal(preview.shared.length, 0)
+    assert.deepEqual(preview.mediaPruning, { removed: [{ part: old, bytes }], savedBytes: bytes })
+    assert.equal(plain.media.estimatedTotalBytes - preview.media.estimatedTotalBytes, bytes)
+    assert.notEqual(plain.change, preview.change)
+    f.config.mediaBudget = { maxTotalMediaBytes: preview.media.estimatedTotalBytes }
+    f.save()
+    const run = ['--run-dir', f.file('prune')]
+    const stale = runNodeStatus([...cli, '--change', preview.change, ...run], 1)
+    assert.match(stale.stdout, /Stale replacement preview/)
+    assert.ok(!existsSync(f.file('prune')))
+    const authorized = JSON.parse(runNode(cli).stdout)
+    const result = JSON.parse(runNode([...cli, ...run, '--change', authorized.change]).stdout)
+    const candidate = readPptxPackage(result.candidate)
+    assert.equal(result.readback.remainingReferences, 0)
+    assert.equal(result.readback.removed, old)
+    assert.equal(result.media.after.totalBytes, f.config.mediaBudget.maxTotalMediaBytes)
+    assert.equal(keep.media.after.totalBytes - result.media.after.totalBytes, bytes)
+    assert.equal(
+      result.media.packageDeltaBytes,
+      statSync(result.candidate).size - statSync(args.source).size,
+    )
+    assert.ok(result.media.after.packageBytes < keep.media.after.packageBytes)
+    assert.ok(!candidate.partNames().includes(old))
+    assert.equal(fileSha256(args.source), preview.sourceHash)
+    const contract = json(result.contract)
+    const evidence = Object.fromEntries(
+      [
+        ['dry-run', 'dry-run'],
+        ['apply', 'apply'],
+        ['assets-manifest', 'assets_manifest'],
+        ['semantic-diff', 'pptx-diff'],
+      ].map(([kind, name]) => [kind, json(f.file('prune/' + name + '.json'))]),
+    )
+    const verify = (doc, reports) =>
+      verifyPictureEvidence(doc, reports, {
+        source: original,
+        output: candidate,
+        facts: result.readback,
+        candidate: result.candidate,
+        candidateHash: fileSha256(result.candidate),
+      })
+    assert.deepEqual(verify(contract, evidence), result.media)
+    for (const key of ['maxImageBytes', 'maxTotalMediaBytes', 'maxPackageBytes']) {
+      const strict = structuredClone(contract)
+      strict.targets[0].expected.mediaBudget = { [key]: 1 }
+      assert.throws(() => verify(strict, evidence), /Media budget exceeded/)
+    }
+    for (const kind of ['apply', 'dry-run']) {
+      const bad = structuredClone(evidence)
+      bad[kind].mediaPruning.savedBytes++
+      assert.throws(() => verify(contract, bad), /pruning evidence/)
+    }
+    for (const mutate of [
+      (c) => c.baseline.image.mediaReferenceCount++,
+      (c) => delete c.target.image.mediaSha256,
+      (c) => (c.target.image.mediaPartName = old),
+      (c) => (c.changes[0].before = 'fake'),
+      (c) => c.changedFields.push('image.crop'),
+      (c) => (c.reliability = 'uncertain'),
+    ]) {
+      const bad = structuredClone(evidence)
+      mutate(bad['semantic-diff'].slides[0].shapeChanges[0])
+      assert.throws(() => verify(contract, bad), /Native picture|reliable image/)
+    }
+    const unapproved = structuredClone(contract)
+    unapproved.targets[0].expected.mediaPruning = null
+    assert.throws(
+      () => verifyPictureReplacement(original, candidate, unapproved),
+      /disappeared|content type/,
+    )
+    const review = f.file('approved.json')
+    writeJson(review, {
+      schemaVersion: 'pptx-nova-visual-review/v1',
+      mode: 'edit',
+      status: 'pass',
+      reviewer: 'Synthetic test only',
+      binding: result.binding,
+      summary: { slidesReviewed: 1 },
+      checks: REVIEW_CHECKS.map((name) => ({ name, status: 'pass' })),
+    })
+    runNode([
+      skillPath('scripts/cli/edit/finalize.mjs'),
+      '--contract',
+      result.contract,
+      '--candidate',
+      result.candidate,
+      '--manifest',
+      result.manifest,
+      '--review',
+      review,
+      '--output',
+      f.file('out.pptx'),
+      '--report',
+      f.file('delivery.json'),
+      '--json',
+    ])
+    assert.equal(fileSha256(f.file('out.pptx')), fileSha256(result.candidate))
+    f.config.mediaBudget = { maxPackageBytes: result.media.after.packageBytes - 1 }
+    f.save()
+    const limited = JSON.parse(runNode(cli).stdout)
+    const rejected = runNodeStatus(
+      [...cli, '--change', limited.change, '--run-dir', f.file('over')],
+      1,
+    )
+    assert.match(rejected.stdout, /Media budget exceeded: maxPackageBytes/)
+    assert.equal(json(f.file('over/media-budget.json')).after.violations[0].code, 'maxPackageBytes')
+    assert.ok(!existsSync(f.file('over/replacement.json')))
+    assert.ok(!existsSync(f.file('over/visual-evidence')))
+  },
+)
+
+test(
+  'package-level users protect pictures and unrelated orphans block scoped cleanup',
+  { skip: !rasterAvailable },
+  (t) => {
+    const f = fixture(t)
+    const args = { ...uniqueSwap(f), 'prune-unused-media': true }
+    const pkg = readPptxPackage(args.source)
+    const entries = new Map(pkg.partNames().map((n) => [n, pkg.partBytes(n)]))
+    const source = f.file('custom.pptx')
+    const part = replacePicture({ source: args.source }).pictures[0].media
+    entries.set(
+      '_rels/.rels',
+      entries
+        .get('_rels/.rels')
+        .toString()
+        .replace(
+          '</Relationships>',
+          '<Relationship Id="rootImage" Type="urn:test" Target="/' + part + '"/></Relationships>',
+        ),
+    )
+    writeFileSync(source, storedZip([...entries], { checksums: true }))
+    const preview = replacePicture({ ...args, source })
+    assert.equal(preview.target.mediaReferenceCount, 2)
+    assert.equal(preview.shared.length, 0)
+    assert.equal(preview.mediaPruning.savedBytes, 0)
+    entries.set('ppt/media/orphan.png', png(200, 150, 0xff00ff))
+    const orphan = f.file('orphan.pptx')
+    writeFileSync(orphan, storedZip([...entries], { checksums: true }))
+    assert.throws(
+      () => replacePicture({ ...args, source: orphan }),
+      /exceeds the approved picture scope/,
+    )
   },
 )

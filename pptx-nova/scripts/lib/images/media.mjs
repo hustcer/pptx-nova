@@ -80,3 +80,14 @@ export function packageMedia(pkg, candidate, rows, binding) {
     })
   return mediaReport(files, binding.policy?.mediaBudget, statSync(candidate).size)
 }
+
+// Count the bytes of each stored part. The dry run cannot predict ZIP compression.
+export function mediaTotals(pkg, path, mediaBudget) {
+  const { files, ...totals } = packageMedia(pkg, path, [], { rows: [], policy: { mediaBudget } })
+  return { parts: files.length, ...totals }
+}
+
+export function enforceMediaBudget(totals) {
+  const exceeded = [...new Set(totals.violations.map((v) => v.code))]
+  ensure(!exceeded.length, 'Media budget exceeded: ' + exceeded.join(', '))
+}

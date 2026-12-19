@@ -1992,13 +1992,16 @@ function buildReport(args) {
   if (contract.operationKind === 'picture-replacement') {
     try {
       const candidate = readPptxPackage(args.candidate)
-      const facts = verifyPictureReplacement(
-        readPptxPackage(contract.source.pptx),
-        candidate,
-        contract,
-      )
-      verifyPictureEvidence(contract, evidence, candidate.partBytes(facts.after), args.candidate)
-      addCheck(report, 'picture-replacement', 'pass', facts)
+      const source = readPptxPackage(contract.source.pptx)
+      const facts = verifyPictureReplacement(source, candidate, contract)
+      const media = verifyPictureEvidence(contract, evidence, {
+        source,
+        output: candidate,
+        facts,
+        candidate: args.candidate,
+        candidateHash: report.candidate.sha256,
+      })
+      addCheck(report, 'picture-replacement', 'pass', { ...facts, media })
     } catch (error) {
       addCheck(report, 'picture-replacement', 'fail')
       addIssue(report, 'blockers', 'picture-replacement-invalid', error.message)

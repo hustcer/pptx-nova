@@ -299,10 +299,18 @@ assets. See [native visuals](../create/native-visuals.md) for the shared generat
 The [picture replacement workflow](../create/nova-images.md#replace-a-picture-in-an-existing-pptx)
 normalizes a single-object `picture-replacement` contract with one inspected target, before
 and after media digests, review and rights evidence. The evidence manifest also binds the apply report and `assets_manifest.json` for final replay. The gate requires one resolved
-`set-image` operation. Full semantic diff alone can miss a binary change. The gate and
-scoped visual acceptance independently compare the slide tree, package relationships,
-content types and original parts. Only the target image reference and necessary new media
-are authorized. Shape order, transforms, crop, mask, effects, timing and all unrelated objects
+`set-image` operation. Require a full, input-bound native diff with exactly one reliable
+`image.mediaSha256` change on the authorized shape. Check both digests, media part names
+and reference counts against package readback. Each direct shared picture identified in the
+preview must appear in the diff with unchanged bytes and the reduced sharing count.
+The gate and scoped visual acceptance independently
+compare the slide tree, package relationships, content types and original parts.
+
+By default only the target image reference and necessary new media are authorized. With
+`--prune-unused-media`, the preview, dry run, apply and package readback must agree on
+removing at most the old picture after its last use, including its content type override.
+The gate recalculates physical media and package byte limits at finalization.
+Shape order, transforms, crop, mask, effects, timing and all unrelated objects
 must survive. Failure to prove preservation blocks delivery. Require the usual visual evidence,
 actual scoped PNG review and finalization before publishing.
 

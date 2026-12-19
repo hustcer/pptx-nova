@@ -373,10 +373,29 @@ node scripts/cli/images/replace.mjs --source source.pptx --slide 1 --shape-id 2 
 ```
 
 Use the inspected 1-based slide and shape ID. Check the name, bounds, crop, mask and other
-listed uses of that media. Only unique direct embedded pictures are supported. Stop for grouped,
+listed uses of that media. `mediaReferenceCount` counts internal references across the package,
+including repeated uses of one relationship. A layout or master may still use the picture even
+when the preview lists no other direct pictures in `shared`.
+Only unique direct embedded pictures are supported. Stop for grouped,
 linked, inherited, placeholder or ambiguous pictures. Keep the source aspect ratio within 2%
 and at least 150 effective PPI after the existing crop. Use `--reviewer vision` for an actual
 vision review. Declare the actual source kind (`user`, `licensed` or `ai`) and proceed only after verifying no licensing risk. The preview binds the runtime, source, file, target and authorization.
+
+Replacement requires an xdoc runtime whose full diff exposes `mediaSha256`, `mediaPartName`
+and `mediaReferenceCount` for the embedded picture.
+
+By default the original media stays in the package. To reclaim the replaced file, add
+`--prune-unused-media` to **both** preview and execution. Review `mediaPruning.removed` and
+`savedBytes` from the native dry run. Shared pictures stay in place. A plan that also removes
+unrelated orphaned media blocks this single-picture edit. Omit the flag and preview again to
+retain those files.
+
+Use the same trusted `--config` as for Create to apply its `mediaBudget`. The preview binds
+the budget and cleanup plan. `media.estimatedTotalBytes` assumes one new physical media part.
+`savedBytes` counts uncompressed payload bytes. Check `media.after.totalBytes` and
+`media.packageDeltaBytes` for the actual media total and signed PPTX size change.
+The candidate must meet `maxImageBytes`, `maxTotalMediaBytes` and `maxPackageBytes` when
+configured. A hard limit failure leaves `media-budget.json` in the run directory.
 
 Repeat the second command with `--change <hash> --run-dir work/swap-01` using a fresh directory.
 The [Edit Contract](../edit/edit-contract.md#picture-replacement) and native `set-image` produce

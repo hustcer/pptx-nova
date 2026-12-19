@@ -1,16 +1,22 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { isDeepStrictEqual } from 'node:util'
 import { resolve, join } from 'node:path'
 import { readPptxPackage } from '../pptx/pptx-package.mjs'
 import { embeddedPicture } from '../reconstruction/in-place-target.mjs'
+import { checkPicturePruning } from '../reconstruction/in-place-preservation.mjs'
 import { openXdoc, limits } from '../reconstruction/io.mjs'
 import { runtimeReport, nodeCli, gateContract } from '../edit/contract-runner.mjs'
 import { fileSha256, captureVisualBinding } from '../review/canonical-visual-evidence.mjs'
 import { pictureAssets } from '../edit/picture-evidence.mjs'
+import { configure } from './providers.mjs'
+import { enforceMediaBudget, mediaTotals } from './media.mjs'
 import { decode, header } from './raster.mjs'
 import { digest, readBounded, regular, save, hash, ensure, required } from './common.mjs'
 
 function inventory(pkg, inspect) {
   const slides = pkg.slides()
+  const counts = pkg.mediaReferenceCounts()
   ensure(slides.length === inspect.slides.length, 'Inconsistent slide count')
   return inspect.slides.flatMap((s, i) => {
     ensure(s.index === i && s.partName === slides[i].part, 'Inconsistent inspected slide')
@@ -22,6 +28,8 @@ function inventory(pkg, inspect) {
         try {
           const pic = embeddedPicture(pkg, i, id)
           const bytes = pkg.partBytes(pic.media.part)
+          const mediaReferenceCount = counts.get(pic.media.part.toLowerCase())
+          ensure(mediaReferenceCount > 0, 'No verified package reference for picture')
           const { width, height, exif } = header(bytes)
           ensure(!exif || exif === 1, 'Source picture orientation requires review')
           ensure(
@@ -32,6 +40,8 @@ function inventory(pkg, inspect) {
             ...base,
             order: pic.order,
             media: pic.media.part,
+            mediaReferenceCount,
+            mediaBytes: bytes.length,
             contentHash: digest(bytes),
             width,
             height,
@@ -41,6 +51,46 @@ function inventory(pkg, inspect) {
         }
       })
   })
+}
+
+function prepareSwap(dir, source, target, replacement, prune) {
+  const asset = 'replacement.' + replacement.format
+  writeFileSync(join(dir, asset), replacement.data, { flag: 'wx', mode: 0o600 })
+  save(dir, 'patch.json', {
+    schemaVersion: 'pptx-patch/v1',
+    ops: [
+      {
+        op: 'set-image',
+        slide: target.slide - 1,
+        shape: { id: target.shapeId },
+        assetSource: { path: asset, mimeType: 'image/' + replacement.format },
+      },
+    ],
+  })
+  return [
+    'apply',
+    '--input',
+    source,
+    '--patch',
+    join(dir, 'patch.json'),
+    '--asset-root',
+    dir,
+    '--no-sidecar',
+    ...(prune ? ['--prune-unused-media'] : []),
+  ]
+}
+
+function previewPruning(call, source, target, replacement) {
+  const dir = mkdtempSync(join(tmpdir(), 'nova-image-swap-'))
+  try {
+    const apply = prepareSwap(dir, source, target, replacement, true)
+    const { mediaPruning } = call([...apply, '--dry-run'], 'pptx-dry-run/v1')
+    ensure(mediaPruning, 'Missing native media pruning plan')
+    checkPicturePruning(mediaPruning, target.media, target.mediaReferenceCount, target.mediaBytes)
+    return mediaPruning
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 }
 
 const evidence = [
@@ -95,10 +145,33 @@ export function replacePicture(a) {
   const sourceHash = digest(input)
   const call = (args, schema) => runtimeReport(xdoc, ['pptx', ...args], schema)
   const inspect = call(['inspect', source], 'pptx-inspect/v1')
-  const pictures = inventory(readPptxPackage(input), inspect)
+  const pkg = readPptxPackage(input)
+  const pictures = inventory(pkg, inspect)
+  const mediaBudget = configure(a.config).mediaBudget ?? {}
+  const before = mediaTotals(pkg, source, mediaBudget)
+  const prune = a['prune-unused-media'] === true
   ensure(sourceHash === fileSha256(source), 'Changed source')
-  if (!a.slide && !a['shape-id'] && !a.file && !a.change)
-    return { status: 'inspected', sourceHash, pictures }
+  if (!a.slide && !a['shape-id'] && !a.file && !a.change && !prune)
+    return { status: 'inspected', sourceHash, pictures, media: before }
+  const pptx = schema.commands.pptx
+  const refs =
+    pptx.diffReportSchema?.$defs?.diffFullSlide?.properties?.shapeChanges?.items?.properties
+  ensure(
+    ['baseline', 'target'].every((side) =>
+      refs?.[side]?.anyOf?.some((shape) => {
+        const fields = shape.properties?.image?.properties
+        return fields?.mediaSha256 && fields.mediaReferenceCount && fields.mediaPartName
+      }),
+    ),
+    'Upgrade xdoc for embedded picture SHA-256 and reference counts in pptx diff',
+  )
+  if (prune)
+    ensure(
+      pptx.subcommands?.apply?.options?.some(
+        (o) => o.name === 'prune-unused-media' && o.type === 'bool',
+      ),
+      'Upgrade xdoc for --prune-unused-media',
+    )
   const target = pictures.find(
     (p) => p.slide === Number(a.slide) && p.shapeId === Number(a['shape-id']),
   )
@@ -121,8 +194,12 @@ export function replacePicture(a) {
   ensure(ppi >= 150, 'Replacement below 150 effective PPI')
   ensure(replacement.contentHash !== target.contentHash, 'Picture already uses these bytes')
   ensure(['human', 'vision'].includes(a.reviewer), 'Expected --reviewer human or vision')
+  const shared = pictures.filter((p) => p.media === target.media && p !== target)
   const approval = {
     afterHash: replacement.contentHash,
+    beforeReferences: target.mediaReferenceCount,
+    sharedPictures: shared.map(({ slide, shapeId }) => ({ slide, shapeId })),
+    mediaBudget,
     sourceKind: a['source-kind'],
     licenseRisk: a['license-risk'],
     reviewer: a.reviewer,
@@ -131,6 +208,9 @@ export function replacePicture(a) {
   }
   const draft = replaceDraft(target, approval)
   const assets = pictureAssets(draft.targets[0], replacement.data)
+  const mediaPruning = prune ? previewPruning(call, source, target, replacement) : null
+  draft.targets[0].expected.mediaPruning = mediaPruning
+  ensure(sourceHash === fileSha256(source), 'Source changed during preview')
   const change = hash([xdoc.identity, source, sourceHash, file, draft])
   if (!a.change)
     return {
@@ -140,8 +220,15 @@ export function replacePicture(a) {
       sourceHash,
       approval,
       ppi,
+      mediaPruning,
+      media: {
+        before,
+        replacementBytes: replacement.data.length,
+        estimatedTotalBytes:
+          before.totalBytes + replacement.data.length - (mediaPruning?.savedBytes ?? 0),
+      },
       submissions: 0,
-      shared: pictures.filter((p) => p.media === target.media && p !== target),
+      shared,
     }
   ensure(change === a.change, 'Stale replacement preview')
   const dir = resolve(required(a['run-dir'], '--run-dir'))
@@ -159,33 +246,27 @@ export function replacePicture(a) {
     path('edit-contract.json'),
   ])
   ensure(contract.source.sha256 === sourceHash, 'Source changed before patch')
-  const asset = 'replacement.' + replacement.format
-  writeFileSync(path(asset), replacement.data, { flag: 'wx', mode: 0o600 })
-  write('patch', {
-    schemaVersion: 'pptx-patch/v1',
-    ops: [
-      {
-        op: 'set-image',
-        slide: target.slide - 1,
-        shape: { id: target.shapeId },
-        assetSource: { path: asset, mimeType: 'image/' + replacement.format },
-      },
-    ],
-  })
-  const apply = [
-    'apply',
-    '--input',
-    source,
-    '--patch',
-    path('patch.json'),
-    '--asset-root',
-    dir,
-    '--no-sidecar',
-  ]
+  const apply = prepareSwap(dir, source, target, replacement, prune)
   const candidate = path('candidate.pptx'),
     slides = String(target.slide)
-  write('dry-run', call([...apply, '--dry-run'], 'pptx-dry-run/v1'))
-  write('apply', call([...apply, '--output', candidate], 'pptx-apply/v1'))
+  const dry = call([...apply, '--dry-run'], 'pptx-dry-run/v1')
+  write('dry-run', dry)
+  ensure(
+    isDeepStrictEqual(dry.mediaPruning, mediaPruning ?? undefined),
+    'Media pruning plan changed',
+  )
+  ensure(fileSha256(source) === sourceHash, 'Source changed before apply')
+  const applied = call([...apply, '--output', candidate], 'pptx-apply/v1')
+  write('apply', applied)
+  ensure(
+    isDeepStrictEqual(applied.mediaPruning, dry.mediaPruning),
+    'Media pruning did not match dry run',
+  )
+  if (mediaBudget.maxImageBytes || mediaBudget.maxTotalMediaBytes || mediaBudget.maxPackageBytes) {
+    const after = mediaTotals(readPptxPackage(candidate), candidate, mediaBudget)
+    write('media-budget', { mediaBudget, before, after })
+    enforceMediaBudget(after)
+  }
   write('assets_manifest', assets)
   write('final-inspect', call(['inspect', candidate], 'pptx-inspect/v1'))
   write('pptx-diff', call(['diff', source, candidate, '--detail', 'full'], 'pptx-diff/v1'))
@@ -238,6 +319,7 @@ export function replacePicture(a) {
     binding.candidateSha256 === gate.candidate.sha256 && fileSha256(source) === sourceHash,
     'Replacement evidence changed',
   )
+  const readback = gate.checks.find((c) => c.name === 'picture-replacement')
   const result = {
     status: 'needs-visual-review',
     change,
@@ -245,7 +327,9 @@ export function replacePicture(a) {
     candidate,
     manifest,
     contract: path('edit-contract.json'),
-    readback: gate.checks.find((c) => c.name === 'picture-replacement'),
+    readback,
+    mediaPruning,
+    media: readback.media,
     runtime: xdoc.identity,
     binding,
   }

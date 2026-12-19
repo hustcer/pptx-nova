@@ -4,7 +4,7 @@ import { replacePicture } from '../../lib/images/replace.mjs'
 
 try {
   const keys =
-    'source slide shape-id run-dir file reviewer observations rights-basis source-kind license-risk change'.split(
+    'source slide shape-id run-dir file reviewer observations rights-basis source-kind license-risk change config'.split(
       ' ',
     )
   const { values } = parseArgs({
@@ -12,11 +12,12 @@ try {
       ...Object.fromEntries(keys.map((k) => [k, { type: 'string' }])),
       help: { type: 'boolean' },
       json: { type: 'boolean' },
+      'prune-unused-media': { type: 'boolean' },
     },
   })
   if (values.help)
     console.log(
-      'Use --source <deck.pptx> to inspect pictures. See references/create/nova-images.md for scoped replacement.',
+      'Use --source <deck.pptx> to inspect pictures. For a scoped swap use --slide, --shape-id, --file and review inputs. Optional --config <images.json> applies mediaBudget. Add --prune-unused-media to preview removal of the old picture only. Repeat with --change and --run-dir to apply. See references/create/nova-images.md.',
     )
   else console.log(JSON.stringify(replacePicture(values), null, 2))
 } catch (error) {

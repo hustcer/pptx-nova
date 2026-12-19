@@ -71,7 +71,7 @@ function collectNewGraph(candidate, owner, anchor, baseNames, granted) {
   for (const id of rows.keys()) collectNewGraph(candidate, target, id, baseNames, granted)
 }
 
-function verifyParts(source, candidate, target, replacements, backdrop, other) {
+function verifyParts(source, candidate, target, replacements, backdrop, other, removed = null) {
   const originalNames = new Set(source.partNames())
   const nextNames = new Set(candidate.partNames())
   const part = target.slide.part
@@ -101,18 +101,27 @@ function verifyParts(source, candidate, target, replacements, backdrop, other) {
   }
   const beforeTypes = partRows(source, '[Content_Types].xml', CT)
   const afterTypes = partRows(candidate, '[Content_Types].xml', CT)
-  for (const [key, row] of beforeTypes)
+  for (const [key, row] of beforeTypes) {
+    if (removed && row.local === 'Override' && key.toLowerCase() === '/' + removed.toLowerCase()) {
+      if (afterTypes.has(key)) throw Error('Stale content type for removed media')
+      continue
+    }
     requireSame(
       project(row),
       afterTypes.has(key) && project(afterTypes.get(key)),
       `content type ${key}`,
     )
+  }
   for (const key of afterTypes.keys()) {
     if (beforeTypes.has(key)) continue
     if (![...granted].some((added) => key === `/${added}` || key === posix.extname(added).slice(1)))
       throw new Error(`Unexpected new content type: ${key}`)
   }
   for (const name of originalNames) {
+    if (name === removed) {
+      if (nextNames.has(name)) throw Error('Approved media removal did not occur')
+      continue
+    }
     if (!nextNames.has(name)) throw new Error(`Original package part disappeared: ${name}`)
     if (
       ![part, rels, '[Content_Types].xml'].includes(name) &&
@@ -193,8 +202,19 @@ function preservedSourceTree(node, omit) {
   }
 }
 
-// The native semantic diff can report unchanged when only the media bytes change.
-// Prove the exact authorized delta independently of the renderer and ZIP metadata.
+// Only a single, previously referenced picture can be reclaimed by a scoped edit.
+export function checkPicturePruning(plan, part, references, bytes) {
+  if (plan === null) return null
+  const only = { removed: [{ part, bytes }], savedBytes: bytes }
+  if (isDeepStrictEqual(plan, { removed: [], savedBytes: 0 })) return null
+  if (references !== 1 || !isDeepStrictEqual(plan, only))
+    throw Error(
+      'Media pruning exceeds the approved picture scope. Retry without --prune-unused-media',
+    )
+  return part
+}
+
+// Verify the exact authorized delta independently of the native diff and renderer.
 export function verifyPictureReplacement(source, candidate, contract) {
   const [entry] = contract.targets
   const expected = entry.expected
@@ -229,7 +249,23 @@ export function verifyPictureReplacement(source, candidate, contract) {
   } finally {
     after.embed.value = rid
   }
-  const added = verifyParts(source, candidate, before, [after.node], null, after.root)
+  const oldPart = before.media.part.toLowerCase()
+  const newPart = after.media.part.toLowerCase()
+  const initial = source.mediaReferenceCounts()
+  const final = candidate.mediaReferenceCounts()
+  const beforeReferences = initial.get(oldPart)
+  const remainingReferences = final.get(oldPart) ?? 0
+  const afterReferences = final.get(newPart)
+  requireSame(beforeReferences, expected.beforeReferences, 'source media reference count')
+  requireSame(beforeReferences - 1, remainingReferences, 'remaining media reference count')
+  requireSame((initial.get(newPart) ?? 0) + 1, afterReferences, 'new media reference count')
+  const removed = checkPicturePruning(
+    expected.mediaPruning,
+    before.media.part,
+    beforeReferences,
+    source.partBytes(before.media.part).length,
+  )
+  const added = verifyParts(source, candidate, before, [after.node], null, after.root, removed)
   if (added.some((name) => name !== after.media.part))
     throw Error('Replacement introduced unrelated parts')
   return {
@@ -241,6 +277,11 @@ export function verifyPictureReplacement(source, candidate, contract) {
     after: after.media.part,
     original,
     replacement,
+    beforeReferences,
+    sharedPictures: expected.sharedPictures,
+    remainingReferences,
+    afterReferences,
+    removed,
     added,
   }
 }

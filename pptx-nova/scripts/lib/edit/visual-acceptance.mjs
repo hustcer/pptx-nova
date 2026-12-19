@@ -10,6 +10,7 @@ import { verifyDiffEvidence } from '../review/diff-evidence.mjs'
 import { readPptxPackage } from '../pptx/pptx-package.mjs'
 import { verifyNativeArtworkAdditions } from './native-artwork-preservation.mjs'
 import { verifyPictureReplacement } from '../reconstruction/in-place-preservation.mjs'
+import { verifyPictureDiff } from './picture-evidence.mjs'
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const fail = (message) => {
@@ -131,6 +132,7 @@ export function acceptScopedEditVisuals({ candidate, contract, manifest, review,
     edit.operationKind === 'picture-replacement'
       ? verifyPictureReplacement(before, after, edit)
       : null
+  if (replacement) verifyPictureDiff(diff, replacement, edit.source.sha256, gate.candidate.sha256)
   if (
     !isDeepStrictEqual(sourceSlides, candidateSlides) ||
     (!replacement && !isDeepStrictEqual(before.partNames(), after.partNames()))

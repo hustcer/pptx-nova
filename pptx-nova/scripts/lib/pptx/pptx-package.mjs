@@ -273,10 +273,15 @@ export function readPptxPackage(path) {
   function relations(owner) {
     const part = posix.join(posix.dirname(owner), '_rels', posix.basename(owner) + '.rels')
     if (!entries.has(part)) return []
+    return relationshipRows(part)
+  }
+  function relationshipRows(part, strict = false) {
     const document = root(part)
     if (document.uri !== REL || document.local !== 'Relationships')
       throw new Error('Invalid OPC relationships')
     const ids = new Set()
+    if (strict && document.children.some((n) => n.uri !== REL || n.local !== 'Relationship'))
+      throw new Error('Unexpected OPC relationship element')
     return document.children
       .filter((n) => n.uri === REL && n.local === 'Relationship')
       .map((node) => {
@@ -286,8 +291,42 @@ export function readPptxPackage(path) {
         if (!id || !type || !target || ids.has(id))
           throw new Error('Invalid or duplicate OPC relationship')
         ids.add(id)
-        return { id, type, target, external: attr(node, 'TargetMode') === 'External' }
+        const mode = attr(node, 'TargetMode')
+        if (strict && mode !== undefined && !['Internal', 'External'].includes(mode))
+          throw new Error('Invalid OPC relationship target mode')
+        return { id, type, target, external: mode === 'External' }
       })
+  }
+  // Count every internal edge at least once, including root and unregistered
+  // owners. One relationship ID can serve several markup references.
+  function mediaReferenceCounts() {
+    const counts = new Map()
+    for (const part of entries.keys()) {
+      if (!/\.rels$/i.test(part)) continue
+      const match = /^(.*\/)?_rels\/([^/]+)\.rels$/.exec(part)
+      if (!match && part !== '_rels/.rels') throw Error('Ambiguous OPC relationship owner')
+      const owner = match ? (match[1] ?? '') + match[2] : ''
+      const uses = new Map()
+      let scanned = false
+      for (const edge of relationshipRows(part, true)) {
+        if (edge.external) continue
+        const media = targetPart(owner, edge.target.split('#')[0])
+        if (!/^ppt\/media\//i.test(media)) continue
+        if (!scanned && /\.(xml|vml|svg)$/i.test(owner) && entries.has(owner)) {
+          const stack = [root(owner)]
+          while (stack.length) {
+            const node = stack.pop()
+            for (const { uri, value } of node.attrs)
+              if (R.has(uri)) uses.set(value, (uses.get(value) ?? 0) + 1)
+            for (const child of node.children) stack.push(child)
+          }
+          scanned = true
+        }
+        const key = media.toLowerCase()
+        counts.set(key, (counts.get(key) ?? 0) + (uses.get(edge.id) ?? 1))
+      }
+    }
+    return counts
   }
   function internalTarget(owner, edge, expected) {
     if (edge.external) throw new Error('Expected internal OPC relationship')
@@ -376,6 +415,7 @@ export function readPptxPackage(path) {
     slides,
     chartExScope,
     partTree: root,
+    mediaReferenceCounts,
     relatedPart,
     partNames: () => [...entries.keys()].sort(),
     partBytes: (part) => {

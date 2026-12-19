@@ -1,4 +1,7 @@
 {
+  "hero-fade": "faded-opening",
+  "scene-fade": "scene-background",
+  "cutout-stage": "cutout-stage",
   "hero-full": "hero-background",
   "hero-right": "hero-background",
   "hero-wide": "wide-opening",

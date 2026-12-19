@@ -331,14 +331,37 @@ function checkLayers(tree, r, picture) {
     before(plate, title)
     before(plate, find('Caption1'))
     close(bounds(plate), r.scrim.frame)
-    const fill = nodes(plate, 'solidFill')[0]
-    ensure(
-      fill &&
-        attr(nodes(fill, 'srgbClr')[0], 'val') === r.scrim.color &&
-        !nodes(fill, 'alpha').length &&
-        text(title) === r.title.replace(/\s+/gu, ''),
-      'Changed title or scrim',
-    )
+    ensure(text(title) === r.title.replace(/\s+/gu, ''), 'Changed title or scrim')
+    const { direction, color, angle, stops } = r.scrim
+    const properties = nodes(plate, 'spPr')[0]
+    if (direction === 'gradient') {
+      const fill = nodes(properties, 'gradFill')[0]
+      const line = fill && nodes(fill, 'lin')[0]
+      const actual = fill && nodes(fill, 'gs')
+      ensure(
+        line &&
+          attr(line, 'scaled') === '0' &&
+          attr(line, 'ang') === String(angle * 60000) &&
+          actual.length === stops.length &&
+          stops.every(({ position, alpha }, i) => {
+            const stop = actual[i],
+              rgb = nodes(stop, 'srgbClr')[0]
+            return (
+              attr(stop, 'pos') === String(Math.round(position * 100000)) &&
+              attr(rgb, 'val') === color &&
+              rgb.children.length === 1 &&
+              attr(nodes(rgb, 'alpha')[0], 'val') === String(Math.round(alpha * 100000))
+            )
+          }),
+        'Changed gradient scrim',
+      )
+    } else {
+      const fill = nodes(properties, 'solidFill')[0]
+      ensure(
+        fill && attr(nodes(fill, 'srgbClr')[0], 'val') === color && !nodes(fill, 'alpha').length,
+        'Changed title or scrim',
+      )
+    }
   }
   if (r.layer) {
     const bg = find('Layer')

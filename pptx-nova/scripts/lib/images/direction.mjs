@@ -105,9 +105,15 @@ export function exportDirection(ctx, out, mode, input, preview, framing) {
       current: page.layout,
       warnings,
       pictures: [],
-      tone: ['statement', 'chapter-scene', 'hero-full', 'hero-wide', 'hero-right'].includes(
-        page.layout,
-      )
+      tone: [
+        'statement',
+        'chapter-scene',
+        'hero-full',
+        'hero-wide',
+        'hero-right',
+        'hero-fade',
+        'scene-fade',
+      ].includes(page.layout)
         ? 'dark'
         : 'light',
     }
@@ -169,6 +175,12 @@ export function exportDirection(ctx, out, mode, input, preview, framing) {
     ranking,
     sequence,
     entries: rows,
+  }
+  if (!art.pinned && art.suggested !== art.current) {
+    const next = structuredClone(ctx.inputs.content)
+    next.meta.photoPalette = art.suggested
+    write('palette-content.json', next)
+    report.paletteContent = 'palette-content.json'
   }
   write('direction.json', report)
   return report

@@ -64,7 +64,7 @@ function probe(kit, content, p, index, layoutId) {
     captionText: slide.data.imageLabel,
   }
 }
-function placementOptions(plan, content, kit, p, taken) {
+function placementOptions(plan, content, kit, p, taken, directed = false) {
   ensure(
     kit.photo || (p.slotId === kit.slot && p.slideType === kit.type && !p.crop && !p.callout),
     'Unsupported image slot or page type',
@@ -79,7 +79,7 @@ function placementOptions(plan, content, kit, p, taken) {
   taken.add(p.placementId)
   const slide = content.slides[index]
   if (kit.photo) {
-    const options = photoOptions(slide, p, index, content)
+    const options = photoOptions(slide, p, index, content, directed)
     // Stable in slide order even when tasks are regrouped. Break geometric ties
     // without trading away crop quality or overriding a pinned composition.
     if (slide.type === 'photoStorySlide' && !p.echoOf) {
@@ -108,13 +108,14 @@ function placementOptions(plan, content, kit, p, taken) {
   return options
 }
 
-export function makeTasks(plan, content, route) {
+export function makeTasks(plan, content, route, sequence) {
   contract('plan', plan)
   const graph = referencePlan(plan, route)
   ensure(content.meta.deckkit === plan.deckkit, 'Unsupported plan or DeckKit')
   const kit = kits[plan.deckkit],
     taken = new Set(),
     ids = new Set()
+  ensure(!sequence || kit.photo, 'Sequence requires Editorial Photo')
   const promptPlan = kit.photo ? photoPromptPlan(plan, content) : plan
   const profiles = new Map((plan.subjects ?? []).map((s) => [s.id, structuredClone(s)]))
   ensure(profiles.size === (plan.subjects ?? []).length, 'Duplicate subject profile')
@@ -134,7 +135,10 @@ export function makeTasks(plan, content, route) {
           'Expected focal point only',
         )
     }
-    const choices = item.placements.map((p) => placementOptions(plan, content, kit, p, taken))
+    const explore = sequence && item.placements.length === 1 && !item.placements[0].echoOf
+    const choices = item.placements.map((p) =>
+      placementOptions(plan, content, kit, p, taken, !!explore),
+    )
     const ratio = item.requestRatio
     ensure(/^\d{1,4}:\d{1,4}$/.test(ratio), 'Invalid requestRatio')
     const [w, h] = ratio.split(':').map(Number)
@@ -159,6 +163,19 @@ export function makeTasks(plan, content, route) {
           })
           .sort((a, b) => a.loss - b.loss),
       )
+      if (explore) {
+        // Keep the cheapest feasible provider size for each layout and fit.
+        // Multi-slot spreads and shared tasks retain the joint solution.
+        for (const { p, loss } of ranked[0]) {
+          if (content.slides[p.index].data.captions.length !== 1) continue
+          const id = p.placementId
+          if (!sequence.has(id)) sequence.set(id, new Map())
+          const options = sequence.get(id),
+            key = p.layoutId + '/' + p.fitPolicy
+          const score = loss + Math.abs(Math.log(((size.width / size.height) * h) / w))
+          if (!options.has(key) || options.get(key).score > score) options.set(key, { p, score })
+        }
+      }
       // Try both orientations before declaring a shared request impossible.
       const directions = item.sourcePolicy === 'generate' ? [1, -1] : [0]
       for (const direction of directions) {

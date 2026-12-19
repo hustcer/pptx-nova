@@ -1,3 +1,4 @@
+import { exportSequence } from './sequence.mjs'
 import { exportDirection } from './direction.mjs'
 import {
   assertLocks,
@@ -65,7 +66,7 @@ export function options(argv) {
     ]),
   }).values
 }
-function snapshot(paths, config) {
+function snapshot(paths, config, sequence) {
   // Reconstruct request data from the trusted configuration on every resume.
   const inputs = Object.fromEntries(
     Object.entries(paths).map(([key, path]) => [key, json(regular(path))]),
@@ -88,7 +89,7 @@ function snapshot(paths, config) {
     'Invalid original deck lock',
   )
   const route = routeFor(config, plan)
-  const tasks = makeTasks(plan, content, route)
+  const tasks = makeTasks(plan, content, route, sequence)
   const assets = inputs.assets ? createAssetContext(inputs.assets, paths.assets) : null
   ensure(!inputs.assets?.imageBinding, 'Original manifest required')
   for (const task of tasks)
@@ -557,8 +558,16 @@ export async function execute(cmd, a, expectedConfigHash) {
     !a['detect-subjects'] || (cmd === 'review' && a.export && !a.apply && !a.change && !a.framing),
     'Use --detect-subjects only with a fresh review --export',
   )
+  const planning = cmd === 'plan' && (a.direction !== undefined || a.export !== undefined)
   ensure(
-    (a.direction === undefined && a.scenes === undefined) ||
+    (planning &&
+      a.direction &&
+      a.export &&
+      !a.resume &&
+      a.scenes === undefined &&
+      !a.apply &&
+      !a.change) ||
+      (!planning && a.direction === undefined && a.scenes === undefined) ||
       (cmd === 'review' &&
         a.export &&
         a.direction &&
@@ -566,12 +575,20 @@ export async function execute(cmd, a, expectedConfigHash) {
         !a.change &&
         !a.framing &&
         (a.scenes === undefined || (a.scenes && !a['detect-subjects']))),
-    'Use --direction with review --export and optional --scenes',
+    'Use --direction with plan --export or review --export and optional --scenes',
   )
   ensure(!a.review || cmd === 'run', 'Use run --review or review --apply')
   const config = configure(a.config ? resolve(a.config) : undefined, cmd === 'doctor' && a.init)
   if (expectedConfigHash)
     ensure(hash(config) === expectedConfigHash, 'Image configuration changed during verification')
+  if (planning) {
+    const paths = Object.fromEntries(
+      ['plan', 'content', 'lock', ...(a.assets ? ['assets'] : [])].map((k) => [k, fileArg(a, k)]),
+    )
+    const choices = new Map()
+    const data = snapshot(paths, config, choices)
+    return exportSequence(data, choices, a.direction, fileArg(a, 'export'))
+  }
   if (cmd === 'doctor') {
     const route = routeFor(config)
     const probe = spawnSync('xdoc', ['image', 'capabilities'], { timeout: 10000, encoding: 'utf8' })

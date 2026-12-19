@@ -120,6 +120,9 @@
                     "widePhoto",
                     "hero-full",
                     "hero-right",
+                    "hero-fade",
+                    "scene-fade",
+                    "cutout-stage",
                     "hero-wide",
                     "portrait-left",
                     "feature-left",
@@ -228,6 +231,7 @@
                     "mode": {
                       "enum": ["focal", "subject-safe"]
                     },
+                    "zoom": { "type": "number", "minimum": 1, "maximum": 8 },
                     "focalPoint": {
                       "type": "array",
                       "minItems": 2,

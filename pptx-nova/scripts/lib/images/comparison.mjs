@@ -55,7 +55,28 @@ function windowPreview(name, p, slide, result) {
         ';box-sizing:border-box"></i>',
     )
     .join('')
-  const mask = p.scrim ? '<span style="' + rect(...p.scrim.frame) + '"></span>' : ''
+  const scrim = p.scrim
+  const background =
+    scrim?.direction === 'gradient'
+      ? ';background:linear-gradient(to ' +
+        (scrim.angle ? 'left' : 'right') +
+        ', ' +
+        scrim.stops
+          .map(
+            (s) =>
+              '#' +
+              scrim.color +
+              Math.round(s.alpha * 255)
+                .toString(16)
+                .padStart(2, '0') +
+              ' ' +
+              s.position * 100 +
+              '%',
+          )
+          .join(', ') +
+        ')'
+      : ''
+  const mask = scrim ? '<span style="' + rect(...scrim.frame) + background + '"></span>' : ''
   const labels = [
     result?.decision,
     result?.action,

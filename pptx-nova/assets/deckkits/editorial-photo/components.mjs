@@ -133,6 +133,17 @@ export function render(design, content, layouts, assets) {
             })),
           ),
         })
+      } else if (c.fade) {
+        op('add-shape', { ...rect, kind: 'rectangle' })
+        op('set-shape', {
+          shape: { name },
+          line: { noLine: true },
+          fill: {
+            type: 'gradient',
+            angle: c.fade.angle,
+            stops: c.fade.stops.map((stop) => ({ ...stop, color: C[c.color] })),
+          },
+        })
       } else p.box(s, name, c.kind, ...c.frame, C[c.color])
     }
   }

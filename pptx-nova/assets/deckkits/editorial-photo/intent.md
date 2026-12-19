@@ -6,6 +6,8 @@ The porcelain paper, indigo ink, apricot highlights and numbered running head ke
 
 Use hero-right when the action is on the left. If both sides carry meaning, try hero-wide with the title below the scene and verify the top and bottom crop. Reserve portrait-left for an upright subject with room to look toward the copy. The two feature layouts preserve a wide photograph and leave a narrower column for a brief observation. Return to an editorial split for longer explanations. Verify hands, tools and signs separately from the principal subject.
 
+Open with hero-fade when light or texture can dissolve into the title on the left. Try scene-fade for a return with the subject on the left. Keep faces, hands and signs clear of the entire fade. For a silhouette on cutout-stage, inspect the alpha edge across both colors. Compare a whole object with a magnified detail in paired-contrast when the original can support the extra crop.
+
 Choose one palette for the essay. Give a dark opening room to breathe with a centered interlude. Use the left-aligned statement for a change of emphasis. Preserve deliberate echoes with explicit layouts.
 
 Bind all ordered photo slots on a spread together. Without assets the captions become independent pull quotes. Replan a partial set as a pair, a single story or an entirely typographic spread. Use the right split cover or a scene to close. Inspect the full deck at reading size, including transparent edges, repeated viewpoints and the separation of text and subject.

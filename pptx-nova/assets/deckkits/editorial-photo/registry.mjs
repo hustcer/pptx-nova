@@ -1,7 +1,7 @@
 import { isSemanticIconOp } from '../shared/semantic-icons.mjs'
 import { resolvePhoto, compose, budget, photoColors, photoPalettes } from './layouts.mjs'
 const layouts = {
-  cover: ['hero-full', 'hero-split', 'hero-right', 'hero-wide'],
+  cover: ['hero-full', 'hero-split', 'hero-right', 'hero-wide', 'hero-fade'],
   chapter: ['chapter-scene'],
   story: [
     'editorial-left',
@@ -11,6 +11,8 @@ const layouts = {
     'portrait-left',
     'feature-left',
     'feature-right',
+    'scene-fade',
+    'cutout-stage',
   ],
   stat: ['image-stat'],
   pair: ['paired-contrast'],
@@ -34,6 +36,22 @@ function assertPhoto(design, { assertFrame }) {
       throw Error('Unknown journal family ' + type)
     for (const id of layouts[role]) {
       const r = f.variants[id]?.regions
+      const { fade } = f.variants[id] ?? {}
+      if (['hero-fade', 'scene-fade'].includes(id)) {
+        const [start, hold, end] = fade?.stops ?? []
+        if (
+          !end ||
+          fade.angle !== (id === 'hero-fade' ? 0 : 180) ||
+          start.position !== 0 ||
+          end.position !== 1 ||
+          start.alpha < 0.9 ||
+          hold.alpha < 0.88 ||
+          hold.position < 0.81 ||
+          hold.position >= 1 ||
+          end.alpha !== 0
+        )
+          throw Error('Invalid title fade')
+      } else if (fade) throw Error('Unexpected title fade')
       const expected = [
         'title',
         'body',
@@ -45,8 +63,9 @@ function assertPhoto(design, { assertFrame }) {
           table: ['table'],
           statement: [],
         }[role] ?? ['image']),
-        ...(['hero-full', 'hero-right'].includes(id) ? ['plate'] : []),
+        ...(['hero-full', 'hero-right', 'hero-fade', 'scene-fade'].includes(id) ? ['plate'] : []),
       ]
+      if (id === 'cutout-stage') expected.push('layer')
       if (!r || Object.keys(r).length !== expected.length) throw Error('Invalid regions for ' + id)
       for (const key of expected) assertFrame(design, r[key], id + '.' + key)
     }

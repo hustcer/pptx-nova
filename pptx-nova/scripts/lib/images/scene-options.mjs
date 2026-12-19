@@ -148,9 +148,8 @@ export function compareScene(ctx, { t, p }, entry) {
   if (entry.decision === 'skip') return row
   const current = describe(p, regions)
   row.before = current.coverage
-  const source = ctx.inputs.plan.items
-    .find((i) => i.id === t.id)
-    .placements.find((q) => q.placementId === p.placementId)
+  const item = ctx.inputs.plan.items.find((i) => i.id === t.id)
+  const source = item.placements.find((q) => q.placementId === p.placementId)
   const options = photoOptions(
     ctx.inputs.content.slides[p.index],
     {
@@ -161,6 +160,11 @@ export function compareScene(ctx, { t, p }, entry) {
     p.index,
     ctx.inputs.content,
     true,
+  ).filter(
+    (q) =>
+      q.layoutId !== 'cutout-stage' ||
+      p.layoutId === 'cutout-stage' ||
+      item.background === 'transparent',
   )
   const direction = t.request.sourcePolicy === 'generate' && t.placements.map(facing).find(Boolean)
   const seen = new Set()

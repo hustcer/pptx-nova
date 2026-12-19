@@ -20,6 +20,7 @@ export function subjectCrop(
   frame,
   {
     mode = 'center',
+    zoom = 1,
     focalPoint = [0.5, 0.5],
     subjectBoxes = [],
     protectedRegions = [],
@@ -28,48 +29,54 @@ export function subjectCrop(
 ) {
   ensure(
     [source, frame].every((x) => Number.isFinite(x) && x > 0) &&
+      Number.isFinite(zoom) &&
+      zoom >= 1 &&
+      zoom <= 8 &&
       ['center', 'focal', 'subject-safe'].includes(mode) &&
       focalPoint.length === 2 &&
       focalPoint.every(unit),
     'Invalid focal crop',
   )
-  const axis = source > frame ? 0 : 1,
-    v = Math.min(source / frame, frame / source)
-  let lo = 0,
-    hi = 1 - v
-  if (mode === 'subject-safe') {
-    const constraints = [
-      ...subjectBoxes,
-      ...protectedRegions.map((rect) => ({ rect, minRetention: 1 })),
-    ]
-    ensure(constraints.length, 'Missing subject measurements')
-    for (const { rect, minRetention = minSubjectRetention } of constraints) {
-      const a = box(rect)[axis],
-        size = rect[axis + 2],
-        k = size * minRetention
-      ensure(unit(minRetention) && k > 0 && k <= v, 'Subject cannot fit')
+  const axis = source > frame ? 0 : 1
+  const constraints =
+    mode === 'subject-safe'
+      ? [...subjectBoxes, ...protectedRegions.map((rect) => ({ rect, minRetention: 1 }))].map(
+          ({ rect, minRetention = minSubjectRetention }) => {
+            ensure(unit(minRetention) && minRetention > 0, 'Subject cannot fit')
+            return { rect: box(rect), required: minRetention }
+          },
+        )
+      : []
+  if (mode === 'subject-safe') ensure(constraints.length, 'Missing subject measurements')
+  function edges(axis, v, first = false) {
+    let lo = 0,
+      hi = 1 - v
+    // Retention is an area. Reserve unavoidable loss on the second axis,
+    // then charge the actual rounded first-axis loss against each box.
+    for (const { rect, required } of constraints) {
+      const a = rect[axis],
+        size = rect[axis + 2]
+      const k = size * required * (first ? Math.max(1, zoom * rect[3 - axis]) : 1)
+      ensure(k <= v + 1e-12, 'Subject cannot fit')
       lo = Math.max(lo, a + k - v)
       hi = Math.min(hi, a + size - k)
     }
     ensure(lo <= hi + 1e-12, 'No feasible crop')
-  }
-  // Quantize to OOXML's thousandths of a percent. Recheck both edges after rounding.
-  const offset = clamp((mode === 'center' ? 0.5 : focalPoint[axis]) - v / 2, lo, hi)
-  const start = Math.round(offset * 1e5) / 1e5,
-    end = Math.round((1 - v - offset) * 1e5) / 1e5
-  if (mode === 'subject-safe')
-    for (const { rect, minRetention = minSubjectRetention } of [
-      ...subjectBoxes,
-      ...protectedRegions.map((rect) => ({ rect, minRetention: 1 })),
-    ]) {
-      const a = rect[axis],
-        size = rect[axis + 2]
-      ensure(
-        Math.min(a + size, 1 - end) - Math.max(a, start) >= size * minRetention - 1e-12,
-        'Rounded crop violates protected region',
-      )
+    // Quantize to OOXML's thousandths of a percent. Recheck both edges after rounding.
+    const offset = clamp((mode === 'center' ? 0.5 : focalPoint[axis]) - v / 2, lo, hi)
+    const start = Math.round(offset * 1e5) / 1e5,
+      end = Math.round((1 - v - offset) * 1e5) / 1e5
+    for (const c of constraints) {
+      const a = c.rect[axis],
+        size = c.rect[axis + 2]
+      const kept = (Math.min(a + size, 1 - end) - Math.max(a, start)) / size
+      ensure(kept >= c.required - 1e-12, 'Rounded crop violates protected region')
+      c.required = Math.min(1, c.required / kept)
     }
-  return axis === 0 ? { left: start, right: end } : { top: start, bottom: end }
+    return axis === 0 ? { left: start, right: end } : { top: start, bottom: end }
+  }
+  const crop = edges(axis, Math.min(source / frame, frame / source) / zoom, true)
+  return zoom === 1 ? crop : { ...crop, ...edges(1 - axis, 1 / zoom) }
 }
 export function mapPoint([u, v], { x, y, w, h, crop = {} }) {
   const { left: l = 0, right: r = 0, top: t = 0, bottom: b = 0 } = crop

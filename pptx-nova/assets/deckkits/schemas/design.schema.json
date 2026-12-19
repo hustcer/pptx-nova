@@ -6206,6 +6206,28 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "fade": {
+                      "type": "object",
+                      "properties": {
+                        "angle": { "enum": [0, 180] },
+                        "stops": {
+                          "type": "array",
+                          "minItems": 3,
+                          "maxItems": 3,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "position": { "type": "number", "minimum": 0, "maximum": 1 },
+                              "alpha": { "type": "number", "minimum": 0, "maximum": 1 }
+                            },
+                            "required": ["position", "alpha"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["angle", "stops"],
+                      "additionalProperties": false
+                    },
                     "regions": {
                       "type": "object",
                       "additionalProperties": {

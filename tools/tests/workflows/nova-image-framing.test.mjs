@@ -406,3 +406,20 @@ test(
     assert.deepEqual(json(f.file('run/image_state.json')), before)
   },
 )
+
+test(
+  'review exports palette content separately and preserves the original run',
+  live,
+  async (t) => {
+    const f = await photo(t)
+    const scenes = await direction(f, 'observe')
+    markScene(scenes.entries[0])
+    const report = await direction(f, 'colors', scenes, 'documentary')
+    assert.equal(report.paletteContent, 'palette-content.json')
+    assert.notEqual(
+      json(f.file('colors/palette-content.json')).meta.photoPalette,
+      f.content.meta.photoPalette,
+    )
+    assert.deepEqual(json(f.args.content), f.content)
+  },
+)

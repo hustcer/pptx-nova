@@ -79,8 +79,9 @@ export function photoOptions(slide, p, index, content, directed = false) {
               scrim: {
                 frame: plate.frame,
                 color: photoColors(DESIGN, photoPalette(content))[plate.color],
-                opacity: 1,
-                direction: 'solid',
+                ...(plate.fade
+                  ? { direction: 'gradient', ...plate.fade }
+                  : { opacity: 1, direction: 'solid' }),
               },
               title: part('Title').value,
             }

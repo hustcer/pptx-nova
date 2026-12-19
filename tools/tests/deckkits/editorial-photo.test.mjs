@@ -1,3 +1,4 @@
+import { subjectCrop } from '../../../pptx-nova/scripts/lib/images/geometry.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
@@ -14,6 +15,9 @@ const kit = 'editorial-photo'
 const sample = json(skillPath('assets/deckkits/editorial-photo/examples/content.json'))
 const cases = new Map(sample.slides.map((s) => [s.layoutId, s]))
 for (const layoutId of [
+  'hero-fade',
+  'scene-fade',
+  'cutout-stage',
   'hero-right',
   'hero-wide',
   'portrait-left',
@@ -379,4 +383,66 @@ test('directed layouts preserve safe text margins on both picture and reading sp
       }
     }
   }
+})
+
+test('fades preserve editable picture and title and reserve the correct side', () => {
+  for (const id of ['hero-fade', 'scene-fade']) {
+    const { slide, content, plan, items } = setup(id)
+    plan.style = { preset: 'editorial-photography' }
+    Object.assign(items[0], { sourcePolicy: 'generate', prompt: 'A glass bottle' })
+    const [task] = makeTasks(plan, content, route)
+    const [p] = task.placements
+    assert.match(task.request.prompt, id === 'hero-fade' ? /quiet left/ : /quiet right/)
+    assert.equal(p.scrim.stops.at(-1).alpha, 0)
+    slide.imageSlots = { 'photo.1': 'asset' }
+    const { ops } = createDeck(content, {
+      assets: {
+        resolveImageSlot: () => ({
+          path: 'a.png',
+          mime: 'image/png',
+          ratio: '4:3',
+          fitPolicy: 'cover',
+        }),
+      },
+    }).patch
+    const mask = ops.findIndex((o) => o.fill?.type === 'gradient')
+    assert.ok(mask > ops.findIndex((o) => o.op === 'add-image'))
+    assert.ok(mask < ops.findIndex((o) => o.name === 'S0_Title'))
+    assert.equal(ops[mask].fill.angle, id === 'hero-fade' ? 0 : 180)
+  }
+})
+test('magnified detail stays within protected bounds and pays the actual crop and resolution cost', () => {
+  const { content, plan, items } = setup('paired-contrast')
+  const contentHash = 'a'.repeat(64)
+  const p = items[1].placements[0]
+  p.crop = {
+    mode: 'subject-safe',
+    contentHash,
+    focalPoint: [0.8, 0.5],
+    zoom: 2,
+    protectedRegions: [[0.75, 0.45, 0.12, 0.1]],
+  }
+  p.maxCropFraction = 0.9
+  const file = { contentHash, sourcePixels: { width: 2400, height: 1800 } }
+  const actual = () => checkCandidate(makeTasks(plan, content, route)[1], file)[0]
+  assert.ok(actual().cropped > 0.8)
+  assert.equal(actual().fit.crop.left, 0.5)
+  p.minEffectivePpi = 220
+  assert.throws(actual, /PPI/)
+  p.minEffectivePpi = 125
+  p.crop.protectedRegions.push([0, 0.4, 0.1, 0.1])
+  assert.throws(actual, /feasible/)
+})
+
+test('zoom keeps the minimum subject area across both rounded crop axes', () => {
+  const crop = (size, minRetention) =>
+    subjectCrop(1, 1, {
+      mode: 'subject-safe',
+      zoom: 2,
+      focalPoint: [0.9, 0.9],
+      subjectBoxes: [{ rect: [0.25, 0.25, size, size], minRetention }],
+    })
+  const { left, top } = crop(0.2, 0.9)
+  assert.ok((0.45 - left) * (0.45 - top) >= 0.04 * 0.9 - 1e-12)
+  assert.throws(() => crop(0.56, 0.85), /fit|feasible/)
 })

@@ -18,7 +18,9 @@ const cues = {
     /产品|设备|硬件|发布|键盘|计算|建筑|展厅|工业|\b(product|launch|architecture|hardware|computing)\b/iu,
 }
 export const photoPalettes = ['indigo', ...Object.keys(cues)]
+const effects = ['hero-fade', 'scene-fade', 'cutout-stage']
 export const directedLayouts = [
+  ...effects,
   'hero-right',
   'hero-wide',
   'feature-left',
@@ -83,8 +85,8 @@ function balancedLines(value, capacity, body) {
 
 const schemas = new Map()
 export function imagePolicies(layoutId) {
-  if (['hero-full', 'hero-right'].includes(layoutId)) return ['cover']
-  if (layoutId === 'image-stat') return ['contain']
+  if (['hero-full', 'hero-right', 'hero-fade', 'scene-fade'].includes(layoutId)) return ['cover']
+  if (layoutId === 'image-stat' || layoutId === 'cutout-stage') return ['contain']
   return ['cover', 'contain']
 }
 export function budget(design, key, frame) {
@@ -132,15 +134,26 @@ function reading(layers, id) {
   const frames = layers.filter((c) => c.kind === 'image')
   const captions = layers.filter((c) => c.path === 'captions[]')
   const other = layers.filter(
-    (c) => !['image', 'oval'].includes(c.kind) && c.path !== 'captions[]' && c.name !== 'Scrim',
+    (c) =>
+      !['image', 'oval'].includes(c.kind) &&
+      c.path !== 'captions[]' &&
+      c.name !== 'Scrim' &&
+      c.name !== 'Layer',
   )
   for (const [i, c] of frames.entries()) {
     let [x, y, w, h] = c.frame
-    if (id === 'hero-full') [x, y, w, h] = [6.7, 1.5, 6, 4.6]
-    if (id === 'hero-right') [x, y, w, h] = [0.63, 1.5, 6, 4.6]
+    if (id === 'hero-full' || id === 'hero-fade') [x, y, w, h] = [6.7, 1.5, 6, 4.6]
+    if (id === 'hero-right' || id === 'scene-fade') [x, y, w, h] = [0.63, 1.5, 6, 4.6]
     if (id === 'hero-split') [x, y, w, h] = [6.45, 1.2, 6.3, 5.3]
     if (id === 'chapter-scene' || id === 'hero-wide') [x, y, w, h] = [0.3, 0.3, 12.65, 3.95]
-    const dark = ['hero-full', 'hero-right', 'hero-wide', 'chapter-scene'].includes(id)
+    const dark = [
+      'hero-fade',
+      'scene-fade',
+      'hero-full',
+      'hero-right',
+      'hero-wide',
+      'chapter-scene',
+    ].includes(id)
     const color = dark ? 'signal' : 'accent'
     const a = Math.max(0.45, x + 0.33),
       top = y + h * 0.24
@@ -200,6 +213,7 @@ export function resolvePhoto(design, content) {
       throw Error('Bind every registered picture slot or replan the page')
     const errors = []
     const candidates = Object.entries(family.variants).flatMap(([layoutId, { regions }]) => {
+      if (effects.includes(layoutId) && slide.layoutId !== layoutId) return []
       try {
         const plan = compose(design, layoutId, regions, slide.data, i)
         if (!keys.length && N) plan.components = reading(plan.components, layoutId)
@@ -254,11 +268,21 @@ export function compose(design, id, r, d, n) {
   const ink = dark ? 'white' : 'ink',
     muted = dark ? 'mint' : 'body'
   const frames = [r.image, r.image2, r.image3].filter(Boolean)
-  if (r.layer) add('oval', 'Layer', r.layer, { color: 'mint' })
+  if (r.layer)
+    add(id === 'cutout-stage' ? 'rectangle' : 'oval', 'Layer', r.layer, {
+      color: id === 'cutout-stage' ? 'signal' : 'mint',
+    })
   for (const [j, f] of frames.entries())
     add('image', 'Picture' + (j + 1), f, { slotId: 'photo.' + (j + 1) })
-  if (r.plate) add('rectangle', 'Scrim', r.plate, { color: 'ink' })
-  const offset = r.plate?.[0] ?? (id === 'portrait-left' ? r.image[2] : 0)
+  if (r.plate) {
+    const fade =
+      design.photo.families[id === 'scene-fade' ? 'photoStorySlide' : 'photoCoverSlide'].variants[
+        id
+      ].fade
+    add('rectangle', 'Scrim', r.plate, { color: 'ink', fade })
+  }
+  const offset =
+    id === 'scene-fade' ? 7.013 : (r.plate?.[0] ?? (id === 'portrait-left' ? r.image[2] : 0))
   const y = full ? 1.56 : wide ? 5.07 : chapter ? 4.57 : 0.4
   const w = full || split ? 5.04 : rail ? 6.66 : 12.08
   add('rectangle', 'Signal0', [offset + 0.62, y + 0.055, 0.36, 0.073], {
@@ -298,6 +322,7 @@ export function compose(design, id, r, d, n) {
     let frame = [x + 0.02, fy + height + 0.13, width - 0.04, 0.36]
     if (full) frame = [offset + 0.67, 5.81, offset ? 5.1 : 5.26, 0.32]
     if (id.startsWith('feature-')) frame = [x + 0.52, fy + height + 0.13, width - 1.04, 0.36]
+    if (id === 'cutout-stage') frame = [0.65, 6.42, 5.16, 0.36]
     if (split) frame = [0.66, 6.7, 5.08, 0.34]
     if (chapter) frame = [8.48, 6.76, 4.33, 0.34]
     if (rail) frame = [offset + 0.64, 6.64, 6.52, 0.4]

@@ -131,7 +131,7 @@ alone cannot release the deck. Keep the private state and prompt exports out of 
 
 ## Editorial Photo storyboard
 
-Editorial Photo 1.2 defaults to indigo, porcelain and apricot. Use
+Editorial Photo 1.3 defaults to indigo, porcelain and apricot. Use
 `"meta": {"deckkit": "editorial-photo", "photoPalette": "auto"}` for a first pass.
 The opening title and label supply Chinese or English keywords. Storybooks favor
 `iris`, craft and food `clay`, care and travel `azure`, and hardware and architecture
@@ -153,16 +153,16 @@ for the content shape. Each numbered caption belongs to the corresponding number
 The [composition map](../../assets/image-renderings/compositions.json) names the primary
 pattern for each layout. Keep `composition` consistent or let the planner derive it.
 
-| Page type                        | Layouts                                                                                                    | Pictures |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------- |
-| photoCoverSlide                  | hero-full, hero-split, hero-right, hero-wide                                                               | 1        |
-| photoChapterSlide                | chapter-scene                                                                                              | 1        |
-| photoStorySlide                  | editorial-left, editorial-right, vertical-rail, panoramic-band, portrait-left, feature-left, feature-right | 1        |
-| photoStatSlide                   | image-stat                                                                                                 | 1        |
-| photoPairSlide                   | paired-contrast                                                                                            | 2        |
-| photoGridSlide                   | image-grid                                                                                                 | 3        |
-| photoStatementSlide              | statement, interlude                                                                                       | 0        |
-| photoChartSlide, photoTableSlide | chart, table                                                                                               | 0        |
+| Page type                        | Layouts                                                                                                                              | Pictures |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| photoCoverSlide                  | hero-full, hero-split, hero-right, hero-wide, hero-fade                                                                              | 1        |
+| photoChapterSlide                | chapter-scene                                                                                                                        | 1        |
+| photoStorySlide                  | editorial-left, editorial-right, vertical-rail, panoramic-band, portrait-left, feature-left, feature-right, scene-fade, cutout-stage | 1        |
+| photoStatSlide                   | image-stat                                                                                                                           | 1        |
+| photoPairSlide                   | paired-contrast                                                                                                                      | 2        |
+| photoGridSlide                   | image-grid                                                                                                                           | 3        |
+| photoStatementSlide              | statement, interlude                                                                                                                 | 0        |
+| photoChartSlide, photoTableSlide | chart, table                                                                                                                         | 0        |
 
 Use one task per independently replaceable image. Give every placement a unique ID, one
 stable `slideKey` per page and a zero-based `slideMap` when types repeat. For a pair use
@@ -179,7 +179,10 @@ Record recurring subjects in plan `subjects` with id, invariants and optional al
 (string arrays). Reference them with item `subjectIds`. Profiles stay local by default.
 Use the workflow below for explicitly authorized subject text or image conditioning.
 
-Full covers use cover fit and a solid ink title plate. Keep the main subject outside
+Full-bleed pictures use cover fit. Choose hero-full or hero-right for a solid plate.
+Use hero-fade for a left title and scene-fade for a right title. Check the editable
+gradient and the lightest area behind the text. Use cutout-stage for a transparent
+PNG crossing a native color block. Keep the main subject outside
 the reported source-space quietZone. Verify all type on the rendered slide. For transparent
 equipment use image-stat with contain and a verified transparent PNG. Check separation
 from the native oval. For a cropped source add a placement field like the following after
@@ -200,10 +203,47 @@ with diff. Each box uses left, top, width, height relative to the oriented origi
 
 Omit crop for centered cover. For focal only, use mode `focal`, focalPoint and contentHash.
 A protected box must fit completely. Change the layout, fit or source if a crop fails.
+To show a detail, reuse one original in both paired-contrast placements. Keep the
+first wide. On the second use cover and add `"zoom": 2.1` inside a measured crop
+with a focal point on the detail. Zoom ranges from 1 to 8. Set a deliberate
+`maxCropFraction` on that placement (for example 0.9 for a close-up) and check
+the remaining effective PPI. Subject retention measures area after both axes
+are rounded. Protect the detail you actually need inside the close-up.
+
 An optional L1 `callout` on editorial-left requires a user or licensed task, a verified
 normalized `point` pair, short `label`, verification `basis` and the matching `contentHash`.
 Keep the point to the right of the label plate. Inspect the endpoint at full size.
 Never use AI output as a source of part coordinates.
+
+### Plan a photo essay
+
+Before generating or importing, optionally compare a sequence using the same inputs
+and trusted configuration as the intended run. Export to a fresh directory under
+an existing parent. No run directory, provider submission or selection is needed.
+
+```bash
+node scripts/cli/images/plan.mjs --config images.json --plan plan.json --content content.json \
+  --lock deck_lock.json --direction travel --export work/sequence --json
+```
+
+Choose `auto`, `travel`, `story`, `craft`, `product` or `documentary`. Include the same
+`--assets` if the deck already uses a manifest. Read `sequence.json` in slide order.
+Check the opening, pauses, comparisons and return. A beat or suggested shot is an
+editorial cue. Describe the intended shot in the prompt yourself. Inspect the quiet
+area and repeated or alternating layouts, especially across text-only pages.
+
+The planner compares feasible single-picture layouts against the preceding four
+pictured pages. It keeps explicit constraints and the joint solution for shared
+tasks and multi-picture spreads. An unpinned imported picture needs measured boxes
+for automatic title overlays. Mark transparent artwork with `background: "transparent"`
+on the item. Recheck actual pixels, effective PPI and subject direction after import.
+
+To adopt the proposal, pass the exported `plan.json` and `content.json` together
+to the normal plan or run command with the original lock and configuration.
+The plan fixes layout and fit per placement. The content copy fixes native
+statement layouts and can set a genre palette. Documentary mode leaves an open
+palette available for the later image review. Replan from the originals to compare
+another direction. The export does not authorize generation or replace review.
 
 ## Style anchors and recurring subjects
 
@@ -298,7 +338,7 @@ Review repeated shots, viewpoints and compositions. Set `echoOf` only for planne
 callbacks. Compare `previousInGroup` with the current subject, action, light and palette.
 
 In `compare.html`, compare the original and each fitted window against the title and
-caption. The window uses the measured crop and marks opaque title plates in gray.
+caption. The window uses the measured crop and shows the reserved title area or gradient.
 Check all placements of a shared candidate. Confirm native overlays and page balance
 on the canonical slide before delivery.
 
@@ -345,8 +385,9 @@ hands, handles and necessary labels. Treat optional pixel suggestions as hints.
   `travel` or `craft`. Compare the suggested palette with the approved one. The
   daylight and texture estimates use coarse opaque pixel samples up to eight
   million source pixels. Larger or unsupported images still get geometric checks.
-  Colors stay unchanged. To adopt a palette, set `meta.photoPalette` in a new
-  content copy and preflight again, since this can also affect generation prompts.
+  When a new palette is suggested for an unlocked deck, inspect the exported
+  `palette-content.json`. To adopt it, preflight a new run with that content copy.
+  This can affect generation prompts. The current run stays unchanged.
 - Open the new `compare.html` and `direction.json`. The ranking considers existing
   windows across all placements of a candidate. Lower cost means better visual fit,
   with no monetary meaning. Unselected variants remain separate. Compare title plates

@@ -69,11 +69,14 @@ export function compile(plan, item, ratio, placements, instructions) {
             : '主体朝左，朝向相邻正文。',
       )
     if (p.quietZone) {
+      const right = p.quietZone[0] + p.quietZone[2] / 2 > 0.5
       const [x, y, w, h] = p.quietZone.map((v) => Math.round(v * 100))
       phrases.push(
         en
-          ? 'Keep the subject clear of the quiet left title area. Use low texture'
-          : '主体避开左侧标题区，保持低纹理',
+          ? 'Keep the subject clear of the quiet ' +
+              (right ? 'right' : 'left') +
+              ' title area. Use low texture'
+          : '主体避开' + (right ? '右' : '左') + '侧标题区，保持低纹理',
       )
       phrases.push(
         (en

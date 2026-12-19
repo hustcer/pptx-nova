@@ -1,4 +1,4 @@
-// Two fixed long-form tasks. Replay ballots separately from the revision audit.
+// Long-form studies share the same seven-page protocol. Replay ballots separately from the revision audit.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -11,10 +11,28 @@ import {
 } from '../pptx-nova/scripts/lib/pptx/native-chart-readback.mjs'
 
 export const tasks = {
-  6: { control: [86, 75], candidate: [92, 83], revision: 76, threshold: 80 },
-  10: { control: [82, 86], candidate: [94, 78], revision: 88, threshold: 85 },
+  6: {
+    control: [86, 75],
+    candidate: [92, 83],
+    revision: 76,
+    threshold: 80,
+    labels: [
+      [/^现网$/, /^候选$/],
+      [/^普通(任务)?$/, /^疑难(任务)?$/],
+    ],
+  },
+  10: {
+    control: [82, 86],
+    candidate: [94, 78],
+    revision: 88,
+    threshold: 85,
+    labels: [
+      [/^单体$/, /^多代理候选$/],
+      [/^独立检索$/, /^强依赖推理$/],
+    ],
+  },
 }
-const ids = Object.keys(tasks)
+
 const sides = ['nova', 'master']
 const fileHash = (p) => digest(readFileSync(p))
 export function extract(file) {
@@ -54,8 +72,8 @@ export function extract(file) {
   return { pages, charts, workbook, sha: fileHash(file), bytes: readFileSync(file).length }
 }
 
-export function expected(id, edited) {
-  const { candidate, control, revision, threshold } = tasks[id]
+export function expected(id, edited, cases = tasks) {
+  const { candidate, control, revision, threshold } = cases[id]
   const values = [candidate[0], edited ? revision : candidate[1]]
   return {
     matrix: [control, values],
@@ -63,8 +81,8 @@ export function expected(id, edited) {
     approve: Math.min(...values) >= threshold,
   }
 }
-export function checkMatrix(chart, id, edited) {
-  const { matrix } = expected(id, edited)
+export function checkMatrix(chart, id, edited, cases = tasks) {
+  const { matrix } = expected(id, edited, cases)
   const series = chart.series
   if (
     series.length !== 2 ||
@@ -77,16 +95,7 @@ export function checkMatrix(chart, id, edited) {
   const values = series.map((s) => s.values)
   const names = series.map((s) => s.name)
   const categories = series[0].categories
-  const [versions, groups] =
-    String(id) === '6'
-      ? [
-          [/^现网$/, /^候选$/],
-          [/^普通(任务)?$/, /^疑难(任务)?$/],
-        ]
-      : [
-          [/^单体$/, /^多代理候选$/],
-          [/^独立检索$/, /^强依赖推理$/],
-        ]
+  const [versions, groups] = cases[id].labels
   return [1, 100].some((scale) =>
     [true, false].some(
       (transpose) =>
@@ -103,27 +112,34 @@ export function checkMatrix(chart, id, edited) {
 }
 
 const weights = [4, 4, 3, 3, 2, 2, 2]
-const judges = ['east', 'west', 'north']
+const legacyJudges = ['east', 'west', 'north']
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length
 const round = (x) => Number(x.toFixed(3))
 function checkHash(h) {
   assert.match(h, /^[0-9a-f]{64}$/)
 }
-export function measure(dir, id, side, letter) {
+export function measure(dir, id, side, letter, study = {}) {
+  const { cases = tasks, inspect } = study
   const records = ['', '-edit'].map((suffix, i) => {
     const path = join(dir, side, id + suffix + '.pptx')
     const { sha, bytes, pages, charts, workbook } = extract(path)
     assert.equal(pages.length, 7)
     assert.ok(pages.every((p) => p.text.length && p.pictures === 0))
+    const detail = inspect?.(path)
     if (!i) {
       const panel = join(dir, 'panel', id + letter)
-      assert.deepEqual(json(panel + '.json'), { pages, charts })
+      assert.deepEqual(json(panel + '.json'), {
+        pages,
+        charts,
+        ...(inspect ? { detail, workbook } : {}),
+      })
       const anon = extract(panel + '.pptx')
+      if (inspect) assert.deepEqual(inspect(panel + '.pptx'), detail)
       assert.deepEqual(anon.pages, pages)
       assert.deepEqual(anon.charts, charts)
       assert.equal(anon.workbook, workbook)
     }
-    const { minimum } = expected(id, i === 1)
+    const { minimum } = expected(id, i === 1, cases)
     const bookends = [0, 6].map((k) => pages[k].text.join('').replace(/\s/g, ''))
     const png = pages.map((_, j) =>
       fileHash(join(dir, side, id + suffix, 'shots', 'slide-00' + (j + 1) + '.png')),
@@ -135,8 +151,9 @@ export function measure(dir, id, side, letter) {
           fileHash(join(dir, 'view' + id + letter, 'shots', 'slide-00' + (j + 1) + '.png')),
         ),
       )
-    const exportMs =
-      side === 'nova'
+    const exportMs = study.exportTime
+      ? study.exportTime(dir, side, id, suffix)
+      : side === 'nova'
         ? json(join(dir, side, 'apply' + suffix + '-ms.json'))[id + suffix]
         : Number(
             readFileSync(join(dir, side, i ? 'edit' : '', 'timing.log'), 'utf8')
@@ -144,7 +161,7 @@ export function measure(dir, id, side, letter) {
               .find((line) => line.startsWith(id + ' export_ms '))
               ?.split(' ')[2],
           )
-    const other = expected(id, !i).minimum
+    const other = expected(id, !i, cases).minimum
     const stale = pages.flatMap((p, j) =>
       p.text
         .join('')
@@ -159,6 +176,8 @@ export function measure(dir, id, side, letter) {
       exportMs,
       charts,
       workbook,
+      ...(inspect ? { detail } : {}),
+      ...(study.audit ? { audit: study.audit(dir, side, id, suffix, path, sha) } : {}),
       bookends,
       minimumFound: bookends.every((t) => t.includes(minimum + '%')),
       stale,
@@ -167,17 +186,19 @@ export function measure(dir, id, side, letter) {
   })
   return { records, anonymous: fileHash(join(dir, 'panel', id + letter + '.pptx')) }
 }
-export function score(data, dir) {
+export function score(data, dir, study = {}) {
+  const { cases = tasks, judges = legacyJudges } = study
+  const ids = Object.keys(cases)
   const { key, votes, runs, sheets, sources } = data
   for (const o of [key, runs, sheets]) assert.deepEqual(Object.keys(o), ids)
-  assert.deepEqual(Object.values(key).sort(), ['A', 'B'])
+  assert.deepEqual([...new Set(Object.values(key))].sort(), ['A', 'B'])
   if (dir) assert.deepEqual(json(join(dir, 'key.json')), key)
   assert.deepEqual(Object.keys(votes).sort(), [...judges].sort())
   for (const j of judges) {
     assert.deepEqual(Object.keys(votes[j]), ids)
     if (dir) assert.deepEqual(json(join(dir, j + '.json')), votes[j])
   }
-  assert.deepEqual(Object.keys(sources).sort(), ['10.md', '6.md', 'task.txt'])
+  assert.deepEqual(Object.keys(sources).sort(), [...ids.map((id) => id + '.md'), 'task.txt'].sort())
   for (const [f, h] of Object.entries(sources)) {
     checkHash(h)
     if (dir)
@@ -195,7 +216,7 @@ export function score(data, dir) {
     for (const side of sides) {
       const letter = side === 'nova' ? key[id] : key[id] === 'A' ? 'B' : 'A'
       const r = runs[id][side]
-      if (dir) assert.deepEqual(measure(dir, id, side, letter), r)
+      if (dir) assert.deepEqual(measure(dir, id, side, letter, study), r)
       checkHash(r.anonymous)
       assert.equal(r.records.length, 2)
       const checks = r.records.map((record, i) => {
@@ -205,7 +226,7 @@ export function score(data, dir) {
         assert.equal(png.length, 7)
         png.forEach(checkHash)
         assert.equal(bookends.length, 2)
-        const { minimum, approve } = expected(id, i === 1)
+        const { minimum, approve } = expected(id, i === 1, cases)
         assert.equal(
           record.minimumFound,
           bookends.every((t) => t.includes(minimum + '%')),
@@ -222,7 +243,7 @@ export function score(data, dir) {
         )
         assert.equal(typeof record.workbook, 'boolean')
         return {
-          chart: charts.length === 1 && checkMatrix(charts[0], id, i === 1),
+          chart: charts.length === 1 && checkMatrix(charts[0], id, i === 1, cases),
           bookends: record.minimumFound,
           decision,
           stale: record.stale,
@@ -244,6 +265,7 @@ export function score(data, dir) {
       const [before, after] = r.records
       row[side] = {
         score: round(mean(scores.map((s) => s[7]))),
+        ...(study.byJudge ? { byJudge: scores.map((s) => s[7]) } : {}),
         checks,
         exportMs: r.records.map((r) => round(r.exportMs)),
         changed: before.png.flatMap((h, i) => (h === after.png[i] ? [] : [i + 1])),

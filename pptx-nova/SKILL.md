@@ -340,7 +340,7 @@ These rules apply to all new decks, including Express and Studio:
   authentic product visuals. Judge overview geometry/density; changing markers alone does not create variety.
 - For approved Create picture tasks in Editorial Photo, Cartesian image.editorial or Midnight Pulse cover.photo,
   read [Nova Images](references/create/nova-images.md). Prefer local imports or an authorized host.
-  For Editorial Photo, [plan the sequence](references/create/nova-images.md#plan-a-photo-essay) and [check subjects before selection](references/create/nova-images.md#scene-review-and-art-direction).
+  For Editorial Photo, [start from a brief](references/create/nova-images.md#direct-a-new-photo-essay) or [plan the sequence](references/create/nova-images.md#plan-a-photo-essay). [Check subjects before selection](references/create/nova-images.md#scene-review-and-art-direction).
   Let [selected photos guide colours](references/create/nova-images.md#choose-one-palette-from-the-selected-pictures) when appropriate. Use only approved, authorized anchors generated in this run.
   Enable Studio before planning to [compare recurring traits](references/create/nova-images.md#cross-page-continuity), locations and requested changes. Repair failed placements before finalizing.
   APIs are experimental and require explicit configuration. Never send private material or treat generated scenes as factual evidence.

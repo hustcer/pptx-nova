@@ -55,6 +55,8 @@ Nova 首组十题产生七种布局序列。陶艺与童话封面的渐变让主
 
 **Batch 17 实现状态（2026-12-19）**　Editorial Photo 支持[按选图统一配色](../pptx-nova/references/create/nova-images.md#choose-one-palette-from-the-selected-pictures)。Studio 可比对场景地标与空间关系，逐项核对改稿目标和保留项。[固定原图复验](#135-batch-17-固定原图复验)定位了上轮两类改稿失误。
 
+**Batch 18–19 实现状态（2026-12-19）**　Editorial Photo 新稿可以[从分页提纲规划配图](../pptx-nova/references/create/nova-images.md#direct-a-new-photo-essay)。制作 Agent 决定图片带来的新信息和可用来源，CLI 按五档密度、必选项与预算排序，保留原生图表、表格与文字页，复用整套分镜。可选择[按实际图框编译和比较提示词](../pptx-nova/references/create/nova-images.md#preview-guided-prompts)，覆盖六类画面、景别、视角、主体数量与分层。未启用时保持原提示词行为。纯文稿建议基于关键词和页位，语义判断和授权仍由制作方负责。离线验证与合成图片回读不衡量真实模型的首张可用率或竞品胜率。
+
 ## 1. 产品决策
 
 用户说“做一份图文并茂的海上风电汇报”，制作 Agent 应能选出值得配图的页面，按真实版式生成一组风格协调的图片，把图片作为可独立替换的 PowerPoint 对象交付。用户随后说“第 5 页换成海上检修场景”，系统应能说明哪张图会改变、预计发出几次请求，并保留其他已确认的素材。

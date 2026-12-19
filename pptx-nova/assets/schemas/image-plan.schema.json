@@ -68,6 +68,27 @@
             "type": "string",
             "minLength": 1
           },
+          "guidance": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "documentary",
+                  "product",
+                  "architecture",
+                  "character",
+                  "science",
+                  "concept"
+                ]
+              },
+              "subjectCount": { "type": "integer", "minimum": 1, "maximum": 20 },
+              "depth": { "enum": ["layered", "isolated", "flat"] },
+              "position": { "enum": ["left", "center", "right"] },
+              "widthPercent": { "type": "integer", "minimum": 1, "maximum": 100 }
+            },
+            "required": ["kind"],
+            "additionalProperties": false
+          },
           "translations": {
             "type": "object"
           },

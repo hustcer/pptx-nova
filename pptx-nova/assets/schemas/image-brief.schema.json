@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pptx-nova-image-brief/v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "pptx-nova-image-brief/v1" },
+    "objective": { "type": "string", "minLength": 1 },
+    "audience": { "type": "string", "minLength": 1 },
+    "preset": { "type": "string", "minLength": 1 },
+    "density": { "enum": ["native-only", "minimal", "balanced", "rich", "immersive"] },
+    "maxCandidates": { "type": "integer", "minimum": 0, "maximum": 400 },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$" },
+          "label": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "body": { "type": "string", "minLength": 1 },
+          "chart": { "type": "object" },
+          "rows": { "type": "array" },
+          "source": { "type": "string", "minLength": 1 },
+          "visual": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "enum": [
+                  "establish",
+                  "demonstrate",
+                  "explain",
+                  "context",
+                  "atmosphere",
+                  "decoration",
+                  "unrelated"
+                ]
+              },
+              "priority": { "enum": ["required", "optional"] },
+              "sourcePolicy": { "enum": ["generate", "user", "licensed", "manual"] },
+              "prompt": { "type": "string", "minLength": 1 },
+              "caption": { "type": "string", "minLength": 1 },
+              "purpose": { "type": "string", "minLength": 1 },
+              "requestRatio": { "type": "string", "minLength": 1 },
+              "shot": { "type": "string", "minLength": 1 },
+              "viewpoint": { "type": "string", "minLength": 1 },
+              "guidance": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "documentary",
+                      "product",
+                      "architecture",
+                      "character",
+                      "science",
+                      "concept"
+                    ]
+                  },
+                  "subjectCount": { "type": "integer", "minimum": 1, "maximum": 20 },
+                  "depth": { "enum": ["layered", "isolated", "flat"] },
+                  "position": { "enum": ["left", "center", "right"] },
+                  "widthPercent": { "type": "integer", "minimum": 1, "maximum": 100 }
+                },
+                "required": ["kind"],
+                "additionalProperties": false
+              },
+              "unavailable": { "type": "boolean" },
+              "evidence": { "type": "boolean" }
+            },
+            "required": ["role", "purpose", "caption", "sourcePolicy"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["id", "label", "title", "body"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "objective", "pages"],
+  "additionalProperties": false
+}

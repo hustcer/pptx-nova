@@ -3,6 +3,7 @@ import { createDeck as pulse } from '../../../assets/deckkits/midnight-pulse/mid
 import { contract, ensure, hash } from './common.mjs'
 import { measure } from './geometry.mjs'
 import { compile, facing } from './prompt.mjs'
+import { subjectWindow } from './guidance.mjs'
 import { referencePlan } from './dependencies.mjs'
 import { checkDimensions } from './raster.mjs'
 import {
@@ -129,6 +130,7 @@ export function makeTasks(plan, content, route, sequence) {
   const tasks = plan.items.map((item) => {
     ensure(!ids.has(item.id), 'Duplicate ID')
     ids.add(item.id)
+    ensure(!item.guidance || item.sourcePolicy === 'generate', 'Guidance requires generation')
     for (const p of item.placements) {
       if (p.revisionGoal) ensure(route.studio, 'Revision goals require Studio review')
       if (p.revisionChecks) {
@@ -167,7 +169,12 @@ export function makeTasks(plan, content, route, sequence) {
           .flatMap((p) => {
             try {
               const m = measure(p, size)
-              return [{ p: withQuietZone(p, m.fit), loss: m.empty + m.cropped }]
+              const placement = withQuietZone(p, m.fit)
+              if (item.guidance?.widthPercent) {
+                const [left, , right] = subjectWindow([placement], size)
+                if (right - left < item.guidance.widthPercent) return []
+              }
+              return [{ p: placement, loss: m.empty + m.cropped }]
             } catch {
               return []
             }
@@ -244,7 +251,7 @@ export function makeTasks(plan, content, route, sequence) {
     const instructions = graph.entries.get(item.id)
     const prompt =
       item.sourcePolicy === 'generate'
-        ? compile(promptPlan, item, requested, placements, instructions)
+        ? compile(promptPlan, item, requested, placements, instructions, size)
         : ''
     const transparent = item.background === 'transparent'
     if (api && transparent) ensure(route.transparent === true, 'Unverified transparent output')

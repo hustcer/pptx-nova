@@ -1,3 +1,4 @@
+import { guide } from './guidance.mjs'
 import { join } from 'node:path'
 import { SKILL_ROOT } from '../runtime/skill-paths.mjs'
 import { json, ensure, required, fields } from './common.mjs'
@@ -22,7 +23,7 @@ export function facing({ layoutId }) {
     return -1
   return 0
 }
-export function compile(plan, item, ratio, placements, instructions) {
+export function compile(plan, item, ratio, placements, instructions, size) {
   const style = plan.style
   fields(style, 'preset medium palette lighting avoid')
   ensure(Object.hasOwn(presets, style.preset), 'Unknown rendering preset')
@@ -43,6 +44,7 @@ export function compile(plan, item, ratio, placements, instructions) {
   for (const term of plan.preserveTerms ?? [])
     ensure(subject.includes(term), 'Translation lost a preserved term')
   const phrases = [presets[style.preset][Number(en)], subject]
+  if (item.guidance) phrases.push(...guide(item, placements, size, en))
   if (item.useSubjectText)
     for (const profile of placements[0].subjects) {
       phrases.push(

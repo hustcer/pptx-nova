@@ -92,6 +92,14 @@ function repeat(history, p) {
   )
 }
 export function exportSequence(data, choices, mode, out) {
+  const { plan, content, report } = planSequence(data, choices, mode)
+  mkdirSync(out, { mode: 0o700 })
+  save(out, 'plan.json', plan)
+  save(out, 'content.json', content)
+  save(out, 'sequence.json', report)
+  return report
+}
+export function planSequence(data, choices, mode) {
   const { inputs, route, tasks } = data
   const { plan, content } = structuredClone(inputs)
   const art = artDirection({ inputs }, [], mode)
@@ -221,9 +229,5 @@ export function exportSequence(data, choices, mode, out) {
     submissions: 0,
     pages,
   }
-  mkdirSync(out, { mode: 0o700 })
-  save(out, 'plan.json', plan)
-  save(out, 'content.json', content)
-  save(out, 'sequence.json', report)
-  return report
+  return { plan, content, report }
 }

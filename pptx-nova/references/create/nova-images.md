@@ -39,6 +39,109 @@ For an authorized host image tool, an example user configuration follows.
 }
 ```
 
+## Direct a new photo essay
+
+For new Editorial Photo drafts, decide what the audience needs to see on each page.
+Start with the approved outline. Keep comparisons as native tables, quantities as native
+charts and pauses as text. Use an authorized original for evidence. For a concept scene,
+name the visible action, the spatial relation and the new information it adds. Mark every
+user-requested picture required. Check the whole sequence for omissions and near duplicates.
+
+A [brief](../../assets/schemas/image-brief.schema.json) can start with just objective and
+pages. Each page has a stable id, label, title and body. Without a visual, the page stays
+native. Inspect the local suggestions in `decisions.json`, then add approved visuals to a
+copy of the brief. Suggestions use simple audience, placement and topic cues. The author
+judges relevance. This example shows the second pass.
+
+```json
+{
+  "schemaVersion": "pptx-nova-image-brief/v1",
+  "objective": "Explain how a ferry approaches a landing",
+  "audience": "New deckhands",
+  "density": "balanced",
+  "maxCandidates": 2,
+  "pages": [
+    {
+      "id": "arrival",
+      "label": "River crossing",
+      "title": "Approaching the landing",
+      "body": "Look for the gap between the ramp and the pier.",
+      "visual": {
+        "role": "establish",
+        "priority": "required",
+        "purpose": "Show the distance between the bow and the pier",
+        "sourcePolicy": "generate",
+        "prompt": "An unmarked ferry slows beside a wooden pier on a calm river. Leave a gap between bow and ramp.",
+        "caption": "Illustrative approach",
+        "shot": "wide",
+        "viewpoint": "high",
+        "guidance": { "kind": "documentary", "subjectCount": 1, "depth": "layered" }
+      }
+    }
+  ]
+}
+```
+
+```bash
+node scripts/cli/images/direct.mjs --brief brief.json --export work/proposal --json
+```
+
+- Use a fresh private output directory. Use the intended trusted configuration throughout.
+  The command only plans. It never opens a run, selects a picture or calls a provider.
+- `native-only` excludes pictures. `minimal` favors the establishing opener.
+  `balanced` adds explanations and demonstrations. `rich` includes context.
+  `immersive` also admits atmosphere. The opening gets a one-step preference.
+  `decoration` and `unrelated` are author judgments. Repeated copy, purposes and scene
+  descriptions are flagged using normalized text. No quota forces a picture.
+- Supply `chart` or `rows` and `source` as in Editorial Photo data for native evidence.
+  Set `visual.evidence` for factual images and choose `user` or `licensed`. Only
+  `generate` takes a prompt. Set `unavailable` on a missing optional visual and
+  replan before starting the run. Check the resulting text layout. Required pictures
+  survive ranking and duplicates. Conflicts with native pages, unavailable material
+  or insufficient budget stop planning.
+- The optional `maxCandidates` caps generated candidates across the draft. Trusted
+  count and monetary limits still apply. Each selected scene gets one before any
+  opening or key scene gets a second. Omit the cap for single candidates. Allow extra
+  request headroom for retries separately. The estimate covers first attempts only.
+  Local originals consume no generation slots.
+- One image per pictured page. The optional `preset` defaults to editorial photography.
+  Inspect `sequence.json`, `decisions.json` and `prompts.json`. Use `plan.json`,
+  `content.json` and `deck_lock.json` together with the normal run command below.
+  For native-only output there is no image plan. Use the content and lock in Create.
+  Keep an existing deck, lock, shared picture, anchor or multi-slot plan on the
+  regular planning path.
+
+## Preview guided prompts
+
+The optional `guidance` on a generated item (or brief visual) compiles a controlled
+vocabulary into the prompt language. Omission keeps shot and viewpoint local as before.
+Describe specific actions, names and spatial relationships in the approved prompt itself.
+
+- Choose a `kind` of `documentary`, `product`, `architecture`, `character`, `science`
+  or `concept`. Use `subjectCount` from 1 to 20 and optional `depth` of `flat`,
+  `isolated` or `layered`. Transparent scenes cannot require layered surroundings.
+- Set placement `shot` to `wide`, `medium`, `close-up` or `detail`. Use `eye-level`,
+  `high`, `low`, `overhead`, `profile` or `three-quarter` for `viewpoint`. Shared
+  requests need compatible directions. Split conflicting placements before spending.
+- `position` is left, center or right within the common unobstructed horizontal
+  range. `widthPercent` expresses subject group width relative to the whole source. For a new brief the cover defaults to 16:9,
+  or 1:1 for a subject wider than half the source. The body defaults to 4:3.
+  Override with `requestRatio` when needed. API sizes depend on the configured model.
+  Inspect the actual result after import. Composition instructions cannot guarantee
+  that a model respects the crop or title area.
+
+```bash
+node scripts/cli/images/plan.mjs --plan plan.json --content content.json --lock deck_lock.json \
+  --preview work/check --previous work/proposal/prompts.json --json
+```
+
+Omit `--previous` for a first preview. Both commands compare by task and variant.
+Keep the files private, including older prompts. Review the compiled text, generation
+settings and pending reference roles. `outboundFields` lists API body fields or
+the intended picture instructions for a handoff. Actual reference bytes depend on later selection.
+The preview cannot authorize uploads or replace a scoped edit diff. Never send the
+whole handoff, including local purpose and IDs, to a model.
+
 ## Plan and run
 
 Prepare ordinary content and [design lock](design-lock-and-assets.md) with matching slides,
@@ -241,7 +344,7 @@ node scripts/cli/images/plan.mjs --config images.json --plan plan.json --content
 Choose `auto`, `images`, `travel`, `story`, `craft`, `product` or `documentary`. Include the same
 `--assets` if the deck already uses a manifest. Read `sequence.json` in slide order.
 Check the opening, pauses, comparisons and return. A beat or suggested shot is an
-editorial cue. Describe the intended shot in the prompt yourself. Inspect the quiet
+editorial cue. Specify the shot in the prompt or opt into guided placement vocabulary. Inspect the quiet
 area and repeated or alternating layouts, especially across text-only pages.
 
 The planner compares feasible single-picture layouts against the preceding four

@@ -1,4 +1,6 @@
 import { exportSequence } from './sequence.mjs'
+import { direct } from './director.mjs'
+import { exportPrompts } from './prompt-preview.mjs'
 import { exportDirection } from './direction.mjs'
 import {
   assertLocks,
@@ -52,7 +54,7 @@ import { repair } from './repair.mjs'
 import { DESIGN_MODES } from '../review/design-quality.mjs'
 
 const flags =
-  'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject asset continuity-group change only history create-dir revision reason slide revised-content framing direction scenes'.split(
+  'brief preview previous run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject asset continuity-group change only history create-dir revision reason slide revised-content framing direction scenes'.split(
     ' ',
   )
 const switches = ['init', 'json', 'help', 'resume', 'auto-select', 'cascade', 'detect-subjects']
@@ -103,17 +105,18 @@ function snapshot(paths, config, sequence) {
     }
   return { paths, inputs, route, tasks, snapshot: hash([inputs, route, tasks]) }
 }
+function inputPaths(args) {
+  return Object.fromEntries(
+    ['plan', 'content', 'lock', ...(args.assets ? ['assets'] : [])].map((k) => [
+      k,
+      fileArg(args, k),
+    ]),
+  )
+}
 function prepare(root, args, config) {
   const file = join(root, 'image_state.json')
   const before = existsSync(file) ? contract('state', json(regular(file))) : null
-  const paths =
-    before?.paths ??
-    Object.fromEntries(
-      ['plan', 'content', 'lock', ...(args.assets ? ['assets'] : [])].map((k) => [
-        k,
-        fileArg(args, k),
-      ]),
-    )
+  const paths = before?.paths ?? inputPaths(args)
   for (const [k, v] of Object.entries(paths))
     if (args[k] && k !== 'plan') ensure(resolve(args[k]) === v, 'Input path changed')
   const data = snapshot(paths, config)
@@ -579,7 +582,30 @@ async function dispatch(ctx, cmd, a) {
   }
   return report(ctx)
 }
+function trustedConfig(cmd, a, expectedConfigHash) {
+  const config = configure(a.config ? resolve(a.config) : undefined, cmd === 'doctor' && a.init)
+  if (expectedConfigHash)
+    ensure(hash(config) === expectedConfigHash, 'Image configuration changed during verification')
+  return config
+}
 export async function execute(cmd, a, expectedConfigHash) {
+  const preview = cmd === 'plan' && a.preview !== undefined
+  if (cmd === 'direct' || preview) {
+    const allowed =
+      (preview ? 'plan content lock assets preview' : 'brief export') + ' config previous json'
+    ensure(
+      Object.keys(a).every((k) => allowed.split(' ').includes(k)),
+      'Unexpected option for offline image planning',
+    )
+    const config = trustedConfig(cmd, a, expectedConfigHash)
+    if (cmd === 'direct')
+      return direct(json(regular(fileArg(a, 'brief'))), config, fileArg(a, 'export'), a.previous)
+    return exportPrompts(snapshot(inputPaths(a), config).tasks, fileArg(a, 'preview'), a.previous)
+  }
+  ensure(
+    a.brief === undefined && a.preview === undefined && a.previous === undefined,
+    'Use direct or plan --preview',
+  )
   ensure(!a.mode || (cmd === 'run' && a.mode === 'express'), 'Only Express run is supported')
   ensure(
     !a.scope || (['diff', 'restore'].includes(cmd) && scopes.includes(a.scope)),
@@ -614,15 +640,10 @@ export async function execute(cmd, a, expectedConfigHash) {
     'Use --direction with plan --export or review --export and optional --scenes',
   )
   ensure(!a.review || cmd === 'run', 'Use run --review or review --apply')
-  const config = configure(a.config ? resolve(a.config) : undefined, cmd === 'doctor' && a.init)
-  if (expectedConfigHash)
-    ensure(hash(config) === expectedConfigHash, 'Image configuration changed during verification')
+  const config = trustedConfig(cmd, a, expectedConfigHash)
   if (planning) {
-    const paths = Object.fromEntries(
-      ['plan', 'content', 'lock', ...(a.assets ? ['assets'] : [])].map((k) => [k, fileArg(a, k)]),
-    )
     const choices = new Map()
-    const data = snapshot(paths, config, choices)
+    const data = snapshot(inputPaths(a), config, choices)
     return exportSequence(data, choices, a.direction, fileArg(a, 'export'))
   }
   if (cmd === 'doctor') {
@@ -696,6 +717,10 @@ export async function main(cmd, argv) {
   try {
     const a = options(argv)
     if (a.help) {
+      if (cmd === 'direct')
+        return console.log(
+          'Nova Images direct --brief <json> --export <fresh-directory> [--previous <prompts.json>] [--config <trusted.json>]',
+        )
       console.log(
         'Nova Images ' +
           cmd +

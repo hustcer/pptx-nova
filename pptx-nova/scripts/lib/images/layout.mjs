@@ -105,6 +105,7 @@ export function makeTasks(plan, content, route) {
     ensure(!ids.has(item.id), 'Duplicate ID')
     ids.add(item.id)
     for (const p of item.placements) {
+      if (p.revisionGoal) ensure(route.studio, 'Revision goals require Studio review')
       if (p.callout)
         ensure(
           ['user', 'licensed'].includes(item.sourcePolicy),

@@ -4,6 +4,15 @@ import { ensure, fields, hash, json, regular, required, version } from './common
 
 const checks = ['subject', 'style', 'composition', 'rhythm', 'legibility']
 const pageChecks = (rows) => [...checks, ...rows.map((r) => 'meaning/' + r.placementId)]
+const revisions = (rows) =>
+  rows
+    .filter((r) => r.revisionGoal)
+    .map((r) => ({
+      placementId: r.placementId,
+      goal: r.revisionGoal,
+      matches: null,
+      observation: '',
+    }))
 const advice = {
   meaning:
     'Compare the visible subject and action with the claim, title and caption. Repair the picture or revise the copy.',
@@ -59,6 +68,7 @@ export function reviewForm(deck) {
       slide,
       png,
       checks: Object.fromEntries(pageChecks(rows).map((k) => [k, ''])),
+      ...(rows.some((r) => r.revisionGoal) ? { revisions: revisions(rows) } : {}),
       findings: [],
     })),
   }
@@ -79,7 +89,35 @@ export function assessDeck(deck, review) {
   const diagnostics = []
   for (const [index, page] of review.pages.entries()) {
     const { slide, png, rows } = deck.pages[index]
-    fields(page, 'slide png checks findings')
+    const goals = revisions(rows)
+    fields(page, goals.length ? 'slide png checks findings revisions' : 'slide png checks findings')
+    if (goals.length) {
+      ensure(
+        Array.isArray(page.revisions) && page.revisions.length === goals.length,
+        'Missing revision checks',
+      )
+      for (const [j, { placementId, goal }] of goals.entries()) {
+        const entry = page.revisions[j]
+        fields(entry, 'placementId goal matches observation')
+        ensure(
+          entry.placementId === placementId &&
+            entry.goal === goal &&
+            typeof entry.matches === 'boolean',
+          'Missing or stale revision decision',
+        )
+        required(entry.observation, 'revision observation')
+        if (!entry.matches)
+          diagnostics.push({
+            slide,
+            placementId,
+            code: 'meaning',
+            severity: 'high',
+            disposition: 'repair',
+            observation: entry.observation,
+            suggestion: advice.meaning,
+          })
+      }
+    }
     ensure(
       page.slide === slide && page.png === png && Array.isArray(page.findings),
       'Stale slide review',

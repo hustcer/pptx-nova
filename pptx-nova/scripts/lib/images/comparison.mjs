@@ -6,7 +6,12 @@ const escape = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
 function details(t) {
-  const rows = [t.purpose]
+  const rows = [
+    t.purpose,
+    ...t.placements.flatMap((p) =>
+      p.revisionGoal ? ['Verify requested change: ' + p.revisionGoal] : [],
+    ),
+  ]
   if (t.anchor) rows.push('Reference source')
   for (const r of t.references ?? []) rows.push(r.role + ' ← ' + r.taskId)
   for (const p of t.placements)
@@ -24,7 +29,7 @@ function details(t) {
 
 // Display each measured window including off-center crops. The canonical slide
 // remains the authority for native text, effects and final occlusion.
-function windowPreview(name, p, slide) {
+function windowPreview(name, p, slide, result) {
   const { x, y, w, h, crop = {} } = p.fit
   const { left = 0, right = 0, top = 0, bottom = 0 } = crop
   const [fx, fy, fw, fh] = p.frame
@@ -40,8 +45,21 @@ function windowPreview(name, p, slide) {
     '%;height:' +
     (100 * d) / fh +
     '%'
+  const marks = (result?.before ?? [])
+    .map(
+      ({ rect: [u, v, a, b], passed }) =>
+        '<i style="' +
+        rect(x + (u - left) * sw, y + (v - top) * sh, a * sw, b * sh) +
+        ';border:3px solid ' +
+        (passed ? '#00bf8f' : '#ff5833') +
+        ';box-sizing:border-box"></i>',
+    )
+    .join('')
   const mask = p.scrim ? '<span style="' + rect(...p.scrim.frame) + '"></span>' : ''
   const labels = [
+    result?.action,
+    result?.plan,
+    result?.reason,
     p.placementId,
     p.layoutId,
     slide.data?.title,
@@ -60,12 +78,34 @@ function windowPreview(name, p, slide) {
     rect(x - left * sw, y - top * sh, sw, sh) +
     '">' +
     mask +
+    marks +
     '</div><p>' +
     escape(labels.filter(Boolean).join(' · ')) +
+    (result
+      ? '<br>' +
+        escape(
+          result.before
+            .map(
+              (b, i) =>
+                'Box ' +
+                (i + 1) +
+                ' · ' +
+                Math.round(b.retention * 100) +
+                '% retained' +
+                (b.occluded ? ' · title overlap' : ''),
+            )
+            .join(' / '),
+        )
+      : '') +
+    (result?.proposed
+      ? '</p><strong>Proposed · check before applying</strong>' +
+        windowPreview(name, result.proposed, slide, { before: result.after }) +
+        '<p>'
+      : '') +
     '</p>'
   )
 }
-export function exportComparison({ root, state, inputs }, out) {
+export function exportComparison({ root, state, inputs }, out, framing) {
   const cards = []
   for (const t of [...state.tasks].sort((a, b) => a.placements[0].index - b.placements[0].index)) {
     if (!t.candidate || t.waitingFor) continue
@@ -80,7 +120,9 @@ export function exportComparison({ root, state, inputs }, out) {
       '<figure><img alt="" src="' +
         name +
         '">' +
-        t.actual.map((p) => windowPreview(name, p, inputs.content.slides[p.index])).join('') +
+        t.actual
+          .map((p) => windowPreview(name, p, inputs.content.slides[p.index], framing.get(p)))
+          .join('') +
         '<figcaption>' +
         t.id +
         ' · v' +
@@ -96,7 +138,7 @@ export function exportComparison({ root, state, inputs }, out) {
   }
   writeFileSync(
     join(out, 'compare.html'),
-    '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'"><title>Image review</title><style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));font:14px monospace}img{width:100%;height:45vh;object-fit:contain}figure{overflow-wrap:anywhere}.window{position:relative;overflow:hidden;background:#eee;margin-top:1em}.window>*{position:absolute;object-fit:fill}.window span{background:#333}</style><header style="grid-column:1/-1">Original and fitted windows · Check the subject, action, title and caption. Gray blocks mark title plates. Verify the final slide in Create.</header>' +
+    '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'"><title>Image review</title><style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));font:14px monospace}img{width:100%;height:45vh;object-fit:contain}figure{overflow-wrap:anywhere}.window{position:relative;overflow:hidden;background:#eee;margin-top:1em}.window>*{position:absolute;object-fit:fill}.window span{background:#333}</style><header style="grid-column:1/-1">Original and fitted windows · Check the subject, action, title and caption. Gray blocks mark title plates. Green outlines mark retained boxes, orange marks clipping or title overlap. Measure important regions on the original in framing.json. Verify the final slide in Create.</header>' +
       cards.join(''),
     { flag: 'wx', mode: 0o600 },
   )

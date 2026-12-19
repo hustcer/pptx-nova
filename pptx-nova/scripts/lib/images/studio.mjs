@@ -139,6 +139,7 @@ function exportDeck(ctx, out, deck, prior) {
         [
           s.id,
           s.purpose,
+          s.revisionGoal && 'Verify requested change: ' + s.revisionGoal,
           s.caption,
           s.previousInGroup && 'Compare with ' + s.previousInGroup,
           s.echoOf && 'Echo of ' + s.echoOf,

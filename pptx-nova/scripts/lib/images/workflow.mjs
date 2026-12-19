@@ -13,6 +13,7 @@ import { synchronize, inputHash, guardCascade, checkDecision } from './dependenc
 import { scopes, editScope, impact } from './scope.mjs'
 import { migrate } from './migrate.mjs'
 import { adoptSnapshot, checkpoint, restore } from './history.mjs'
+import { framingExport } from './framing.mjs'
 import { exportComparison } from './comparison.mjs'
 import { spawnSync } from 'node:child_process'
 import {
@@ -49,7 +50,7 @@ import { repair } from './repair.mjs'
 import { DESIGN_MODES } from '../review/design-quality.mjs'
 
 const flags =
-  'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject asset continuity-group change only history create-dir revision reason slide revised-content'.split(
+  'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject asset continuity-group change only history create-dir revision reason slide revised-content framing'.split(
     ' ',
   )
 const switches = ['init', 'json', 'help', 'resume', 'auto-select', 'cascade']
@@ -320,8 +321,10 @@ function report(ctx) {
   }
 }
 function difference(ctx, path, scope, target) {
+  return previewPlan(ctx, json(regular(path)), scope, target)
+}
+function previewPlan(ctx, plan, scope, target) {
   const { inputs, state } = ctx
-  const plan = json(regular(path))
   const route = routeFor(ctx.config, plan)
   const tasks = makeTasks(plan, inputs.content, route)
   const allowed = editScope(inputs.plan, plan, scope, target)
@@ -480,7 +483,22 @@ async function dispatch(ctx, cmd, a) {
       const out = resolve(a.export)
       ensure(!existsSync(join(out, 'review.json')), 'Review export already exists')
       mkdirSync(out, { recursive: true, mode: 0o700 })
-      exportComparison(ctx, out)
+      for (const task of state.tasks) {
+        if (!task.candidate || task.waitingFor) continue
+        const expected = { ...task }
+        accept(expected, task.candidate)
+        ensure(
+          expected.candidateId === task.candidateId && hash(expected.actual) === hash(task.actual),
+          'Stale comparison geometry',
+        )
+      }
+      const framing = framingExport(
+        ctx,
+        out,
+        a.framing ? json(fileArg(a, 'framing')) : undefined,
+        previewPlan,
+      )
+      exportComparison(ctx, out, framing)
       save(out, 'review.json', pendingReview(state))
     }
   }
@@ -518,6 +536,10 @@ export async function execute(cmd, a, expectedConfigHash) {
     'Choose placement, asset, continuity-group or subject scope',
   )
   ensure(!a.only || (cmd === 'resolve' && a.change), 'Use --only with a previewed change')
+  ensure(
+    a.framing === undefined || (cmd === 'review' && a.export && !a.apply && !a.change && a.framing),
+    'Use --framing only with review --export',
+  )
   ensure(!a.review || cmd === 'run', 'Use run --review or review --apply')
   const config = configure(a.config ? resolve(a.config) : undefined, cmd === 'doctor' && a.init)
   if (expectedConfigHash)

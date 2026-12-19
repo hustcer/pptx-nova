@@ -279,6 +279,48 @@ caption. The window uses the measured crop and marks opaque title plates in gray
 Check all placements of a shared candidate. Confirm native overlays and page balance
 on the canonical slide before delivery.
 
+### Measured framing repairs
+
+Review warnings about repeated titles, closely spaced statement pages, recurring layout
+pairs and wrapped Editorial Photo headings. Check phrase breaks on the rendered page.
+An unmeasured crop above 15% of source area prompts inspection. This is advice, independent
+of the placement's hard limits. Inspect smaller crops too when the subject touches an edge.
+
+1. Export candidates and open `compare.html`. Copy `framing.json` to `work/boxes.json`.
+2. For each target, keep its identifiers and hashes. Set `protectedRegions` to 1–32
+   boxes measured by a human or vision reviewer on the oriented original. For example,
+   `[[0.57, 0.24, 0.34, 0.59]]` gives left, top, width and height as fractions of the image.
+   Include the handle, hands or other meaningful detail. Leave untargeted arrays empty.
+3. Export to a fresh directory. Inspect `framing-report.json` and the current and proposed
+   windows. Retention measures area inside the crop. Title plate overlap is checked
+   separately. A green outline requires both checks to pass. Check other overlays visually.
+
+```bash
+node scripts/cli/images/review.mjs --run-dir work/images --export work/compare-01 --json
+node scripts/cli/images/review.mjs --run-dir work/images --framing work/boxes.json --export work/compare-02 --json
+```
+
+Use the original configuration on every command. The report returns `keep` for an intact
+subject. For a clipped subject in Editorial Photo it tries repositioning around the measured
+group, preserving an explicit focal point and existing constraints. It can try `contain`
+when no crop was pinned. To explore a different layout instead, set `varyLayout: true`
+on a measured entry. This allows the placement layout and fit to vary within the content
+layout, composition and capacity limits. Review the new direction, title and caption.
+A locked image, multiple variants or an infeasible change can return `blocked`.
+
+Each proposal is a separate plan relative to the original snapshot. Preview one at a time,
+using the reported plan filename and placement ID. For example, with no pending Studio repair:
+
+```bash
+node scripts/cli/images/diff.mjs --run-dir work/images --plan work/compare-02/reframe-1.json --placement scene --json
+node scripts/cli/images/resolve.mjs --run-dir work/images --change <preview-hash> --only scene --json
+```
+
+Confirm zero submissions and the intended scope before applying. With pending Studio
+findings use [repair](#repair-one-failed-placement) with the proposal as `--revision`.
+Recheck the placement, bind again and render. Refresh the form after changing the plan or
+picture. The exporter does not detect objects, approve images or submit generation requests.
+
 ## Candidate comparison and selection
 
 On a generation item set `candidateCount` to 1–4 (default 1). Use two on a key page only
@@ -400,6 +442,13 @@ vision review. Declare the actual source kind (`user`, `licensed` or `ai`) and p
 Replacement requires an xdoc runtime whose full diff exposes `mediaSha256`, `mediaPartName`
 and `mediaReferenceCount` for the embedded picture.
 
+For a measured replacement, pass `--protection replacement-boxes.json` on preview and apply.
+Use a JSON object with `contentHash` equal to the replacement preview's `approval.afterHash`
+and `protectedRegions` in the same format as [framing repairs](#measured-framing-repairs).
+A stale hash or a region clipped by the existing rectangular crop stops the swap.
+Review masks, overlays and the requested action on the final slide. Reframe separately
+if needed, since this command preserves geometry.
+
 By default the original media stays in the package. To reclaim the replaced file, add
 `--prune-unused-media` to **both** preview and execution. Review `mediaPruning.removed` and
 `savedBytes` from the native dry run. Shared pictures stay in place. A plan that also removes
@@ -455,6 +504,13 @@ originals. Inspect subject invariants and allowed changes, style, repeated frami
 page rhythm, title contrast and captions. Inspect native-only pages too. Check the
 machine warnings and media sizes in `diagnostics.json`. Repetition may be intentional.
 Only a human or vision reviewer can judge visual drift.
+
+For a specific requested change, enable Studio and add `revisionGoal` to the placement,
+for example `"Show the blue chairs from the side with a wheelchair bay visible"`.
+This is a local review requirement. Put generation instructions in the prompt separately.
+For each exported `revisions` entry preserve the goal and ID, describe what is visible in
+`observation`, and set `matches` to true or false. A negative answer requires repair.
+A byte change alone cannot establish a match.
 
 Copy `deck-review.json` to `work/checked-01.json`. Set `reviewer` to `human` or `vision`,
 write an `overview` and supply concrete observations for all five page checks.

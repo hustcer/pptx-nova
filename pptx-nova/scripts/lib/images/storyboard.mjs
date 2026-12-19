@@ -150,14 +150,66 @@ export function storyboard(content, tasks) {
         subjects: p.subjects,
         shot: p.shot,
         viewpoint: p.viewpoint,
+        revisionGoal: p.revisionGoal,
         continuityGroup: p.continuityGroup,
         echoOf: p.echoOf,
         distinctFrom: p.distinctFrom,
         quietZone: p.quietZone,
         callout: p.callout,
       })
+      if (p.cropped > 0.15 && !p.crop?.protectedRegions?.length && !p.crop?.subjectBoxes?.length) {
+        page.warnings.push(
+          'Unmeasured crop: ' +
+            id +
+            ' · ' +
+            Math.round(p.cropped * 100) +
+            '%. Check the source edges in framing.json.',
+        )
+      }
       if (task.candidate) hashes.set(id, task.candidate.contentHash)
     }
+  const titles = new Map()
+  let lastStatement
+  for (const [i, page] of pages.entries()) {
+    const slide = content.slides[i]
+    const title = slide.data?.title
+    if (typeof title === 'string' && title.trim()) {
+      const key = title.trim().replace(/\s+/g, ' ')
+      if (titles.has(key))
+        page.warnings.push(
+          'Repeated title from slide ' + titles.get(key) + '. Check for an intentional reprise.',
+        )
+      else titles.set(key, i + 1)
+    }
+    if (slide.type === 'photoStatementSlide') {
+      if (lastStatement !== undefined && i - lastStatement <= 2)
+        page.warnings.push(
+          'Repeated statement layout since slide ' +
+            (lastStatement + 1) +
+            '. Compare emphasis and vary the reading rhythm.',
+        )
+      lastStatement = i
+    }
+    if (i >= 3 && !page.placements.some((p) => p.echoOf)) {
+      const layouts = pages.slice(i - 3, i + 1).map((s) => s.layout)
+      if (!layouts.includes('auto') && layouts[0] === layouts[2] && layouts[1] === layouts[3])
+        page.warnings.push(
+          'Repeated layout pair. Compare a different image scale, layout or reading page.',
+        )
+    }
+    if (content.meta?.deckkit === 'editorial-photo' && page.placements.length) {
+      const imageSlots = Object.fromEntries(page.placements.map((p) => [p.slot, p.id]))
+      const layout = resolvePhoto(DESIGN, {
+        slides: [{ ...slide, imageSlots, layoutId: page.layout }],
+      }).layouts[0]
+      const heading = layout.components.find((c) => c.name === 'Title')
+      if (heading?.value.includes('\n') || heading?.estimatedLines > 1)
+        page.warnings.push(
+          'Wrapped title. Review phrase breaks and short final lines: ' +
+            heading.value.replaceAll('\n', ' / '),
+        )
+    }
+  }
   const seen = new Map(),
     groups = new Map()
   let previous = []

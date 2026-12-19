@@ -148,6 +148,7 @@
                   "type": "string",
                   "minLength": 1
                 },
+                "revisionGoal": { "type": "string", "minLength": 1 },
                 "viewpoint": {
                   "type": "string",
                   "minLength": 1

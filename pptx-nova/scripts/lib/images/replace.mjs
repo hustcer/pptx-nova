@@ -9,10 +9,21 @@ import { openXdoc, limits } from '../reconstruction/io.mjs'
 import { runtimeReport, nodeCli, gateContract } from '../edit/contract-runner.mjs'
 import { fileSha256, captureVisualBinding } from '../review/canonical-visual-evidence.mjs'
 import { pictureAssets } from '../edit/picture-evidence.mjs'
+import { coverage } from './framing.mjs'
 import { configure } from './providers.mjs'
 import { enforceMediaBudget, mediaTotals } from './media.mjs'
 import { decode, header } from './raster.mjs'
-import { digest, readBounded, regular, save, hash, ensure, required } from './common.mjs'
+import {
+  fields,
+  json,
+  digest,
+  readBounded,
+  regular,
+  save,
+  hash,
+  ensure,
+  required,
+} from './common.mjs'
 
 function inventory(pkg, inspect) {
   const slides = pkg.slides()
@@ -151,7 +162,7 @@ export function replacePicture(a) {
   const before = mediaTotals(pkg, source, mediaBudget)
   const prune = a['prune-unused-media'] === true
   ensure(sourceHash === fileSha256(source), 'Changed source')
-  if (!a.slide && !a['shape-id'] && !a.file && !a.change && !prune)
+  if (!a.slide && !a['shape-id'] && !a.file && !a.change && !prune && a.protection === undefined)
     return { status: 'inspected', sourceHash, pictures, media: before }
   const pptx = schema.commands.pptx
   const refs =
@@ -206,12 +217,30 @@ export function replacePicture(a) {
     observations: required(a.observations, '--observations'),
     rightsBasis: required(a['rights-basis'], '--rights-basis'),
   }
+  let protection
+  if (a.protection !== undefined) {
+    const measurements = json(regular(resolve(required(a.protection, '--protection'))))
+    fields(measurements, 'contentHash protectedRegions')
+    ensure(measurements.contentHash === replacement.contentHash, 'Stale replacement measurements')
+    protection = coverage(measurements.protectedRegions, target.crop)
+    ensure(
+      protection.every((r) => r.passed),
+      'Existing crop clips the replacement subject. Reframe separately.',
+    )
+  }
   const draft = replaceDraft(target, approval)
   const assets = pictureAssets(draft.targets[0], replacement.data)
   const mediaPruning = prune ? previewPruning(call, source, target, replacement) : null
   draft.targets[0].expected.mediaPruning = mediaPruning
   ensure(sourceHash === fileSha256(source), 'Source changed during preview')
-  const change = hash([xdoc.identity, source, sourceHash, file, draft])
+  const change = hash([
+    xdoc.identity,
+    source,
+    sourceHash,
+    file,
+    draft,
+    ...(protection ? [protection] : []),
+  ])
   if (!a.change)
     return {
       status: 'preview',
@@ -219,6 +248,7 @@ export function replacePicture(a) {
       change,
       sourceHash,
       approval,
+      protection,
       ppi,
       mediaPruning,
       media: {
@@ -328,6 +358,7 @@ export function replacePicture(a) {
     manifest,
     contract: path('edit-contract.json'),
     readback,
+    protection,
     mediaPruning,
     media: readback.media,
     runtime: xdoc.identity,

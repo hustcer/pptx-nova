@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { fixture, rasterAvailable } from '../helpers/image-inputs.mjs'
 import { writeJson, skillPath, runNode, runNodeStatus } from '../helpers/common.mjs'
 import { execute } from '../../../pptx-nova/scripts/lib/images/workflow.mjs'
-import { json } from '../../../pptx-nova/scripts/lib/images/common.mjs'
+import { json, hash } from '../../../pptx-nova/scripts/lib/images/common.mjs'
 import { mediaReport } from '../../../pptx-nova/scripts/lib/images/media.mjs'
 import { assessDeck, reviewForm } from '../../../pptx-nova/scripts/lib/images/deck-review.mjs'
 import { captureVisualBinding } from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
@@ -22,6 +22,9 @@ const drift = {
 function review(form, findings = []) {
   form.reviewer = 'human'
   form.overview = 'Synthetic workflow test only'
+  for (const link of form.continuity ?? [])
+    for (const check of link.checks)
+      Object.assign(check, { result: 'match', observation: 'Synthetic comparison' })
   for (const p of form.pages)
     for (const key of Object.keys(p.checks)) p.checks[key] = 'Test observation'
   form.pages[0].findings = findings
@@ -80,7 +83,7 @@ function formalFixture(f, run) {
 }
 async function setup(
   t,
-  { count = 1, dependent = false, limits = {}, mediaBudget, requests = 5 } = {},
+  { count = 1, dependent = false, recurring = false, limits = {}, mediaBudget, requests = 5 } = {},
 ) {
   const f = fixture(t, 'host-native')
   f.config.studio = { maxRepairs: 1, maxCascadePlacements: 1, ...limits }
@@ -99,6 +102,11 @@ async function setup(
       references: [{ taskId: 'wind', role: 'style' }],
     })
     Object.assign(b.placements[0], { slideKey: 'end', placementId: 'end' })
+    if (recurring) {
+      f.plan.subjects = [{ id: 'hull', invariants: ['Gold <rail>'] }]
+      f.plan.items[0].subjectIds = b.subjectIds = ['hull']
+      f.plan.items[0].placements[0].continuityGroup = b.placements[0].continuityGroup = 'sea'
+    }
     f.plan.items.push(b)
     f.plan.slideMap = { page: 0, end: 1 }
   }
@@ -119,7 +127,12 @@ async function setup(
   f.repair = { ...f.resume, placement: 'scene' }
   await execute('studio', { ...f.studio, export: f.file('deck') })
   f.apply = f.file('apply.json')
-  writeJson(f.apply, review(json(f.file('deck/deck-review.json')), mediaBudget ? [] : [drift]))
+  const form = review(
+    json(f.file('deck/deck-review.json')),
+    mediaBudget || recurring ? [] : [drift],
+  )
+  if (recurring) form.continuity[0].checks[0].result = 'drift'
+  writeJson(f.apply, form)
   const result = await execute('studio', { ...f.studio, apply: f.apply })
   assert.equal(result.status, 'needs-repair')
   return f
@@ -518,3 +531,160 @@ test('a cockpit caption over a sea view needs a fresh per-picture meaning check'
   form.pages[0].findings = [{ ...drift, code: 'meaning', placementId: 'cockpit' }]
   assert.equal(assessDeck(deck, form).status, 'needs-repair')
 })
+
+test('continuity compares distant appearances, co-stars, groups and only actual reference roles', () => {
+  const mole = { id: 'mole', invariants: ['red scarf', 'small eyes'], allowedChanges: ['pose'] }
+  const cart = { id: 'cart', invariants: ['brass wheel'] }
+  const row = (id, subjects) => ({
+    taskId: id,
+    placementId: id,
+    contentHash: 'bytes-' + id,
+    subjects,
+  })
+  const last = {
+    ...row('last', [cart, mole]),
+    continuityGroup: 'path',
+    references: ['style', 'composition', 'subject'].map((role) => ({
+      taskId: 'middle',
+      contentHash: 'bytes-middle',
+      role,
+    })),
+  }
+  const scenes = {
+    1: [{ ...row('first', [mole]), continuityGroup: 'path' }],
+    5: [row('cart', [cart]), row('middle', [mole])],
+    9: [row('solo', [])],
+    12: [last],
+  }
+  const deck = {
+    evidence: 'fixture',
+    media: { violations: [] },
+    pages: Array.from({ length: 12 }, (_, i) => ({
+      slide: i + 1,
+      png: 'slide' + i,
+      rows: scenes[i + 1] ?? [],
+    })),
+  }
+  const form = review(reviewForm(deck))
+  const links = form.continuity
+  assert.equal(links.length, 7)
+  const entry = links.find((l) => l.id === 'mole' && l.target.slide === 12)
+  assert.deepEqual(
+    entry.against.map((a) => a.slide),
+    [1, 5],
+  )
+  assert.deepEqual(entry.allowedChanges, ['pose'])
+  assert.deepEqual(
+    entry.checks.map((c) => c.trait),
+    mole.invariants,
+  )
+  assert.deepEqual(
+    links.filter((l) => l.kind === 'reference').map((l) => l.role),
+    ['style', 'composition', 'subject'],
+  )
+  assert.deepEqual(
+    links.find((l) => l.kind === 'reference' && l.role === 'subject').checks.map((c) => c.trait),
+    ['mole'],
+  )
+  assert.equal(links.find((l) => l.kind === 'group').against[0].placementId, 'first')
+  assert.equal(assessDeck(deck, form).status, 'reviewed')
+  for (const edit of [
+    (f) => delete f.continuity,
+    (f) => f.continuity.reverse(),
+    (f) => f.continuity.pop(),
+    (f) => (f.continuity[0].against[0].contentHash = 'other'),
+    (f) => f.continuity[0].checks.pop(),
+    (f) => (f.continuity[0].checks[0].trait = 'different'),
+    (f) => (f.continuity[0].checks[0].result = 'skip'),
+    (f) => (f.continuity[0].checks[0].observation = ' '),
+    (f) => (f.continuity.at(-1).role = 'style'),
+  ]) {
+    const copy = structuredClone(form)
+    edit(copy)
+    assert.throws(() => assessDeck(deck, copy), /continuity/i)
+  }
+  for (const [result, code] of [
+    ['drift', 'subject'],
+    ['obscured', 'crop'],
+    ['uncertain', 'subject'],
+  ]) {
+    entry.checks[0].result = result
+    const decision = assessDeck(deck, form)
+    assert.equal(decision.status, 'needs-repair')
+    assert.equal(decision.diagnostics.length, 1)
+    const [issue] = decision.diagnostics
+    assert.equal(issue.code, code)
+    assert.equal(issue.placementId, 'last')
+    assert.equal(issue.continuity.trait, 'red scarf')
+    assert.equal(issue.slide, 12)
+  }
+  last.references[0].contentHash = 'stale'
+  assert.throws(() => reviewForm(deck), /reference/i)
+})
+
+test(
+  'a continuity failure authorizes only the affected placement and retains its review obligations',
+  live,
+  async (t) => {
+    const f = await setup(t, { dependent: true, recurring: true })
+    const html = readFileSync(f.file('deck/index.html'), 'utf8')
+    assert.match(html, /Cross-page continuity/)
+    assert.match(html, /Gold &lt;rail&gt;/)
+    assert.doesNotMatch(html, /<rail>/)
+    assert.match(html, /Compare · scene · slide 1/)
+    await assert.rejects(execute('repair', f.repair), /No repair/)
+    const args = { ...f.resume, placement: 'end', revision: f.file('end.json') }
+    f.plan.items[1].prompt = 'Restore the rail'
+    writeJson(args.revision, f.plan)
+    const preview = await execute('repair', args)
+    assert.equal(preview.issues[0].continuity.trait, 'Gold <rail>')
+    assert.deepEqual(preview.cascade, [])
+    assert.equal(preview.budget.submissions, 1)
+    for (const remove of [
+      (b) => delete b.subjectIds,
+      (b) => delete b.placements[0].continuityGroup,
+    ]) {
+      const copy = structuredClone(f.plan)
+      remove(copy.items[1])
+      writeJson(args.revision, copy)
+      await assert.rejects(execute('repair', args), /continuity/)
+    }
+  },
+)
+
+test(
+  'a pending legacy review may add comparisons only while preserving existing findings',
+  live,
+  async (t) => {
+    const f = await setup(t, { dependent: true })
+    const path = f.file('run/image_state.json')
+    const state = json(path)
+    const prior = json(f.file('run/deck-' + state.deckReview.digest + '.json'))
+    delete prior.review.continuity
+    state.deckReview.digest = hash(prior)
+    writeJson(f.file('run/deck-' + state.deckReview.digest + '.json'), prior)
+    writeJson(path, state)
+    writeJson(f.file('create/image-deck-review.json'), prior.review)
+    await execute('studio', { ...f.studio, export: f.file('upgrade') })
+    const updated = json(f.file('upgrade/deck-review.json'))
+    assert.deepEqual(updated.pages, prior.review.pages)
+    assert.equal(updated.continuity[0].checks[0].result, null)
+    Object.assign(updated.continuity[0].checks[0], {
+      result: 'match',
+      observation: 'Light direction retained',
+    })
+    const tampered = structuredClone(updated)
+    tampered.pages[0].findings = []
+    writeJson(f.apply, tampered)
+    await assert.rejects(execute('studio', { ...f.studio, apply: f.apply }), /unresolved/)
+    writeJson(f.apply, updated)
+    assert.equal((await execute('studio', { ...f.studio, apply: f.apply })).status, 'needs-repair')
+    f.plan.items[0].prompt = 'Correct the hull'
+    const revision = f.file('revision.json')
+    writeJson(revision, f.plan)
+    assert.equal(
+      (await execute('repair', { ...f.repair, revision })).issues[0].placementId,
+      'scene',
+    )
+  },
+)

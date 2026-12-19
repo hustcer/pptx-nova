@@ -11,7 +11,7 @@ import {
   retainOrigins,
 } from './candidates.mjs'
 import { synchronize, inputHash, guardCascade, checkDecision } from './dependencies.mjs'
-import { scopes, editScope, impact } from './scope.mjs'
+import { subjectImpact, scopes, editScope, impact } from './scope.mjs'
 import { migrate } from './migrate.mjs'
 import { adoptSnapshot, checkpoint, restore } from './history.mjs'
 import { framingExport } from './framing.mjs'
@@ -401,6 +401,7 @@ function previewPlan(ctx, plan, scope, target) {
       [scope]: target,
       changed,
       impact: impact(state.tasks, tasks, state.ledger),
+      ...(scope === 'subject' ? { subjectImpact: subjectImpact(tasks, target, cascade) } : {}),
       reused: reused.filter((id) => !affected.includes(id)),
       cascade,
       externalCascade: chosen(tasks)

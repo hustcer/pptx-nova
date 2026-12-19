@@ -342,7 +342,7 @@ These rules apply to all new decks, including Express and Studio:
   read [Nova Images](references/create/nova-images.md). Prefer local imports or an authorized host.
   For Editorial Photo, [check subjects and rhythm before selection](references/create/nova-images.md#scene-review-and-art-direction).
   APIs are experimental and require explicit configuration. For recurring subjects use only
-  approved, authorized anchors generated in this run. With Studio, inspect all pages and repair failed placements before finalizing.
+  approved, authorized anchors generated in this run. In Studio, [compare recurring traits](references/create/nova-images.md#cross-page-continuity) and repair failed placements before finalizing.
   Never send private material or treat generated scenes as factual evidence.
   Otherwise use [native visuals](references/create/native-visuals.md). Report missing required images. Never deliver empty holders.
   Supplied/authorized images and protected source pictures retain their normal input/preservation rules.

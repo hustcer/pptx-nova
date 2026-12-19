@@ -197,6 +197,8 @@ function directionSummary({ art, ranking, sequence }) {
 }
 export function exportComparison({ root, state, inputs }, out, framing, direction) {
   const cards = []
+  const selected = new Map(state.tasks.filter((t) => t.status === 'selected').map((t) => [t.id, t]))
+  const filename = (t) => t.id + '-' + t.candidateId + '.' + t.candidate.format
   const guidance = direction?.art
     ? 'Yellow outlines show the reviewed regions on the original.'
     : direction
@@ -209,11 +211,34 @@ export function exportComparison({ root, state, inputs }, out, framing, directio
       ['jpeg', 'png'].includes(format) && /^[a-f0-9]{64}$/.test(t.candidateId),
       'Invalid candidate',
     )
-    const name = t.id + '-' + t.candidateId + '.' + format
+    const name = filename(t)
+    const references = (t.references ?? []).map(({ taskId, role }, i) => {
+      const anchor = selected.get(taskId)
+      ensure(
+        anchor?.candidate &&
+          !anchor.waitingFor &&
+          anchor.candidate.contentHash === t.referenceInputs[i].contentHash,
+        'Stale comparison reference',
+      )
+      return (
+        '<a href="' +
+        filename(anchor) +
+        '"><img style="height:18vh" src="' +
+        filename(anchor) +
+        '" alt="' +
+        role +
+        ' reference">' +
+        role +
+        ' ← ' +
+        taskId +
+        '</a>'
+      )
+    })
     writeFileSync(join(out, name), bytesOf(root, contentHash), { flag: 'wx', mode: 0o600 })
     cards.push(
       '<figure>' +
         original(name, t, framing) +
+        references.join('') +
         t.actual
           .map((p) => windowPreview(name, p, inputs.content.slides[p.index], framing.get(p)))
           .join('') +

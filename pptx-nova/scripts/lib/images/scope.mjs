@@ -86,3 +86,25 @@ export function impact(before, after, ledger = []) {
     })
   })
 }
+
+// Distinguish co-stars in a changed picture from unrelated consumers of
+// its bytes. Neither co-occurrence nor a group label is a generation edge.
+export function subjectImpact(tasks, subject, cascade) {
+  const directSlides = new Set(),
+    cascadeSlides = new Set(),
+    sharedSubjects = new Set()
+  for (const task of chosen(tasks)) {
+    const subjects = task.placements[0].subjects ?? []
+    const direct = subjects.some((s) => s.id === subject)
+    if (!direct && !cascade.includes(task.id)) continue
+    const slides = direct ? directSlides : cascadeSlides
+    for (const p of task.placements) slides.add(p.index + 1)
+    if (direct) for (const s of subjects) if (s.id !== subject) sharedSubjects.add(s.id)
+  }
+  const sorted = (slides) => [...slides].sort((a, b) => a - b)
+  return {
+    directSlides: sorted(directSlides),
+    cascadeSlides: sorted(cascadeSlides),
+    sharedSubjects: [...sharedSubjects].sort(),
+  }
+}

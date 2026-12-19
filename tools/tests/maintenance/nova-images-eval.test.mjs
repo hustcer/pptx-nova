@@ -73,6 +73,9 @@ test('development evaluation prepares five offline cases, isolates edits and sco
       const form = reviewForm(deck)
       form.reviewer = 'human'
       form.overview = 'Development faults'
+      for (const link of form.continuity ?? [])
+        for (const check of link.checks)
+          Object.assign(check, { result: 'match', observation: 'Fixture' })
       for (const p of form.pages) for (const key of Object.keys(p.checks)) p.checks[key] = 'Fixture'
       for (const { slide, expectedCascade, ...finding } of faults.faults) {
         assert.deepEqual(descendants(anchored.items, finding.placementId), expectedCascade)

@@ -63,7 +63,47 @@ function currentDeck(ctx, dir) {
 
 const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-function exportDeck(ctx, out, deck, prior) {
+// Subjects, groups and reference roles can use the same pair of pictures.
+// Show each set once, retaining one numbered instruction per form entry.
+function continuityPanels(links = [], originals, image) {
+  const panels = new Map()
+  for (const [index, link] of links.entries()) {
+    const { kind, id, role, target, against, checks, allowedChanges } = link
+    const key = [target, ...against].map((p) => p.placementId).join('/')
+    if (!panels.has(key)) panels.set(key, { target, against, lines: [] })
+    const label = kind === 'reference' ? role + ' reference ' + id : kind + ' ' + id
+    const traits = checks.map((c) => c.trait).join(' / ')
+    const vary = allowedChanges.length ? ' · May vary ' + allowedChanges.join(', ') : ''
+    panels.get(key).lines.push(esc(index + 1 + '. ' + label + ' · ' + traits + vary))
+  }
+  return [...panels.values()].map(({ target, against, lines }) => {
+    const cells = [...against, target].map((point) => {
+      const label =
+        (point === target ? 'Current' : 'Compare') +
+        ' · ' +
+        point.placementId +
+        ' · slide ' +
+        point.slide
+      return (
+        '<article>' +
+        image(originals.get(point.placementId), label) +
+        image('slide-' + point.slide + '.png', 'Slide ' + point.slide) +
+        '</article>'
+      )
+    })
+    return (
+      '<section><h3>' +
+      esc(target.placementId) +
+      '</h3><p>' +
+      lines.join('<br>') +
+      '</p><div>' +
+      cells.join('') +
+      '</div></section>'
+    )
+  })
+}
+
+function exportDeck(ctx, out, deck, prior, pending) {
   mkdirSync(out, { mode: 0o700 })
   const write = (name, bytes) => writeFileSync(join(out, name), bytes, { flag: 'wx', mode: 0o600 })
   const image = (file, label) =>
@@ -74,6 +114,10 @@ function exportDeck(ctx, out, deck, prior) {
     '" alt=""></a><figcaption>' +
     esc(label) +
     '</figcaption></figure>'
+  const form = reviewForm(deck)
+  if (pending?.evidence === deck.evidence && !pending.review.continuity && form.continuity)
+    Object.assign(form, pending.review)
+  const originals = new Map()
   const shots = [],
     sections = [],
     written = new Set()
@@ -103,6 +147,7 @@ function exportDeck(ctx, out, deck, prior) {
       const original = r.contentHash + '.' + (bytes[0] === 137 ? 'png' : 'jpeg')
       if (!written.has(original)) write(original, bytes)
       written.add(original)
+      originals.set(r.placementId, original)
       panels.push(
         image(
           original,
@@ -166,19 +211,20 @@ function exportDeck(ctx, out, deck, prior) {
         '</p></section>',
     )
   }
+  const comparisons = continuityPanels(form.continuity, originals, image)
   const media = deck.media
   const notices = [...media.violations, ...media.warnings].map(
     (w) => '<li>' + esc([w.code, w.name, w.original].filter(Boolean).join(' · ')) + '</li>',
   )
   write(
     'index.html',
-    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Nova · Deck review</title><style>body{font:16px/1.5 system-ui;background:#f4f5f6;color:#192839;margin:3vw}nav,div{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}nav{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}figure{margin:0}img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#e2e5e7}section{background:white;padding:1.2rem;margin:2rem 0}h2{margin-top:0}a{color:#036765}li,p{overflow-wrap:anywhere}</style>
+    `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"><meta name="viewport" content="width=device-width">
+<title>Nova · Deck review</title><style>body{font:16px/1.5 system-ui;background:#f4f5f6;color:#192839;margin:3vw}nav,div{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}nav{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}figure{margin:0}img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#e2e5e7}section{background:white;padding:1.2rem;margin:2rem 0}h2{margin-top:0}a{color:#036765}li,p,h3,figcaption{overflow-wrap:anywhere}</style>
 <h1>Deck review</h1><p>${deck.pages.length} slides · ${media.files.length} media parts · ${media.totalBytes} media bytes · ${media.packageBytes} PPTX bytes</p>
 <nav>${shots.join('')}</nav><p>Inspect each original and slide at full size. For every picture, describe how the visible action supports the title, claim and caption. Recheck after edits. Compare recurring subjects, lighting, palette, framing, rhythm and text legibility.</p>
-<ul>${notices.join('')}</ul>${sections.join('')}`,
+<ul>${notices.join('')}</ul>${comparisons.length ? '<h2>Cross-page continuity</h2><p>Compare originals above their rendered slides. For each trait record match, drift, obscured or uncertain and explain the visible evidence.</p>' + comparisons.join('') : ''}${sections.join('')}`,
   )
-  save(out, 'deck-review.json', reviewForm(deck))
+  save(out, 'deck-review.json', form)
   save(out, 'diagnostics.json', { ...deck, previous: prior?.evidence, repairs: ctx.state.repairs })
 }
 
@@ -199,6 +245,8 @@ export function repairSource(ctx) {
       hash(saved.review) === hash(json(join(ref.createDir, 'image-deck-review.json'))),
     'Stale repair review',
   )
+  if (!saved.review.continuity && reviewForm(deck).continuity)
+    throw Error('Export Studio again and complete the missing continuity checks before repair')
   return { ...assessDeck(deck, saved.review), deck }
 }
 
@@ -208,17 +256,22 @@ export function studio(ctx, a) {
   const deck = currentDeck(ctx, dir)
   const priorId = ctx.state.repairs?.at(-1)?.before
   const prior = priorId && archive(ctx, priorId)
+  const pending =
+    ctx.state.deckReview?.status === 'needs-repair'
+      ? archive(ctx, ctx.state.deckReview.digest)
+      : null
   if (a.export) {
     const out = resolve(a.export)
-    exportDeck(ctx, out, deck, prior)
+    exportDeck(ctx, out, deck, prior, pending)
     return { status: 'waiting-deck-review', out, evidence: deck.evidence, media: deck.media }
   }
   const review = json(regular(resolve(a.apply)))
   const result = assessDeck(deck, review)
-  if (ctx.state.deckReview?.status === 'needs-repair') {
-    const previous = archive(ctx, ctx.state.deckReview.digest)
+  if (pending) {
+    // An older unresolved form may gain the new comparisons only.
+    const original = pending.review.continuity ? review : { ...review, continuity: undefined }
     ensure(
-      previous.evidence === deck.evidence && hash(previous.review) === hash(review),
+      pending.evidence === deck.evidence && hash(pending.review) === hash(original),
       'Repair unresolved findings before replacing this review',
     )
   }

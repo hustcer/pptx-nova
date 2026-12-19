@@ -63,6 +63,20 @@ function imageChange(ctx, a, difference, snapshot) {
     tasks = delta.tasks
     cascadeIds = delta.report.cascade
     const targets = tasks.filter((t) => t.placements.some((p) => p.placementId === placement))
+    // A replacement may add conditioning but must keep the existing
+    // identity, group and reference obligations through the next review.
+    const original = source.placements.find((p) => p.placementId === placement)
+    const revised = targets[0].placements.find((p) => p.placementId === placement)
+    ensure(
+      (!original.continuityGroup || original.continuityGroup === revised.continuityGroup) &&
+        (original.subjects ?? []).every((s) =>
+          revised.subjects?.some((r) => hash(r) === hash(s)),
+        ) &&
+        (source.references ?? []).every((ref) =>
+          targets[0].references?.some((r) => r.role === ref.role && r.taskId === ref.taskId),
+        ),
+      'Repair must preserve continuity requirements',
+    )
     action = targets.every((t) => t.candidate) ? 'reposition' : 'replace'
     if (action === 'replace' && alternatives.length)
       required(a.reason, 'Reason to skip approved alternatives')

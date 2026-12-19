@@ -1,3 +1,4 @@
+import { assessContinuity, continuityLinks } from './continuity.mjs'
 import { dirname, join } from 'node:path'
 import { captureVisualBinding } from '../review/canonical-visual-evidence.mjs'
 import { ensure, fields, hash, json, regular, required, version } from './common.mjs'
@@ -18,7 +19,7 @@ const advice = {
     'Compare the visible subject and action with the claim, title and caption. Repair the picture or revise the copy.',
   subject: 'Compare invariants with the approved subject anchor or choose another candidate.',
   style: 'Compare lighting and palette with the style anchor.',
-  composition: 'Check repeated framing and choose a different shot.',
+  composition: 'Check shot scale, framing and balance against the intended composition.',
   rhythm: 'Compare neighboring pages and vary the layout or shot.',
   legibility: 'Check the native title, scrim and caption against the rendered image.',
   crop: 'Try another legal crop or layout with the same bytes.',
@@ -59,11 +60,13 @@ export function deckEvidence(artifacts, report, rows) {
 }
 
 export function reviewForm(deck) {
+  const continuity = continuityLinks(deck.pages)
   return {
     schemaVersion: version('deck-review'),
     evidence: deck.evidence,
     reviewer: null,
     overview: '',
+    ...(continuity.length ? { continuity } : {}),
     pages: deck.pages.map(({ slide, png, rows }) => ({
       slide,
       png,
@@ -75,7 +78,7 @@ export function reviewForm(deck) {
 }
 
 export function assessDeck(deck, review) {
-  fields(review, 'schemaVersion evidence reviewer overview pages')
+  fields(review, 'schemaVersion evidence reviewer overview pages continuity')
   ensure(
     review.schemaVersion === version('deck-review') && review.evidence === deck.evidence,
     'Stale deck review',
@@ -86,7 +89,7 @@ export function assessDeck(deck, review) {
     Array.isArray(review.pages) && review.pages.length === deck.pages.length,
     'Incomplete deck review',
   )
-  const diagnostics = []
+  const diagnostics = assessContinuity(deck.pages, review.continuity, advice)
   for (const [index, page] of review.pages.entries()) {
     const { slide, png, rows } = deck.pages[index]
     const goals = revisions(rows)

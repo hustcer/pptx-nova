@@ -438,6 +438,7 @@ test(
     const html = readFileSync(f.file('compare/compare.html'), 'utf8')
     assert.match(html, /Hull &lt;tag&gt; &amp; rail/)
     assert.match(html, /style ← s0/)
+    assert.ok(html.includes('src="s0-' + first.tasks[1].candidateId + '.png" alt="style reference'))
     assert.equal(f.calls.length, 3)
   },
 )
@@ -626,6 +627,8 @@ test(
     const args = { ...f.resume, scope: 'subject', subject: 'boat', plan }
     const delta = await execute('diff', args)
     assert.deepEqual(delta.changed, ['s0', 's1', 's2'])
+    assert.deepEqual(delta.subjectImpact.directSlides, [1, 2, 3])
+    assert.deepEqual(delta.subjectImpact.cascadeSlides, [])
     assert.equal(delta.submissions, 3)
     const result = await execute('resolve', { ...f.resume, change: delta.change, only: 'boat' })
     assert.equal(result.tasks[3].versionId, original.tasks[3].versionId)
@@ -705,3 +708,36 @@ test('new references cannot invalidate the approval of an out-of-scope image', l
   writeJson(plan, f.plan)
   await assert.rejects(execute('diff', { ...f.resume, plan, placement: 's1' }), /exceeds placement/)
 })
+
+test(
+  'subject preview distinguishes a co-star from a transitive consumer and a group-only page',
+  live,
+  async (t) => {
+    const f = await api(t, 'gemini', 4)
+    f.provider.referencePolicy.allowSubjectText = true
+    f.plan.subjects.push({ id: 'motor', invariants: ['Silver casing'] })
+    f.plan.items[0].subjectIds.push('motor')
+    f.plan.items[0].useSubjectText = true
+    for (const item of f.plan.items.slice(1)) delete item.subjectIds
+    delete f.plan.items[3].references
+    f.save()
+    await execute('run', f.args)
+    await approve(f)
+    for (let i = 0; i < 2; i++) {
+      await execute('resolve', f.resume)
+      await approve(f)
+    }
+    f.plan.subjects[0].invariants = ['Blue hull']
+    const plan = f.file('subject.json')
+    writeJson(plan, f.plan)
+    const result = await execute('diff', { ...f.resume, scope: 'subject', subject: 'boat', plan })
+    assert.deepEqual(result.subjectImpact, {
+      directSlides: [1],
+      cascadeSlides: [2, 3],
+      sharedSubjects: ['motor'],
+    })
+    assert.deepEqual(result.externalCascade, ['s1', 's2'])
+    assert.deepEqual(result.reused, ['s3'])
+    assert.equal(f.calls.length, 4)
+  },
+)

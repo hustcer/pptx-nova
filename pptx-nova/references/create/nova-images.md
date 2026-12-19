@@ -258,7 +258,8 @@ Merge these fields into the closing task.
   Only the active generation edges participate in scheduling. Independent tasks can proceed.
 - Review each available batch. Compare the subject, style and requested action separately
   in `continuity` and give concrete observations. Use `review --export` for a local comparison
-  with subject traits, page numbers and reference roles. Approve an anchor with
+  with subject traits and page numbers. Each conditioned candidate shows the selected
+  original beside its role. Check identity, palette and framing separately. Approve an anchor with
   `allowReference: true` only when the user permits reuse at that destination. Reject unsafe
   candidates. A selected anchor releases its consumers on the next `resolve` or Express run.
   For host handoff attach the exact files named by `references[].contentHash` from the run
@@ -273,7 +274,11 @@ Merge these fields into the closing task.
   anchor switch instead. Keep all candidate versions and use a new binding directory.
 - For a shared subject edit, change only that profile in a plan copy. Run
   `diff --plan revised.json --scope subject --subject boat` and inspect `changed`, `review`,
-  `cascade` and the budget. Use `resolve --change <hash> --only boat`, adding `--cascade`
+  `cascade` and the budget. In `subjectImpact`, check one-based `directSlides`, other
+  dependent tasks' `cascadeSlides` and `sharedSubjects` appearing with the edited subject.
+  Check `impact` for each placement's action. A page can contain both kinds of placement.
+  A waiting dependency can reuse its result if the same anchor bytes are reapproved.
+  Use `resolve --change <hash> --only boat`, adding `--cascade`
   only when authorized. Local profile changes require fresh review of linked placements.
   Changes to compiled subject text can require new images. An outstanding host handoff
   counts as an affected dependency even before its image arrives.
@@ -643,6 +648,39 @@ Inspect `needs-repair` diagnostics and suggestions. Studio rechecks the exact PP
 binding and all rendered pages. A completed Studio review still requires the ordinary
 Create visual review and finalization. A pending repair cannot be cleared by submitting
 an empty review, reflowing the plan or selecting another image directly.
+
+### Cross-page continuity
+
+Studio adds a local `continuity` list when the bound deck has comparisons. Use the
+numbered entries in `index.html`. Inspect each original above its rendered slide.
+Open the pictures at full size to distinguish a missing detail from a clipped one.
+
+- For each repeated subject compare the current appearance with the first and most
+  recent preceding slide. Check each invariant even across long gaps. For example,
+  a tool can rotate while its handle and switch must stay on the correct sides.
+  Use `allowedChanges` to explain intentional variation. Review co-stars separately.
+- For each recurring group compare palette, lighting and visual treatment. Explain
+  deliberate changes. A group alone does not identify a character or a generation input.
+- For each actual reference compare the selected original by role. Check shared
+  subjects, style or composition as indicated. The first placement shows the source
+  in context. An optional text fallback has no picture edge.
+
+Keep all link fields and ordering. For each `checks[]` entry preserve `trait`, write
+a concrete `observation` and set `result` to one of the following values.
+
+| Result      | Meaning and action                                                                 |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `match`     | The trait holds. Describe the evidence and any intentional variation.              |
+| `drift`     | The original departs from the required trait. Compare approved alternatives first. |
+| `obscured`  | The detail exists but the slide hides it. Try a different crop or layout.          |
+| `uncertain` | The available view cannot establish continuity. Obtain a clearer view.             |
+
+All except `match` request repair of the current placement. If the source itself
+needs correction, also file a finding on its own slide. Preserve existing profiles,
+group and active anchors during a scoped repair. Bind, render and review again.
+Old Studio forms with missing comparisons require a fresh export. For pending repairs
+on the same evidence, complete the added comparisons without changing previous answers.
+Express without Studio keeps its existing review flow.
 
 ### Repair one failed placement
 

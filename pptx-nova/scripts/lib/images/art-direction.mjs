@@ -4,12 +4,33 @@ import { decode, header } from './raster.mjs'
 import { bytesOf } from './queue.mjs'
 import { ensure } from './common.mjs'
 
-export const directions = ['auto', 'documentary', 'product', 'story', 'travel', 'craft']
+export const directions = ['auto', 'images', 'documentary', 'product', 'story', 'travel', 'craft']
+
+export function paletteInk(content, name) {
+  ensure(name === photoPalette(content), 'Image palette changed')
+  return photoColors(DESIGN, name).ink
+}
+
+export function selectedPalette(ctx, rows) {
+  return artDirection(
+    ctx,
+    rows.map(({ taskId, placementId, contentHash }) => ({
+      task: taskId,
+      placementId,
+      contentHash,
+      status: 'selected',
+      options: [],
+    })),
+    'images',
+  )
+}
 
 // Give each distinct original one vote. Ignore transparent pixels and nearly
 // achromatic highlights when estimating the dominant hue family.
 export function colorSample({ width, height, pixel }, options = []) {
   let light = 0,
+    chroma = 0,
+    colorful = 0,
     warm = 0,
     cool = 0,
     pink = 0,
@@ -38,7 +59,10 @@ export function colorSample({ width, height, pixel }, options = []) {
         ),
       ])
       lastRow[x] = brightness
-      if (Math.max(r, g, b) - Math.min(r, g, b) < 35) continue
+      const spread = Math.max(r, g, b) - Math.min(r, g, b)
+      chroma += spread
+      if (spread < 35) continue
+      colorful++
       if (Math.min(r, b) > g + 15) pink++
       else if (r > b + 20) warm++
       else if (b > r + 20) cool++
@@ -53,7 +77,62 @@ export function colorSample({ width, height, pixel }, options = []) {
   }
   const votes = { warm, cool, pink }
   const best = Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0]
-  return { tone: votes[best] >= count * 0.12 ? best : 'neutral', lightness: light / count }
+  // Keep the legacy tone for intent-led directions. For image-led choices,
+  // abstain on sparse cutouts, weak highlights and split colour families.
+  const family =
+    count < 80
+      ? null
+      : colorful < count * 0.08
+        ? 'neutral'
+        : votes[best] >= count * 0.12 && votes[best] >= colorful * 0.6
+          ? best
+          : null
+  return {
+    tone: votes[best] >= count * 0.12 ? best : 'neutral',
+    lightness: light / count,
+    chroma: chroma / (255 * count),
+    family,
+  }
+}
+
+// A reused original cannot outvote a spread. Unmeasured images still count
+// towards the denominator, so a single readable PNG cannot decide a deck.
+export function imageConsensus(rows) {
+  const originals = new Map()
+  for (const row of rows) {
+    if (row.status !== 'selected') continue
+    if (!originals.has(row.contentHash) || row.sample) originals.set(row.contentHash, row.sample)
+  }
+  const samples = [...originals.values()].filter(Boolean)
+  const votes = { warm: 0, cool: 0, pink: 0, neutral: 0 }
+  for (const s of samples) if (s.family) votes[s.family]++
+  const majority = Object.keys(votes).find((k) => votes[k] >= 2 && votes[k] > originals.size / 2)
+  const median = (key) => {
+    const values = samples.map((s) => s[key]).sort((a, b) => a - b)
+    const mid = Math.floor(values.length / 2)
+    return values.length && (values[mid] + values[Math.floor((values.length - 1) / 2)]) / 2
+  }
+  const lightness = median('lightness'),
+    chroma = median('chroma')
+  const pictures = rows
+    .filter((r) => r.status === 'selected')
+    .map(({ placementId, contentHash, sample }) => {
+      const warnings = []
+      if (!sample?.family) warnings.push('Check colour manually')
+      else if (majority && sample.family !== majority) warnings.push('Different colour family')
+      if (sample && samples.length >= 3) {
+        if (Math.abs(sample.lightness - lightness) > 0.32) warnings.push('Large brightness change')
+        if (Math.abs(sample.chroma - chroma) > 0.28) warnings.push('Large chroma change')
+      }
+      return { placementId, contentHash, sample, warnings }
+    })
+  return {
+    votes,
+    distinctImages: samples.length,
+    selectedImages: originals.size,
+    majority: majority ?? null,
+    pictures,
+  }
 }
 
 export function artDirection(ctx, rows, mode) {
@@ -65,7 +144,7 @@ export function artDirection(ctx, rows, mode) {
     [heading?.title, heading?.label].join(' '),
   )
   const intent =
-    mode === 'auto'
+    mode === 'auto' || mode === 'images'
       ? ({
           iris: 'story',
           graphite: 'product',
@@ -75,7 +154,7 @@ export function artDirection(ctx, rows, mode) {
       : mode
   const cache = new Map()
   for (const row of rows) {
-    if (row.status === 'rejected' || row.decision === 'skip') continue
+    if (row.status === 'rejected' || (row.decision === 'skip' && mode !== 'images')) continue
     if (!cache.has(row.contentHash)) {
       const bytes = bytesOf(ctx.root, row.contentHash)
       const { width, height } = header(bytes)
@@ -103,12 +182,26 @@ export function artDirection(ctx, rows, mode) {
   const tone = Object.keys(votes).find((k) => votes[k] > used.size / 2)
   const byTone = { warm: 'clay', cool: 'azure', pink: 'iris', neutral: 'graphite' }
   const byIntent = { story: 'iris', product: 'graphite', craft: 'clay', travel: 'azure' }
-  const current = photoPalette(content)
-  const pinned = !!(
+  const explicit = !!(
     plan.style?.palette ||
     (content.meta.photoPalette && content.meta.photoPalette !== 'auto')
   )
-  const suggested = pinned ? current : (byIntent[intent] ?? byTone[tone] ?? current)
+  const frozen = !explicit && plan.paletteSource && ctx.state?.imagePalette
+  const current = frozen || photoPalette(content)
+  const pinned = !!(explicit || frozen)
+  const consensus = mode === 'images' ? imageConsensus(rows) : null
+  if (consensus) {
+    consensus.frozen = !!frozen
+    if (pinned && consensus.majority && byTone[consensus.majority] !== current)
+      for (const pic of consensus.pictures)
+        if (pic.sample?.family === consensus.majority)
+          pic.warnings.push('Compare with locked palette')
+  }
+  const suggested = pinned
+    ? current
+    : consensus
+      ? (byTone[consensus.majority] ?? current)
+      : (byIntent[intent] ?? byTone[tone] ?? current)
   const { ink, paper, signal, sea } = photoColors(DESIGN, suggested)
   return {
     mode,
@@ -119,6 +212,7 @@ export function artDirection(ctx, rows, mode) {
     swatches: [ink, paper, signal, sea],
     votes,
     distinctImages: used.size,
+    ...consensus,
   }
 }
 

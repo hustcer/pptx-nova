@@ -9,6 +9,36 @@
     "deckkit": {
       "enum": ["cartesian", "midnight-pulse", "editorial-photo"]
     },
+    "paletteSource": { "const": "images" },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "landmarks": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "minItems": 1,
+            "maxItems": 12
+          },
+          "relations": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "minItems": 1,
+            "maxItems": 12
+          },
+          "allowedChanges": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "maxItems": 12
+          }
+        },
+        "required": ["id", "landmarks", "relations"],
+        "additionalProperties": false
+      }
+    },
     "items": {
       "type": "array",
       "items": {
@@ -159,6 +189,26 @@
                   "minLength": 1
                 },
                 "revisionGoal": { "type": "string", "minLength": 1 },
+                "revisionChecks": {
+                  "type": "object",
+                  "properties": {
+                    "beforeHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                    "change": {
+                      "type": "array",
+                      "items": { "type": "string", "minLength": 1 },
+                      "minItems": 1,
+                      "maxItems": 12
+                    },
+                    "preserve": {
+                      "type": "array",
+                      "items": { "type": "string", "minLength": 1 },
+                      "minItems": 1,
+                      "maxItems": 12
+                    }
+                  },
+                  "required": ["beforeHash", "change", "preserve"],
+                  "additionalProperties": false
+                },
                 "viewpoint": {
                   "type": "string",
                   "minLength": 1

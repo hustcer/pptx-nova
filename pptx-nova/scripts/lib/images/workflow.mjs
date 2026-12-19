@@ -117,6 +117,11 @@ function prepare(root, args, config) {
   for (const [k, v] of Object.entries(paths))
     if (args[k] && k !== 'plan') ensure(resolve(args[k]) === v, 'Input path changed')
   const data = snapshot(paths, config)
+  if (!before)
+    ensure(
+      !data.tasks.some((t) => t.placements.some((p) => p.revisionChecks)),
+      'Add revision checks through a scoped edit after selecting the original',
+    )
   const state = before ?? {
     schemaVersion: version('state'),
     snapshot: data.snapshot,
@@ -188,6 +193,7 @@ function reflow(ctx, args) {
   const paths = { ...ctx.paths }
   for (const k of ['plan', 'content', 'lock']) if (args[k]) paths[k] = fileArg(args, k)
   const next = snapshot(paths, ctx.config)
+  checkRevisionSources(ctx, next.tasks)
   ensure(
     hash(next.route) === hash(ctx.route) && next.tasks.length === state.tasks.length,
     'Reflow changes route or tasks',
@@ -282,10 +288,13 @@ function report(ctx) {
         ? 'waiting-review'
         : (active.find((t) => !['selected', 'approved'].includes(t.status))?.status ??
           (active.some((t) => t.status === 'approved') ? 'approved' : 'selected'))))
+  const storyboard = directScenes(ctx.inputs, chosen(state.tasks))
+  if (state.bound && state.imagePalette)
+    for (const page of storyboard) page.palette = state.imagePalette
   return {
     status,
     tasks,
-    storyboard: directScenes(ctx.inputs, chosen(state.tasks)),
+    storyboard,
     media: selectedMedia(root, state.tasks, route.mediaBudget),
     repairs: state.repairs,
     deckReview: state.deckReview,
@@ -325,10 +334,37 @@ function report(ctx) {
 function difference(ctx, path, scope, target) {
   return previewPlan(ctx, json(regular(path)), scope, target)
 }
+function checkRevisionSources(ctx, tasks) {
+  const previous = new Map(
+    chosen(ctx.state.tasks).flatMap((t) => t.placements.map((p) => [p.placementId, { t, p }])),
+  )
+  for (const task of tasks)
+    for (const p of task.placements) {
+      if (!p.revisionChecks) continue
+      const old = previous.get(p.placementId)
+      if (
+        old &&
+        hash([old.p.revisionChecks, old.p.revisionGoal]) ===
+          hash([p.revisionChecks, p.revisionGoal])
+      )
+        continue
+      const { beforeHash } = p.revisionChecks
+      ensure(
+        old?.t.status === 'selected' && old.t.candidate.contentHash === beforeHash,
+        'Expected the selected original for revision checks',
+      )
+      bytesOf(ctx.root, beforeHash)
+    }
+}
 function previewPlan(ctx, plan, scope, target) {
   const { inputs, state } = ctx
   const route = routeFor(ctx.config, plan)
   const tasks = makeTasks(plan, inputs.content, route)
+  checkRevisionSources(ctx, tasks)
+  ensure(
+    plan.paletteSource === inputs.plan.paletteSource,
+    'Cannot change deck palette policy in a scoped edit',
+  )
   const allowed = editScope(inputs.plan, plan, scope, target)
   ensure(hash(route) === hash(ctx.route), 'Cannot change budget during a scoped edit')
   ensure(
@@ -537,7 +573,7 @@ async function dispatch(ctx, cmd, a) {
     if (!state.bound) {
       const out = a.out ? resolve(a.out) : required(state.out, '--out')
       ensure(!existsSync(out), 'Binding destination exists')
-      state.bound = bind({ ...ctx, state: { ...state, tasks: chosen(state.tasks) } }, out)
+      state.bound = bind(ctx, out)
       persist()
     }
   }

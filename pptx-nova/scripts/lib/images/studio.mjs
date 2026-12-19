@@ -18,6 +18,8 @@ function currentDeck(ctx, dir) {
     imageBinding: file('image_binding'),
   }
   const binding = json(args.imageBinding)
+  for (const row of binding.rows)
+    if (row.revisionChecks) bytesOf(ctx.root, row.revisionChecks.beforeHash)
   ensure(
     binding.snapshot === state.snapshot &&
       binding.policy &&
@@ -69,7 +71,7 @@ function continuityPanels(links = [], originals, image) {
   const panels = new Map()
   for (const [index, link] of links.entries()) {
     const { kind, id, role, target, against, checks, allowedChanges } = link
-    const key = [target, ...against].map((p) => p.placementId).join('/')
+    const key = hash([target, ...against])
     if (!panels.has(key)) panels.set(key, { target, against, lines: [] })
     const label = kind === 'reference' ? role + ' reference ' + id : kind + ' ' + id
     const traits = checks.map((c) => c.trait).join(' / ')
@@ -78,6 +80,15 @@ function continuityPanels(links = [], originals, image) {
   }
   return [...panels.values()].map(({ target, against, lines }) => {
     const cells = [...against, target].map((point) => {
+      if (!point.slide)
+        return (
+          '<article>' +
+          image(
+            originals.get(point.contentHash),
+            'Original before revision · ' + point.placementId,
+          ) +
+          '</article>'
+        )
       const label =
         (point === target ? 'Current' : 'Compare') +
         ' · ' +
@@ -86,7 +97,7 @@ function continuityPanels(links = [], originals, image) {
         point.slide
       return (
         '<article>' +
-        image(originals.get(point.placementId), label) +
+        image(originals.get(point.contentHash), label) +
         image('slide-' + point.slide + '.png', 'Slide ' + point.slide) +
         '</article>'
       )
@@ -119,8 +130,15 @@ function exportDeck(ctx, out, deck, prior, pending) {
     Object.assign(form, pending.review)
   const originals = new Map()
   const shots = [],
-    sections = [],
-    written = new Set()
+    sections = []
+  function originalFile(contentHash) {
+    if (originals.has(contentHash)) return originals.get(contentHash)
+    const bytes = bytesOf(ctx.root, contentHash)
+    const file = contentHash + '.' + (bytes[0] === 137 ? 'png' : 'jpeg')
+    write(file, bytes)
+    originals.set(contentHash, file)
+    return file
+  }
   function render(page, prefix) {
     const file = prefix + '-' + page.slide + '.png'
     const bytes = readBounded(regular(page.path))
@@ -143,11 +161,8 @@ function exportDeck(ctx, out, deck, prior, pending) {
       )
     panels.push(image(file, 'Current page'))
     for (const r of rows) {
-      const bytes = bytesOf(ctx.root, r.contentHash)
-      const original = r.contentHash + '.' + (bytes[0] === 137 ? 'png' : 'jpeg')
-      if (!written.has(original)) write(original, bytes)
-      written.add(original)
-      originals.set(r.placementId, original)
+      const original = originalFile(r.contentHash)
+      if (r.revisionChecks) originalFile(r.revisionChecks.beforeHash)
       panels.push(
         image(
           original,
@@ -167,6 +182,12 @@ function exportDeck(ctx, out, deck, prior, pending) {
         r.continuityGroup,
         r.shot,
         r.viewpoint,
+        r.palette &&
+          'Deck palette · ' +
+            r.palette.name +
+            ' · Image · ' +
+            (r.palette.sample?.family ?? 'unmeasured'),
+        ...(r.palette?.warnings ?? []),
         ...(r.subjects ?? []).map(
           (s) =>
             s.id +

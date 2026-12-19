@@ -15,11 +15,12 @@ import {
 import { createAssetContext, ASSETS_MANIFEST_SCHEMA_VERSION } from '../assets/asset-manifest.mjs'
 import { decode } from './raster.mjs'
 import { bytesOf } from './queue.mjs'
-import { generationHash } from './candidates.mjs'
+import { chosen, generationHash } from './candidates.mjs'
 import { checkDecision } from './dependencies.mjs'
 import { packageMedia } from './media.mjs'
 import { calloutEnd } from './geometry.mjs'
 import { checkCandidate } from './layout.mjs'
+import { selectedPalette, paletteInk } from './art-direction.mjs'
 import { readPptxPackage } from '../pptx/pptx-package.mjs'
 import { fileSha256 } from '../review/canonical-visual-evidence.mjs'
 
@@ -57,8 +58,9 @@ export function imagePolicy(ctx) {
 }
 export function bind(ctx, out) {
   const { state, inputs, root } = ctx
+  const tasks = chosen(state.tasks)
   ensure(
-    state.tasks.every((t) => t.status === 'selected'),
+    tasks.every((t) => t.status === 'selected'),
     'All image tasks must be approved and selected',
   )
   const { content, lock } = structuredClone(inputs)
@@ -70,7 +72,7 @@ export function bind(ctx, out) {
   const entries = copyExisting(ctx, dir),
     rows = []
   const decoded = new Map()
-  for (const task of state.tasks) {
+  for (const task of tasks) {
     const file = task.candidate
     const bytes = bytesOf(root, file.contentHash)
     // Re-establish the file facts before trusting a persisted candidate or deriving a filename.
@@ -154,6 +156,13 @@ export function bind(ctx, out) {
       })
     }
   }
+  if (inputs.plan.paletteSource === 'images') {
+    const art = selectedPalette(ctx, rows)
+    if (!art.pinned || art.frozen) content.meta.photoPalette = art.suggested
+    for (const [i, { sample, warnings }] of art.pictures.entries())
+      rows[i].palette = { name: art.suggested, sample, warnings }
+    save(temp, 'palette.json', art)
+  }
   const policy = imagePolicy(ctx)
   const marker = {
     ...(policy ? { policyHash: hash(policy) } : {}),
@@ -191,6 +200,8 @@ export function bind(ctx, out) {
     imageBinding: join(temp, marker.path),
   })
   renameSync(temp, out)
+  if (inputs.plan.paletteSource) state.imagePalette = rows[0].palette.name
+  else delete state.imagePalette
   return out
 }
 
@@ -274,6 +285,7 @@ export function verifyInputs(args) {
       'orientation',
       'review',
       'references',
+      'palette',
     ])
       delete placement[k]
     ensure(
@@ -437,7 +449,10 @@ export function verifyPictures(args, artifacts) {
         Math.abs(Number(attr(crop, side[0]) ?? 0) / 100000 - (r.fit.crop?.[side] ?? 0)) <= 0.000011,
         'Picture crop mismatch ' + r.name,
       )
-    checkLayers(tree, r, picture)
+    // The preflight scrim is a preview. Bind its final ink to the exact
+    // content palette while preserving the approved crop and gradient stops.
+    const ink = r.palette && paletteInk(content, r.palette.name)
+    checkLayers(tree, ink && r.scrim ? { ...r, scrim: { ...r.scrim, color: ink } } : r, picture)
     const captions = nodes(tree, 'sp').filter(
       (n) =>
         attr(nodes(n, 'cNvPr')[0], 'name') === (r.captionName ?? 'S' + r.index + '_ImageLabel'),

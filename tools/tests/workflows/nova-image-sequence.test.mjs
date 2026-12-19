@@ -131,3 +131,16 @@ test('documentary preflight uses the opening cues while leaving real-photo revie
   assert.equal(result.palette, 'azure')
   assert.equal(json(f.file('sequence/content.json')).meta.photoPalette, 'auto')
 })
+
+test('image-led sequences defer palette choice while respecting a pinned deck', async (t) => {
+  const { args, f, content, save } = essay(t)
+  const result = await execute('plan', { ...args, direction: 'images' })
+  assert.equal(result.intent, 'craft')
+  assert.equal(result.paletteSource, 'images')
+  assert.equal(json(f.file('sequence/plan.json')).paletteSource, 'images')
+  assert.equal(json(f.file('sequence/content.json')).meta.photoPalette, 'auto')
+  content.meta.photoPalette = 'iris'
+  save()
+  await execute('plan', { ...args, direction: 'images', export: f.file('locked') })
+  assert.equal(json(f.file('locked/content.json')).meta.photoPalette, 'iris')
+})

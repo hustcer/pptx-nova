@@ -4,7 +4,11 @@ import { captureVisualBinding } from '../review/canonical-visual-evidence.mjs'
 import { ensure, fields, hash, json, regular, required, version } from './common.mjs'
 
 const checks = ['subject', 'style', 'composition', 'rhythm', 'legibility']
-const pageChecks = (rows) => [...checks, ...rows.map((r) => 'meaning/' + r.placementId)]
+const pageChecks = (rows) => [
+  ...checks,
+  ...rows.map((r) => 'meaning/' + r.placementId),
+  ...rows.filter((r) => r.palette?.warnings.length).map((r) => 'palette/' + r.placementId),
+]
 const revisions = (rows) =>
   rows
     .filter((r) => r.revisionGoal)

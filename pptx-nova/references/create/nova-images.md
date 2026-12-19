@@ -238,7 +238,7 @@ node scripts/cli/images/plan.mjs --config images.json --plan plan.json --content
   --lock deck_lock.json --direction travel --export work/sequence --json
 ```
 
-Choose `auto`, `travel`, `story`, `craft`, `product` or `documentary`. Include the same
+Choose `auto`, `images`, `travel`, `story`, `craft`, `product` or `documentary`. Include the same
 `--assets` if the deck already uses a manifest. Read `sequence.json` in slide order.
 Check the opening, pauses, comparisons and return. A beat or suggested shot is an
 editorial cue. Describe the intended shot in the prompt yourself. Inspect the quiet
@@ -256,6 +256,40 @@ The plan fixes layout and fit per placement. The content copy fixes native
 statement layouts and can set a genre palette. Documentary mode leaves an open
 palette available for the later image review. Replan from the originals to compare
 another direction. The export does not authorize generation or replace review.
+
+### Choose one palette from the selected pictures
+
+For an Editorial Photo essay built around photographs, try `plan --direction images --export`.
+Keep both exported inputs. The proposal uses opening cues for layout rhythm and adds
+`"paletteSource": "images"` to the plan. You can also add that field yourself before
+preflight. The sequence palette is provisional. Leave `meta.photoPalette` at `auto`
+to allow the opening topic as fallback. A named palette or an explicit `style.palette`
+keeps the existing deck colours. The planner does not put provisional auto colours
+in generation prompts in this mode.
+
+After approval and selection, inspect the swatches, individual warnings and votes
+before binding. Use the same trusted config throughout if applicable.
+
+```bash
+node scripts/cli/images/review.mjs --run-dir work/images --direction images --export work/colours --json
+node scripts/cli/images/bind.mjs --run-dir work/images --out work/bound --json
+```
+
+The first command previews the current selections in `compare.html` and `palette.json`.
+It never changes the palette policy. Finish selecting all tasks before relying on this
+preview. Each distinct selected image hash gets one vote, including across shared
+placements. The local 40 × 40 sample skips transparent pixels. Sparse, ambiguous
+and unavailable samples abstain but count in the denominator. At least two distinct
+images and a strict majority are required. Warm, cool, pink and neutral map to
+`clay`, `azure`, `iris` and `graphite`. Otherwise the deck keeps its current palette.
+
+With the plan field enabled, the first bind (including automatic binding) writes
+`palette.json` and fixes one palette for the whole content copy, including native
+pages and title plates. Scoped edits retain it. To reconsider the entire colour
+scheme, start a fresh run. Always review the actual slide PNGs. Check differences
+in colour family, brightness and chroma against the narrative. In Studio, explain
+each flagged placement under `palette/<placementId>` and record a finding if it needs
+repair. Sampling cannot establish lighting, identity or scene continuity.
 
 ## Style anchors and recurring subjects
 
@@ -671,6 +705,29 @@ For each exported `revisions` entry preserve the goal and ID, describe what is v
 `observation`, and set `matches` to true or false. A negative answer requires repair.
 A byte change alone cannot establish a match.
 
+For a scoped revision of a selected image, also put `revisionChecks` on the placement
+in the **revised** plan. Use the current selected task's `contentHash` from the run
+report as `beforeHash`. Keep the same placement ID. For example, replace the placeholder
+with the actual 64-character digest before running `diff` or previewing a repair.
+
+```json
+{
+  "revisionGoal": "Show the same control room from the corridor",
+  "revisionChecks": {
+    "beforeHash": "<selected contentHash>",
+    "change": ["Doorway frames a distant view of the room"],
+    "preserve": ["Four racks on the back wall", "Three chairs in a straight row"]
+  }
+}
+```
+
+Keep the prior blob in the run directory. Studio pairs it with the current original
+and rendered page in the `revision` comparison. Check each requested change and each
+preserved detail separately, then judge the overall goal. A frontal row of seats
+still fails a side-view request even if the new wheelchair bay is visible. Mark
+unclear evidence `uncertain`. A positive overall answer cannot override a failed
+detail. Preserve these checks when repairing a failed result.
+
 Copy `deck-review.json` to `work/checked-01.json`. Set `reviewer` to `human` or `vision`,
 write an `overview` and supply concrete observations for all five page checks.
 Also fill every `meaning/<placementId>` check. Identify what is visible and how
@@ -714,6 +771,13 @@ Open the pictures at full size to distinguish a missing detail from a clipped on
   Use `allowedChanges` to explain intentional variation. Review co-stars separately.
 - For each recurring group compare palette, lighting and visual treatment. Explain
   deliberate changes. A group alone does not identify a character or a generation input.
+- For a recurring location add a plan-level `scenes` array, for example
+  `[{"id":"lab","landmarks":["Ring light"],"relations":["Bench below the ring"],"allowedChanges":["Camera distance"]}]`.
+  Use the same `continuityGroup` value (`lab`) on at least two slides. Compare fixed
+  landmarks and spatial relations with the first and preceding views. Each list
+  accepts up to twelve distinct observations. Only `allowedChanges` is optional.
+  Scene and revision checks stay local. Describe intended generation changes in
+  the approved prompt and use authorized picture references separately.
 - For each actual reference compare the selected original by role. Check shared
   subjects, style or composition as indicated. The first placement shows the source
   in context. An optional text fallback has no picture edge.

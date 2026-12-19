@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { chosen } from './candidates.mjs'
 import { ensure, hash, version } from './common.mjs'
 import { sceneForm, readScenes, compareScene } from './scene-options.mjs'
-import { directions, artDirection, directSequence } from './art-direction.mjs'
+import { directions, artDirection, directSequence, selectedPalette } from './art-direction.mjs'
 import { storyboard } from './storyboard.mjs'
 
 function recommend(ctx, row, preview, write, index) {
@@ -74,6 +74,20 @@ export function exportDirection(ctx, out, mode, input, preview, framing) {
     })
   if (input === undefined) {
     write('scenes.json', form)
+    if (mode === 'images') {
+      const palette = selectedPalette(
+        ctx,
+        targets
+          .filter(({ t }) => t.status === 'selected')
+          .map(({ t, p }) => ({
+            taskId: t.id,
+            placementId: p.placementId,
+            contentHash: t.candidate.contentHash,
+          })),
+      )
+      write('palette.json', palette)
+      return { ...form, palette }
+    }
     return form
   }
   const scenes = readScenes(form, input)
@@ -176,7 +190,7 @@ export function exportDirection(ctx, out, mode, input, preview, framing) {
     sequence,
     entries: rows,
   }
-  if (!art.pinned && art.suggested !== art.current) {
+  if (!art.pinned && art.suggested !== art.current && mode !== 'images') {
     const next = structuredClone(ctx.inputs.content)
     next.meta.photoPalette = art.suggested
     write('palette-content.json', next)

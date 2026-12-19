@@ -95,8 +95,9 @@ export function exportSequence(data, choices, mode, out) {
   const { inputs, route, tasks } = data
   const { plan, content } = structuredClone(inputs)
   const art = artDirection({ inputs }, [], mode)
+  if (mode === 'images') plan.paletteSource = 'images'
   if (!art.pinned) {
-    if (art.intent === 'documentary') content.meta.photoPalette ??= 'auto'
+    if (plan.paletteSource || art.intent === 'documentary') content.meta.photoPalette ??= 'auto'
     else content.meta.photoPalette = art.suggested
   }
   const source = new Map(
@@ -216,6 +217,7 @@ export function exportSequence(data, choices, mode, out) {
     status: 'proposed',
     intent: art.intent,
     palette: layouts[0].palette,
+    paletteSource: plan.paletteSource,
     submissions: 0,
     pages,
   }

@@ -116,14 +116,25 @@ export function makeTasks(plan, content, route, sequence) {
     taken = new Set(),
     ids = new Set()
   ensure(!sequence || kit.photo, 'Sequence requires Editorial Photo')
+  ensure(!plan.paletteSource || kit.photo, 'Image palette requires Editorial Photo')
   const promptPlan = kit.photo ? photoPromptPlan(plan, content) : plan
   const profiles = new Map((plan.subjects ?? []).map((s) => [s.id, structuredClone(s)]))
   ensure(profiles.size === (plan.subjects ?? []).length, 'Duplicate subject profile')
+  const scenes = new Map()
+  for (const scene of plan.scenes ?? []) {
+    ensure(route.studio && !scenes.has(scene.id), 'Expected unique scenes with Studio enabled')
+    distinctTraits([...scene.landmarks, ...scene.relations, ...(scene.allowedChanges ?? [])])
+    scenes.set(scene.id, scene)
+  }
   const tasks = plan.items.map((item) => {
     ensure(!ids.has(item.id), 'Duplicate ID')
     ids.add(item.id)
     for (const p of item.placements) {
       if (p.revisionGoal) ensure(route.studio, 'Revision goals require Studio review')
+      if (p.revisionChecks) {
+        ensure(p.revisionGoal, 'Revision checks require a revisionGoal')
+        distinctTraits([...p.revisionChecks.change, ...p.revisionChecks.preserve])
+      }
       if (p.callout)
         ensure(
           ['user', 'licensed'].includes(item.sourcePolicy),
@@ -218,7 +229,11 @@ export function makeTasks(plan, content, route, sequence) {
       subjects.every(Boolean) && new Set(subjects).size === subjects.length,
       'Invalid subjectIds',
     )
-    const placements = choice.placements.map((p) => (subjects.length ? { ...p, subjects } : p))
+    const placements = choice.placements.map((p) => ({
+      ...p,
+      ...(subjects.length ? { subjects } : {}),
+      ...(scenes.has(p.continuityGroup) ? { scene: scenes.get(p.continuityGroup) } : {}),
+    }))
     const requested = size.ratio ?? size.width + ':' + size.height
     const [rw, rh] = requested.split(':').map(Number)
     ensure(
@@ -284,6 +299,12 @@ export function makeTasks(plan, content, route, sequence) {
         taken.has(i + ':' + kit.slot) || slide.imageSlots?.[kit.slot],
         'Missing binding for image slide ' + (i + 1),
       )
+  for (const id of scenes.keys()) {
+    const indices = tasks.flatMap((t) =>
+      t.placements.filter((p) => p.scene?.id === id).map((p) => p.index),
+    )
+    ensure(new Set(indices).size >= 2, 'Scene needs a continuityGroup on two slides: ' + id)
+  }
   validateSequence(tasks, content)
   return tasks.flatMap((task, i) => {
     const count = plan.items[i].candidateCount ?? 1
@@ -306,6 +327,13 @@ export function makeTasks(plan, content, route, sequence) {
       }
     })
   })
+}
+
+function distinctTraits(traits) {
+  ensure(
+    new Set(traits.map((t) => t.trim().toLowerCase())).size === traits.length,
+    'Duplicate visual requirement',
+  )
 }
 
 export function checkCandidate(task, file) {

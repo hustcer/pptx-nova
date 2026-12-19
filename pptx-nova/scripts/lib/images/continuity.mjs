@@ -39,6 +39,26 @@ export function continuityLinks(pages) {
         recurring('subject', s.id, 'subject', s.invariants, s.allowedChanges)
       if (row.continuityGroup)
         recurring('group', row.continuityGroup, 'style', ['visual continuity'])
+      if (row.scene) {
+        const { id, landmarks, relations, allowedChanges } = row.scene
+        recurring(
+          'scene',
+          id,
+          'composition',
+          [...landmarks.map((t) => 'Landmark: ' + t), ...relations.map((t) => 'Relation: ' + t)],
+          allowedChanges,
+        )
+      }
+      if (row.revisionChecks) {
+        const { beforeHash, change, preserve } = row.revisionChecks
+        add(
+          'revision',
+          row.placementId,
+          'meaning',
+          [{ placementId: row.placementId, contentHash: beforeHash }],
+          [...change.map((t) => 'Change: ' + t), ...preserve.map((t) => 'Preserve: ' + t)],
+        )
+      }
       for (const { taskId, contentHash, role } of row.references ?? []) {
         const anchor = sources.get(taskId)
         ensure(anchor && anchor.source.contentHash === contentHash, 'Stale continuity reference')
@@ -101,9 +121,13 @@ export function assessContinuity(pages, entries, advice) {
           result,
         },
         suggestion:
-          link.kind === 'reference' && code === 'composition'
-            ? 'Compare framing and subject position with the selected composition reference.'
-            : advice[code],
+          link.kind === 'scene' && code === 'composition'
+            ? 'Restore the landmarks and spatial relations shared with the first and previous views.'
+            : link.kind === 'revision' && code === 'meaning'
+              ? 'Compare the previous original with the replacement and its slide. Verify the requested change and preserved details separately.'
+              : link.kind === 'reference' && code === 'composition'
+                ? 'Compare framing and subject position with the selected composition reference.'
+                : advice[code],
       })
     }
   }

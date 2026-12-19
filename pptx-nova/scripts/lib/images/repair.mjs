@@ -69,6 +69,11 @@ function imageChange(ctx, a, difference, snapshot) {
     const revised = targets[0].placements.find((p) => p.placementId === placement)
     ensure(
       (!original.continuityGroup || original.continuityGroup === revised.continuityGroup) &&
+        (!original.scene || hash([original.scene]) === hash([revised.scene])) &&
+        (!original.revisionGoal ||
+          (original.revisionGoal === revised.revisionGoal &&
+            (!original.revisionChecks ||
+              hash([original.revisionChecks]) === hash([revised.revisionChecks])))) &&
         (original.subjects ?? []).every((s) =>
           revised.subjects?.some((r) => hash(r) === hash(s)),
         ) &&

@@ -13,6 +13,14 @@ function details(t) {
     ),
   ]
   if (t.anchor) rows.push('Reference source')
+  for (const { scene, revisionChecks } of t.placements) {
+    if (scene) rows.push('Keep scene · ' + [...scene.landmarks, ...scene.relations].join(' / '))
+    if (revisionChecks)
+      rows.push(
+        'Change · ' + revisionChecks.change.join(' / '),
+        'Preserve · ' + revisionChecks.preserve.join(' / '),
+      )
+  }
   for (const r of t.references ?? []) rows.push(r.role + ' ← ' + r.taskId)
   for (const p of t.placements)
     rows.push(
@@ -170,10 +178,37 @@ function original(name, t, framing) {
     '</p>'
   )
 }
-function directionSummary({ art, ranking, sequence }) {
+function paletteSummary(art) {
   const swatches = art.swatches
     .map((hex) => '<b style="background:#' + hex + ';padding:0 1em;border:1px solid #999"></b>')
     .join(' ')
+  const warnings = (art.pictures ?? []).flatMap((p) =>
+    p.warnings.map((w) => escape(p.placementId + ' · ' + w)),
+  )
+  const count =
+    art.mode === 'images'
+      ? ' · ' +
+        art.distinctImages +
+        '/' +
+        art.selectedImages +
+        ' selected originals sampled · ' +
+        (art.majority ?? 'no majority')
+      : ''
+  return (
+    '<section style="grid-column:1/-1"><h2>' +
+    escape(art.intent) +
+    ' · ' +
+    escape(art.suggested) +
+    (art.pinned ? ' (locked)' : ' (suggested)') +
+    ' ' +
+    swatches +
+    count +
+    '</h2>' +
+    warnings.join('<br>') +
+    '</section>'
+  )
+}
+function directionSummary({ art, ranking, sequence }) {
   const pages = sequence
     .map(
       (page) =>
@@ -202,14 +237,8 @@ function directionSummary({ art, ranking, sequence }) {
     )
     .join('<br>')
   return (
-    '<section style="grid-column:1/-1"><h2>' +
-    escape(art.intent) +
-    ' · ' +
-    escape(art.suggested) +
-    (art.pinned ? ' (locked)' : ' (suggested)') +
-    ' ' +
-    swatches +
-    '</h2><ol>' +
+    paletteSummary(art) +
+    '<section style="grid-column:1/-1"><ol>' +
     pages +
     '</ol><h3>Current windows by task · best fit first</h3>' +
     variants +
@@ -282,6 +311,7 @@ export function exportComparison({ root, state, inputs }, out, framing, directio
       guidance +
       ' Verify the final slide in Create.</header>' +
       (direction?.art ? directionSummary(direction) : '') +
+      (direction?.palette ? paletteSummary(direction.palette) : '') +
       cards.join(''),
     { flag: 'wx', mode: 0o600 },
   )

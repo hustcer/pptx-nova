@@ -14,6 +14,7 @@ import { quietZone } from './geometry.mjs'
 
 const patterns = json(join(SKILL_ROOT, 'assets/image-renderings/compositions.json'))
 export function photoPromptPlan(plan, content) {
+  if (plan.paletteSource && content.meta.photoPalette === 'auto') return plan
   if (content.meta.photoPalette === undefined || !plan.style || plan.style.palette !== undefined)
     return plan
   const { ink, paper, signal, sea } = photoColors(DESIGN, photoPalette(content))
@@ -172,6 +173,8 @@ export function storyboard(content, tasks) {
         shot: p.shot,
         viewpoint: p.viewpoint,
         revisionGoal: p.revisionGoal,
+        revisionChecks: p.revisionChecks,
+        scene: p.scene,
         continuityGroup: p.continuityGroup,
         echoOf: p.echoOf,
         distinctFrom: p.distinctFrom,

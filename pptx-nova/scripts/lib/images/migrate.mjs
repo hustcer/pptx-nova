@@ -35,6 +35,18 @@ export function migrate(ctx, args, snapshot) {
     ]),
   )
   const next = snapshot(paths, config)
+  const revisions = (tasks) =>
+    chosen(tasks)
+      .flatMap((t) =>
+        t.placements
+          .filter((p) => p.revisionChecks)
+          .map((p) => [p.placementId, p.revisionGoal, p.revisionChecks]),
+      )
+      .sort(([a], [b]) => a.localeCompare(b))
+  ensure(
+    hash(revisions(next.tasks)) === hash(revisions(state.tasks)),
+    'Migration changes revision checks',
+  )
   ensure(
     hash(next.route) === hash(ctx.route) &&
       hash(intent(next.inputs.plan)) === hash(intent(inputs.plan)),

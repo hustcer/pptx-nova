@@ -83,6 +83,7 @@ component API and integration boundary; it does not apply a patch or bypass the 
   See [image reconstruction](../references/create/image-reconstruction.md).
 
 - `cli/create/story.mjs` - prepare a [decision story](../references/create/narrative-quality.md#decision-story) from business measures, a route and accountable actions.
+- `cli/create/evidence.mjs` - prepare and verify [long-form evidence](../references/create/narrative-quality.md#long-form-evidence-review) in a freeform Create patch.
 - `cli/create/run.mjs` - execute the standard DeckKit-first create
   pipeline from existing `content.json` and `deck_lock.json`, with optional
   `--choreography` JSON for native animation and Morph operations. It retains

@@ -256,3 +256,52 @@ and pass it to the runner. Continue with [candidate review and finalization](cre
   Edit the brief and regenerate in a fresh directory when the story changes. Recheck source
   accuracy, visual rhythm, actual PNG text and arrows. A successful replay checks agreement
   with the supplied brief and cannot establish real-world truth or PowerPoint rendering parity.
+
+## Long-form evidence review
+
+Use this optional [worked example](../../assets/examples/create/README.md#long-form-review)
+for a freeform 16:9 review comparing two alternatives on a higher-is-better rate.
+Keep the normal DeckKit workflow for kit content. For other freeform decks,
+`check-lock.mjs` also flags loose arrows and multi-series charts with uncertain
+axis or legend sizes. Review warnings against rendered pages.
+
+1. Read the supplied material and write the actual decision question. Keep it identical
+   in the lock objective, `reviewPlan.question` and a standalone opening text frame.
+   Choose `reviewPlan.kind` and matching `flow.kind` from the requested proof.
+   An evaluation of a support agent needs a replay and an independent check against
+   the system of record. A diagram of how the agent issues refunds answers a different question.
+2. Map distinct claims to three or more pages including the flow page. Each citation has a
+   one-based `page`, a unique Markdown ATX `heading` (omit the hashes), a verbatim `anchor`
+   from its body before the next heading and a `claim` from one text frame on that page.
+   Use at least six non-whitespace characters for each excerpt and claim. Fenced code is
+   skipped. Set `minimumSections` to the requested coverage, with a floor and default of three.
+   Check that each passage supports the claim in context. Identify simulated data, proposals
+   and hypothetical failures explicitly. Matching excerpts cannot establish entailment.
+3. Write four short steps with distinct titles, an action and an observable output.
+   Use these ordered roles and show the exception trigger and response in order in a single
+   text frame. Explain what could be lost at a handoff and who corrects it.
+
+   | Kind         | Step roles                           |
+   | ------------ | ------------------------------------ |
+   | evaluation   | sample → replay → verify → decide    |
+   | coordination | split → dispatch → verify → merge    |
+   | operations   | receive → execute → verify → deliver |
+
+4. Supply two to four short categories, baseline then candidate values and a common
+   threshold, all integer percentages from 0 to 100. The minimum candidate value determines
+   approval at or above the threshold. Place `{{decision}}` alone and `{{minimum}}` in copy
+   on both the opening and closing pages. Show the metric and `{{threshold}}` on the chart
+   page. Use zero-based `{{baseline.0}}` and `{{candidate.0}}` for repeated values.
+   Percent signs are included. Recheck literal figures, interpretations and actions after edits.
+5. Use named shapes with plain `set-text-frame` text on a flat Create patch. Reserve the
+   `review.` prefix. On separate chart and flow pages keep empty exhibit rectangles
+   (x, y, width, height in inches) of (0.68, 2.40, 7.40, 4.06) and (0.62, flow.y, 12.06, 2.40).
+   Give other added objects on those pages explicit inch bounds. Match the optional
+   `palette` to the lock using dark ink, distinct accent and secondary series, light tint
+   and a visible line. Check label fit and contrast on the actual background.
+
+Recompose from the original inputs in a fresh directory for each revision. The lock check
+detects plan and patch drift. Run `evidence.mjs verify` with the original Markdown and base
+patch to check source identity, text, embedded data, chart defaults and both endpoints of
+each numbered connection in the exported file. This check covers the specified evidence.
+Review the full deck and follow the normal delivery gates.

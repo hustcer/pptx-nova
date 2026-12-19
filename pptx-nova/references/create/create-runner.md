@@ -39,6 +39,7 @@ If these inputs are not prepared yet:
 - read `references/create/create-studio.md` plus `references/create/design-lock-and-assets.md` for an explicitly
   high-control Studio task;
 - for a short decision brief with comparable measurements, one operating path and named actions, use the [decision story planner](narrative-quality.md#decision-story) when Clear Impact fits;
+- for a freeform evaluation with multiple source sections, two percentage series and a process, follow [long-form evidence review](narrative-quality.md#long-form-evidence-review);
 - read `references/create/narrative-quality.md` for persuasive decks with six or more slides.
 
 Do not load all creation references by default.

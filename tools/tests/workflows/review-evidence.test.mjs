@@ -1,0 +1,218 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { sampleReview } from '../../../pptx-nova/assets/examples/create/review-brief.mjs'
+import {
+  composeReview,
+  checkReview,
+  reviewRisks,
+} from '../../../pptx-nova/scripts/lib/create/review-evidence.mjs'
+import { skillPath, runNode, runNodeStatus, writeJson } from '../helpers/common.mjs'
+
+const compose = ({ lock, base, source }) => composeReview(lock, base, source)
+const fixture = () => sampleReview()
+test('native review binds three source sections to five slides, two series and four ordered nodes', () => {
+  const { lock, patch } = compose(fixture())
+  assert.deepEqual(checkReview(lock, patch), {
+    kind: 'coordination',
+    sections: 3,
+    claims: 3,
+    verdict: 'hold',
+  })
+  assert.deepEqual(reviewRisks(patch.ops), [])
+  const chart = patch.ops.find((o) => o.op === 'set-chart')
+  for (const item of [chart.legend, ...chart.axes.map((a) => a.ticks), ...chart.dataLabels])
+    assert.equal(item.font.size, '14pt')
+  const links = patch.ops.filter((o) => o.op === 'add-connector')
+  assert.equal(links.length, 3)
+  links.forEach((o, i) => {
+    assert.deepEqual(o.begin, { shape: { name: 'review.step.' + (i + 1) }, site: 3 })
+    assert.deepEqual(o.end, { shape: { name: 'review.step.' + (i + 2) }, site: 1 })
+  })
+})
+test('crossing the gate changes both decisions and the supplied data without touching other pages', () => {
+  const input = fixture(),
+    before = compose(input)
+  input.lock.reviewPlan.chart.series[1].values[1] = 85
+  const after = compose(input)
+  assert.equal(after.lock.reviewBinding.verdict, 'approve')
+  for (const slide of [0, 4]) {
+    const texts = after.patch.ops.filter((o) => o.slide === slide && o.text).map((o) => o.text)
+    assert.ok(texts.includes('分批扩大试点'))
+    assert.ok(texts.some((t) => t.includes('85%')))
+    assert.ok(!texts.some((t) => t.includes('82%')))
+  }
+  const other = (p) => p.ops.filter((o) => [2, 3].includes(o.slide))
+  assert.deepEqual(other(before.patch), other(after.patch))
+  assert.equal(after.patch.ops.find((o) => o.op === 'add-chart').data.series[1].values[1], 85)
+})
+test('evaluation requires a replay while operations needs execution and delivery', () => {
+  for (const [kind, roles] of [
+    ['evaluation', ['sample', 'replay', 'verify', 'decide']],
+    ['operations', ['receive', 'execute', 'verify', 'deliver']],
+  ]) {
+    const input = fixture()
+    const plan = input.lock.reviewPlan
+    plan.kind = plan.flow.kind = kind
+    plan.flow.steps.forEach((step, i) => {
+      step.role = roles[i]
+    })
+    const { lock, patch } = compose(input)
+    assert.equal(checkReview(lock, patch).kind, kind)
+    plan.flow.steps[1].role = kind === 'evaluation' ? 'execute' : 'replay'
+    assert.throws(() => compose(input), /roles/)
+  }
+})
+test('reject intent mismatch, unsupported evidence, title-only sourcing and collisions', () => {
+  for (const [mutate, pattern] of [
+    [(b) => (b.lock.reviewPlan.kind = 'evaluation'), /roles/],
+    [(b) => b.lock.reviewPlan.flow.steps.reverse(), /roles/],
+    [(b) => (b.lock.reviewPlan.flow.exception.response = '其他处理'), /exception/],
+    [
+      (b) => (b.lock.reviewPlan.palette.secondary = b.lock.reviewPlan.palette.accent),
+      /distinct series/,
+    ],
+    [(b) => (b.lock.objective = 'Other'), /objective/],
+    [(b) => (b.lock.reviewPlan.citations[1].anchor = '不存在的来源内容'), /source/],
+    [(b) => (b.source += '\n## 故障代码'), /source/],
+    [(b) => (b.source = '~~~\n' + b.source + '\n~~~'), /source/],
+    [(b) => (b.lock.reviewPlan.citations[0].claim = '看不到的页面主张'), /visible/],
+    [(b) => b.lock.reviewPlan.citations.pop(), /three/],
+    [(b) => (b.lock.reviewPlan.minimumSections = 4), /coverage/],
+    [(b) => (b.lock.reviewPlan.chart.series[1].values[1] = 84.9), /integer percentage/],
+    [(b) => (b.lock.reviewPlan.chart.series[1].values = '89'), /integer percentage/],
+    [(b) => (b.lock.reviewPlan.chart.series[1].values[0] = 110), /percentage/],
+    [
+      (b) =>
+        b.lock.reviewPlan.chart.categories.reverse() && b.lock.reviewPlan.chart.categories.pop(),
+      /categories/,
+    ],
+    [(b) => (b.lock.reviewPlan.flow.y = 1), /empty exhibit/],
+    [(b) => (b.base.ops.find((o) => o.text === '{{decision}}').text = '暂缓扩大试点'), /Bind/],
+    [
+      (b) => (b.base.ops.find((o) => o.text?.includes('{{candidate.1}}')).text = '{{candidate.9}}'),
+      /placeholder/,
+    ],
+  ]) {
+    const b = fixture()
+    mutate(b)
+    assert.throws(() => compose(b), pattern)
+  }
+})
+test('protect lock, native evidence and editable bindings against changes after composition', () => {
+  const { lock, patch } = compose(fixture())
+  for (const mutate of [
+    (l) => l.slides.reverse(),
+    (l) => (l.reviewBinding.verdict = 'approve'),
+    (l) => delete l.reviewPlan,
+    (l, p) => (p.ops.find((o) => o.op === 'set-chart').legend.font.size = '9pt'),
+    (l, p) => (p.ops.find((o) => o.op === 'add-connector').begin.site = 0),
+    (l, p) => p.ops.push({ op: 'add-slide' }),
+  ]) {
+    const l = structuredClone(lock),
+      p = structuredClone(patch)
+    mutate(l, p)
+    assert.throws(() => checkReview(l, p))
+  }
+  assert.throws(() => checkReview({}, patch), /Missing review lock/)
+})
+test('ordinary Create reports multi-series and loose arrow risks without imposing a review brief', () => {
+  const ops = [
+    { op: 'add-chart', slide: 2, kind: 'column', data: { series: [{}, {}] } },
+    ...Array(3).fill({ op: 'add-shape', slide: 3, kind: 'right-arrow' }),
+    { op: 'add-connector', slide: 4, begin: { shape: { name: 'A' } }, end: { x: '3in', y: '2in' } },
+  ]
+  assert.deepEqual(
+    reviewRisks(ops).map((w) => w.code),
+    ['chart-reading-size', 'flow-loose-arrow', 'flow-loose-arrow'],
+  )
+  assert.equal(checkReview({}, { ops }), undefined)
+})
+const cli = skillPath('scripts/cli/create/evidence.mjs')
+function setup(t) {
+  const root = mkdtempSync(join(tmpdir(), 'review-evidence-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const { source, lock, base } = fixture()
+  const paths = ['source.md', 'lock.json', 'base.json', 'out'].map((f) => join(root, f))
+  writeFileSync(paths[0], source)
+  writeJson(paths[1], lock)
+  writeJson(paths[2], base)
+  runNode([cli, ...paths])
+  return paths
+}
+test('review command refuses overwrite and passes the standard Create lock gate', (t) => {
+  const paths = setup(t)
+  runNodeStatus([cli, ...paths], 1)
+  const args = [
+    skillPath('scripts/cli/create/check-lock.mjs'),
+    '--lock',
+    join(paths[3], 'deck_lock.json'),
+    '--patch',
+    join(paths[3], 'patch.json'),
+    '--json',
+  ]
+  const report = JSON.parse(runNode(args).stdout)
+  assert.equal(report.summary.reviewEvidence.claims, 3)
+  assert.equal(report.summary.warnings, 0)
+  const patch = JSON.parse(readFileSync(args[4], 'utf8'))
+  patch.ops.find((o) => o.op === 'set-chart').legend.font.size = '9pt'
+  writeJson(args[4], patch)
+  assert.ok(
+    JSON.parse(runNodeStatus(args, 1).stdout).errors.some((e) => e.code === 'review-evidence'),
+  )
+})
+test(
+  'executable proof verifies actual endpoints, workbook, labels and source identity',
+  { skip: !process.env.XDOC_TEST_BIN },
+  (t) => {
+    const [source, , base, out] = setup(t)
+    const candidate = join(out, 'candidate.pptx')
+    execFileSync(process.env.XDOC_TEST_BIN, [
+      'pptx',
+      'apply',
+      '-p',
+      join(out, 'patch.json'),
+      '-o',
+      candidate,
+      '--json',
+    ])
+    const args = [cli, 'verify', source, base, out, candidate]
+    const readback = JSON.parse(runNode(args).stdout)
+    assert.deepEqual(readback, {
+      pages: 5,
+      claims: 3,
+      links: 3,
+      chartDefaultsPt: 14,
+      series: 2,
+      workbook: true,
+    })
+    for (const [i, [change, message]] of [
+      [(ops) => (ops.find((o) => o.op === 'add-connector').begin.site = 0), /misrouted/],
+      [(ops) => (ops.find((o) => o.op === 'set-chart').legend.font.size = '9pt'), /14pt/],
+      [
+        (ops) => (ops.find((o) => o.op === 'set-chart').dataLabels[0].showValue = false),
+        /hidden values/,
+      ],
+    ].entries()) {
+      const patch = JSON.parse(readFileSync(join(out, 'patch.json'), 'utf8'))
+      change(patch.ops)
+      const wrong = join(out, 'bad' + i)
+      writeJson(wrong + '.json', patch)
+      execFileSync(process.env.XDOC_TEST_BIN, [
+        'pptx',
+        'apply',
+        '-p',
+        wrong + '.json',
+        '-o',
+        wrong + '.pptx',
+        '--json',
+      ])
+      assert.match(runNodeStatus([...args.slice(0, -1), wrong + '.pptx'], 1).stderr, message)
+    }
+    writeFileSync(source, fixture().source + '\n')
+    assert.match(runNodeStatus(args, 1).stderr, /stale source/)
+  },
+)

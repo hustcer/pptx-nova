@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { reviewRisks, checkReview } from '../../lib/create/review-evidence.mjs'
 import { checkStory } from '../../lib/create/decision-story.mjs'
 import { SKILL_ROOT as skillRoot } from '../../lib/runtime/skill-paths.mjs'
 import { createAssetContext } from '../../lib/assets/asset-manifest.mjs'
@@ -1333,6 +1334,13 @@ function main() {
   checkAssets(assets, args.assets, referencedAssets, errors, warnings)
   checkContent(content, lock, errors, warnings)
   checkPatch(patch, lock, content, assets, args, errors, warnings)
+  let reviewEvidence
+  if (Array.isArray(patch?.ops)) warnings.push(...reviewRisks(patch.ops))
+  try {
+    reviewEvidence = checkReview(lock, patch)
+  } catch (error) {
+    push(errors, 'review-evidence', error.message)
+  }
   let decisionStory
   try {
     decisionStory = checkStory(lock, content, patch)
@@ -1359,6 +1367,7 @@ function main() {
       assets: assets ? assetEntries(assets).length : 0,
       patchOps: patch?.ops?.length ?? 0,
       sessionRules: sessionRules?.rules?.length ?? 0,
+      ...(reviewEvidence ? { reviewEvidence } : {}),
       ...(decisionStory ? { decisionStory } : {}),
     },
     errors,

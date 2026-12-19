@@ -131,7 +131,7 @@ alone cannot release the deck. Keep the private state and prompt exports out of 
 
 ## Editorial Photo storyboard
 
-Editorial Photo 1.1 defaults to indigo, porcelain and apricot. Use
+Editorial Photo 1.2 defaults to indigo, porcelain and apricot. Use
 `"meta": {"deckkit": "editorial-photo", "photoPalette": "auto"}` for a first pass.
 The opening title and label supply Chinese or English keywords. Storybooks favor
 `iris`, craft and food `clay`, care and travel `azure`, and hardware and architecture
@@ -153,16 +153,16 @@ for the content shape. Each numbered caption belongs to the corresponding number
 The [composition map](../../assets/image-renderings/compositions.json) names the primary
 pattern for each layout. Keep `composition` consistent or let the planner derive it.
 
-| Page type                        | Layouts                                                        | Pictures |
-| -------------------------------- | -------------------------------------------------------------- | -------- |
-| photoCoverSlide                  | hero-full, hero-split                                          | 1        |
-| photoChapterSlide                | chapter-scene                                                  | 1        |
-| photoStorySlide                  | editorial-left, editorial-right, vertical-rail, panoramic-band | 1        |
-| photoStatSlide                   | image-stat                                                     | 1        |
-| photoPairSlide                   | paired-contrast                                                | 2        |
-| photoGridSlide                   | image-grid                                                     | 3        |
-| photoStatementSlide              | statement, interlude                                           | 0        |
-| photoChartSlide, photoTableSlide | chart, table                                                   | 0        |
+| Page type                        | Layouts                                                                                                    | Pictures |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------- |
+| photoCoverSlide                  | hero-full, hero-split, hero-right, hero-wide                                                               | 1        |
+| photoChapterSlide                | chapter-scene                                                                                              | 1        |
+| photoStorySlide                  | editorial-left, editorial-right, vertical-rail, panoramic-band, portrait-left, feature-left, feature-right | 1        |
+| photoStatSlide                   | image-stat                                                                                                 | 1        |
+| photoPairSlide                   | paired-contrast                                                                                            | 2        |
+| photoGridSlide                   | image-grid                                                                                                 | 3        |
+| photoStatementSlide              | statement, interlude                                                                                       | 0        |
+| photoChartSlide, photoTableSlide | chart, table                                                                                               | 0        |
 
 Use one task per independently replaceable image. Give every placement a unique ID, one
 stable `slideKey` per page and a zero-based `slideMap` when types repeat. For a pair use
@@ -296,6 +296,63 @@ In `compare.html`, compare the original and each fitted window against the title
 caption. The window uses the measured crop and marks opaque title plates in gray.
 Check all placements of a shared candidate. Confirm native overlays and page balance
 on the canonical slide before delivery.
+
+### Scene review and art direction
+
+In Editorial Photo, compare candidates before selection or check a selected sequence.
+Keep this work in the private run. A human or an authorized vision Agent marks the
+originals. The CLI does not send them to a model. Use a fresh directory for each export.
+
+```bash
+node scripts/cli/images/review.mjs --run-dir work/images --direction auto --detect-subjects --export work/look --json
+node scripts/cli/images/review.mjs --run-dir work/images --direction auto --scenes work/measured.json --export work/options --json
+```
+
+Between commands, inspect the original and fitted windows in `work/look/compare.html`.
+Copy `scenes.json` to `work/measured.json`. Keep all rows, hashes and IDs. Fill in
+the following fields for every candidate and placement. Coordinates are normalized
+left, top, width and height in the oriented source. Include separate boxes for
+small details that matter to the claim. Verify each edge, including outstretched
+hands, handles and necessary labels. Treat optional pixel suggestions as hints.
+
+```json
+{
+  "reviewer": "vision",
+  "decision": "confirmed",
+  "observation": "The operator and both hands must stay clear of the title.",
+  "regions": [
+    { "kind": "face", "label": "Operator", "rect": [0.12, 0.22, 0.14, 0.19] },
+    { "kind": "hand", "label": "Hands on controls", "rect": [0.08, 0.52, 0.32, 0.18] }
+  ],
+  "varyLayout": true,
+  "varyFit": true
+}
+```
+
+- Reviewer is `human` or `vision`. Supply 1–32 regions of kind `subject`, `person`,
+  `face`, `product`, `hand`, `part` or `text`. If uncertain, use `skip`, an empty
+  array and both flags false. Explain the uncertainty and check manually.
+- Allow layout and fit changes separately. Both default to false. A fixed content
+  layout, composition, existing crop constraints, placement limits and locks still
+  apply. Check callout labels and intentional echoes manually. Review every fitted
+  variation against the real subject direction, especially for imported pictures.
+- Use `auto` for opening topic cues or pick `documentary`, `product`, `story`,
+  `travel` or `craft`. Compare the suggested palette with the approved one. The
+  daylight and texture estimates use coarse opaque pixel samples up to eight
+  million source pixels. Larger or unsupported images still get geometric checks.
+  Colors stay unchanged. To adopt a palette, set `meta.photoPalette` in a new
+  content copy and preflight again, since this can also affect generation prompts.
+- Open the new `compare.html` and `direction.json`. The ranking considers existing
+  windows across all placements of a candidate. Lower cost means better visual fit,
+  with no monetary meaning. Unselected variants remain separate. Compare title plates
+  on both sides or use a wide opening. Check the proposed scale, visual center,
+  repeated shots, page tones and statement copy against the narrative.
+- Only a single-candidate change verified for one placement, the same bytes, zero
+  submissions and no cascade can emit a plan. Follow the [scoped edit steps](#recovery-and-scoped-changes)
+  with that plan and placement ID. Apply one proposal at a time, then export a new
+  form. Never chain sibling plans from an old snapshot. A skipped, blocked or
+  unmeasured scene requires manual attention. Scene review grants no approval.
+  Complete normal image review, selection and canonical slide review separately.
 
 ### Subject suggestions
 

@@ -6,6 +6,7 @@ import {
   imagePolicies,
   photoPalette,
   photoColors,
+  directedLayouts,
 } from '../../../assets/deckkits/editorial-photo/layouts.mjs'
 import { designHash } from '../../../assets/deckkits/shared/design-contract.mjs'
 import { ensure, json } from './common.mjs'
@@ -21,7 +22,7 @@ export function photoPromptPlan(plan, content) {
     style: { ...plan.style, palette: [ink, paper, signal, sea].map((hex) => '#' + hex) },
   }
 }
-export function photoOptions(slide, p, index, content) {
+export function photoOptions(slide, p, index, content, directed = false) {
   const slots = Object.fromEntries(
     (slide.data.captions ?? []).map((_, i) => ['photo.' + (i + 1), 'probe']),
   )
@@ -34,6 +35,10 @@ export function photoOptions(slide, p, index, content) {
     const composition = patterns[layoutId]
     if (
       !composition ||
+      (!directed &&
+        directedLayouts.includes(layoutId) &&
+        ![p.layoutId, slide.layoutId].includes(layoutId) &&
+        !p.composition) ||
       [p.layoutId, slide.layoutId].some((id) => id && id !== 'auto' && id !== layoutId) ||
       (p.composition && p.composition !== composition) ||
       (p.callout && layoutId !== 'editorial-left')

@@ -1,9 +1,17 @@
 import { isSemanticIconOp } from '../shared/semantic-icons.mjs'
 import { resolvePhoto, compose, budget, photoColors, photoPalettes } from './layouts.mjs'
 const layouts = {
-  cover: ['hero-full', 'hero-split'],
+  cover: ['hero-full', 'hero-split', 'hero-right', 'hero-wide'],
   chapter: ['chapter-scene'],
-  story: ['editorial-left', 'editorial-right', 'vertical-rail', 'panoramic-band'],
+  story: [
+    'editorial-left',
+    'editorial-right',
+    'vertical-rail',
+    'panoramic-band',
+    'portrait-left',
+    'feature-left',
+    'feature-right',
+  ],
   stat: ['image-stat'],
   pair: ['paired-contrast'],
   grid: ['image-grid'],
@@ -37,7 +45,7 @@ function assertPhoto(design, { assertFrame }) {
           table: ['table'],
           statement: [],
         }[role] ?? ['image']),
-        ...(id === 'hero-full' ? ['plate'] : []),
+        ...(['hero-full', 'hero-right'].includes(id) ? ['plate'] : []),
       ]
       if (!r || Object.keys(r).length !== expected.length) throw Error('Invalid regions for ' + id)
       for (const key of expected) assertFrame(design, r[key], id + '.' + key)

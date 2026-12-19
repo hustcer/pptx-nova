@@ -9774,7 +9774,7 @@
     },
     {
       "id": "editorial-photo",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "path": "editorial-photo/editorial-photo.kit.mjs",
       "designContract": "editorial-photo/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
@@ -9843,7 +9843,7 @@
               }
             },
             "requiredSlots": ["data.label", "data.title", "data.body", "data.captions"],
-            "allowedLayoutIds": ["auto", "hero-full", "hero-split"],
+            "allowedLayoutIds": ["auto", "hero-full", "hero-split", "hero-right", "hero-wide"],
             "semanticIconSlots": []
           },
           "photoChapterSlide": {
@@ -9876,7 +9876,10 @@
               "editorial-left",
               "editorial-right",
               "vertical-rail",
-              "panoramic-band"
+              "panoramic-band",
+              "portrait-left",
+              "feature-left",
+              "feature-right"
             ],
             "semanticIconSlots": [
               {

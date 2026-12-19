@@ -88,8 +88,7 @@ function windowPreview(name, p, slide, result) {
           result.before
             .map(
               (b, i) =>
-                'Box ' +
-                (i + 1) +
+                (result.regions?.[i]?.label ?? 'Box ' + (i + 1)) +
                 ' · ' +
                 Math.round(b.retention * 100) +
                 '% retained' +
@@ -103,14 +102,28 @@ function windowPreview(name, p, slide, result) {
         windowPreview(name, result.proposed, slide, { before: result.after }) +
         '<p>'
       : '') +
-    '</p>'
+    '</p>' +
+    (result?.options?.length
+      ? '<details><summary>Compare safe windows · ' +
+        escape(result.recommended.layoutId) +
+        ' preferred</summary>' +
+        result.options
+          .map((q) =>
+            windowPreview(name, q, slide, { before: q.coverage, regions: result.regions }),
+          )
+          .join('') +
+        '</details>'
+      : '')
   )
 }
 function original(name, t, framing) {
   const suggestion = t.actual.map((p) => framing.get(p)?.suggestion).find(Boolean)
+  const measured = t.actual.flatMap((p) =>
+    (framing.get(p)?.regions ?? []).map((r) => ({ ...r, placement: p.placementId })),
+  )
   const img = '<img alt="" src="' + name + '">'
-  if (!suggestion) return img
-  const marks = suggestion.regions
+  if (!suggestion && !measured.length) return img
+  const marks = (suggestion?.regions ?? measured.map((r) => r.rect))
     .map(
       ([x, y, w, h]) =>
         '<i style="left:' +
@@ -124,19 +137,71 @@ function original(name, t, framing) {
         '%"></i>',
     )
     .join('')
+  const legend = suggestion
+    ? ['Subject proposal', suggestion.method, suggestion.confidence, suggestion.reason]
+    : ['Reviewed regions', ...measured.map((r) => r.placement + ' / ' + r.label)]
   return (
     '<div class="source">' +
     img +
     marks +
-    '</div><p>Subject proposal · ' +
-    escape(
-      [suggestion.method, suggestion.confidence, suggestion.reason].filter(Boolean).join(' · '),
-    ) +
+    '</div><p>' +
+    escape(legend.filter(Boolean).join(' · ')) +
     '</p>'
   )
 }
-export function exportComparison({ root, state, inputs }, out, framing) {
+function directionSummary({ art, ranking, sequence }) {
+  const swatches = art.swatches
+    .map((hex) => '<b style="background:#' + hex + ';padding:0 1em;border:1px solid #999"></b>')
+    .join(' ')
+  const pages = sequence
+    .map(
+      (page) =>
+        '<li>' +
+        escape(
+          [
+            page.current,
+            page.tone,
+            ...page.pictures.map(
+              (p) =>
+                p.layout + ' · ' + p.side + ' · ' + Math.round(100 * p.area) + '% · ' + p.action,
+            ),
+            ...page.warnings,
+          ].join(' / '),
+        ) +
+        '</li>',
+    )
+    .join('')
+  const variants = ranking
+    .map(({ task, ranked }) =>
+      escape(
+        task +
+          ' · ' +
+          (ranked.map((r) => r.candidateId.slice(0, 12)).join(' → ') || 'No complete fit'),
+      ),
+    )
+    .join('<br>')
+  return (
+    '<section style="grid-column:1/-1"><h2>' +
+    escape(art.intent) +
+    ' · ' +
+    escape(art.suggested) +
+    (art.pinned ? ' (locked)' : ' (suggested)') +
+    ' ' +
+    swatches +
+    '</h2><ol>' +
+    pages +
+    '</ol><h3>Current windows by task · best fit first</h3>' +
+    variants +
+    '<p>Geometry only. Check meaning and rights. Apply one proposal, then measure the new snapshot.</p></section>'
+  )
+}
+export function exportComparison({ root, state, inputs }, out, framing, direction) {
   const cards = []
+  const guidance = direction?.art
+    ? 'Yellow outlines show the reviewed regions on the original.'
+    : direction
+      ? 'Copy scenes.json and mark every important region on the original. Yellow pixel estimates are optional hints.'
+      : 'Dashed yellow marks a proposed subject. Review or correct it in framing.json.'
   for (const t of [...state.tasks].sort((a, b) => a.placements[0].index - b.placements[0].index)) {
     if (!t.candidate || t.waitingFor) continue
     const { contentHash, format } = t.candidate
@@ -167,7 +232,10 @@ export function exportComparison({ root, state, inputs }, out, framing) {
   }
   writeFileSync(
     join(out, 'compare.html'),
-    '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'"><title>Image review</title><style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));font:14px monospace}img{width:100%;height:45vh;object-fit:contain}figure{overflow-wrap:anywhere}.source{position:relative}.source img{height:auto;display:block}.source i{position:absolute;box-sizing:border-box;border:3px dashed #ffd83c;box-shadow:inset 0 0 0 1px #111}.window{position:relative;overflow:hidden;background:#eee;margin-top:1em}.window>*{position:absolute;object-fit:fill}.window span{background:#333}</style><header style="grid-column:1/-1">Original and fitted windows · Check the subject, action, title and caption. Gray blocks mark title plates. Green outlines mark retained boxes, orange marks clipping or title overlap. Dashed yellow marks a proposed subject. Review or correct it in framing.json. Verify the final slide in Create.</header>' +
+    '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'"><title>Image review</title><style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));font:14px monospace}img{width:100%;height:45vh;object-fit:contain}figure{overflow-wrap:anywhere}.source{position:relative}.source img{height:auto;display:block}.source i{position:absolute;box-sizing:border-box;border:3px dashed #ffd83c;box-shadow:inset 0 0 0 1px #111}.window{position:relative;overflow:hidden;background:#eee;margin-top:1em}.window>*{position:absolute;object-fit:fill}.window span{background:#333}</style><header style="grid-column:1/-1">Original and fitted windows · Check the subject, action, title and caption. Gray blocks mark title plates. Green outlines mark retained boxes, orange marks clipping or title overlap. ' +
+      guidance +
+      ' Verify the final slide in Create.</header>' +
+      (direction?.art ? directionSummary(direction) : '') +
       cards.join(''),
     { flag: 'wx', mode: 0o600 },
   )

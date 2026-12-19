@@ -1,3 +1,4 @@
+import { exportDirection } from './direction.mjs'
 import {
   assertLocks,
   groups,
@@ -50,7 +51,7 @@ import { repair } from './repair.mjs'
 import { DESIGN_MODES } from '../review/design-quality.mjs'
 
 const flags =
-  'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject asset continuity-group change only history create-dir revision reason slide revised-content framing'.split(
+  'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject asset continuity-group change only history create-dir revision reason slide revised-content framing direction scenes'.split(
     ' ',
   )
 const switches = ['init', 'json', 'help', 'resume', 'auto-select', 'cascade', 'detect-subjects']
@@ -499,7 +500,17 @@ async function dispatch(ctx, cmd, a) {
         previewPlan,
         a['detect-subjects'],
       )
-      exportComparison(ctx, out, framing)
+      const direction = a.direction
+        ? exportDirection(
+            ctx,
+            out,
+            a.direction,
+            a.scenes ? json(fileArg(a, 'scenes')) : undefined,
+            previewPlan,
+            framing,
+          )
+        : undefined
+      exportComparison(ctx, out, framing, direction)
       save(out, 'review.json', pendingReview(state))
     }
   }
@@ -544,6 +555,17 @@ export async function execute(cmd, a, expectedConfigHash) {
   ensure(
     !a['detect-subjects'] || (cmd === 'review' && a.export && !a.apply && !a.change && !a.framing),
     'Use --detect-subjects only with a fresh review --export',
+  )
+  ensure(
+    (a.direction === undefined && a.scenes === undefined) ||
+      (cmd === 'review' &&
+        a.export &&
+        a.direction &&
+        !a.apply &&
+        !a.change &&
+        !a.framing &&
+        (a.scenes === undefined || (a.scenes && !a['detect-subjects']))),
+    'Use --direction with review --export and optional --scenes',
   )
   ensure(!a.review || cmd === 'run', 'Use run --review or review --apply')
   const config = configure(a.config ? resolve(a.config) : undefined, cmd === 'doctor' && a.init)

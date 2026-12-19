@@ -13,6 +13,26 @@ import { verifyInputs } from '../../../pptx-nova/scripts/lib/images/binding.mjs'
 const kit = 'editorial-photo'
 const sample = json(skillPath('assets/deckkits/editorial-photo/examples/content.json'))
 const cases = new Map(sample.slides.map((s) => [s.layoutId, s]))
+for (const layoutId of [
+  'hero-right',
+  'hero-wide',
+  'portrait-left',
+  'feature-left',
+  'feature-right',
+]) {
+  const source = cases.get(layoutId.startsWith('hero') ? 'hero-split' : 'editorial-left')
+  cases.set(layoutId, {
+    ...source,
+    layoutId,
+    data: {
+      ...source.data,
+      title: '潮间带调查',
+      body: '在退潮前记录样带上的物种。',
+      label: 'Field notes',
+      captions: ['Low tide'],
+    },
+  })
+}
 function setup(id) {
   const slide = structuredClone(cases.get(id)),
     content = { meta: { deckkit: kit, designScope: 'excerpt' }, slides: [slide] }
@@ -336,4 +356,27 @@ test('Editorial Photo resolves statement rhythm and stable mirrored ties in slid
   content.slides[2].layoutId = 'editorial-left'
   content.slides[3].layoutId = 'statement'
   assert.deepEqual(layouts(), ['editorial-left', 'statement', 'editorial-left', 'statement'])
+})
+
+test('directed layouts preserve safe text margins on both picture and reading spreads', () => {
+  for (const id of ['hero-right', 'hero-wide', 'portrait-left', 'feature-left', 'feature-right']) {
+    const { slide, content } = setup(id)
+    for (const bound of [false, true]) {
+      if (bound) slide.imageSlots = { 'photo.1': 'test' }
+      const { patch } = createDeck(content, {
+        assets: {
+          resolveImageSlot: () => ({
+            path: 'art.png',
+            mime: 'image/png',
+            ratio: '3:2',
+            fitPolicy: 'cover',
+          }),
+        },
+      })
+      for (const o of patch.ops.filter((o) => o.op === 'add-text-box')) {
+        const [x, y, w, h] = [o.x, o.y, o.w, o.h].map(parseFloat)
+        assert.ok(Math.min(x, y, 13.333 - x - w, 7.5 - y - h) >= 0.39999, id + ' ' + o.name)
+      }
+    }
+  }
 })

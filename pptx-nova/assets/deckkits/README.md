@@ -134,7 +134,9 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 
 ## Editorial Photo
 
-`editorial-photo` 1.1.0 为 candidate。采用 `photo-journal/v1` 合同，含十种图文布局及原生陈述、单系列柱图、三列表格。图表接收 3–6 个不同分类，表格含表头共 3–5 行。故事页可用一个 Tabler `icons` 数组项替换刊头标记。
+`editorial-photo` 1.2.0 为 candidate。采用 `photo-journal/v1` 合同，含十五种图文布局及原生陈述、单系列柱图、三列表格。图表接收 3–6 个不同分类，表格含表头共 3–5 行。故事页可用一个 Tabler `icons` 数组项替换刊头标记。
+
+1.2 新增右标题板 `hero-right`、宽景封面 `hero-wide`、左竖图 `portrait-left`、左右宽图 `feature-left` 和 `feature-right`。原有页面字段不变。可显式指定或通过[整套构图比较](../../references/create/nova-images.md#scene-review-and-art-direction)试排。宽图两侧的正文空间较窄，指定版式前检查实际文字容量。
 
 旧内容可直接重建，默认改为墨靛蓝、瓷白和杏金。用 `meta.photoPalette` 固定整套配色或选 `auto`。陈述页可指定 `statement` 或 `interlude`。新合同改变设计哈希，旧图文绑定需重新生成和复核。
 

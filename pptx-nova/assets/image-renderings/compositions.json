@@ -1,5 +1,10 @@
 {
   "hero-full": "hero-background",
+  "hero-right": "hero-background",
+  "hero-wide": "wide-opening",
+  "portrait-left": "vertical-rail",
+  "feature-left": "wide-feature",
+  "feature-right": "wide-feature",
   "hero-split": "split-editorial",
   "editorial-left": "split-editorial",
   "editorial-right": "split-editorial",

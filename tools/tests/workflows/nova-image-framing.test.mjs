@@ -272,3 +272,137 @@ test('contrast analysis separates the foreground, edge clusters and ambiguous sc
   assert.equal(detail.confidence, 'low')
   assert.equal(measure((x, y) => ((x + y) % 2) * 0xffffff).method, 'manual')
 })
+
+async function direction(f, name, scenes, direction = 'auto') {
+  const out = f.file(name)
+  const args = { ...f.resume, export: out, direction }
+  if (scenes) {
+    args.scenes = f.file(name + '.json')
+    writeJson(args.scenes, scenes)
+  }
+  await execute('review', args)
+  return json(out + (scenes ? '/direction.json' : '/scenes.json'))
+}
+function markScene(e, rect = [0.08, 0.35, 0.18, 0.22]) {
+  Object.assign(e, {
+    reviewer: 'vision',
+    decision: 'confirmed',
+    varyLayout: true,
+    varyFit: true,
+    observation: 'Face and waving hand checked against original.',
+    regions: [
+      { kind: 'face', label: '<Face>', rect },
+      { kind: 'hand', label: 'hand', rect: [0.3, 0.4, 0.07, 0.08] },
+    ],
+  })
+}
+test(
+  'semantic comparison can move a cover plate, keeps all boxes, and exports only a verified one-place edit',
+  live,
+  async (t) => {
+    const f = await photo(t, 'hero-full', true)
+    const scenes = await direction(f, 'measure')
+    assert.match(readFileSync(f.file('measure/compare.html'), 'utf8'), /scenes\.json/)
+    markScene(scenes.entries[0])
+    const report = await direction(f, 'direct', scenes)
+    const [entry] = report.entries
+    assert.ok(entry.before[0].occluded)
+    assert.equal(entry.recommended.layoutId, 'hero-right')
+    assert.ok(entry.recommended.coverage.every((b) => b.passed))
+    assert.ok(entry.options.length > 1)
+    const delta = await execute('diff', {
+      ...f.resume,
+      plan: f.file('direct/' + entry.plan),
+      placement: 'scene',
+    })
+    assert.equal(delta.submissions, 0)
+    assert.deepEqual(delta.changed, ['scene'])
+    assert.equal(
+      json(f.file('direct/' + entry.plan)).items[0].placements[0].crop.protectedRegions.length,
+      2,
+    )
+    assert.doesNotMatch(readFileSync(f.file('direct/compare.html'), 'utf8'), /<Face>/)
+    await execute('lock', { ...f.resume, task: 'wind' })
+    await assert.rejects(direction(f, 'locked', scenes), /Stale/)
+  },
+)
+
+test(
+  'direction requires complete reviewed scene identities and never changes fixed content',
+  live,
+  async (t) => {
+    const f = await photo(t, 'hero-full')
+    const form = await direction(f, 'ask')
+    const e = form.entries[0]
+    await assert.rejects(direction(f, 'pending', form), /Review every/)
+    markScene(e)
+    const check = (id, change, pattern) =>
+      assert.rejects(direction(f, id, { ...form, entries: [{ ...e, ...change }] }), pattern)
+    await check('stale', { placementHash: 'a'.repeat(64) }, /Stale/)
+    await check('silent', { observation: ' ' }, /observation/)
+    await check('extra', { override: true }, /Unexpected/)
+    await check(
+      'kind',
+      { regions: [{ kind: 'logo', label: 'untrusted', rect: [0, 0, 1, 1] }] },
+      /kind/,
+    )
+    await check(
+      'invalid',
+      { regions: [{ kind: 'face', label: 'A', rect: [0.8, 0, 0.5, 1] }] },
+      /box/,
+    )
+    await check('many', { regions: Array(33).fill(e.regions[0]) }, /semantic regions/)
+    await check('skip', { decision: 'skip' }, /skipped/)
+    const [r] = (await direction(f, 'fixed', form)).entries
+    assert.equal(r.options.length, 0)
+    assert.equal(r.plan, undefined)
+    Object.assign(e, { decision: 'skip', varyLayout: false, varyFit: false, regions: [] })
+    const manual = await direction(f, 'manual', form)
+    assert.equal(manual.entries[0].action, 'manual')
+    assert.equal(manual.art.distinctImages, 0)
+    await assert.rejects(execute('status', { ...f.resume, direction: 'auto' }), /direction/)
+    await assert.rejects(direction(f, 'badmode', undefined, 'unknown'), /direction/)
+  },
+)
+
+test(
+  'multi-candidate direction ranks complete visible windows before approval and preserves the ledger',
+  live,
+  async (t) => {
+    const f = fixture(t, 'host-native')
+    f.plan.deckkit = f.content.meta.deckkit = f.lock.deckkit.id = 'editorial-photo'
+    const slide = json(skillPath('assets/deckkits/editorial-photo/examples/content.json')).slides[0]
+    f.content.slides = [slide]
+    f.lock.slides[0].type = slide.type
+    f.plan.items[0].candidateCount = 2
+    Object.assign(f.plan.items[0].placements[0], {
+      slideType: slide.type,
+      slotId: 'photo.1',
+      layoutId: 'hero-full',
+      fitPolicy: 'cover',
+      minEffectivePpi: 70,
+      maxCropFraction: 0.5,
+    })
+    f.save()
+    const start = await execute('run', f.args)
+    for (const [i, r] of json(start.requests).items.entries()) await supply(f, r, i + 1)
+    const before = json(f.file('run/image_state.json'))
+    const scenes = await direction(f, 'inspect')
+    assert.equal(scenes.entries.length, 2)
+    for (const [i, e] of scenes.entries.entries()) {
+      markScene(e)
+      e.regions = [{ kind: 'product', label: 'device', rect: [i ? 0.65 : 0.1, 0.32, 0.2, 0.2] }]
+    }
+    await assert.rejects(
+      direction(f, 'dupe', { ...scenes, entries: [scenes.entries[1], scenes.entries[1]] }),
+      /duplicate/,
+    )
+    const report = await direction(f, 'rank', scenes)
+    assert.deepEqual(
+      report.ranking[0].ranked.map((r) => r.candidateId),
+      [scenes.entries[1].candidateId],
+    )
+    assert.ok(report.entries.every((e) => !e.plan))
+    assert.deepEqual(json(f.file('run/image_state.json')), before)
+  },
+)

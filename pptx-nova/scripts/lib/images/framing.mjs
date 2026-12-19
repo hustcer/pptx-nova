@@ -63,7 +63,7 @@ function strategies(ctx, p, varyLayout) {
 
 // Prefer balanced margins around the measured subject rather than stopping at
 // the first feasible edge. Explicit focal points still take precedence.
-function focalCenter(regions) {
+export function focalCenter(regions) {
   return [0, 1].map((axis) => {
     const near = Math.min(...regions.map((r) => r[axis]))
     const far = Math.max(...regions.map((r) => r[axis] + r[axis + 2]))

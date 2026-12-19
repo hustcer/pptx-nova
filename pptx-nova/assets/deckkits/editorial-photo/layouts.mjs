@@ -18,6 +18,13 @@ const cues = {
     /产品|设备|硬件|发布|键盘|计算|建筑|展厅|工业|\b(product|launch|architecture|hardware|computing)\b/iu,
 }
 export const photoPalettes = ['indigo', ...Object.keys(cues)]
+export const directedLayouts = [
+  'hero-right',
+  'hero-wide',
+  'feature-left',
+  'feature-right',
+  'portrait-left',
+]
 export function photoPalette(content) {
   const key = content.meta?.photoPalette
   if (key === undefined || key === 'indigo') return 'indigo'
@@ -46,7 +53,7 @@ export function photoColors(design, palette) {
 // Prefer a balanced pair of complete phrases. Keep source whitespace and
 // explicit breaks. The original capacity check still runs on the result.
 const words = new Intl.Segmenter('zh', { granularity: 'word' })
-function balancedTitle(value, capacity) {
+function balancedLines(value, capacity, body) {
   if (value.includes('\n') || textUnits(value) <= capacity || textUnits(value) > 2 * capacity)
     return
   let best
@@ -67,7 +74,8 @@ function balancedTitle(value, capacity) {
     const penalty =
       (/^[的与和及或]/u.test(b) ? 3 : 0) +
       (/\p{Script=Latin}\s+$/u.test(a) && /^\p{Script=Latin}/u.test(b) ? 1 : 0)
-    const score = Math.abs(left - right) + penalty - (separatesLanguages ? 2 : 0)
+    const pause = body && /[，。！？；：]$/u.test(a)
+    const score = Math.abs(left - right) + penalty - (separatesLanguages ? 2 : 0) - (pause ? 4 : 0)
     if (!best || score < best.score) best = { score, text: a + '\n' + b }
   }
   return best?.text
@@ -75,7 +83,7 @@ function balancedTitle(value, capacity) {
 
 const schemas = new Map()
 export function imagePolicies(layoutId) {
-  if (layoutId === 'hero-full') return ['cover']
+  if (['hero-full', 'hero-right'].includes(layoutId)) return ['cover']
   if (layoutId === 'image-stat') return ['contain']
   return ['cover', 'contain']
 }
@@ -89,10 +97,13 @@ export function budget(design, key, frame) {
     maxLines: Math.max(1, Math.floor((frame[3] * 72) / (fontPt * 1.35))),
   }
 }
-function fit(design, c) {
+function fit(design, c, layoutId) {
   const b = budget(design, c.key, c.frame)
   const capacity = (b.widthIn * 70) / b.fontPt
-  const pair = c.name === 'Title' && b.maxLines >= 2 && balancedTitle(c.value, capacity)
+  const balance =
+    c.name === 'Title' ||
+    (c.name === 'Body' && directedLayouts.includes(layoutId) && /\p{Script=Han}/u.test(c.value))
+  const pair = balance && b.maxLines >= 2 && balancedLines(c.value, capacity, c.name === 'Body')
   const text =
     pair && estimateSlotBudgetTextFit(pair, b).estimatedLines <= b.maxLines
       ? pair
@@ -126,11 +137,12 @@ function reading(layers, id) {
   for (const [i, c] of frames.entries()) {
     let [x, y, w, h] = c.frame
     if (id === 'hero-full') [x, y, w, h] = [6.7, 1.5, 6, 4.6]
+    if (id === 'hero-right') [x, y, w, h] = [0.63, 1.5, 6, 4.6]
     if (id === 'hero-split') [x, y, w, h] = [6.45, 1.2, 6.3, 5.3]
-    if (id === 'chapter-scene') [x, y, w, h] = [0.3, 0.3, 12.65, 3.95]
-    const dark = ['hero-full', 'chapter-scene'].includes(id)
+    if (id === 'chapter-scene' || id === 'hero-wide') [x, y, w, h] = [0.3, 0.3, 12.65, 3.95]
+    const dark = ['hero-full', 'hero-right', 'hero-wide', 'chapter-scene'].includes(id)
     const color = dark ? 'signal' : 'accent'
-    const a = x + 0.33,
+    const a = Math.max(0.45, x + 0.33),
       top = y + h * 0.24
     other.push({ kind: 'rectangle', name: 'PullRule' + i, frame: [a, top, w - 0.66, 0.025], color })
     other.push({
@@ -191,7 +203,7 @@ export function resolvePhoto(design, content) {
       try {
         const plan = compose(design, layoutId, regions, slide.data, i)
         if (!keys.length && N) plan.components = reading(plan.components, layoutId)
-        for (const c of plan.components) if (c.kind === 'text') fit(design, c)
+        for (const c of plan.components) if (c.kind === 'text') fit(design, c, layoutId)
         return [
           {
             ...plan,
@@ -230,10 +242,11 @@ export function compose(design, id, r, d, n) {
   const add = (kind, name, frame, extra) => layers.push({ kind, name, frame, ...extra })
   const text = (name, frame, value, key, color = 'ink', path = name, align = 'left') =>
     add('text', name, frame, { value, key, color, path, align })
-  const full = id === 'hero-full',
+  const full = !!r.plate,
     split = id === 'hero-split',
-    chapter = id === 'chapter-scene',
-    rail = id === 'vertical-rail',
+    wide = id === 'hero-wide',
+    chapter = id === 'chapter-scene' || wide,
+    rail = id === 'vertical-rail' || id === 'portrait-left',
     band = id === 'panoramic-band',
     interlude = id === 'interlude',
     statement = id === 'statement'
@@ -245,13 +258,23 @@ export function compose(design, id, r, d, n) {
   for (const [j, f] of frames.entries())
     add('image', 'Picture' + (j + 1), f, { slotId: 'photo.' + (j + 1) })
   if (r.plate) add('rectangle', 'Scrim', r.plate, { color: 'ink' })
-  const y = full ? 1.56 : chapter ? 4.57 : 0.4
+  const offset = r.plate?.[0] ?? (id === 'portrait-left' ? r.image[2] : 0)
+  const y = full ? 1.56 : wide ? 5.07 : chapter ? 4.57 : 0.4
   const w = full || split ? 5.04 : rail ? 6.66 : 12.08
-  add('rectangle', 'Signal0', [0.62, y + 0.055, 0.36, 0.073], { color: dark ? 'signal' : 'accent' })
-  text('Label', [1.12, y, w - 1.45, 0.32], d.label, 'label', dark ? 'mint' : 'sea', 'label')
+  add('rectangle', 'Signal0', [offset + 0.62, y + 0.055, 0.36, 0.073], {
+    color: dark ? 'signal' : 'accent',
+  })
+  text(
+    'Label',
+    [offset + 1.12, y, w - 1.45, 0.32],
+    d.label,
+    'label',
+    dark ? 'mint' : 'sea',
+    'label',
+  )
   text(
     'Folio',
-    [0.6 + w - 0.8, y, 0.8, 0.32],
+    [offset + 0.6 + w - 0.8, y, 0.8, 0.32],
     String(n + 1).padStart(2, '0'),
     'label',
     muted,
@@ -259,7 +282,7 @@ export function compose(design, id, r, d, n) {
     'right',
   )
   if (!full && !split && !chapter)
-    add('rectangle', 'Rule', [0.62, 0.782, w, 0.012], { color: dark ? 'sea' : 'line' })
+    add('rectangle', 'Rule', [offset + 0.62, 0.782, w, 0.012], { color: dark ? 'sea' : 'line' })
   text(
     'Title',
     r.title,
@@ -273,10 +296,11 @@ export function compose(design, id, r, d, n) {
   if (interlude) add('rectangle', 'Divider', [6.1665, 1.67, 1, 0.055], { color: 'accent' })
   for (const [j, [x, fy, width, height]] of frames.entries()) {
     let frame = [x + 0.02, fy + height + 0.13, width - 0.04, 0.36]
-    if (full) frame = [0.67, 5.81, 5.26, 0.32]
+    if (full) frame = [offset + 0.67, 5.81, offset ? 5.1 : 5.26, 0.32]
+    if (id.startsWith('feature-')) frame = [x + 0.52, fy + height + 0.13, width - 1.04, 0.36]
     if (split) frame = [0.66, 6.7, 5.08, 0.34]
     if (chapter) frame = [8.48, 6.76, 4.33, 0.34]
-    if (rail) frame = [0.64, 6.64, 6.52, 0.4]
+    if (rail) frame = [offset + 0.64, 6.64, 6.52, 0.4]
     if (band) frame = [9.4, 6, 3.33, 0.58]
     text(
       'Caption' + (j + 1),

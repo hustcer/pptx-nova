@@ -22,7 +22,50 @@ function details(t) {
   return rows.map(escape).join('<br>')
 }
 
-export function exportComparison({ root, state }, out) {
+// Display each measured window including off-center crops. The canonical slide
+// remains the authority for native text, effects and final occlusion.
+function windowPreview(name, p, slide) {
+  const { x, y, w, h, crop = {} } = p.fit
+  const { left = 0, right = 0, top = 0, bottom = 0 } = crop
+  const [fx, fy, fw, fh] = p.frame
+  const sw = w / (1 - left - right),
+    sh = h / (1 - top - bottom)
+  const rect = (a, b, c, d) =>
+    'left:' +
+    (100 * (a - fx)) / fw +
+    '%;top:' +
+    (100 * (b - fy)) / fh +
+    '%;width:' +
+    (100 * c) / fw +
+    '%;height:' +
+    (100 * d) / fh +
+    '%'
+  const mask = p.scrim ? '<span style="' + rect(...p.scrim.frame) + '"></span>' : ''
+  const labels = [
+    p.placementId,
+    p.layoutId,
+    slide.data?.title,
+    p.captionText,
+    Math.round(p.cropped * 100) + '% cropped',
+    Math.round(p.ppi) + ' PPI',
+  ]
+  return (
+    '<div class="window" style="aspect-ratio:' +
+    fw +
+    '/' +
+    fh +
+    '"><img alt="" src="' +
+    name +
+    '" style="' +
+    rect(x - left * sw, y - top * sh, sw, sh) +
+    '">' +
+    mask +
+    '</div><p>' +
+    escape(labels.filter(Boolean).join(' · ')) +
+    '</p>'
+  )
+}
+export function exportComparison({ root, state, inputs }, out) {
   const cards = []
   for (const t of [...state.tasks].sort((a, b) => a.placements[0].index - b.placements[0].index)) {
     if (!t.candidate || t.waitingFor) continue
@@ -36,7 +79,9 @@ export function exportComparison({ root, state }, out) {
     cards.push(
       '<figure><img alt="" src="' +
         name +
-        '"><figcaption>' +
+        '">' +
+        t.actual.map((p) => windowPreview(name, p, inputs.content.slides[p.index])).join('') +
+        '<figcaption>' +
         t.id +
         ' · v' +
         t.request.variant +
@@ -51,7 +96,7 @@ export function exportComparison({ root, state }, out) {
   }
   writeFileSync(
     join(out, 'compare.html'),
-    '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'"><title>Image review</title><style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));font:14px monospace}img{width:100%;height:45vh;object-fit:contain}figure{overflow-wrap:anywhere}</style>' +
+    '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'"><title>Image review</title><style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));font:14px monospace}img{width:100%;height:45vh;object-fit:contain}figure{overflow-wrap:anywhere}.window{position:relative;overflow:hidden;background:#eee;margin-top:1em}.window>*{position:absolute;object-fit:fill}.window span{background:#333}</style><header style="grid-column:1/-1">Original and fitted windows · Check the subject, action, title and caption. Gray blocks mark title plates. Verify the final slide in Create.</header>' +
       cards.join(''),
     { flag: 'wx', mode: 0o600 },
   )

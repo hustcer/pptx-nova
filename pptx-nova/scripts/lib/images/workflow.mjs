@@ -14,7 +14,6 @@ import { scopes, editScope, impact } from './scope.mjs'
 import { migrate } from './migrate.mjs'
 import { adoptSnapshot, checkpoint, restore } from './history.mjs'
 import { exportComparison } from './comparison.mjs'
-import { storyboard } from './storyboard.mjs'
 import { spawnSync } from 'node:child_process'
 import {
   existsSync,
@@ -30,7 +29,7 @@ import { resolve, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { contract, ensure, hash, json, save, required, version, regular } from './common.mjs'
 import { configure, routeFor } from './providers.mjs'
-import { makeTasks, checkCandidate } from './layout.mjs'
+import { directScenes, makeTasks, checkCandidate } from './layout.mjs'
 import {
   accept,
   bytesOf,
@@ -283,7 +282,7 @@ function report(ctx) {
   return {
     status,
     tasks,
-    storyboard: storyboard(ctx.inputs.content, chosen(state.tasks)),
+    storyboard: directScenes(ctx.inputs, chosen(state.tasks)),
     media: selectedMedia(root, state.tasks, route.mediaBudget),
     repairs: state.repairs,
     deckReview: state.deckReview,

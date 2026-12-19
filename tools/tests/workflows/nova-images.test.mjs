@@ -598,6 +598,8 @@ test(
     await execute('review', { ...f.resume, export: f.file('compare') })
     const html = readFileSync(f.file('compare/compare.html'), 'utf8')
     assert.equal(html.match(/<figure>/g).length, 2)
+    assert.equal(html.match(/class="window"/g).length, 2)
+    assert.ok(html.includes('scene · image-left'))
     const [a, b] = r.tasks
     assert.notEqual(a.candidateId, b.candidateId)
     await assert.rejects(

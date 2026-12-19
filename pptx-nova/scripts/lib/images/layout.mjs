@@ -5,7 +5,7 @@ import { measure } from './geometry.mjs'
 import { compile, facing } from './prompt.mjs'
 import { referencePlan } from './dependencies.mjs'
 import { checkDimensions } from './raster.mjs'
-import { photoOptions, validateSequence, withQuietZone } from './storyboard.mjs'
+import { storyboard, photoOptions, validateSequence, withQuietZone } from './storyboard.mjs'
 const kits = {
   'editorial-photo': { photo: true },
   cartesian: {
@@ -278,4 +278,55 @@ export function checkCandidate(task, file) {
     p = withQuietZone(p, geometry.fit)
     return { ...p, ...geometry, placementHash: hash([file.contentHash, p, geometry]) }
   })
+}
+
+// Advisory only. Reuse the same capacity, direction and geometry checks as planning.
+// Never write suggestions into a task, its request fingerprint or a selected layout.
+export function directScenes({ plan, content }, tasks) {
+  const pages = storyboard(content, tasks)
+  const source = new Map(
+    plan.items.flatMap((item) => item.placements.map((p) => [p.placementId, p])),
+  )
+  for (const t of tasks) {
+    const [w, h] = t.request.ratio.split(':').map(Number)
+    const scale = Math.floor(8192 / Math.max(w, h))
+    const pixels = t.candidate?.sourcePixels ??
+      t.request.size ?? { width: w * scale, height: h * scale }
+    const direction =
+      t.request.sourcePolicy === 'generate' && t.placements.map(facing).find(Boolean)
+    for (const current of t.placements) {
+      const page = pages[current.index]
+      const slot = page.placements.find((p) => p.id === current.placementId)
+      const options = placementOptions(
+        plan,
+        content,
+        kits[plan.deckkit],
+        source.get(slot.id),
+        new Set(),
+      )
+      slot.options = options
+        .flatMap((p) => {
+          if (direction && facing(p) && facing(p) !== direction) return []
+          if (page.placements.length > 1 && p.layoutId !== current.layoutId) return []
+          try {
+            const { fit, cropped, empty } = measure(p, pixels)
+            withQuietZone(p, fit)
+            return [
+              {
+                layout: p.layoutId,
+                fit: p.fitPolicy,
+                cropped,
+                empty,
+                facing: ['left', 'neutral', 'right'][facing(p) + 1],
+                measured: !!t.candidate,
+              },
+            ]
+          } catch {
+            return []
+          }
+        })
+        .sort((a, b) => a.cropped + a.empty - (b.cropped + b.empty))
+    }
+  }
+  return pages
 }

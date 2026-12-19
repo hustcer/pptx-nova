@@ -5,7 +5,7 @@ import { assessDeck, deckEvidence, reviewForm } from './deck-review.mjs'
 import { digest, ensure, hash, json, readBounded, regular, required, save } from './common.mjs'
 import { bytesOf } from './queue.mjs'
 import { chosen, generationHash } from './candidates.mjs'
-import { storyboard } from './storyboard.mjs'
+import { directScenes } from './layout.mjs'
 
 function currentDeck(ctx, dir) {
   const { state, route } = ctx
@@ -53,8 +53,11 @@ function currentDeck(ctx, dir) {
       deck.pages.length === ctx.inputs.content.slides.length,
     'Stale Create manifest',
   )
-  const board = storyboard(ctx.inputs.content, selections)
-  for (const [i, p] of deck.pages.entries()) p.warnings = board[i].warnings
+  const board = directScenes(ctx.inputs, selections)
+  for (const [i, p] of deck.pages.entries()) {
+    p.warnings = board[i].warnings
+    p.scenes = board[i].placements
+  }
   return deck
 }
 
@@ -131,6 +134,20 @@ function exportDeck(ctx, out, deck, prior) {
         .filter(Boolean)
         .join(' / '),
     )
+    for (const s of page.scenes) {
+      notes.push(
+        [
+          s.id,
+          s.purpose,
+          s.caption,
+          s.previousInGroup && 'Compare with ' + s.previousInGroup,
+          s.echoOf && 'Echo of ' + s.echoOf,
+          ...s.advice,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      )
+    }
     const previousIssues = (prior?.diagnostics ?? [])
       .filter((d) => d.slide === slide && d.disposition === 'repair')
       .map((d) => 'Previous ' + d.severity + ' · ' + d.code + ' · ' + d.observation)
@@ -157,7 +174,7 @@ function exportDeck(ctx, out, deck, prior) {
     `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Nova · Deck review</title><style>body{font:16px/1.5 system-ui;background:#f4f5f6;color:#192839;margin:3vw}nav,div{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}nav{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}figure{margin:0}img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#e2e5e7}section{background:white;padding:1.2rem;margin:2rem 0}h2{margin-top:0}a{color:#036765}li,p{overflow-wrap:anywhere}</style>
 <h1>Deck review</h1><p>${deck.pages.length} slides · ${media.files.length} media parts · ${media.totalBytes} media bytes · ${media.packageBytes} PPTX bytes</p>
-<nav>${shots.join('')}</nav><p>Inspect each original and slide at full size. Check recurring subjects, style, framing, rhythm and text legibility.</p>
+<nav>${shots.join('')}</nav><p>Inspect each original and slide at full size. For every picture, describe how the visible action supports the title, claim and caption. Recheck after edits. Compare recurring subjects, lighting, palette, framing, rhythm and text legibility.</p>
 <ul>${notices.join('')}</ul>${sections.join('')}`,
   )
   save(out, 'deck-review.json', reviewForm(deck))

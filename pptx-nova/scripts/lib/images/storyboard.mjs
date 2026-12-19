@@ -143,7 +143,10 @@ export function storyboard(content, tasks) {
         id,
         slot: p.slotId,
         role: p.visualRole,
-        composition: p.composition,
+        composition: p.composition ?? p.layoutId,
+        caption: p.captionText,
+        purpose: task.purpose,
+        advice: [],
         subjects: p.subjects,
         shot: p.shot,
         viewpoint: p.viewpoint,
@@ -155,21 +158,32 @@ export function storyboard(content, tasks) {
       })
       if (task.candidate) hashes.set(id, task.candidate.contentHash)
     }
-  const seen = new Map()
+  const seen = new Map(),
+    groups = new Map()
+  let previous = []
   for (const page of pages) {
     page.placements.sort((a, b) => a.slot.localeCompare(b.slot))
-    const prev = pages[page.index - 1]?.placements[0]
     for (const p of page.placements) {
       const h = hashes.get(p.id)
-      if (h && seen.has(h) && !p.echoOf)
+      if (h && seen.has(h) && (!p.echoOf || hashes.get(p.echoOf) !== h))
         page.warnings.push('Repeated image: ' + p.id + ' / ' + seen.get(h))
       if (h) seen.set(h, p.id)
       if (h && p.distinctFrom?.some((id) => hashes.get(id) === h))
         page.warnings.push('Identical distinctFrom: ' + p.id)
-      for (const k of ['shot', 'composition'])
-        if (!p.echoOf && p[k] && prev?.[k] === p[k])
-          page.warnings.push('Repeated ' + k + ': ' + p.id)
+      if (p.continuityGroup) p.previousInGroup = groups.get(p.continuityGroup)
+      if (p.echoOf) continue
+      for (const [key, hint] of [
+        ['shot', 'Change scale between context and detail.'],
+        ['viewpoint', 'Vary camera position without flipping the subject.'],
+        ['composition', 'Compare another legal layout or declare an intentional echo.'],
+      ]) {
+        if (!p[key] || !previous.some((q) => q[key] === p[key])) continue
+        page.warnings.push('Repeated ' + key + ': ' + p.id)
+        p.advice.push(hint)
+      }
     }
+    if (page.placements.length) previous = page.placements
+    for (const p of page.placements) if (p.continuityGroup) groups.set(p.continuityGroup, p.id)
   }
   return pages
 }

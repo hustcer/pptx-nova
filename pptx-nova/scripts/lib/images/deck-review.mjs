@@ -3,7 +3,10 @@ import { captureVisualBinding } from '../review/canonical-visual-evidence.mjs'
 import { ensure, fields, hash, json, regular, required, version } from './common.mjs'
 
 const checks = ['subject', 'style', 'composition', 'rhythm', 'legibility']
+const pageChecks = (rows) => [...checks, ...rows.map((r) => 'meaning/' + r.placementId)]
 const advice = {
+  meaning:
+    'Compare the visible subject and action with the claim, title and caption. Repair the picture or revise the copy.',
   subject: 'Compare invariants with the approved subject anchor or choose another candidate.',
   style: 'Compare lighting and palette with the style anchor.',
   composition: 'Check repeated framing and choose a different shot.',
@@ -52,10 +55,10 @@ export function reviewForm(deck) {
     evidence: deck.evidence,
     reviewer: null,
     overview: '',
-    pages: deck.pages.map(({ slide, png }) => ({
+    pages: deck.pages.map(({ slide, png, rows }) => ({
       slide,
       png,
-      checks: Object.fromEntries(checks.map((k) => [k, ''])),
+      checks: Object.fromEntries(pageChecks(rows).map((k) => [k, ''])),
       findings: [],
     })),
   }
@@ -81,8 +84,9 @@ export function assessDeck(deck, review) {
       page.slide === slide && page.png === png && Array.isArray(page.findings),
       'Stale slide review',
     )
-    fields(page.checks, checks.join(' '))
-    for (const k of checks) required(page.checks[k], k + ' on slide ' + slide)
+    const expected = pageChecks(rows)
+    fields(page.checks, expected.join(' '))
+    for (const k of expected) required(page.checks[k], k + ' on slide ' + slide)
     for (const issue of page.findings) {
       fields(issue, 'code severity placementId observation disposition')
       ensure(

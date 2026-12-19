@@ -145,3 +145,54 @@ test(
     assert.equal(decode(png(32, 32, 0, 'partial'), { transparent: true }).format, 'png')
   },
 )
+
+test('story direction compares every slot across native interludes and respects intentional echoes', async () => {
+  const { storyboard } = await import('../../../pptx-nova/scripts/lib/images/storyboard.mjs')
+  const shot = (index, id, extra = {}) => ({
+    placements: [
+      {
+        index,
+        placementId: id,
+        slotId: id,
+        layoutId: 'paired-contrast',
+        composition: 'pair',
+        shot: id,
+        viewpoint: id,
+        continuityGroup: 'line',
+        ...extra,
+      },
+    ],
+  })
+  const pages = storyboard({ slides: [{}, {}, {}] }, [
+    shot(0, 'a'),
+    shot(0, 'b'),
+    shot(2, 'c', { echoOf: 'a', shot: 'a' }),
+    shot(2, 'd', { shot: 'b', viewpoint: 'b' }),
+  ])
+  assert.deepEqual(pages[2].warnings, [
+    'Repeated shot: d',
+    'Repeated viewpoint: d',
+    'Repeated composition: d',
+  ])
+  assert.equal(pages[2].placements[1].previousInGroup, 'b')
+  assert.equal(pages[2].placements[1].advice.length, 3)
+  assert.equal(pages[1].warnings.length, 0)
+})
+
+test('layout recommendations obey content locks and do not change request identity', async (t) => {
+  const { directScenes } = await import('../../../pptx-nova/scripts/lib/images/layout.mjs')
+  const { plan, content } = fixture(t)
+  const tasks = makeTasks(plan, content, { mode: 'manual' })
+  const snapshot = structuredClone(tasks)
+  const [scene] = directScenes({ plan, content }, tasks)
+  assert.equal(scene.placements[0].options[0].layout, scene.layout)
+  assert.equal(scene.placements[0].options.length, 1)
+  assert.deepEqual(tasks, snapshot)
+  const p = plan.items[0].placements[0]
+  delete p.layoutId
+  plan.items[0].sourcePolicy = 'licensed'
+  delete plan.items[0].prompt
+  const open = makeTasks(plan, content, { mode: 'manual' })
+  const [page] = directScenes({ plan, content }, open)
+  assert.deepEqual(page.placements[0].options.map((o) => o.facing).sort(), ['left', 'right'])
+})

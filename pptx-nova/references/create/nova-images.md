@@ -263,6 +263,22 @@ Merge these fields into the closing task.
 Visual consistency remains a review decision. The workflow checks approval, identity of
 reference bytes and placement evidence. It cannot detect visual drift on its own.
 
+## Storyboard diagnostics and candidate framing
+
+Use the local `storyboard` in plan/status output. Each placement lists feasible
+`options` by increasing crop plus empty area, using the current content, locked
+layouts, requested direction and geometry limits. Before import, `measured: false`
+means the planner used requested dimensions or an estimated ratio. Confirm the actual
+subject direction visually. Suggestions never change the plan, selection or budget.
+Compare every slot to the previous illustrated page, even across text interludes.
+Review repeated shots, viewpoints and compositions. Set `echoOf` only for planned
+callbacks. Compare `previousInGroup` with the current subject, action, light and palette.
+
+In `compare.html`, compare the original and each fitted window against the title and
+caption. The window uses the measured crop and marks opaque title plates in gray.
+Check all placements of a shared candidate. Confirm native overlays and page balance
+on the canonical slide before delivery.
+
 ## Candidate comparison and selection
 
 On a generation item set `candidateCount` to 1–4 (default 1). Use two on a key page only
@@ -400,7 +416,7 @@ configured. A hard limit failure leaves `media-budget.json` in the run directory
 Repeat the second command with `--change <hash> --run-dir work/swap-01` using a fresh directory.
 The [Edit Contract](../edit/edit-contract.md#picture-replacement) and native `set-image` produce
 a candidate for review. Compare the canonical source and candidate PNGs, including all other
-objects and the intended crop. Complete a bound Edit review and use `scripts/cli/edit/finalize.mjs`
+objects and the intended crop. Recheck any title, claim and caption against the new scene. Complete a bound Edit review and use `scripts/cli/edit/finalize.mjs`
 with the returned contract, candidate and manifest plus `--review`, `--output` and `--report`.
 The source stays intact. Original media can remain in the package even when no longer visible.
 This operation cannot erase confidential material.
@@ -441,7 +457,11 @@ machine warnings and media sizes in `diagnostics.json`. Repetition may be intent
 Only a human or vision reviewer can judge visual drift.
 
 Copy `deck-review.json` to `work/checked-01.json`. Set `reviewer` to `human` or `vision`,
-write an `overview` and supply concrete observations for all five checks on each page.
+write an `overview` and supply concrete observations for all five page checks.
+Also fill every `meaning/<placementId>` check. Identify what is visible and how
+it supports the title, body claim and caption. A sea view cannot illustrate a cockpit
+detail. After a swap or copy edit, inspect the new pixels and wording together.
+Re-export older Studio forms and repeat the review before finalization.
 Explain any inapplicable check. Preserve evidence, order and PNG hashes. Add findings
 to the corresponding page, for example
 
@@ -455,7 +475,7 @@ to the corresponding page, for example
 }
 ```
 
-Use `subject`, `style`, `composition`, `rhythm`, `legibility`, `crop`, `quality` or `media`.
+Use `meaning`, `subject`, `style`, `composition`, `rhythm`, `legibility`, `crop`, `quality` or `media`.
 High and medium findings require repair. Only low findings may use `accept` with an
 explanation. Omit the placement for page-level problems that require native editing.
 For those, use `repair --slide 2 --revised-content shorter.json` with a copy of the

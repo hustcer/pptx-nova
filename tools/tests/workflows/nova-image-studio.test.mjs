@@ -195,6 +195,11 @@ test(
     assert.match(readFileSync(f.file('after/index.html'), 'utf8'), /Before · changed/)
     assert.match(readFileSync(f.file('after/index.html'), 'utf8'), /Synthetic hull changed/)
     const form = json(f.file('after/deck-review.json'))
+    assert.equal(form.pages[0].checks['meaning/scene'], '')
+    const missing = review(structuredClone(form))
+    delete missing.pages[0].checks['meaning/scene']
+    writeJson(f.apply, missing)
+    await assert.rejects(execute('studio', { ...studio, apply: f.apply }), /meaning\/scene/)
     writeJson(f.apply, review(form))
     assert.equal((await execute('studio', { ...studio, apply: f.apply })).status, 'reviewed')
     const finalize = formalFixture(f, updated)
@@ -499,3 +504,17 @@ test(
     assert.deepEqual(embedded('last'), current)
   },
 )
+
+test('a cockpit caption over a sea view needs a fresh per-picture meaning check', () => {
+  const deck = {
+    evidence: 'changed',
+    pages: [{ slide: 1, png: 'aa', rows: [{ placementId: 'cockpit' }, { placementId: 'boat' }] }],
+    media: { violations: [] },
+  }
+  const form = review(reviewForm(deck))
+  delete form.pages[0].checks['meaning/cockpit']
+  assert.throws(() => assessDeck(deck, form), /meaning\/cockpit/)
+  form.pages[0].checks['meaning/cockpit'] = 'The new sea view does not show the cockpit.'
+  form.pages[0].findings = [{ ...drift, code: 'meaning', placementId: 'cockpit' }]
+  assert.equal(assessDeck(deck, form).status, 'needs-repair')
+})

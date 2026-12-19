@@ -9774,7 +9774,7 @@
     },
     {
       "id": "editorial-photo",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "path": "editorial-photo/editorial-photo.kit.mjs",
       "designContract": "editorial-photo/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
@@ -9960,7 +9960,7 @@
           },
           "photoStatementSlide": {
             "requiredSlots": ["data.label", "data.title", "data.body"],
-            "allowedLayoutIds": ["auto", "statement"],
+            "allowedLayoutIds": ["auto", "statement", "interlude"],
             "semanticIconSlots": []
           },
           "photoChartSlide": {
@@ -10025,7 +10025,7 @@
           "date": "2026-12-19",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-editorial-photo-1219/benchmark/06"
+            "out": ".tmp/deckkit-editorial-photo-b10/benchmark/03"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -10052,7 +10052,7 @@
               "caseId": "editorial-photo.golden-library",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-editorial-photo-1219/benchmark/06/editorial-photo/golden-library/summary.json",
+              "summaryPath": ".tmp/deckkit-editorial-photo-b10/benchmark/03/editorial-photo/golden-library/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/editorial-photo/golden-library/review.md",
               "validation": {
                 "valid": true,
@@ -10089,10 +10089,10 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 233095
+                "bytes": 231383
               },
-              "patchOps": 470,
-              "p50TotalMs": 114.98
+              "patchOps": 473,
+              "p50TotalMs": 117.52
             }
           ],
           "blockers": []

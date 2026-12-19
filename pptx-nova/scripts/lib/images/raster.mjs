@@ -91,7 +91,10 @@ export function header(b, maxBytes = 16 * 1024 ** 2) {
   return { width, height, exif, format: png ? 'png' : 'jpeg' }
 }
 
-export function decode(bytes, { transparent = false, allowNormalize = false, xdoc = 'xdoc' } = {}) {
+export function decode(
+  bytes,
+  { inspectPixels = false, transparent = false, allowNormalize = false, xdoc = 'xdoc' } = {},
+) {
   const h = header(bytes)
   ensure(!transparent || h.format === 'png', 'Transparency requires PNG')
   const normalize = h.exif > 1
@@ -148,6 +151,7 @@ export function decode(bytes, { transparent = false, allowNormalize = false, xdo
     ensure(data.length <= 16 * 1024 ** 2, 'Normalized image exceeds size limit')
     return {
       data,
+      ...(inspectPixels ? { pixels: readInkPixels(png) } : {}),
       sourcePixels: { width, height },
       format: normalize ? 'png' : h.format,
       contentHash: digest(data),

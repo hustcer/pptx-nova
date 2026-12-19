@@ -5,7 +5,13 @@ import { measure } from './geometry.mjs'
 import { compile, facing } from './prompt.mjs'
 import { referencePlan } from './dependencies.mjs'
 import { checkDimensions } from './raster.mjs'
-import { storyboard, photoOptions, validateSequence, withQuietZone } from './storyboard.mjs'
+import {
+  storyboard,
+  photoOptions,
+  photoPromptPlan,
+  validateSequence,
+  withQuietZone,
+} from './storyboard.mjs'
 const kits = {
   'editorial-photo': { photo: true },
   cartesian: {
@@ -72,7 +78,17 @@ function placementOptions(plan, content, kit, p, taken) {
   taken.add(index + ':' + p.slotId)
   taken.add(p.placementId)
   const slide = content.slides[index]
-  if (kit.photo) return photoOptions(slide, p, index)
+  if (kit.photo) {
+    const options = photoOptions(slide, p, index, content)
+    // Stable in slide order even when tasks are regrouped. Break geometric ties
+    // without trading away crop quality or overriding a pinned composition.
+    if (slide.type === 'photoStorySlide' && !p.echoOf) {
+      const earlier = content.slides.slice(0, index).filter((s) => s.type === slide.type).length
+      const preferred = earlier % 2 ? 'editorial-right' : 'editorial-left'
+      options.sort((a, b) => Number(b.layoutId === preferred) - Number(a.layoutId === preferred))
+    }
+    return options
+  }
   ensure(!slide.imageSlots?.[kit.slot], 'Existing image is locked')
   const layouts = kit.layouts.filter((id) =>
     [p.layoutId, slide.layoutId].every((choice) => !choice || choice === 'auto' || choice === id),
@@ -99,6 +115,7 @@ export function makeTasks(plan, content, route) {
   const kit = kits[plan.deckkit],
     taken = new Set(),
     ids = new Set()
+  const promptPlan = kit.photo ? photoPromptPlan(plan, content) : plan
   const profiles = new Map((plan.subjects ?? []).map((s) => [s.id, structuredClone(s)]))
   ensure(profiles.size === (plan.subjects ?? []).length, 'Duplicate subject profile')
   const tasks = plan.items.map((item) => {
@@ -152,13 +169,16 @@ export function makeTasks(plan, content, route) {
           feasible.push({
             size,
             placements: best.map((b) => b.p),
+            // For generated art both directions compete. Retain slide order
+            // preference when the best compatible directions cost the same.
+            rank: kit.photo ? best.reduce((sum, b, i) => sum + ranked[i].indexOf(b), 0) : 0,
             score:
               best.reduce((sum, b) => sum + b.loss, 0) +
               Math.abs(Math.log(((size.width / size.height) * h) / w)),
           })
       }
     }
-    const choice = feasible.sort((a, b) => a.score - b.score)[0]
+    const choice = feasible.sort((a, b) => a.score - b.score || a.rank - b.rank)[0]
     ensure(
       choice,
       'No feasible image dimensions or compatible facing for ' +
@@ -182,7 +202,7 @@ export function makeTasks(plan, content, route) {
     const instructions = graph.entries.get(item.id)
     const prompt =
       item.sourcePolicy === 'generate'
-        ? compile(plan, item, requested, placements, instructions)
+        ? compile(promptPlan, item, requested, placements, instructions)
         : ''
     const transparent = item.background === 'transparent'
     if (api && transparent) ensure(route.transparent === true, 'Unverified transparent output')

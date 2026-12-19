@@ -71,6 +71,11 @@
         "footerLeft": {
           "type": "string"
         },
+        "photoPalette": {
+          "type": "string",
+          "enum": ["auto", "indigo", "clay", "iris", "azure", "graphite"],
+          "description": "Deck-wide Editorial Photo palette."
+        },
         "designScope": {
           "type": "string",
           "enum": ["complete", "excerpt"]

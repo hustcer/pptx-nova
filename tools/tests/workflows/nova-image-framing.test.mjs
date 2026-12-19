@@ -1,16 +1,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { fixture, rasterAvailable } from '../helpers/image-inputs.mjs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { fixture, rasterAvailable, png } from '../helpers/image-inputs.mjs'
 import { supply, approve } from '../helpers/image-review.mjs'
 import { writeJson, skillPath } from '../helpers/common.mjs'
+import { contrastBox, detectSubjects } from '../../../pptx-nova/scripts/lib/images/subjects.mjs'
 import { execute } from '../../../pptx-nova/scripts/lib/images/workflow.mjs'
-import { json } from '../../../pptx-nova/scripts/lib/images/common.mjs'
+import { json, digest, version } from '../../../pptx-nova/scripts/lib/images/common.mjs'
 import { assessDeck, reviewForm } from '../../../pptx-nova/scripts/lib/images/deck-review.mjs'
 import { storyboard } from '../../../pptx-nova/scripts/lib/images/storyboard.mjs'
 
 const live = { skip: !rasterAvailable }
-async function photo(t, layoutId = 'hero-split', flexible = false) {
+async function photo(t, layoutId = 'hero-split', flexible = false, cutout = false) {
   const f = fixture(t, 'host-native')
   f.plan.deckkit = f.content.meta.deckkit = f.lock.deckkit.id = 'editorial-photo'
   const slide = json(skillPath('assets/deckkits/editorial-photo/examples/content.json')).slides[0]
@@ -29,7 +30,21 @@ async function photo(t, layoutId = 'hero-split', flexible = false) {
   })
   f.save()
   await execute('run', f.args)
-  await supply(f, json(f.file('run/requests.json')).items[0], 1)
+  const request = json(f.file('run/requests.json')).items[0]
+  if (cutout) {
+    const file = f.file('cutout.png'),
+      receipt = f.file('cutout.json'),
+      bytes = png(1200, 900, 0, 'cutout')
+    writeFileSync(file, bytes)
+    writeJson(receipt, {
+      schemaVersion: version('receipt'),
+      taskId: request.taskId,
+      requestHash: request.requestHash,
+      contentHash: digest(bytes),
+      source: { kind: 'ai', licenseRisk: 'none', licenseNote: 'Test' },
+    })
+    await execute('import', { ...f.resume, file, receipt })
+  } else await supply(f, request, 1)
   await approve(f)
   const status = await execute('review', { ...f.resume, export: f.file('first') })
   const form = json(f.file('first/framing.json'))
@@ -195,4 +210,65 @@ test('duplicate and tampered measurements cannot authorize a repair export', liv
   state.tasks[0].actual[0].fit.crop.left = 0
   writeJson(path, state)
   await assert.rejects(f.check('changed'), /Stale comparison geometry/)
+})
+
+test(
+  'local subject suggestions require scoped review and keep measured corrections distinct',
+  live,
+  async (t) => {
+    const f = await photo(t, 'hero-split', false, true)
+    const args = { ...f.resume, 'detect-subjects': true }
+    await assert.rejects(execute('status', args), /detect-subjects/)
+    await execute('review', { ...args, export: f.file('proposal') })
+    const [e] = json(f.file('proposal/framing.json')).entries
+    f.form.entries = [e]
+    assert.equal(e.suggestion.method, 'alpha')
+    assert.deepEqual(e.suggestion.regions, [[0.5, 0, 0.5, 1]])
+    assert.deepEqual(e.protectedRegions, [])
+    assert.match(readFileSync(f.file('proposal/compare.html'), 'utf8'), /Subject proposal/)
+    await assert.rejects(f.check('pending'), /Review each/)
+    Object.assign(e, { reviewer: 'human', decision: 'accept' })
+    await f.check('confirmed')
+    const [row] = json(f.file('confirmed/framing-report.json')).entries
+    assert.equal(row.action, 'reposition')
+    assert.equal(row.after[0].retention, 1)
+    e.suggestion.regions[0][0] = 0.1
+    await assert.rejects(f.check('tamper'), /Stale subject/)
+    e.suggestion.regions[0][0] = 0.5
+    e.decision = 'reject'
+    await f.check('ignored')
+    assert.equal(json(f.file('ignored/framing-report.json')).entries[0].action, 'rejected')
+    Object.assign(e, {
+      decision: 'adjust',
+      reviewer: 'vision',
+      protectedRegions: [[0.3, 0.3, 0.1, 0.1]],
+    })
+    await f.check('corrected')
+    assert.equal(json(f.file('corrected/framing-report.json')).entries[0].action, 'keep')
+  },
+)
+test(
+  'uniform images require a manual measurement and cannot be accepted as detections',
+  live,
+  async (t) => {
+    assert.deepEqual(detectSubjects(png(100, 100, 0, 'clear')).regions, [])
+    const f = await photo(t)
+    await execute('review', { ...f.resume, export: f.file('detect'), 'detect-subjects': true })
+    const [e] = json(f.file('detect/framing.json')).entries
+    assert.equal(e.suggestion.method, 'manual')
+    f.form.entries = [{ ...e, decision: 'accept', reviewer: 'vision' }]
+    await assert.rejects(f.check('accept'), /No detected subject/)
+  },
+)
+test('contrast analysis separates the foreground, edge clusters and ambiguous scenes', () => {
+  const measure = (pixel) => contrastBox({ width: 128, height: 128, pixel })
+  const subject = (x, y) => x >= 60 && x < 100 && y >= 40 && y < 80
+  const simple = measure((x, y) => (subject(x, y) ? 0x992211 : 0xffffff))
+  assert.equal(simple.method, 'border-contrast')
+  const [x, y, w, h] = simple.regions[0]
+  assert.ok(x <= 60 / 128 && x + w >= 100 / 128 && y <= 40 / 128 && y + h >= 80 / 128)
+  const detail = measure((x, y) => (subject(x, y) ? ((x + y) % 2) * 0xffffff : x * 0x010101))
+  assert.equal(detail.method, 'edge-density')
+  assert.equal(detail.confidence, 'low')
+  assert.equal(measure((x, y) => ((x + y) % 2) * 0xffffff).method, 'manual')
 })

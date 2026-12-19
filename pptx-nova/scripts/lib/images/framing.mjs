@@ -2,7 +2,9 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { photoOptions } from './storyboard.mjs'
 import { box } from './geometry.mjs'
-import { ensure, fields, version } from './common.mjs'
+import { detectSubjects } from './subjects.mjs'
+import { bytesOf } from './queue.mjs'
+import { ensure, fields, version, hash } from './common.mjs'
 
 function overlap([x, y, w, h], [u, v, a, b]) {
   return (
@@ -49,7 +51,12 @@ function strategies(ctx, p, varyLayout) {
     .flatMap((i) => i.placements)
     .find((q) => q.placementId === p.placementId)
   // The content layout, caption capacity, composition and annotation constraints still apply.
-  return photoOptions(slide, { ...source, layoutId: 'auto', fitPolicy: undefined }, p.index)
+  return photoOptions(
+    slide,
+    { ...source, layoutId: 'auto', fitPolicy: undefined },
+    p.index,
+    ctx.inputs.content,
+  )
     .filter((q) => q.layoutId !== p.layoutId)
     .sort((a, b) => Number(a.fitPolicy !== p.fitPolicy) - Number(b.fitPolicy !== p.fitPolicy))
 }
@@ -119,7 +126,7 @@ function proposal(ctx, t, p, regions, preview, varyLayout) {
   return blocked(failures.join(' / ') || 'No alternate layout within content constraints')
 }
 
-export function framingExport(ctx, out, input, preview) {
+export function framingExport(ctx, out, input, preview, detect = false) {
   const schemaVersion = version('framing')
   const targets = ctx.state.tasks.flatMap((t) =>
     t.candidate && !t.waitingFor ? t.actual.map((p) => ({ t, p })) : [],
@@ -139,6 +146,23 @@ export function framingExport(ctx, out, input, preview) {
     })
   const form = { schemaVersion, snapshot: ctx.state.snapshot, entries }
   const results = new Map()
+  const cache = new Map()
+  function suggest(key) {
+    if (!cache.has(key)) cache.set(key, detectSubjects(bytesOf(ctx.root, key)))
+    return cache.get(key)
+  }
+  if (detect)
+    for (const [i, e] of entries.entries()) {
+      const suggestion = suggest(e.contentHash)
+      Object.assign(e, { suggestion, decision: 'pending', reviewer: '' })
+      const { p } = targets[i]
+      results.set(p, {
+        suggestion,
+        before: suggestion.regions.length
+          ? coverage(suggestion.regions, p.fit.crop, p.quietZone)
+          : [],
+      })
+    }
   if (input !== undefined) {
     fields(input, 'schemaVersion snapshot entries')
     ensure(
@@ -149,7 +173,10 @@ export function framingExport(ctx, out, input, preview) {
     )
     const seen = new Set()
     for (const entry of input.entries) {
-      fields(entry, 'candidateId contentHash placementId placementHash protectedRegions varyLayout')
+      fields(
+        entry,
+        'candidateId contentHash placementId placementHash protectedRegions varyLayout suggestion decision reviewer',
+      )
       ensure(
         entry.varyLayout === undefined || typeof entry.varyLayout === 'boolean',
         'Invalid layout option',
@@ -166,15 +193,43 @@ export function framingExport(ctx, out, input, preview) {
       ensure(!seen.has(p), 'Duplicate framing measurement')
       seen.add(p)
       ensure(Array.isArray(entry.protectedRegions), 'Expected protected boxes')
-      if (!entry.protectedRegions.length && !entry.varyLayout) continue
-      const result = proposal(ctx, t, p, entry.protectedRegions, preview, entry.varyLayout)
+      let regions = entry.protectedRegions
+      let review
+      const { suggestion, decision, reviewer } = entry
+      if (suggestion !== undefined || decision !== undefined || reviewer !== undefined) {
+        ensure(
+          suggestion && hash(suggestion) === hash(suggest(entry.contentHash)),
+          'Stale subject suggestion',
+        )
+        ensure(
+          ['human', 'vision'].includes(reviewer) &&
+            ['accept', 'adjust', 'reject'].includes(decision),
+          'Review each subject suggestion',
+        )
+        review = { suggestion, decision, reviewer }
+        Object.assign(entries[i], review)
+        if (decision === 'adjust') ensure(regions.length, 'Supply corrected boxes')
+        else {
+          ensure(!regions.length, 'Use adjust for manual corrections')
+          if (decision === 'reject') {
+            ensure(!entry.varyLayout, 'Cannot vary layout on rejection')
+            results.set(p, { ...entries[i], before: [], action: 'rejected' })
+            continue
+          }
+          ensure(suggestion.regions.length, 'No detected subject to accept')
+          regions = suggestion.regions
+        }
+      }
+      if (!regions.length && !entry.varyLayout) continue
+      const result = proposal(ctx, t, p, regions, preview, entry.varyLayout)
       entries[i].varyLayout = !!entry.varyLayout
       entries[i].protectedRegions = entry.protectedRegions
-      results.set(p, result)
+      results.set(p, { ...result, ...review })
     }
     ensure(results.size, 'Supply at least one protected box')
   }
   write('framing.json', form)
+  if (input === undefined) return results
   const report = []
   for (const result of results.values()) {
     const { revision, proposed, ...row } = result
@@ -188,11 +243,10 @@ export function framingExport(ctx, out, input, preview) {
     }
     report.push(row)
   }
-  if (input !== undefined)
-    write('framing-report.json', {
-      schemaVersion: version('framing-report'),
-      snapshot: form.snapshot,
-      entries: report,
-    })
+  write('framing-report.json', {
+    schemaVersion: version('framing-report'),
+    snapshot: form.snapshot,
+    entries: report,
+  })
   return results
 }

@@ -1,12 +1,12 @@
-import { imagePolicies } from './layouts.mjs'
+import { imagePolicies, photoColors } from './layouts.mjs'
 import { createOps, fitImageRect } from '../shared/core-primitives.kit.mjs'
 import { designTheme, designFont } from '../shared/design-contract.mjs'
 import { digest, readBounded } from '../../../scripts/lib/images/common.mjs'
 import { calloutEnd } from '../../../scripts/lib/images/geometry.mjs'
 export function render(design, content, layouts, assets) {
   const p = createOps({ textbox: design.textFrame }),
-    C = design.colors
-  p.ops.push(designTheme(design))
+    C = photoColors(design, layouts[0]?.palette ?? 'indigo')
+  p.ops.push(designTheme({ ...design, colors: C }))
   for (const [s, slide] of content.slides.entries()) {
     const { components, dark } = layouts[s]
     p.addSlide(s, dark ? C.ink : C.paper)

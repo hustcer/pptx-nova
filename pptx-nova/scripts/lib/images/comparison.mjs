@@ -57,6 +57,7 @@ function windowPreview(name, p, slide, result) {
     .join('')
   const mask = p.scrim ? '<span style="' + rect(...p.scrim.frame) + '"></span>' : ''
   const labels = [
+    result?.decision,
     result?.action,
     result?.plan,
     result?.reason,
@@ -105,6 +106,35 @@ function windowPreview(name, p, slide, result) {
     '</p>'
   )
 }
+function original(name, t, framing) {
+  const suggestion = t.actual.map((p) => framing.get(p)?.suggestion).find(Boolean)
+  const img = '<img alt="" src="' + name + '">'
+  if (!suggestion) return img
+  const marks = suggestion.regions
+    .map(
+      ([x, y, w, h]) =>
+        '<i style="left:' +
+        100 * x +
+        '%;top:' +
+        100 * y +
+        '%;width:' +
+        100 * w +
+        '%;height:' +
+        100 * h +
+        '%"></i>',
+    )
+    .join('')
+  return (
+    '<div class="source">' +
+    img +
+    marks +
+    '</div><p>Subject proposal · ' +
+    escape(
+      [suggestion.method, suggestion.confidence, suggestion.reason].filter(Boolean).join(' · '),
+    ) +
+    '</p>'
+  )
+}
 export function exportComparison({ root, state, inputs }, out, framing) {
   const cards = []
   for (const t of [...state.tasks].sort((a, b) => a.placements[0].index - b.placements[0].index)) {
@@ -117,9 +147,8 @@ export function exportComparison({ root, state, inputs }, out, framing) {
     const name = t.id + '-' + t.candidateId + '.' + format
     writeFileSync(join(out, name), bytesOf(root, contentHash), { flag: 'wx', mode: 0o600 })
     cards.push(
-      '<figure><img alt="" src="' +
-        name +
-        '">' +
+      '<figure>' +
+        original(name, t, framing) +
         t.actual
           .map((p) => windowPreview(name, p, inputs.content.slides[p.index], framing.get(p)))
           .join('') +
@@ -138,7 +167,7 @@ export function exportComparison({ root, state, inputs }, out, framing) {
   }
   writeFileSync(
     join(out, 'compare.html'),
-    '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'"><title>Image review</title><style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));font:14px monospace}img{width:100%;height:45vh;object-fit:contain}figure{overflow-wrap:anywhere}.window{position:relative;overflow:hidden;background:#eee;margin-top:1em}.window>*{position:absolute;object-fit:fill}.window span{background:#333}</style><header style="grid-column:1/-1">Original and fitted windows · Check the subject, action, title and caption. Gray blocks mark title plates. Green outlines mark retained boxes, orange marks clipping or title overlap. Measure important regions on the original in framing.json. Verify the final slide in Create.</header>' +
+    '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'"><title>Image review</title><style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));font:14px monospace}img{width:100%;height:45vh;object-fit:contain}figure{overflow-wrap:anywhere}.source{position:relative}.source img{height:auto;display:block}.source i{position:absolute;box-sizing:border-box;border:3px dashed #ffd83c;box-shadow:inset 0 0 0 1px #111}.window{position:relative;overflow:hidden;background:#eee;margin-top:1em}.window>*{position:absolute;object-fit:fill}.window span{background:#333}</style><header style="grid-column:1/-1">Original and fitted windows · Check the subject, action, title and caption. Gray blocks mark title plates. Green outlines mark retained boxes, orange marks clipping or title overlap. Dashed yellow marks a proposed subject. Review or correct it in framing.json. Verify the final slide in Create.</header>' +
       cards.join(''),
     { flag: 'wx', mode: 0o600 },
   )

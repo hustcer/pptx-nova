@@ -131,20 +131,38 @@ alone cannot release the deck. Keep the private state and prompt exports out of 
 
 ## Editorial Photo storyboard
 
+Editorial Photo 1.1 defaults to indigo, porcelain and apricot. Use
+`"meta": {"deckkit": "editorial-photo", "photoPalette": "auto"}` for a first pass.
+The opening title and label supply Chinese or English keywords. Storybooks favor
+`iris`, craft and food `clay`, care and travel `azure`, and hardware and architecture
+`graphite`. Unmatched topics use `indigo`. Check the storyboard's `palette` and pin
+one of these five names when the heading is ambiguous. An explicit `photoPalette`
+also guides generated images unless the plan already supplies `style.palette`.
+Imported pixels stay unchanged. Rebuild and review bindings from older designs.
+
+Use `layoutId: "auto"` in content and placements to allow alternation. Equal-loss
+left/right story frames favor alternating sides in slide order. Capacity, crop and
+direction constraints still apply. Native statements alternate between dark left-aligned
+`statement` and light centered `interlude`. A preceding dark slide or `rhythm: "breathing"`
+favors the light version on a tie. Pin a layout for intentional repetition. Review
+two-line headings at reading size. Word segmentation can miss names and specialist
+terms. Insert a newline at the desired boundary and recheck capacity.
+
 Use [the reading edition](../../assets/deckkits/editorial-photo/examples/content.json)
 for the content shape. Each numbered caption belongs to the corresponding numbered picture.
 The [composition map](../../assets/image-renderings/compositions.json) names the primary
 pattern for each layout. Keep `composition` consistent or let the planner derive it.
 
-| Page type                                             | Layouts                                                        | Pictures |
-| ----------------------------------------------------- | -------------------------------------------------------------- | -------- |
-| photoCoverSlide                                       | hero-full, hero-split                                          | 1        |
-| photoChapterSlide                                     | chapter-scene                                                  | 1        |
-| photoStorySlide                                       | editorial-left, editorial-right, vertical-rail, panoramic-band | 1        |
-| photoStatSlide                                        | image-stat                                                     | 1        |
-| photoPairSlide                                        | paired-contrast                                                | 2        |
-| photoGridSlide                                        | image-grid                                                     | 3        |
-| photoStatementSlide, photoChartSlide, photoTableSlide | statement, chart, table                                        | 0        |
+| Page type                        | Layouts                                                        | Pictures |
+| -------------------------------- | -------------------------------------------------------------- | -------- |
+| photoCoverSlide                  | hero-full, hero-split                                          | 1        |
+| photoChapterSlide                | chapter-scene                                                  | 1        |
+| photoStorySlide                  | editorial-left, editorial-right, vertical-rail, panoramic-band | 1        |
+| photoStatSlide                   | image-stat                                                     | 1        |
+| photoPairSlide                   | paired-contrast                                                | 2        |
+| photoGridSlide                   | image-grid                                                     | 3        |
+| photoStatementSlide              | statement, interlude                                           | 0        |
+| photoChartSlide, photoTableSlide | chart, table                                                   | 0        |
 
 Use one task per independently replaceable image. Give every placement a unique ID, one
 stable `slideKey` per page and a zero-based `slideMap` when types repeat. For a pair use
@@ -278,6 +296,32 @@ In `compare.html`, compare the original and each fitted window against the title
 caption. The window uses the measured crop and marks opaque title plates in gray.
 Check all placements of a shared candidate. Confirm native overlays and page balance
 on the canonical slide before delivery.
+
+### Subject suggestions
+
+Optionally start the measurement workflow with a local scan on a fresh export.
+
+```bash
+node scripts/cli/images/review.mjs --run-dir work/images --detect-subjects --export work/subjects --json
+```
+
+Inspect the dashed yellow box on the original in `compare.html` and compare each
+fitted window. The method estimates visible alpha extent, foreground contrast
+against a simple border or clusters of strong edges. Confidence describes the
+pixel heuristic. It cannot identify a person, product or part. Clutter, shadows,
+multiple subjects and thin details need particular care. Ambiguous inputs or
+images above eight million pixels can return no box and a reason.
+
+Copy `framing.json` to `work/boxes.json`. Leave `suggestion` intact. For each
+entry under review set `reviewer` to `human` or `vision` and choose a `decision`.
+
+- `accept` uses the proposed box. Leave `protectedRegions` empty.
+- `adjust` supplies one or more corrected `protectedRegions`, including when the scan found nothing.
+- `reject` skips the placement without a repair. Leave the boxes empty and `varyLayout` false.
+
+Omit untouched entries. Continue with step 3 below. The preview recomputes the
+suggestion against the original bytes. This step neither approves the picture nor
+changes the deck.
 
 ### Measured framing repairs
 

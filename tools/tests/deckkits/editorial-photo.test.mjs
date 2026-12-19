@@ -270,3 +270,70 @@ test('Editorial Photo preflights unpictured pages and enforces full bleed with d
     /fit policy/,
   )
 })
+
+test('Editorial Photo uses one palette across theme, plate, native pages and storyboard', () => {
+  const { content, plan, slide } = setup('hero-full')
+  content.slides.push(structuredClone(cases.get('statement')))
+  const colors = new Set()
+  for (const [title, palette] of [
+    ['New hardware', 'graphite'],
+    ['公共卫生护理', 'azure'],
+    ['陶艺工作室', 'clay'],
+    ['绘本', 'iris'],
+    ['A survey', 'indigo'],
+  ]) {
+    slide.data.title = title
+    content.meta.photoPalette = 'auto'
+    const tasks = makeTasks(plan, content, route)
+    const { patch, designPlan } = createDeck(content)
+    const ink = patch.ops.find((o) => o.op === 'set-theme').colors.dk1
+    colors.add(ink)
+    assert.equal(tasks[0].placements[0].scrim.color, ink)
+    assert.ok(designPlan.layouts.every((l) => l.palette === palette))
+    assert.ok(storyboard(content, tasks).every((l) => l.palette === palette))
+    content.meta.photoPalette = palette
+    assert.deepEqual(createDeck(content).patch, patch)
+  }
+  assert.equal(colors.size, 5)
+  plan.style = { preset: 'editorial-photography' }
+  Object.assign(plan.items[0], { sourcePolicy: 'generate', prompt: 'A study in stillness.' })
+  assert.match(makeTasks(plan, content, route)[0].request.prompt, /#252843/)
+  assert.equal(plan.style.palette, undefined)
+  plan.style.palette = ['ochre']
+  const prompt = makeTasks(plan, content, route)[0].request.prompt
+  assert.match(prompt, /ochre/)
+  assert.doesNotMatch(prompt, /#252843/)
+  content.meta.photoPalette = 'unknown'
+  assert.throws(() => makeTasks(plan, content, route), /photoPalette/)
+  delete content.meta.photoPalette
+  assert.equal(createDeck(content).patch.ops[0].colors.dk1, '252843')
+})
+test('Editorial Photo balances bilingual and CJK titles without losing source characters', () => {
+  const { slide, content } = setup('hero-split')
+  for (const expected of ['夜间观测 \nNight Watch', '小鼹鼠的\n地下旅行', '季节\n更替']) {
+    slide.data.title = expected.startsWith('季节') ? expected : expected.replace('\n', '')
+    const { designPlan } = createDeck(content)
+    assert.equal(designPlan.layouts[0].components.find((c) => c.name === 'Title').value, expected)
+  }
+})
+test('Editorial Photo resolves statement rhythm and stable mirrored ties in slide order', () => {
+  const { content, slide, plan, items } = setup('editorial-right')
+  const statement = { ...cases.get('statement'), layoutId: 'auto' }
+  slide.layoutId = 'auto'
+  content.slides = [slide, statement, structuredClone(slide), structuredClone(statement)]
+  plan.slideMap = { spread: 0, next: 2 }
+  items[0].placements[0].layoutId = 'auto'
+  const second = structuredClone(items[0])
+  second.id = 'other'
+  Object.assign(second.placements[0], { placementId: 'view2', slideKey: 'next' })
+  items.unshift(second)
+  const layouts = () => storyboard(content, makeTasks(plan, content, route)).map((p) => p.layout)
+  assert.deepEqual(layouts(), ['editorial-left', 'statement', 'editorial-right', 'interlude'])
+  plan.style = { preset: 'editorial-photography' }
+  for (const item of items)
+    Object.assign(item, { sourcePolicy: 'generate', prompt: 'A wide reading room.' })
+  assert.deepEqual(layouts(), ['editorial-left', 'statement', 'editorial-right', 'interlude'])
+  content.slides[2].layoutId = 'editorial-left'
+  content.slides[3].layoutId = 'statement'
+  assert.deepEqual(layouts(), ['editorial-left', 'statement', 'editorial-left', 'statement'])
+})

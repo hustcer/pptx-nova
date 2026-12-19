@@ -1,5 +1,5 @@
 import { isSemanticIconOp } from '../shared/semantic-icons.mjs'
-import { resolvePhoto, compose, budget } from './layouts.mjs'
+import { resolvePhoto, compose, budget, photoColors, photoPalettes } from './layouts.mjs'
 const layouts = {
   cover: ['hero-full', 'hero-split'],
   chapter: ['chapter-scene'],
@@ -7,11 +7,12 @@ const layouts = {
   stat: ['image-stat'],
   pair: ['paired-contrast'],
   grid: ['image-grid'],
-  statement: ['statement'],
+  statement: ['statement', 'interlude'],
   chart: ['chart'],
   table: ['table'],
 }
 function assertPhoto(design, { assertFrame }) {
+  for (const palette of photoPalettes) photoColors(design, palette)
   const b = design.photo
   if (Object.keys(b.families).length !== Object.keys(layouts).length)
     throw Error('Incomplete journal families')
@@ -90,7 +91,9 @@ export const PHOTO_FAMILY = {
       if (op.op === 'add-chart' && op.kind !== 'column') fail('Unsupported chart')
       if (
         op.op === 'set-slide-background' &&
-        ![design.colors.ink, design.colors.paper].includes(op.fill?.color)
+        !Object.entries(design.colors).some(
+          ([key, value]) => /^(?:\w+_)?(ink|paper)$/.test(key) && value === op.fill?.color,
+        )
       )
         fail('Unsupported surface')
     },

@@ -1,7 +1,78 @@
 import { readFileSync } from 'node:fs'
-import { assertDesignValue, designHash, selectDesignLayout } from '../shared/design-contract.mjs'
+import {
+  assertDesignValue,
+  designHash,
+  selectDesignLayout,
+  textUnits,
+} from '../shared/design-contract.mjs'
 import { estimateSlotBudgetTextFit } from '../shared/core-primitives.kit.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
+
+// Only infer from the opening heading. An edit on an interior slide must
+// never silently recolor an entire presentation.
+const cues = {
+  iris: /童话|寓言|亲子|绘本|儿童|旅行记|童书|故事|\b(children|storybook|fairy tales?)\b/iu,
+  clay: /餐饮|美食|烘焙|面包|陶艺|手作|工艺|咖啡|\b(bakery|food|coffee|crafts?|ceramics?)\b/iu,
+  azure: /医疗|健康|候诊|护理|旅行|步行|慢行|旅游|海岸|\b(care|health|clinic|travel|coast)\b/iu,
+  graphite:
+    /产品|设备|硬件|发布|键盘|计算|建筑|展厅|工业|\b(product|launch|architecture|hardware|computing)\b/iu,
+}
+export const photoPalettes = ['indigo', ...Object.keys(cues)]
+export function photoPalette(content) {
+  const key = content.meta?.photoPalette
+  if (key === undefined || key === 'indigo') return 'indigo'
+  if (key === 'auto') {
+    const first = content.slides[0]?.data
+    const heading = [first?.title, first?.label].join(' ')
+    return Object.keys(cues).find((name) => cues[name].test(heading)) ?? 'indigo'
+  }
+  if (typeof key !== 'string' || !Object.hasOwn(cues, key)) throw Error('Unknown photoPalette')
+  return key
+}
+
+export function photoColors(design, palette) {
+  const C = design.colors
+  if (palette === 'indigo') return C
+  const colors = { ...C }
+  for (const role of Object.keys(C)) {
+    if (role === 'white' || role.includes('_')) continue
+    const value = C[palette + '_' + role]
+    if (!value) throw Error('Missing palette role ' + role)
+    colors[role] = value
+  }
+  return colors
+}
+
+// Prefer a balanced pair of complete phrases. Keep source whitespace and
+// explicit breaks. The original capacity check still runs on the result.
+const words = new Intl.Segmenter('zh', { granularity: 'word' })
+function balancedTitle(value, capacity) {
+  if (value.includes('\n') || textUnits(value) <= capacity || textUnits(value) > 2 * capacity)
+    return
+  let best
+  for (const { index } of words.segment(value)) {
+    const a = value.slice(0, index),
+      b = value.slice(index)
+    if (
+      !a.trim() ||
+      !b.trim() ||
+      /^[\s，。！？、；：）》】」』,.!?;:·/–—-]/u.test(b) ||
+      /[（《【「『(·/–—-]\s*$/u.test(a)
+    )
+      continue
+    const left = textUnits(a),
+      right = textUnits(b)
+    if (Math.max(left, right) > capacity) continue
+    const separatesLanguages = /\p{Script=Han}\s*$/u.test(a) && /^\p{Script=Latin}/u.test(b)
+    const penalty =
+      (/^[的与和及或]/u.test(b) ? 3 : 0) +
+      (/\p{Script=Latin}\s+$/u.test(a) && /^\p{Script=Latin}/u.test(b) ? 1 : 0)
+    const score = Math.abs(left - right) + penalty - (separatesLanguages ? 2 : 0)
+    if (!best || score < best.score) best = { score, text: a + '\n' + b }
+  }
+  return best?.text
+}
+
 const schemas = new Map()
 export function imagePolicies(layoutId) {
   if (layoutId === 'hero-full') return ['cover']
@@ -20,7 +91,12 @@ export function budget(design, key, frame) {
 }
 function fit(design, c) {
   const b = budget(design, c.key, c.frame)
-  const text = wrapCjkText(c.value, (b.widthIn * 70) / b.fontPt)
+  const capacity = (b.widthIn * 70) / b.fontPt
+  const pair = c.name === 'Title' && b.maxLines >= 2 && balancedTitle(c.value, capacity)
+  const text =
+    pair && estimateSlotBudgetTextFit(pair, b).estimatedLines <= b.maxLines
+      ? pair
+      : wrapCjkText(c.value, capacity)
   const { estimatedLines } = estimateSlotBudgetTextFit(text, b)
   if (
     estimatedLines > b.maxLines ||
@@ -92,6 +168,7 @@ function validateData(design, slide) {
       for (const key of Object.keys(row)) cell(row[key], key === 'item' ? 5.15 : 2.91)
 }
 export function resolvePhoto(design, content) {
+  const palette = photoPalette(content)
   const layouts = [],
     warnings = []
   for (const [i, slide] of content.slides.entries()) {
@@ -118,6 +195,7 @@ export function resolvePhoto(design, content) {
         return [
           {
             ...plan,
+            palette,
             layoutId,
             role: family.role,
             slideIndex: i,
@@ -133,6 +211,11 @@ export function resolvePhoto(design, content) {
     const wanted = slide.layoutId ?? 'auto'
     if (!candidates.some((c) => wanted === 'auto' || c.layoutId === wanted))
       throw Error('No layout fits slide ' + (i + 1) + ': ' + errors.join(', '))
+    if (
+      slide.type === 'photoStatementSlide' &&
+      (slide.rhythm === 'breathing' || layouts.at(-1)?.dark)
+    )
+      candidates.reverse()
     const chosen = selectDesignLayout(candidates, wanted, layouts)
     chosen.candidates = candidates.map((c) => c.layoutId)
     chosen.reason = wanted === 'auto' ? 'fit-and-rhythm' : 'explicit'
@@ -152,6 +235,7 @@ export function compose(design, id, r, d, n) {
     chapter = id === 'chapter-scene',
     rail = id === 'vertical-rail',
     band = id === 'panoramic-band',
+    interlude = id === 'interlude',
     statement = id === 'statement'
   const dark = full || chapter || statement
   const ink = dark ? 'white' : 'ink',
@@ -180,11 +264,13 @@ export function compose(design, id, r, d, n) {
     'Title',
     r.title,
     d.title,
-    statement ? 'statement' : full || split || rail ? 'hero' : 'title',
+    statement || interlude ? 'statement' : full || split || rail ? 'hero' : 'title',
     ink,
     'title',
+    interlude ? 'center' : 'left',
   )
-  text('Body', r.body, d.body, 'body', muted, 'body')
+  text('Body', r.body, d.body, 'body', muted, 'body', interlude ? 'center' : 'left')
+  if (interlude) add('rectangle', 'Divider', [6.1665, 1.67, 1, 0.055], { color: 'accent' })
   for (const [j, [x, fy, width, height]] of frames.entries()) {
     let frame = [x + 0.02, fy + height + 0.13, width - 0.04, 0.36]
     if (full) frame = [0.67, 5.81, 5.26, 0.32]

@@ -2173,36 +2173,36 @@
       "caseId": "editorial-photo.golden-library",
       "kind": "golden",
       "readiness": "candidate",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "title": "The first proof",
       "bestFor": ["photo essay", "field report", "illustrated feature", "visual case study"],
       "defaultFor": [],
       "files": {
         "deck": {
           "path": "editorial-photo/deck.pptx",
-          "bytes": 31640,
-          "sha256": "be9cb2b88befc8df29a0aa6cee076f43fd14b65f1fe0f8d67e014e00d8f91682"
+          "bytes": 31713,
+          "sha256": "6187486cd29f417928f5924a61ed6ff1851a897ad2ef2f4636c436c57aad2839"
         },
         "contactSheet": {
           "path": "editorial-photo/contact-sheet.webp",
-          "bytes": 482852,
-          "sha256": "645f82135acc9cad6125ea196da32ee2cb99a1147ffb351a5314f258b955bf98",
+          "bytes": 451284,
+          "sha256": "a9b6d586a0b4aadec6295a4eef095c756f74b320ef5ba31e994740a0ded13cf4",
           "quality": 86
         },
         "content": {
           "path": "editorial-photo/content.json",
           "bytes": 5731,
-          "sha256": "774669d8dee58c79ddfe4302921b9f6d1d0b617b0f8e9869adeb50ff1c773d52"
+          "sha256": "dcbc75ab76697b482c9c071058dbb60f48ba807f19a9c322d008ea2783567365"
         },
         "brief": {
           "path": "editorial-photo/brief.md",
           "bytes": 686,
-          "sha256": "2492c76fbd623f2f16f26543d858374dee326efafe95ffa10c3e760e85939137"
+          "sha256": "bf82b1d24e977edfe11cd8543f14bf924a4e7a3c730f12a097b85315b9efff78"
         },
         "summary": {
           "path": "editorial-photo/summary.json",
           "bytes": 2701,
-          "sha256": "596c7579223bb9a6407e8808e376c79d9ace42055e0d4932dc90738127956812"
+          "sha256": "17fdd139e3c233518b8e55faf16b2cefe2497e4c9317c68e7f2225fc1715f912"
         }
       },
       "validation": {
@@ -2214,7 +2214,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 470
+        "ops": 473
       },
       "vision": {
         "status": "success",

@@ -1,13 +1,27 @@
 import { join } from 'node:path'
 import { SKILL_ROOT } from '../runtime/skill-paths.mjs'
 import { DESIGN } from '../../../assets/deckkits/editorial-photo/editorial-photo.kit.mjs'
-import { resolvePhoto, imagePolicies } from '../../../assets/deckkits/editorial-photo/layouts.mjs'
+import {
+  resolvePhoto,
+  imagePolicies,
+  photoPalette,
+  photoColors,
+} from '../../../assets/deckkits/editorial-photo/layouts.mjs'
 import { designHash } from '../../../assets/deckkits/shared/design-contract.mjs'
 import { ensure, json } from './common.mjs'
 import { quietZone } from './geometry.mjs'
 
 const patterns = json(join(SKILL_ROOT, 'assets/image-renderings/compositions.json'))
-export function photoOptions(slide, p, index) {
+export function photoPromptPlan(plan, content) {
+  if (content.meta.photoPalette === undefined || !plan.style || plan.style.palette !== undefined)
+    return plan
+  const { ink, paper, signal, sea } = photoColors(DESIGN, photoPalette(content))
+  return {
+    ...plan,
+    style: { ...plan.style, palette: [ink, paper, signal, sea].map((hex) => '#' + hex) },
+  }
+}
+export function photoOptions(slide, p, index, content) {
   const slots = Object.fromEntries(
     (slide.data.captions ?? []).map((_, i) => ['photo.' + (i + 1), 'probe']),
   )
@@ -59,7 +73,7 @@ export function photoOptions(slide, p, index) {
           ? {
               scrim: {
                 frame: plate.frame,
-                color: DESIGN.colors[plate.color],
+                color: photoColors(DESIGN, photoPalette(content))[plate.color],
                 opacity: 1,
                 direction: 'solid',
               },
@@ -104,6 +118,7 @@ export function validateSequence(tasks, content) {
   if (content.meta.deckkit === 'editorial-photo') {
     // Validate native pages too, before a paid request can be submitted.
     resolvePhoto(DESIGN, {
+      meta: content.meta,
       slides: content.slides.map((s, i) => {
         const planned = pages.get(i)
         if (!planned) return s
@@ -168,10 +183,29 @@ export function storyboard(content, tasks) {
       }
       if (task.candidate) hashes.set(id, task.candidate.contentHash)
     }
+  const resolved =
+    content.meta?.deckkit === 'editorial-photo'
+      ? resolvePhoto(DESIGN, {
+          meta: content.meta,
+          slides: pages.map((page, i) =>
+            page.placements.length
+              ? {
+                  ...content.slides[i],
+                  layoutId: page.layout,
+                  imageSlots: Object.fromEntries(page.placements.map((p) => [p.slot, p.id])),
+                }
+              : content.slides[i],
+          ),
+        }).layouts
+      : null
   const titles = new Map()
   let lastStatement
   for (const [i, page] of pages.entries()) {
     const slide = content.slides[i]
+    if (resolved) {
+      page.layout = resolved[i].layoutId
+      page.palette = resolved[i].palette
+    }
     const title = slide.data?.title
     if (typeof title === 'string' && title.trim()) {
       const key = title.trim().replace(/\s+/g, ' ')
@@ -182,7 +216,11 @@ export function storyboard(content, tasks) {
       else titles.set(key, i + 1)
     }
     if (slide.type === 'photoStatementSlide') {
-      if (lastStatement !== undefined && i - lastStatement <= 2)
+      if (
+        lastStatement !== undefined &&
+        i - lastStatement <= 2 &&
+        pages[lastStatement].layout === page.layout
+      )
         page.warnings.push(
           'Repeated statement layout since slide ' +
             (lastStatement + 1) +
@@ -197,12 +235,8 @@ export function storyboard(content, tasks) {
           'Repeated layout pair. Compare a different image scale, layout or reading page.',
         )
     }
-    if (content.meta?.deckkit === 'editorial-photo' && page.placements.length) {
-      const imageSlots = Object.fromEntries(page.placements.map((p) => [p.slot, p.id]))
-      const layout = resolvePhoto(DESIGN, {
-        slides: [{ ...slide, imageSlots, layoutId: page.layout }],
-      }).layouts[0]
-      const heading = layout.components.find((c) => c.name === 'Title')
+    if (resolved) {
+      const heading = resolved[i].components.find((c) => c.name === 'Title')
       if (heading?.value.includes('\n') || heading?.estimatedLines > 1)
         page.warnings.push(
           'Wrapped title. Review phrase breaks and short final lines: ' +

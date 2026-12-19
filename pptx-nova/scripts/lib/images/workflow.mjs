@@ -53,7 +53,7 @@ const flags =
   'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject asset continuity-group change only history create-dir revision reason slide revised-content framing'.split(
     ' ',
   )
-const switches = ['init', 'json', 'help', 'resume', 'auto-select', 'cascade']
+const switches = ['init', 'json', 'help', 'resume', 'auto-select', 'cascade', 'detect-subjects']
 const fileArg = (args, key) => resolve(required(args[key], '--' + key))
 export function options(argv) {
   return parseArgs({
@@ -497,6 +497,7 @@ async function dispatch(ctx, cmd, a) {
         out,
         a.framing ? json(fileArg(a, 'framing')) : undefined,
         previewPlan,
+        a['detect-subjects'],
       )
       exportComparison(ctx, out, framing)
       save(out, 'review.json', pendingReview(state))
@@ -539,6 +540,10 @@ export async function execute(cmd, a, expectedConfigHash) {
   ensure(
     a.framing === undefined || (cmd === 'review' && a.export && !a.apply && !a.change && a.framing),
     'Use --framing only with review --export',
+  )
+  ensure(
+    !a['detect-subjects'] || (cmd === 'review' && a.export && !a.apply && !a.change && !a.framing),
+    'Use --detect-subjects only with a fresh review --export',
   )
   ensure(!a.review || cmd === 'run', 'Use run --review or review --apply')
   const config = configure(a.config ? resolve(a.config) : undefined, cmd === 'doctor' && a.init)

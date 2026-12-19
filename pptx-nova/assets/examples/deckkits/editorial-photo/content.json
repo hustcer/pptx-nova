@@ -172,7 +172,7 @@
     },
     {
       "type": "photoStatementSlide",
-      "layoutId": "statement",
+      "layoutId": "interlude",
       "data": {
         "label": "THE DECISION",
         "title": "The reader gets the last word",

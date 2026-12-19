@@ -1,22 +1,58 @@
 {
   "schemaVersion": "pptx-nova-design/v1",
   "id": "editorial-photo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "canvas": {
     "widthIn": 13.333,
     "heightIn": 7.5
   },
   "colors": {
-    "paper": "F7F5EF",
-    "ink": "062F36",
-    "body": "254A4D",
-    "accent": "BE4527",
-    "mint": "B9E3D5",
-    "line": "9EB8B5",
+    "paper": "FBFAF7",
+    "ink": "252843",
+    "body": "41465E",
+    "accent": "96571F",
+    "mint": "E0E3F7",
+    "line": "C2C4D0",
     "white": "FFFFFF",
-    "mist": "E0EBE7",
-    "sea": "00655F",
-    "signal": "FF8763"
+    "mist": "EDEDF5",
+    "sea": "494E91",
+    "signal": "FFC381",
+    "clay_paper": "FFF8F1",
+    "clay_ink": "492D2B",
+    "clay_body": "634438",
+    "clay_accent": "A24024",
+    "clay_mint": "F7DDC8",
+    "clay_line": "DAC2B6",
+    "clay_mist": "F6E8DB",
+    "clay_sea": "8A462E",
+    "clay_signal": "FFAD70",
+    "iris_paper": "FFF9FD",
+    "iris_ink": "392744",
+    "iris_body": "584259",
+    "iris_accent": "953D64",
+    "iris_mint": "F6DDF0",
+    "iris_line": "D2BDD0",
+    "iris_mist": "F6EAF3",
+    "iris_sea": "76407E",
+    "iris_signal": "F9A2C9",
+    "azure_paper": "F6FAFF",
+    "azure_ink": "133653",
+    "azure_body": "304D65",
+    "azure_accent": "175993",
+    "azure_mint": "D2EBFF",
+    "azure_line": "B4CBDD",
+    "azure_mist": "E2EFF9",
+    "azure_sea": "205C8B",
+    "azure_signal": "80CFFF",
+    "graphite_paper": "FAFAF9",
+    "graphite_ink": "26272B",
+    "graphite_body": "494A50",
+    "graphite_accent": "883845",
+    "graphite_mint": "E7E7EA",
+    "graphite_line": "C3C4C7",
+    "graphite_mist": "EDEDEF",
+    "graphite_sea": "475466",
+    "graphite_signal": "FF9990"
   },
   "fonts": {
     "display": {
@@ -297,6 +333,9 @@
               "title": [0.61, 1.7, 11.96, 2.48],
               "body": [4.28, 4.85, 8.33, 1.57]
             }
+          },
+          "interlude": {
+            "regions": { "title": [0.6865, 2.15, 11.96, 2.48], "body": [2.5015, 4.88, 8.33, 1.57] }
           }
         }
       },

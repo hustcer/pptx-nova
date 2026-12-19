@@ -12,6 +12,11 @@ export function validateDeckkitContent(content, options = {}) {
   const result = validateContent(content, options)
   if (!result.valid && result.errors.some((e) => e.type !== 'diversity')) return result
   try {
+    if (
+      content.meta.photoPalette !== undefined &&
+      (options.deckkit || content.meta.deckkit) !== 'editorial-photo'
+    )
+      throw Error('photoPalette requires editorial-photo')
     const design = loadDesignContract(options.deckkit || content.meta.deckkit)
     if (!design) return result
     const registered = registeredDesignFamily(design)

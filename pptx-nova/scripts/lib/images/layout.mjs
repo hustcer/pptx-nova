@@ -109,7 +109,7 @@ function placementOptions(plan, content, kit, p, taken, directed = false) {
   return options
 }
 
-export function makeTasks(plan, content, route, sequence) {
+export function makeTasks(plan, content, route, sequence, expectedPixels) {
   contract('plan', plan)
   const graph = referencePlan(plan, route)
   ensure(content.meta.deckkit === plan.deckkit, 'Unsupported plan or DeckKit')
@@ -166,7 +166,16 @@ export function makeTasks(plan, content, route, sequence) {
     const [w, h] = ratio.split(':').map(Number)
     ensure(w && h, 'Invalid ratio')
     const api = route.mode === 'api' && item.sourcePolicy === 'generate'
-    // For handoffs only an aspect ratio is known. Defer the real PPI check until import.
+    // Direct can screen out layouts that exceed the known host resolution.
+    // Keep the hint local to planning. Import always measures the actual file.
+    const pixels = expectedPixels?.get(item.id)
+    if (pixels) {
+      checkDimensions(pixels)
+      ensure(
+        pixels.width * h === pixels.height * w,
+        'expectedPixels must match requestRatio for ' + item.id,
+      )
+    }
     const scale = Math.floor(8192 / Math.max(w, h))
     ensure(scale > 0, 'Request ratio exceeds the supported raster range')
     const sizes = api ? route.sizes : [{ width: w * scale, height: h * scale, ratio }]
@@ -177,7 +186,7 @@ export function makeTasks(plan, content, route, sequence) {
         options
           .flatMap((p) => {
             try {
-              const m = measure(p, size)
+              const m = measure(p, pixels ?? size)
               const placement = withQuietZone(p, m.fit)
               if (item.guidance?.widthPercent) {
                 const [left, , right] = subjectWindow([placement], size)

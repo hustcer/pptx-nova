@@ -438,3 +438,27 @@ test('API preview lists serialized text and reference fields without credentials
     assert.doesNotMatch(JSON.stringify(report), /OFFLINE_TEST|authorization|PRIVATE|base64/)
   }
 })
+
+test('direct checks known host pixels before choosing a full-page image or authorizing generation', async (t) => {
+  const { f, brief, direct } = draft(t, 'host-native')
+  brief.pages = brief.pages.slice(0, 2)
+  const large = { width: 1536, height: 1024 }
+  for (const { visual } of brief.pages)
+    Object.assign(visual, { priority: 'required', requestRatio: '3:2', expectedPixels: large })
+  await assert.rejects(direct('full'), /No feasible image dimensions.*s0/)
+  delete brief.pages[0].visual
+  const result = await direct('split')
+  assert.equal(result.submissions, 0)
+  const tasks = json(f.file('split/prompts.json')).tasks
+  assert.equal(tasks.length, 1)
+  assert.ok(!JSON.stringify(tasks).includes('expectedPixels'))
+  assert.deepEqual(json(f.file('split/decisions.json')).pages[1].expectedPixels, large)
+  const visual = brief.pages[1].visual
+  visual.expectedPixels = { width: 1536, height: 1536 }
+  await assert.rejects(direct('wrong-ratio'), /expectedPixels/)
+  visual.expectedPixels = { width: 300, height: 200 }
+  await assert.rejects(direct('small'), /No feasible image dimensions/)
+  f.config.mode = 'manual'
+  f.save()
+  await assert.rejects(direct('unsupported'), /expectedPixels/)
+})

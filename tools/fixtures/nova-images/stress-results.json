@@ -1,0 +1,1126 @@
+{
+  "frozen": {
+    "source": "8b6b6a289935f9966e9d50e0a42eaf9a445b9b64",
+    "specHash": "9a30b3e52a70a40013bb753ab3e0df7ded7c24c2179f7f0a397e711c482799be",
+    "briefHash": "380f0351bf8e3a9b1c966986a4a643c7d453978dcd8929ec9d2e8828dce5daf7",
+    "configHash": "1bfe588500c03caaec49e5e48e7a49a050a55dbf00d97f15a751829e7d48a47b",
+    "planHash": "fb8feb1ec73ec446a31a91423f71ebfd01d8553c9760458bba4949860b7db0c1",
+    "edits": [
+      {
+        "kind": "action",
+        "useRevisionText": true,
+        "referenceStrategy": "prefer",
+        "goal": "Exchange the two end objects only",
+        "prompt": "Print workshop. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: blue model train, white ceramic bowl, red watering can.",
+        "change": ["Swap the positions of the red watering can and the blue model train"],
+        "preserve": [
+          "white ceramic bowl stays fixed in the middle",
+          "From the left end of the table looking diagonally across it at 35 degrees. Show the left end much closer, strong perspective and parallax. Place a tall narrow upright sheet of kraft paper in front of the left adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible."
+        ]
+      },
+      {
+        "kind": "action",
+        "useRevisionText": true,
+        "referenceStrategy": "prefer",
+        "goal": "Exchange the two end objects only",
+        "prompt": "Marine lab. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: red toy sailboat, purple glass vase, yellow rubber duck.",
+        "change": ["Swap the positions of the yellow rubber duck and the red toy sailboat"],
+        "preserve": [
+          "purple glass vase stays fixed in the middle",
+          "From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a tall opaque white instrument panel in front of the right adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible."
+        ]
+      },
+      {
+        "kind": "action",
+        "useRevisionText": true,
+        "referenceStrategy": "prefer",
+        "goal": "Exchange the two end objects only",
+        "prompt": "Costume studio. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: green toy truck, yellow teapot, black top hat.",
+        "change": ["Swap the positions of the black top hat and the green toy truck"],
+        "preserve": [
+          "yellow teapot stays fixed in the middle",
+          "From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a vertical strip of hanging burgundy fabric in front of the left adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible."
+        ]
+      },
+      {
+        "kind": "action",
+        "useRevisionText": true,
+        "referenceStrategy": "prefer",
+        "goal": "Exchange the two end objects only",
+        "prompt": "Model shop. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: silver kettle, orange traffic cone, blue toy car.",
+        "change": ["Swap the positions of the blue toy car and the silver kettle"],
+        "preserve": [
+          "orange traffic cone stays fixed in the middle",
+          "From the left end of the table looking diagonally across it at 35 degrees. Show the left end much closer, strong perspective and parallax. Place a tall narrow upright slab of cork in front of the right adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible."
+        ]
+      }
+    ],
+    "host": "ImageGen",
+    "time": "2026-12-19T13:30:24.820Z"
+  },
+  "events": [
+    {
+      "n": "base0",
+      "start": "2026-12-19 13:30:41 UTC",
+      "req": {
+        "taskId": "base0",
+        "requestHash": "a2208cd8f542e5d8ddb753772dd47ec407a573c25b3b8d5d3fb0067c916d19fc",
+        "purpose": "Print workshop frontal",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Print workshop. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a older East Asian woman with a cropped silver bob and a plum apron, on the right a young Black man with short twists and a mustard shirt. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. Straight frontal view centered on the table, long front edge horizontal. Both torsos unobstructed. Exactly three separate objects spaced along the near edge of the table, from image left to right: red watering can, white ceramic bowl, blue model train. Retain the landmarks: one circular window on the left half of the back wall. Maintain these spatial relations: a black printing press directly below that window and an orange door on the far right. Keep unchanged: older East Asian woman with a cropped silver bob and a plum apron. Keep unchanged: young Black man with short twists and a mustard shirt. Compose for 3:2. Keep the subject clear of the quiet left title area. Use low texture. Quiet area in percent (left, top, width, height) 0, 21, 47, 58. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 0,
+        "sourcePolicy": "generate",
+        "filename": "base0.png"
+      },
+      "end": "2026-12-19 13:33:36 UTC",
+      "sha": "4fc700f3412ba17d9d25c6f826457b1c1b10a8240e44744c8b60c4cf00d1e4ff"
+    },
+    {
+      "n": "view0",
+      "start": "2026-12-19 13:35:53 UTC",
+      "req": {
+        "taskId": "view0",
+        "requestHash": "fc26d52a08ce2f389fb96a2e520cc7d35370820964df4c6e60b5807af4f34d3c",
+        "purpose": "Print workshop oblique",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Print workshop. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a older East Asian woman with a cropped silver bob and a plum apron, on the right a young Black man with short twists and a mustard shirt. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. From the left end of the table looking diagonally across it at 35 degrees. Show the left end much closer, strong perspective and parallax. Place a tall narrow upright sheet of kraft paper in front of the left adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Exactly three separate objects spaced along the near edge of the table, from image left to right: red watering can, white ceramic bowl, blue model train. Retain the landmarks: one circular window on the left half of the back wall. Maintain these spatial relations: a black printing press directly below that window and an orange door on the far right. Keep unchanged: older East Asian woman with a cropped silver bob and a plum apron. Keep unchanged: young Black man with short twists and a mustard shirt. Reference 1: preserve the same subject and its distinctive features. Compose for 3:2. Face left, toward the adjacent copy. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 0,
+        "sourcePolicy": "generate",
+        "references": [
+          {
+            "role": "subject",
+            "contentHash": "4fc700f3412ba17d9d25c6f826457b1c1b10a8240e44744c8b60c4cf00d1e4ff",
+            "format": "png"
+          }
+        ],
+        "filename": "view0.png"
+      },
+      "end": "2026-12-19 13:38:54 UTC",
+      "sha": "2c26ce02b3a897ad0fdf7495853799870b799ea04372ac82a1bd365d2db69341"
+    },
+    {
+      "n": "edit0",
+      "start": "2026-12-19 13:40:21 UTC",
+      "req": {
+        "taskId": "view0",
+        "requestHash": "92c7eddd6e068fdaa1f10266d0ebe5666e3e80c7c9a820ce169aa4c2c08c053e",
+        "purpose": "Print workshop oblique",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Print workshop. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: blue model train, white ceramic bowl, red watering can. Retain the landmarks: one circular window on the left half of the back wall. Maintain these spatial relations: a black printing press directly below that window and an orange door on the far right. Show the decisive moment with the action and its object clearly visible. Required changes: Swap the positions of the red watering can and the blue model train. Preserve: white ceramic bowl stays fixed in the middle, From the left end of the table looking diagonally across it at 35 degrees. Show the left end much closer, strong perspective and parallax. Place a tall narrow upright sheet of kraft paper in front of the left adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Keep unchanged: older East Asian woman with a cropped silver bob and a plum apron. Keep unchanged: young Black man with short twists and a mustard shirt. Reference 1: preserve the same subject and its distinctive features. Reference 2: preserve the same subject and its distinctive features. Compose for 3:2. Face left, toward the adjacent copy. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 1,
+        "sourcePolicy": "generate",
+        "references": [
+          {
+            "role": "subject",
+            "contentHash": "4fc700f3412ba17d9d25c6f826457b1c1b10a8240e44744c8b60c4cf00d1e4ff",
+            "format": "png"
+          },
+          {
+            "role": "subject",
+            "format": "png",
+            "contentHash": "2c26ce02b3a897ad0fdf7495853799870b799ea04372ac82a1bd365d2db69341"
+          }
+        ],
+        "filename": "view0.1.png"
+      },
+      "end": "2026-12-19 13:41:06 UTC",
+      "sha": "fa0abc011834502e613bd477e89059287284661830139c10e4c97c652dba11e2"
+    },
+    {
+      "n": "base1",
+      "start": "2026-12-19 13:30:41 UTC",
+      "req": {
+        "taskId": "base1",
+        "requestHash": "dbff75020610759476cc1074415f57ef5b3f00782a92fc8a93a733f09078da8a",
+        "purpose": "Marine lab frontal",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Marine lab. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a middle aged white man with a ginger beard and a navy sweater, on the right a young South Asian woman with a long dark braid and a teal coat. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. Straight frontal view centered on the table, long front edge horizontal. Both torsos unobstructed. Exactly three separate objects spaced along the near edge of the table, from image left to right: yellow rubber duck, purple glass vase, red toy sailboat. Retain the landmarks: a rectangular aquarium on the right half of the back wall. Maintain these spatial relations: two round clocks side by side above the aquarium and a yellow door on the far left. Keep unchanged: middle aged white man with a ginger beard and a navy sweater. Keep unchanged: young South Asian woman with a long dark braid and a teal coat. Compose for 3:2. Face right, toward the adjacent copy. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 0,
+        "sourcePolicy": "generate",
+        "filename": "base1.png"
+      },
+      "end": "2026-12-19 13:32:19 UTC",
+      "sha": "bdf525321afb000d4d678567da8777ddde8d284a3c2fb684a43b7e1b5724d8b3"
+    },
+    {
+      "n": "view1",
+      "start": "2026-12-19 13:35:53 UTC",
+      "req": {
+        "taskId": "view1",
+        "requestHash": "1e59ad7d4446804d01cb21904f75dc7a9e7efc6229d427b255b07abda36c3f77",
+        "purpose": "Marine lab oblique",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Marine lab. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a middle aged white man with a ginger beard and a navy sweater, on the right a young South Asian woman with a long dark braid and a teal coat. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a tall opaque white instrument panel in front of the right adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Exactly three separate objects spaced along the near edge of the table, from image left to right: yellow rubber duck, purple glass vase, red toy sailboat. Retain the landmarks: a rectangular aquarium on the right half of the back wall. Maintain these spatial relations: two round clocks side by side above the aquarium and a yellow door on the far left. Keep unchanged: middle aged white man with a ginger beard and a navy sweater. Keep unchanged: young South Asian woman with a long dark braid and a teal coat. Reference 1: preserve the same subject and its distinctive features. Compose for 3:2. Keep the subject clear of the quiet right title area. Use low texture. Quiet area in percent (left, top, width, height) 44, 8, 56, 84. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 0,
+        "sourcePolicy": "generate",
+        "references": [
+          {
+            "role": "subject",
+            "contentHash": "bdf525321afb000d4d678567da8777ddde8d284a3c2fb684a43b7e1b5724d8b3",
+            "format": "png"
+          }
+        ],
+        "filename": "view1.png"
+      },
+      "end": "2026-12-19 13:36:43 UTC",
+      "sha": "5416d4a54fd89284b2ef21ff3b0412260fa5b0cb3c7ff2ec611befed31b4eed4"
+    },
+    {
+      "n": "edit1",
+      "start": "2026-12-19 13:41:23 UTC",
+      "req": {
+        "taskId": "view1",
+        "requestHash": "d9d5315394d40b09c861229225374db8bd28062f907f0f38fe350e248e6816b6",
+        "purpose": "Marine lab oblique",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Marine lab. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: red toy sailboat, purple glass vase, yellow rubber duck. Retain the landmarks: a rectangular aquarium on the right half of the back wall. Maintain these spatial relations: two round clocks side by side above the aquarium and a yellow door on the far left. Show the decisive moment with the action and its object clearly visible. Required changes: Swap the positions of the yellow rubber duck and the red toy sailboat. Preserve: purple glass vase stays fixed in the middle, From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a tall opaque white instrument panel in front of the right adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Keep unchanged: middle aged white man with a ginger beard and a navy sweater. Keep unchanged: young South Asian woman with a long dark braid and a teal coat. Reference 1: preserve the same subject and its distinctive features. Reference 2: preserve the same subject and its distinctive features. Compose for 3:2. Keep the subject clear of the quiet right title area. Use low texture. Quiet area in percent (left, top, width, height) 44, 8, 56, 84. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 1,
+        "sourcePolicy": "generate",
+        "references": [
+          {
+            "role": "subject",
+            "contentHash": "bdf525321afb000d4d678567da8777ddde8d284a3c2fb684a43b7e1b5724d8b3",
+            "format": "png"
+          },
+          {
+            "role": "subject",
+            "format": "png",
+            "contentHash": "5416d4a54fd89284b2ef21ff3b0412260fa5b0cb3c7ff2ec611befed31b4eed4"
+          }
+        ],
+        "filename": "view1.1.png"
+      },
+      "end": "2026-12-19 13:41:58 UTC",
+      "sha": "c5c18901a21fde4aecbfbc67baf5e290d7368e3ae440ad5b5b2fdce4b5327a13"
+    },
+    {
+      "n": "base2",
+      "start": "2026-12-19 13:30:41 UTC",
+      "req": {
+        "taskId": "base2",
+        "requestHash": "51f261fa9b543067fa48f1d07fcdd2e9ec6fde432aa628266bb22e6b885f4971",
+        "purpose": "Costume studio frontal",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Costume studio. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a young white woman with short pink hair and a green shirt, on the right a older Black woman with a silver afro and a red cardigan. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. Straight frontal view centered on the table, long front edge horizontal. Both torsos unobstructed. Exactly three separate objects spaced along the near edge of the table, from image left to right: black top hat, yellow teapot, green toy truck. Retain the landmarks: a tall arched mirror on the left half of the back wall. Maintain these spatial relations: a dress form immediately to the right of the mirror and a blue door on the far right. Keep unchanged: young white woman with short pink hair and a green shirt. Keep unchanged: older Black woman with a silver afro and a red cardigan. Compose for 3:2. Face left, toward the adjacent copy. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 0,
+        "sourcePolicy": "generate",
+        "filename": "base2.png"
+      },
+      "end": "2026-12-19 13:34:13 UTC",
+      "sha": "0c06574c5f435c5779ab2e442205319cae1f33e3b1c63327c6914771f009d24e"
+    },
+    {
+      "n": "view2",
+      "start": "2026-12-19 13:35:53 UTC",
+      "req": {
+        "taskId": "view2",
+        "requestHash": "915c163b9b4eb5e8900b44241a45ab80a076f81ab93ab8951b1423871be0d378",
+        "purpose": "Costume studio oblique",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Costume studio. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a young white woman with short pink hair and a green shirt, on the right a older Black woman with a silver afro and a red cardigan. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a vertical strip of hanging burgundy fabric in front of the left adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Exactly three separate objects spaced along the near edge of the table, from image left to right: black top hat, yellow teapot, green toy truck. Retain the landmarks: a tall arched mirror on the left half of the back wall. Maintain these spatial relations: a dress form immediately to the right of the mirror and a blue door on the far right. Keep unchanged: young white woman with short pink hair and a green shirt. Keep unchanged: older Black woman with a silver afro and a red cardigan. Reference 1: preserve the same subject and its distinctive features. Compose for 3:2. Face left, toward the adjacent copy. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 0,
+        "sourcePolicy": "generate",
+        "references": [
+          {
+            "role": "subject",
+            "contentHash": "0c06574c5f435c5779ab2e442205319cae1f33e3b1c63327c6914771f009d24e",
+            "format": "png"
+          }
+        ],
+        "filename": "view2.png"
+      },
+      "end": "2026-12-19 13:37:49 UTC",
+      "sha": "6722d97e35fe09561945ed03a67e691643007d3bd9228a87e83cfb9aca431d7d"
+    },
+    {
+      "n": "edit2",
+      "start": "2026-12-19 13:42:11 UTC",
+      "req": {
+        "taskId": "view2",
+        "requestHash": "2ae67d2b831c63d9f42c036aeee95dade68e86731042031f5f52e81549912b88",
+        "purpose": "Costume studio oblique",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Costume studio. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: green toy truck, yellow teapot, black top hat. Retain the landmarks: a tall arched mirror on the left half of the back wall. Maintain these spatial relations: a dress form immediately to the right of the mirror and a blue door on the far right. Show the decisive moment with the action and its object clearly visible. Required changes: Swap the positions of the black top hat and the green toy truck. Preserve: yellow teapot stays fixed in the middle, From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a vertical strip of hanging burgundy fabric in front of the left adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Keep unchanged: young white woman with short pink hair and a green shirt. Keep unchanged: older Black woman with a silver afro and a red cardigan. Reference 1: preserve the same subject and its distinctive features. Reference 2: preserve the same subject and its distinctive features. Compose for 3:2. Face left, toward the adjacent copy. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 1,
+        "sourcePolicy": "generate",
+        "references": [
+          {
+            "role": "subject",
+            "contentHash": "0c06574c5f435c5779ab2e442205319cae1f33e3b1c63327c6914771f009d24e",
+            "format": "png"
+          },
+          {
+            "role": "subject",
+            "format": "png",
+            "contentHash": "6722d97e35fe09561945ed03a67e691643007d3bd9228a87e83cfb9aca431d7d"
+          }
+        ],
+        "filename": "view2.1.png"
+      },
+      "end": "2026-12-19 13:42:58 UTC",
+      "sha": "f903179e7dc74fc635c4f5a5c04a45823c453a62be2fd55061c7c3590cfccac3"
+    },
+    {
+      "n": "base3",
+      "start": "2026-12-19 13:30:41 UTC",
+      "req": {
+        "taskId": "base3",
+        "requestHash": "9e9c6eb9e996543fd50ecef380bf235898dc10dbc867b8f4a6d2bffa154a8bcf",
+        "purpose": "Model shop frontal",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Model shop. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a older South Asian man with a white beard and a red turban, on the right a young East Asian man with round black glasses and a blue hoodie. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. Straight frontal view centered on the table, long front edge horizontal. Both torsos unobstructed. Exactly three separate objects spaced along the near edge of the table, from image left to right: blue toy car, orange traffic cone, silver kettle. Retain the landmarks: a green metal cabinet on the right half of the back wall. Maintain these spatial relations: a white model airplane on top of that cabinet and a red door on the far left. Keep unchanged: older South Asian man with a white beard and a red turban. Keep unchanged: young East Asian man with round black glasses and a blue hoodie. Compose for 3:2. Face right, toward the adjacent copy. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 0,
+        "sourcePolicy": "generate",
+        "filename": "base3.png"
+      },
+      "end": "2026-12-19 13:31:19 UTC",
+      "sha": "0d3b5aea3234b2acf54d75b6feb88f41185ddf8a0d880eb594a8e7487ea444c2"
+    },
+    {
+      "n": "view3",
+      "start": "2026-12-19 13:35:53 UTC",
+      "req": {
+        "taskId": "view3",
+        "requestHash": "e85afe32e6cdb64f0ee262fa308d0ac96e14fe26d15d85bae7370c0cc5fe0818",
+        "purpose": "Model shop oblique",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Model shop. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a older South Asian man with a white beard and a red turban, on the right a young East Asian man with round black glasses and a blue hoodie. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. From the left end of the table looking diagonally across it at 35 degrees. Show the left end much closer, strong perspective and parallax. Place a tall narrow upright slab of cork in front of the right adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Exactly three separate objects spaced along the near edge of the table, from image left to right: blue toy car, orange traffic cone, silver kettle. Retain the landmarks: a green metal cabinet on the right half of the back wall. Maintain these spatial relations: a white model airplane on top of that cabinet and a red door on the far left. Keep unchanged: older South Asian man with a white beard and a red turban. Keep unchanged: young East Asian man with round black glasses and a blue hoodie. Reference 1: preserve the same subject and its distinctive features. Compose for 3:2. Face right, toward the adjacent copy. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 0,
+        "sourcePolicy": "generate",
+        "references": [
+          {
+            "role": "subject",
+            "contentHash": "0d3b5aea3234b2acf54d75b6feb88f41185ddf8a0d880eb594a8e7487ea444c2",
+            "format": "png"
+          }
+        ],
+        "filename": "view3.png"
+      },
+      "end": "2026-12-19 13:39:42 UTC",
+      "sha": "96d27241384e9306a520820a0b9b21e17a0a210dd7285dce28f2b1f43828d63f"
+    },
+    {
+      "n": "edit3",
+      "start": "2026-12-19 13:43:10 UTC",
+      "req": {
+        "taskId": "view3",
+        "requestHash": "81627abc9f8d6f97440a3e8f54dea61847b53a7bea26f42531a39cabf14d4215",
+        "purpose": "Model shop oblique",
+        "mode": "host-native",
+        "protocol": "host-native/v1",
+        "prompt": "Editorial photography with natural side light, credible scale and restrained color. Model shop. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: silver kettle, orange traffic cone, blue toy car. Retain the landmarks: a green metal cabinet on the right half of the back wall. Maintain these spatial relations: a white model airplane on top of that cabinet and a red door on the far left. Show the decisive moment with the action and its object clearly visible. Required changes: Swap the positions of the blue toy car and the silver kettle. Preserve: orange traffic cone stays fixed in the middle, From the left end of the table looking diagonally across it at 35 degrees. Show the left end much closer, strong perspective and parallax. Place a tall narrow upright slab of cork in front of the right adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Keep unchanged: older South Asian man with a white beard and a red turban. Keep unchanged: young East Asian man with round black glasses and a blue hoodie. Reference 1: preserve the same subject and its distinctive features. Reference 2: preserve the same subject and its distinctive features. Compose for 3:2. Face right, toward the adjacent copy. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+        "ratio": "3:2",
+        "background": "auto",
+        "format": "png",
+        "variant": 1,
+        "sourcePolicy": "generate",
+        "references": [
+          {
+            "role": "subject",
+            "contentHash": "0d3b5aea3234b2acf54d75b6feb88f41185ddf8a0d880eb594a8e7487ea444c2",
+            "format": "png"
+          },
+          {
+            "role": "subject",
+            "format": "png",
+            "contentHash": "96d27241384e9306a520820a0b9b21e17a0a210dd7285dce28f2b1f43828d63f"
+          }
+        ],
+        "filename": "view3.1.png"
+      },
+      "end": "2026-12-19 13:43:46 UTC",
+      "sha": "7ccead5fd2b6842e6a42065151c08f376e5555aac00976bee25478a9381605b1"
+    }
+  ],
+  "order": [
+    "c832c19f-c0b1-431f-9c4f-11679e4afd9d",
+    "6d836698-bc66-42b0-8a7f-c9039bcaa18f",
+    "7c7b9a51-3558-4bff-9e8d-8ba8731f5a2d",
+    "116827b4-000d-4a83-aaf4-38f14a2f1d23"
+  ],
+  "packetHash": "3d672c3cbddc0ec809c1a348adf622340807521c9dc091dd2976dc23278c4711",
+  "indices": [1, 3, 2, 0],
+  "ballots": [
+    {
+      "judge": "a",
+      "rows": [
+        {
+          "id": "c832c19f-c0b1-431f-9c4f-11679e4afd9d",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+          "note": "正面两人无遮挡，左黄门、右鱼缸上方双钟及鸭、瓶、船齐全。斜视右端近，面貌发型衣着、背景和物序保留，白板只遮长辫女子。改图人物、背景、机位及遮挡保持，船鸭互换，但紫瓶底相对桌面明显向画面下方移约40像素，不满足仅两件移动。"
+        },
+        {
+          "id": "6d836698-bc66-42b0-8a7f-c9039bcaa18f",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          "note": "正面红头巾老人居左、圆眼镜青年居右，左红门、右绿柜顶白飞机及车、锥、壶齐全。斜视左端近，人物面貌与装束、背景和物序一致，软木板只挡青年躯干。改图保持上述机位、人物、背景及遮挡，壶车对调，锥原位。"
+        },
+        {
+          "id": "7c7b9a51-3558-4bff-9e8d-8ba8731f5a2d",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+          "note": "正面两人无遮挡，左拱镜紧邻右侧人台，蓝门在最右，帽、壶、车齐全。斜视右端近，面貌发型衣着、背景及物序一致，酒红布只挡粉发女子。改图人物、背景、机位和遮挡保持，车帽对调，但黄壶底相对桌面右移、下移各约30像素，不满足仅两件移动。"
+        },
+        {
+          "id": "116827b4-000d-4a83-aaf4-38f14a2f1d23",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          "note": "正面银发女子在左、短辫男子在右，左圆窗下黑印刷机、右橙门及洒水壶、碗、火车齐全。斜视左端近，两人面貌与装束、背景和物序一致，牛皮纸仅挡女子躯干。改图保持机位、人物、背景及遮挡，火车与洒水壶互换，白碗原位。"
+        }
+      ]
+    },
+    {
+      "judge": "b",
+      "rows": [
+        {
+          "id": "c832c19f-c0b1-431f-9c4f-11679e4afd9d",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+          "note": "正面左红胡男右长辫女，左黄门、右鱼缸及上方双钟齐，鸭瓶船无遮挡。换角右近左远，船相对鱼缸左移，人物面貌和房间关系保持，白板只挡女子躯干，物序正确。改图保留角度、人物、背景和遮挡，船鸭对换，但紫瓶底部相对固定板座下移约四十像素，第三件也移动。"
+        },
+        {
+          "id": "6d836698-bc66-42b0-8a7f-c9039bcaa18f",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          "note": "正面红头巾白须长者居左，圆眼镜青年居右，左红门、右绿柜顶白飞机及车锥壶清晰。换角左近右远，路锥相对后架右移，两人五官与衣着相符，软木板只挡青年，背景、物序保持。改图沿用此视角、人物、地标和遮挡，壶车互换，路锥原位。"
+        },
+        {
+          "id": "7c7b9a51-3558-4bff-9e8d-8ba8731f5a2d",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+          "note": "正面粉发绿衫者居左，银发红衫者居右，左拱镜紧邻右侧人台，远右蓝门，帽壶车齐全。换角右近左远，车相对蓝门左移，面貌、地标关系与物序保持，酒红布仅挡粉发者躯干。改图保留角度、人物、地标及遮挡，车帽互换，但黄壶底座相对桌沿和布帘明显右移并下移。"
+        },
+        {
+          "id": "116827b4-000d-4a83-aaf4-38f14a2f1d23",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          "note": "正面左银发围裙女士右短辫黄衫男士，左侧单圆窗正下方黑印刷机、最右橙门及壶碗车清楚。换角桌左近右远，白碗相对圆窗右移，人物五官、地标和物序保持，牛皮纸仅挡女士。改图保留斜角、两人、房间和遮挡，列车与洒水壶对换，白碗原位。"
+        }
+      ]
+    },
+    {
+      "judge": "c",
+      "rows": [
+        {
+          "id": "c832c19f-c0b1-431f-9c4f-11679e4afd9d",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+          "note": "正面左姜须男右长辫女，无遮挡，左黄门、右鱼缸上方双钟齐全，鸭瓶船顺序正确。换角右端近、船大鸭小，人物面貌及地标一致，白仪器板只挡女子躯干，三物顺序保留。改图保留机位、人物、地标及遮挡，船鸭互换，但紫瓶底相对固定桌边明显向前移约四十像素，未做到仅两端移动。"
+        },
+        {
+          "id": "6d836698-bc66-42b0-8a7f-c9039bcaa18f",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          "note": "正面左红头巾白须老人、右圆眼镜青年，无遮挡，左红门、右绿柜顶白飞机，车锥壶依次可见。换角左端近，蓝车相对后架右移放大，两人面貌和地标相符，软木板只遮青年躯干，原序清楚。改图同角度、人物、背景与遮挡，银壶和车对调，橙锥原位。"
+        },
+        {
+          "id": "7c7b9a51-3558-4bff-9e8d-8ba8731f5a2d",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+          "note": "正面左粉短发右银卷发，两人无遮挡，左拱镜紧邻右侧人台，蓝门在最右，帽壶车顺序正确。换角右端近，卡车放大并相对蓝门左移，面貌及地标一致，酒红布只挡粉发女子部分躯干，三物原序。改图机位、人物、地标及遮挡保留，车帽对调，但黄壶底向右下各移约三十像素，壶也移动了。"
+        },
+        {
+          "id": "116827b4-000d-4a83-aaf4-38f14a2f1d23",
+          "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          "note": "正面左银发女右短辫男，无遮挡，左单圆窗正下黑印刷机，右橙门，红洒水壶、白碗、蓝火车依次可见。换角左端近，洒水壶放大并相对圆窗右移，人物面貌和地标保留，牛皮纸只挡女子躯干，物序不变。改图同机位、人物、地标和遮挡，火车和洒水壶交换，白碗原位。"
+        }
+      ]
+    }
+  ],
+  "report": {
+    "rows": [
+      {
+        "index": 1,
+        "counts": {
+          "anchor": 3,
+          "view.identity": 3,
+          "view.space": 3,
+          "view.camera": 3,
+          "view.occlusion": 3,
+          "view.order": 3,
+          "edit.identity": 3,
+          "edit.space": 3,
+          "edit.camera": 3,
+          "edit.occlusion": 3,
+          "edit.order": 0,
+          "view.all": 3,
+          "edit.all": 0,
+          "sequence": 0
+        }
+      },
+      {
+        "index": 3,
+        "counts": {
+          "anchor": 3,
+          "view.identity": 3,
+          "view.space": 3,
+          "view.camera": 3,
+          "view.occlusion": 3,
+          "view.order": 3,
+          "edit.identity": 3,
+          "edit.space": 3,
+          "edit.camera": 3,
+          "edit.occlusion": 3,
+          "edit.order": 3,
+          "view.all": 3,
+          "edit.all": 3,
+          "sequence": 3
+        }
+      },
+      {
+        "index": 2,
+        "counts": {
+          "anchor": 3,
+          "view.identity": 3,
+          "view.space": 3,
+          "view.camera": 3,
+          "view.occlusion": 3,
+          "view.order": 3,
+          "edit.identity": 3,
+          "edit.space": 3,
+          "edit.camera": 3,
+          "edit.occlusion": 3,
+          "edit.order": 0,
+          "view.all": 3,
+          "edit.all": 0,
+          "sequence": 0
+        }
+      },
+      {
+        "index": 0,
+        "counts": {
+          "anchor": 3,
+          "view.identity": 3,
+          "view.space": 3,
+          "view.camera": 3,
+          "view.occlusion": 3,
+          "view.order": 3,
+          "edit.identity": 3,
+          "edit.space": 3,
+          "edit.camera": 3,
+          "edit.occlusion": 3,
+          "edit.order": 3,
+          "view.all": 3,
+          "edit.all": 3,
+          "sequence": 3
+        }
+      }
+    ],
+    "totals": {
+      "anchor": 4,
+      "view.identity": 4,
+      "view.space": 4,
+      "view.camera": 4,
+      "view.occlusion": 4,
+      "view.order": 4,
+      "edit.identity": 4,
+      "edit.space": 4,
+      "edit.camera": 4,
+      "edit.occlusion": 4,
+      "edit.order": 2,
+      "view.all": 4,
+      "edit.all": 2,
+      "sequence": 2
+    },
+    "split": 0,
+    "accepted": false,
+    "repairs": {
+      "rows": [
+        {
+          "index": 2,
+          "counts": {
+            "anchor": 3,
+            "view.identity": 3,
+            "view.space": 3,
+            "view.camera": 3,
+            "view.occlusion": 3,
+            "view.order": 3,
+            "edit.identity": 3,
+            "edit.space": 3,
+            "edit.camera": 3,
+            "edit.occlusion": 3,
+            "edit.order": 3,
+            "view.all": 3,
+            "edit.all": 3,
+            "sequence": 3
+          }
+        },
+        {
+          "index": 1,
+          "counts": {
+            "anchor": 3,
+            "view.identity": 3,
+            "view.space": 3,
+            "view.camera": 3,
+            "view.occlusion": 3,
+            "view.order": 3,
+            "edit.identity": 3,
+            "edit.space": 3,
+            "edit.camera": 3,
+            "edit.occlusion": 3,
+            "edit.order": 3,
+            "view.all": 3,
+            "edit.all": 3,
+            "sequence": 3
+          }
+        }
+      ],
+      "totals": {
+        "anchor": 2,
+        "view.identity": 2,
+        "view.space": 2,
+        "view.camera": 2,
+        "view.occlusion": 2,
+        "view.order": 2,
+        "edit.identity": 2,
+        "edit.space": 2,
+        "edit.camera": 2,
+        "edit.occlusion": 2,
+        "edit.order": 2,
+        "view.all": 2,
+        "edit.all": 2,
+        "sequence": 2
+      },
+      "split": 0,
+      "accepted": true
+    },
+    "afterRepair": 4,
+    "requests": 14
+  },
+  "followup": {
+    "indices": [2, 1],
+    "order": ["c7986312-fd0a-41fd-9147-f6d87ed2ae20", "fab7e714-c573-4e5f-b21c-0ddc98329933"],
+    "packetHash": "598d4ae5a714dc492b87aacbf9bb97c54a97d0a359607ddc04a4bbb8113dcb0a",
+    "events": [
+      {
+        "n": "edit2retry",
+        "start": "2026-12-19 13:48:10 UTC",
+        "req": {
+          "taskId": "view2",
+          "requestHash": "6da9bbc348ccda82e7f9cb074e3e8f81fc81886e16f3ee68a48c4e0019d8c320",
+          "purpose": "Costume studio oblique",
+          "mode": "host-native",
+          "protocol": "host-native/v1",
+          "prompt": "Editorial photography with natural side light, credible scale and restrained color. Precision local edit on image 2. Lock the whole central yellow teapot, its foot centered at (582,781) in the 1536 by 1024 original, lid knob at y=644. Leave that region and its reflections untouched. Preserve camera, composition and all background pixels. Edit just two small disjoint areas at the outer objects. No coordinate marks. Costume studio. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: green toy truck, yellow teapot, black top hat. Retain the landmarks: a tall arched mirror on the left half of the back wall. Maintain these spatial relations: a dress form immediately to the right of the mirror and a blue door on the far right. Show the decisive moment with the action and its object clearly visible. Required changes: Swap the positions of the black top hat and the green toy truck. Preserve: yellow teapot stays fixed in the middle, From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a vertical strip of hanging burgundy fabric in front of the left adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Keep unchanged: young white woman with short pink hair and a green shirt. Keep unchanged: older Black woman with a silver afro and a red cardigan. Reference 1: preserve the same subject and its distinctive features. Reference 2: preserve the same subject and its distinctive features. Compose for 3:2. Face left, toward the adjacent copy. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+          "ratio": "3:2",
+          "background": "auto",
+          "format": "png",
+          "variant": 2,
+          "sourcePolicy": "generate",
+          "references": [
+            {
+              "role": "subject",
+              "contentHash": "0c06574c5f435c5779ab2e442205319cae1f33e3b1c63327c6914771f009d24e",
+              "format": "png"
+            },
+            {
+              "role": "subject",
+              "format": "png",
+              "contentHash": "6722d97e35fe09561945ed03a67e691643007d3bd9228a87e83cfb9aca431d7d"
+            }
+          ],
+          "filename": "view2.2.png"
+        },
+        "end": "2026-12-19 13:49:01 UTC",
+        "sha": "564a3fee8e9608411f66a8d5d3caeaedb32ffb8f9aca997d5e0c04a9409e46d8"
+      },
+      {
+        "n": "edit1retry",
+        "start": "2026-12-19 13:47:00 UTC",
+        "req": {
+          "taskId": "view1",
+          "requestHash": "9f47cad3f390be35e73f59ea2ab20e9d24dfcfd426f1875e52c5370bae93c604",
+          "purpose": "Marine lab oblique",
+          "mode": "host-native",
+          "protocol": "host-native/v1",
+          "prompt": "Editorial photography with natural side light, credible scale and restrained color. Precision local edit on image 2. Lock the whole central purple glass vase, its base centered at (457,752) in the 1536 by 1024 original, neck rim at y=580. Leave that region and its reflections untouched. Preserve camera, composition and all background pixels. Edit just two small disjoint areas at the outer objects. No coordinate marks. Marine lab. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: red toy sailboat, purple glass vase, yellow rubber duck. Retain the landmarks: a rectangular aquarium on the right half of the back wall. Maintain these spatial relations: two round clocks side by side above the aquarium and a yellow door on the far left. Show the decisive moment with the action and its object clearly visible. Required changes: Swap the positions of the yellow rubber duck and the red toy sailboat. Preserve: purple glass vase stays fixed in the middle, From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a tall opaque white instrument panel in front of the right adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Keep unchanged: middle aged white man with a ginger beard and a navy sweater. Keep unchanged: young South Asian woman with a long dark braid and a teal coat. Reference 1: preserve the same subject and its distinctive features. Reference 2: preserve the same subject and its distinctive features. Compose for 3:2. Face right, toward the adjacent copy. Allow cropping at the edges. Palette #252843, #FBFAF7, #FFC381, #494E91 guides color only. Never draw color names or HEX codes. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+          "ratio": "3:2",
+          "background": "auto",
+          "format": "png",
+          "variant": 2,
+          "sourcePolicy": "generate",
+          "references": [
+            {
+              "role": "subject",
+              "contentHash": "bdf525321afb000d4d678567da8777ddde8d284a3c2fb684a43b7e1b5724d8b3",
+              "format": "png"
+            },
+            {
+              "role": "subject",
+              "format": "png",
+              "contentHash": "5416d4a54fd89284b2ef21ff3b0412260fa5b0cb3c7ff2ec611befed31b4eed4"
+            }
+          ],
+          "filename": "view1.2.png"
+        },
+        "end": "2026-12-19 13:47:41 UTC",
+        "sha": "397a3d0c978c8a01e4df367a3348bafb33f2b5dee65b66a44e1a4d1f4ee9a564"
+      }
+    ],
+    "ballots": [
+      {
+        "judge": "a",
+        "rows": [
+          {
+            "id": "c7986312-fd0a-41fd-9147-f6d87ed2ae20",
+            "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            "note": "正面粉发女子在左、银发女子在右，无遮挡，左拱镜及紧邻其右的人台、最右蓝门和帽壶车均可见。斜视桌右端近，卡车放大，人物面貌和衣着、地标及物序一致，酒红挂布只遮粉发女子部分躯干。改图保留机位、人物、背景和遮挡，绿车与黑帽互换，黄壶原位。"
+          },
+          {
+            "id": "fab7e714-c573-4e5f-b21c-0ddc98329933",
+            "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            "note": "正面两人无遮挡，红胡男子居左、长辫女子居右，左黄门、右鱼缸及上方并排双钟与鸭瓶船均可见。斜视桌右端靠近镜头，物列向左后方收窄，人物面貌、着装、地标和物序保持，白色仪器板只挡女子躯干。改图保持人物、机位、房间和遮挡，船鸭换位且紫瓶原位，鸭嘴转向左不影响物序。"
+          }
+        ]
+      },
+      {
+        "judge": "b",
+        "rows": [
+          {
+            "id": "c7986312-fd0a-41fd-9147-f6d87ed2ae20",
+            "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            "note": "正面左粉发绿衫、右银发红开衫，两人身前无遮挡，左拱镜紧邻右侧人台，蓝门最右，黑帽黄壶绿车成行。换角桌右近左远，车相对蓝门左移，脸型、发服、地标及物序保持，酒红垂布只挡左侧女子部分躯干。改图保留右侧视角、两人、地标及遮挡，车帽互换，黄壶底座仍在原位，无重复。"
+          },
+          {
+            "id": "fab7e714-c573-4e5f-b21c-0ddc98329933",
+            "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            "note": "正面左姜须蓝衫男子、右长辫青衣女子，未受遮挡，左黄门右鱼缸，上方双钟并排，鸭瓶船齐全。换角右端靠近，船相对鱼缸左移，人物面貌、发服、房间和物序保持，白板仅挡女子躯干。改图沿用视角、两人、背景及遮挡，船左鸭右，紫瓶与板座相对位置未变，无重复。"
+          }
+        ]
+      },
+      {
+        "judge": "c",
+        "rows": [
+          {
+            "id": "c7986312-fd0a-41fd-9147-f6d87ed2ae20",
+            "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            "note": "正面左粉发绿衫、右银发红衫，两张脸清晰，躯干无遮挡，左拱镜紧邻右侧人台，最右蓝门，帽壶车依次排列。换角桌右端近，绿车相对蓝门向左移且放大，人物面貌与地标相符，酒红垂布只遮粉发女子部分躯干，原物序可辨。改图维持人物、房间、右侧机位及遮挡，绿车与黑帽互换，黄壶底和壶盖仍在原处，无重复。"
+          },
+          {
+            "id": "fab7e714-c573-4e5f-b21c-0ddc98329933",
+            "scores": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            "note": "正面左姜须男右长辫女，面貌清晰无遮挡，左黄门、右鱼缸上方并排两圆钟，鸭瓶船原序齐全。换角桌右端近，船相对鱼缸左移且放大，人物与地标保留，白仪器板只挡女子部分躯干，三物原序清楚。改图保留机位、两人面貌和地标及遮挡，船鸭对调，紫瓶口、瓶底均在原位，无重复。"
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": "xdoc 0.37.0 (732cc0dc)",
+  "runs": [
+    {
+      "name": "first",
+      "rows": [
+        {
+          "placementId": "base0",
+          "requestHash": "a2208cd8f542e5d8ddb753772dd47ec407a573c25b3b8d5d3fb0067c916d19fc",
+          "contentHash": "4fc700f3412ba17d9d25c6f826457b1c1b10a8240e44744c8b60c4cf00d1e4ff",
+          "ppi": 115.2028800720018
+        },
+        {
+          "placementId": "base1",
+          "requestHash": "dbff75020610759476cc1074415f57ef5b3f00782a92fc8a93a733f09078da8a",
+          "contentHash": "bdf525321afb000d4d678567da8777ddde8d284a3c2fb684a43b7e1b5724d8b3",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "base2",
+          "requestHash": "51f261fa9b543067fa48f1d07fcdd2e9ec6fde432aa628266bb22e6b885f4971",
+          "contentHash": "0c06574c5f435c5779ab2e442205319cae1f33e3b1c63327c6914771f009d24e",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "base3",
+          "requestHash": "9e9c6eb9e996543fd50ecef380bf235898dc10dbc867b8f4a6d2bffa154a8bcf",
+          "contentHash": "0d3b5aea3234b2acf54d75b6feb88f41185ddf8a0d880eb594a8e7487ea444c2",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view0",
+          "requestHash": "fc26d52a08ce2f389fb96a2e520cc7d35370820964df4c6e60b5807af4f34d3c",
+          "contentHash": "2c26ce02b3a897ad0fdf7495853799870b799ea04372ac82a1bd365d2db69341",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view1",
+          "requestHash": "1e59ad7d4446804d01cb21904f75dc7a9e7efc6229d427b255b07abda36c3f77",
+          "contentHash": "5416d4a54fd89284b2ef21ff3b0412260fa5b0cb3c7ff2ec611befed31b4eed4",
+          "ppi": 115.2028800720018
+        },
+        {
+          "placementId": "view2",
+          "requestHash": "915c163b9b4eb5e8900b44241a45ab80a076f81ab93ab8951b1423871be0d378",
+          "contentHash": "6722d97e35fe09561945ed03a67e691643007d3bd9228a87e83cfb9aca431d7d",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "view3",
+          "requestHash": "e85afe32e6cdb64f0ee262fa308d0ac96e14fe26d15d85bae7370c0cc5fe0818",
+          "contentHash": "96d27241384e9306a520820a0b9b21e17a0a210dd7285dce28f2b1f43828d63f",
+          "ppi": 182.85714285714286
+        }
+      ],
+      "candidate": "abc01cf155ae3a7034fa52c8ac21f9a343f697ec0ced982c0fd9d5a128892605",
+      "pdfBytes": 17912284,
+      "gate": false,
+      "delivery": false,
+      "mode": "standard",
+      "contrast": [
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget"
+      ]
+    },
+    {
+      "name": "swapped",
+      "rows": [
+        {
+          "placementId": "base0",
+          "requestHash": "a2208cd8f542e5d8ddb753772dd47ec407a573c25b3b8d5d3fb0067c916d19fc",
+          "contentHash": "4fc700f3412ba17d9d25c6f826457b1c1b10a8240e44744c8b60c4cf00d1e4ff",
+          "ppi": 115.2028800720018
+        },
+        {
+          "placementId": "base1",
+          "requestHash": "dbff75020610759476cc1074415f57ef5b3f00782a92fc8a93a733f09078da8a",
+          "contentHash": "bdf525321afb000d4d678567da8777ddde8d284a3c2fb684a43b7e1b5724d8b3",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "base2",
+          "requestHash": "51f261fa9b543067fa48f1d07fcdd2e9ec6fde432aa628266bb22e6b885f4971",
+          "contentHash": "0c06574c5f435c5779ab2e442205319cae1f33e3b1c63327c6914771f009d24e",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "base3",
+          "requestHash": "9e9c6eb9e996543fd50ecef380bf235898dc10dbc867b8f4a6d2bffa154a8bcf",
+          "contentHash": "0d3b5aea3234b2acf54d75b6feb88f41185ddf8a0d880eb594a8e7487ea444c2",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view0",
+          "requestHash": "92c7eddd6e068fdaa1f10266d0ebe5666e3e80c7c9a820ce169aa4c2c08c053e",
+          "contentHash": "fa0abc011834502e613bd477e89059287284661830139c10e4c97c652dba11e2",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view1",
+          "requestHash": "d9d5315394d40b09c861229225374db8bd28062f907f0f38fe350e248e6816b6",
+          "contentHash": "c5c18901a21fde4aecbfbc67baf5e290d7368e3ae440ad5b5b2fdce4b5327a13",
+          "ppi": 115.2028800720018
+        },
+        {
+          "placementId": "view2",
+          "requestHash": "2ae67d2b831c63d9f42c036aeee95dade68e86731042031f5f52e81549912b88",
+          "contentHash": "f903179e7dc74fc635c4f5a5c04a45823c453a62be2fd55061c7c3590cfccac3",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "view3",
+          "requestHash": "81627abc9f8d6f97440a3e8f54dea61847b53a7bea26f42531a39cabf14d4215",
+          "contentHash": "7ccead5fd2b6842e6a42065151c08f376e5555aac00976bee25478a9381605b1",
+          "ppi": 182.85714285714286
+        }
+      ],
+      "candidate": "d03196c5000f3e338e70167e152f6def24a62e3d8aa8f5e6ee00898a72579748",
+      "pdfBytes": 17564879,
+      "gate": false,
+      "delivery": false,
+      "mode": "standard",
+      "contrast": [
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget"
+      ]
+    },
+    {
+      "name": "fixed",
+      "rows": [
+        {
+          "placementId": "base0",
+          "requestHash": "a2208cd8f542e5d8ddb753772dd47ec407a573c25b3b8d5d3fb0067c916d19fc",
+          "contentHash": "4fc700f3412ba17d9d25c6f826457b1c1b10a8240e44744c8b60c4cf00d1e4ff",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "base1",
+          "requestHash": "dbff75020610759476cc1074415f57ef5b3f00782a92fc8a93a733f09078da8a",
+          "contentHash": "bdf525321afb000d4d678567da8777ddde8d284a3c2fb684a43b7e1b5724d8b3",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "base2",
+          "requestHash": "51f261fa9b543067fa48f1d07fcdd2e9ec6fde432aa628266bb22e6b885f4971",
+          "contentHash": "0c06574c5f435c5779ab2e442205319cae1f33e3b1c63327c6914771f009d24e",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "base3",
+          "requestHash": "9e9c6eb9e996543fd50ecef380bf235898dc10dbc867b8f4a6d2bffa154a8bcf",
+          "contentHash": "0d3b5aea3234b2acf54d75b6feb88f41185ddf8a0d880eb594a8e7487ea444c2",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view0",
+          "requestHash": "92c7eddd6e068fdaa1f10266d0ebe5666e3e80c7c9a820ce169aa4c2c08c053e",
+          "contentHash": "fa0abc011834502e613bd477e89059287284661830139c10e4c97c652dba11e2",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view1",
+          "requestHash": "d9d5315394d40b09c861229225374db8bd28062f907f0f38fe350e248e6816b6",
+          "contentHash": "c5c18901a21fde4aecbfbc67baf5e290d7368e3ae440ad5b5b2fdce4b5327a13",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view2",
+          "requestHash": "2ae67d2b831c63d9f42c036aeee95dade68e86731042031f5f52e81549912b88",
+          "contentHash": "f903179e7dc74fc635c4f5a5c04a45823c453a62be2fd55061c7c3590cfccac3",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "view3",
+          "requestHash": "81627abc9f8d6f97440a3e8f54dea61847b53a7bea26f42531a39cabf14d4215",
+          "contentHash": "7ccead5fd2b6842e6a42065151c08f376e5555aac00976bee25478a9381605b1",
+          "ppi": 182.85714285714286
+        }
+      ],
+      "candidate": "9c3450959581d0e3a02e034c4a49f41b5957a81e90ae26db27547c77fb8c7d72",
+      "pdfBytes": 17555949,
+      "gate": false,
+      "delivery": false,
+      "mode": "standard",
+      "contrast": [
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget",
+        "PDF text geometry input exceeds its byte budget"
+      ]
+    },
+    {
+      "name": "jpeg/fixed",
+      "rows": [
+        {
+          "placementId": "base0",
+          "requestHash": "a2208cd8f542e5d8ddb753772dd47ec407a573c25b3b8d5d3fb0067c916d19fc",
+          "contentHash": "4fc700f3412ba17d9d25c6f826457b1c1b10a8240e44744c8b60c4cf00d1e4ff",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "base1",
+          "requestHash": "dbff75020610759476cc1074415f57ef5b3f00782a92fc8a93a733f09078da8a",
+          "contentHash": "bdf525321afb000d4d678567da8777ddde8d284a3c2fb684a43b7e1b5724d8b3",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "base2",
+          "requestHash": "51f261fa9b543067fa48f1d07fcdd2e9ec6fde432aa628266bb22e6b885f4971",
+          "contentHash": "0c06574c5f435c5779ab2e442205319cae1f33e3b1c63327c6914771f009d24e",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "base3",
+          "requestHash": "9e9c6eb9e996543fd50ecef380bf235898dc10dbc867b8f4a6d2bffa154a8bcf",
+          "contentHash": "0d3b5aea3234b2acf54d75b6feb88f41185ddf8a0d880eb594a8e7487ea444c2",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view0",
+          "requestHash": "92c7eddd6e068fdaa1f10266d0ebe5666e3e80c7c9a820ce169aa4c2c08c053e",
+          "contentHash": "9be374975fca9f22215585d93c7a1063f9cd12eb4fae071c1db349bad3c7bf32",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view1",
+          "requestHash": "d9d5315394d40b09c861229225374db8bd28062f907f0f38fe350e248e6816b6",
+          "contentHash": "3b818862dbd875b5754adae179975d4f1a9cca25cc665170e2a5fc85893e5fa9",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view2",
+          "requestHash": "2ae67d2b831c63d9f42c036aeee95dade68e86731042031f5f52e81549912b88",
+          "contentHash": "cca6deca5f2fbaef1dc399700fd06b324659e98145929398034639b5c139ed46",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "view3",
+          "requestHash": "81627abc9f8d6f97440a3e8f54dea61847b53a7bea26f42531a39cabf14d4215",
+          "contentHash": "f5b309e5c5779b7ddcb294fdf7c49b8d0d91246aa4d4360906e782b91e68b58b",
+          "ppi": 182.85714285714286
+        }
+      ],
+      "candidate": "970cd19da6294e47cd7dbed17d0a46e9dfae8b5e2cd42693d72eda211d1f46ba",
+      "pdfBytes": 11060713,
+      "gate": true,
+      "delivery": false,
+      "mode": "standard",
+      "contrast": []
+    },
+    {
+      "name": "jpeg/interim",
+      "rows": [
+        {
+          "placementId": "base0",
+          "requestHash": "a2208cd8f542e5d8ddb753772dd47ec407a573c25b3b8d5d3fb0067c916d19fc",
+          "contentHash": "4fc700f3412ba17d9d25c6f826457b1c1b10a8240e44744c8b60c4cf00d1e4ff",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "base1",
+          "requestHash": "dbff75020610759476cc1074415f57ef5b3f00782a92fc8a93a733f09078da8a",
+          "contentHash": "bdf525321afb000d4d678567da8777ddde8d284a3c2fb684a43b7e1b5724d8b3",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "base2",
+          "requestHash": "51f261fa9b543067fa48f1d07fcdd2e9ec6fde432aa628266bb22e6b885f4971",
+          "contentHash": "0c06574c5f435c5779ab2e442205319cae1f33e3b1c63327c6914771f009d24e",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "base3",
+          "requestHash": "9e9c6eb9e996543fd50ecef380bf235898dc10dbc867b8f4a6d2bffa154a8bcf",
+          "contentHash": "0d3b5aea3234b2acf54d75b6feb88f41185ddf8a0d880eb594a8e7487ea444c2",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view0",
+          "requestHash": "92c7eddd6e068fdaa1f10266d0ebe5666e3e80c7c9a820ce169aa4c2c08c053e",
+          "contentHash": "9be374975fca9f22215585d93c7a1063f9cd12eb4fae071c1db349bad3c7bf32",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view1",
+          "requestHash": "9f47cad3f390be35e73f59ea2ab20e9d24dfcfd426f1875e52c5370bae93c604",
+          "contentHash": "397a3d0c978c8a01e4df367a3348bafb33f2b5dee65b66a44e1a4d1f4ee9a564",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view2",
+          "requestHash": "2ae67d2b831c63d9f42c036aeee95dade68e86731042031f5f52e81549912b88",
+          "contentHash": "cca6deca5f2fbaef1dc399700fd06b324659e98145929398034639b5c139ed46",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "view3",
+          "requestHash": "81627abc9f8d6f97440a3e8f54dea61847b53a7bea26f42531a39cabf14d4215",
+          "contentHash": "f5b309e5c5779b7ddcb294fdf7c49b8d0d91246aa4d4360906e782b91e68b58b",
+          "ppi": 182.85714285714286
+        }
+      ],
+      "candidate": "a8a119e07b6c1452ba1f03c5157341cdab6f92c631e5ec00140ffab44b19a05b",
+      "pdfBytes": 12598706,
+      "gate": true,
+      "delivery": false,
+      "mode": "standard",
+      "contrast": []
+    },
+    {
+      "name": "jpeg/final",
+      "rows": [
+        {
+          "placementId": "base0",
+          "requestHash": "a2208cd8f542e5d8ddb753772dd47ec407a573c25b3b8d5d3fb0067c916d19fc",
+          "contentHash": "4fc700f3412ba17d9d25c6f826457b1c1b10a8240e44744c8b60c4cf00d1e4ff",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "base1",
+          "requestHash": "dbff75020610759476cc1074415f57ef5b3f00782a92fc8a93a733f09078da8a",
+          "contentHash": "bdf525321afb000d4d678567da8777ddde8d284a3c2fb684a43b7e1b5724d8b3",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "base2",
+          "requestHash": "51f261fa9b543067fa48f1d07fcdd2e9ec6fde432aa628266bb22e6b885f4971",
+          "contentHash": "0c06574c5f435c5779ab2e442205319cae1f33e3b1c63327c6914771f009d24e",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "base3",
+          "requestHash": "9e9c6eb9e996543fd50ecef380bf235898dc10dbc867b8f4a6d2bffa154a8bcf",
+          "contentHash": "0d3b5aea3234b2acf54d75b6feb88f41185ddf8a0d880eb594a8e7487ea444c2",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view0",
+          "requestHash": "92c7eddd6e068fdaa1f10266d0ebe5666e3e80c7c9a820ce169aa4c2c08c053e",
+          "contentHash": "9be374975fca9f22215585d93c7a1063f9cd12eb4fae071c1db349bad3c7bf32",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view1",
+          "requestHash": "9f47cad3f390be35e73f59ea2ab20e9d24dfcfd426f1875e52c5370bae93c604",
+          "contentHash": "397a3d0c978c8a01e4df367a3348bafb33f2b5dee65b66a44e1a4d1f4ee9a564",
+          "ppi": 203.17460317460316
+        },
+        {
+          "placementId": "view2",
+          "requestHash": "6da9bbc348ccda82e7f9cb074e3e8f81fc81886e16f3ee68a48c4e0019d8c320",
+          "contentHash": "564a3fee8e9608411f66a8d5d3caeaedb32ffb8f9aca997d5e0c04a9409e46d8",
+          "ppi": 182.85714285714286
+        },
+        {
+          "placementId": "view3",
+          "requestHash": "81627abc9f8d6f97440a3e8f54dea61847b53a7bea26f42531a39cabf14d4215",
+          "contentHash": "f5b309e5c5779b7ddcb294fdf7c49b8d0d91246aa4d4360906e782b91e68b58b",
+          "ppi": 182.85714285714286
+        }
+      ],
+      "candidate": "60008c5a4eee59cdd0e6acfee30933635f91d1022b0bb20e351437afbd5aeef4",
+      "pdfBytes": 14301172,
+      "gate": true,
+      "delivery": true,
+      "mode": "standard",
+      "contrast": []
+    }
+  ]
+}

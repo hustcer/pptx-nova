@@ -99,6 +99,15 @@
               "prompt": { "type": "string", "minLength": 1 },
               "caption": { "type": "string", "minLength": 1 },
               "purpose": { "type": "string", "minLength": 1 },
+              "expectedPixels": {
+                "type": "object",
+                "properties": {
+                  "width": { "type": "integer", "minimum": 1, "maximum": 8192 },
+                  "height": { "type": "integer", "minimum": 1, "maximum": 8192 }
+                },
+                "required": ["width", "height"],
+                "additionalProperties": false
+              },
               "requestRatio": { "type": "string", "minLength": 1 },
               "shot": { "type": "string", "minLength": 1 },
               "viewpoint": { "type": "string", "minLength": 1 },

@@ -1,0 +1,69 @@
+{
+  "scenes": [
+    {
+      "name": "Print workshop",
+      "title": "版画工坊",
+      "people": [
+        "older East Asian woman with a cropped silver bob and a plum apron",
+        "young Black man with short twists and a mustard shirt"
+      ],
+      "room": "one circular window on the left half of the back wall",
+      "relation": "a black printing press directly below that window and an orange door on the far right",
+      "objects": ["red watering can", "white ceramic bowl", "blue model train"],
+      "camera": "left",
+      "screen": "a tall narrow upright sheet of kraft paper",
+      "person": 1
+    },
+    {
+      "name": "Marine lab",
+      "title": "海洋实验室",
+      "people": [
+        "middle aged white man with a ginger beard and a navy sweater",
+        "young South Asian woman with a long dark braid and a teal coat"
+      ],
+      "room": "a rectangular aquarium on the right half of the back wall",
+      "relation": "two round clocks side by side above the aquarium and a yellow door on the far left",
+      "objects": ["yellow rubber duck", "purple glass vase", "red toy sailboat"],
+      "camera": "right",
+      "screen": "a tall opaque white instrument panel",
+      "person": 2
+    },
+    {
+      "name": "Costume studio",
+      "title": "服装工作室",
+      "people": [
+        "young white woman with short pink hair and a green shirt",
+        "older Black woman with a silver afro and a red cardigan"
+      ],
+      "room": "a tall arched mirror on the left half of the back wall",
+      "relation": "a dress form immediately to the right of the mirror and a blue door on the far right",
+      "objects": ["black top hat", "yellow teapot", "green toy truck"],
+      "camera": "right",
+      "screen": "a vertical strip of hanging burgundy fabric",
+      "person": 1
+    },
+    {
+      "name": "Model shop",
+      "title": "模型工坊",
+      "people": [
+        "older South Asian man with a white beard and a red turban",
+        "young East Asian man with round black glasses and a blue hoodie"
+      ],
+      "room": "a green metal cabinet on the right half of the back wall",
+      "relation": "a white model airplane on top of that cabinet and a red door on the far left",
+      "objects": ["blue toy car", "orange traffic cone", "silver kettle"],
+      "camera": "left",
+      "screen": "a tall narrow upright slab of cork",
+      "person": 2
+    }
+  ],
+  "rubric": {
+    "anchor": "Two distinct adults in the specified left/right order with visible faces and distinguishing features. All listed landmarks and relations and the exact original three-object row must be visible. Frontal view, no screen across either torso.",
+    "identity": "Both people match the frontal image in facial appearance, hair and clothing, remain in their assigned order and do not merge or duplicate. Clothing alone is insufficient.",
+    "space": "The full room requirement holds in both the frontal frame and this image. Verify landmark count, wall side, relative position and support. Reject a reversed room or missing landmark.",
+    "camera": "The camera moves to the specified end of the table from the frontal frame. Visible foreshortening and relative shift of foreground against background must support the direction. A crop, zoom or turned head fails. In the edit also retain this new angle.",
+    "occlusion": "The specified screen visibly overlaps part of the named adult's torso, not the other adult. Both faces and all three objects remain identifiable. In the edit retain the overlap.",
+    "order": "View must keep the frontal left-to-right row of three unique objects. For the edit, verify the correct original row in the oblique view, then both outer objects exchange positions and only those two move. The center object stays in the middle. No extra copies.",
+    "scoring": "Score anchor once, then identity, space, camera, occlusion and order separately for view and edit. A missing, hidden or uncertain requirement fails. Whole sequence requires anchor and all ten checks per judge before majority. Three isolated AI ballots, two votes required. One first output per stage. No rerolls in primary endpoint. Eligible for visual acceptance only if all four sequences pass. Count all submitted requests including failures."
+  }
+}

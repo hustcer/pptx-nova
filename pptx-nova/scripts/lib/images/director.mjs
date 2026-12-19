@@ -259,7 +259,19 @@ export function direct(brief, config, out, previous) {
   const draft = inputs(brief, decisions)
   directReferences(draft.plan, decisions, route, brief.referenceStrategy)
   const choices = new Map()
-  const tasks = draft.plan.items.length ? makeTasks(draft.plan, draft.content, route, choices) : []
+  const expected = new Map()
+  for (const [i, { id, visual }] of brief.pages.entries()) {
+    if (!visual?.expectedPixels) continue
+    ensure(
+      route.mode === 'host-native' && visual.sourcePolicy === 'generate' && visual.requestRatio,
+      'expectedPixels requires host generation with an explicit requestRatio',
+    )
+    decisions.pages[i].expectedPixels = visual.expectedPixels
+    expected.set(id, visual.expectedPixels)
+  }
+  const tasks = draft.plan.items.length
+    ? makeTasks(draft.plan, draft.content, route, choices, expected)
+    : []
   const { plan, content, report } = tasks.length
     ? planSequence({ inputs: draft, route, tasks }, choices, 'auto')
     : draft

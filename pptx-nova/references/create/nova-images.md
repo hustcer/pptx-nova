@@ -104,6 +104,13 @@ node scripts/cli/images/direct.mjs --brief brief.json --export work/proposal --j
   opening or key scene gets a second. Omit the cap for single candidates. Allow extra
   request headroom for retries separately. The estimate covers first attempts only.
   Local originals consume no generation slots.
+- For a known host output size, set `visual.expectedPixels` to an object such as
+  `{"width":1536,"height":1024}` alongside `requestRatio: "3:2"` on a generated
+  visual. The exact ratio must match. This local planning hint screens out layouts
+  that would fail the effective resolution check. It never requests a resize.
+  At 1536 pixels wide a full-width 13.333-inch image gives about 115 PPI.
+  If no cover fits, use a native opening page or obtain a larger original.
+  Verify actual dimensions again at import. Without a hint the host size is unknown.
 - One image per pictured page. The optional `preset` defaults to editorial photography.
   Inspect `sequence.json`, `decisions.json` and `prompts.json`. Use `plan.json`,
   `content.json` and `deck_lock.json` together with the normal run command below.
@@ -994,6 +1001,12 @@ node scripts/cli/images/revise.mjs --run-dir work/images --placement hall --inte
    or composition anchor, then retains existing inputs or falls back to text.
    Choose `require` to stop unless the original itself is available. The default
    `suggest` adds no input. Local replacements still require a local file.
+
+   For swaps, inspect the stationary object separately. Compare its base and top
+   against a fixed edge on the oblique original. Correct left-to-right order can
+   still hide drift. On a retry, describe only the two editable regions and give
+   measured landmarks in the approved prompt when permitted. Verify the result
+   visually. A prompt cannot guarantee pixel-level protection.
 
    The original uses a subject role for a declared subject when supported.
    A composition role can guide action or lighting changes. For other edits it

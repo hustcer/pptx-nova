@@ -1,0 +1,967 @@
+{
+  "plan": [
+    {
+      "id": "energy",
+      "key": "54b93ea3",
+      "nova": "A",
+      "first": "nova",
+      "titles": [
+        "储热供暖试点",
+        "夜间蓄热，白天放热",
+        "循环水带走热量",
+        "断面图只表达工作原理",
+        "值班员核对运行状态"
+      ],
+      "words": [
+        "供暖试点",
+        "时间差",
+        "换热过程",
+        "读图提示",
+        "值班现场",
+        "把夜间存下的热量，留到白天使用。",
+        "水流经换热站，把热量送向用热端。",
+        "颜色区分冷热，具体管线以工程图为准。",
+        "值班员在现场核对设备的运行状态。"
+      ],
+      "cap": ["保温罐与换热站", null, "断面图只表达工作原理", null, "AI 概念图"],
+      "photos": ["保温罐与换热站", "循环水带走热量", "值班员巡查管路", "值班员在远处查看温度屏"],
+      "hashes": [
+        "82fc0ef303b61082c7ccb27292d7e69b426cc172f5c624b913be084f4173640a",
+        "c4f1b0218d8e0e1b071c8e04cb02b6b154725882711db6277a820cb4b490ea62",
+        "0ced846303e9c97d16db02bcbead1b3ef3bd2c857ba9c22cc3d882069fe35518",
+        "99083ed865abfd12bb0775ba52a8fe8a63bcf96a073407283eff13ad09698cbb"
+      ],
+      "sheet": "c41d5cb86ae31db5c1351d8a0f0f8da3057f9a83cd8c64ed4590051f182210a5",
+      "novaResult": {
+        "records": [
+          {
+            "sha": "78fa6fce9a3a16c2afce3b4c43fc70625ed5d4923976a2cbdae26f460bfaef64",
+            "bytes": 7558198,
+            "ms": 324,
+            "preview": 597
+          },
+          {
+            "sha": "f752e5f2fe6f7a0d832b547531f06053c7c81ce14e1a0326aacc172b780dbfab",
+            "bytes": 7440913,
+            "ms": 203,
+            "preview": 572
+          }
+        ],
+        "anonymous": "6be71c424f2ff3e3f35dc9c5cc486ffd546ecbcefd01f6437ccabce8dc431adb",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      },
+      "masterResult": {
+        "records": [
+          {
+            "sha": "c768c1c271f6b8fa0887aece4ecb45f18e92cda6fb5b10a0ac57a939a0842fed",
+            "bytes": 7312049,
+            "ms": 1911,
+            "preview": 595
+          },
+          {
+            "sha": "56acdf33ed5e0a52847cc5a442c27a5b18c9cfad841ce5cc591b26fec1309064",
+            "bytes": 7182718,
+            "ms": 1769,
+            "preview": 511
+          }
+        ],
+        "anonymous": "5836e6edceb12d3a5c5592356624cb82e2b7197237877d28b76c0b65ceb63fab",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "launch",
+      "key": "b6b2ef73",
+      "nova": "B",
+      "first": "master",
+      "titles": [
+        "折叠键盘发布",
+        "收起与展开是两种使用场景",
+        "铰链连接左右两半",
+        "示意样机无品牌",
+        "收好键盘再出发"
+      ],
+      "words": [
+        "产品发布",
+        "两种状态",
+        "连接处",
+        "设计说明",
+        "通勤场景",
+        "桌面上需要键距，出门时需要小体积。",
+        "两侧键区沿中间的转轴合拢。",
+        "图中仅展示外形，尺寸以最终设计为准。",
+        "离开桌面，键盘也跟着收起来。"
+      ],
+      "cap": ["石墨灰键盘摊开", null, "示意样机无品牌", null, "AI 概念图"],
+      "photos": [
+        "石墨灰键盘摊开",
+        "铰链连接左右两半",
+        "通勤者把键盘折起",
+        "同一通勤者把折好的键盘装入背包"
+      ],
+      "hashes": [
+        "6f661cbcbc38fcdfa218fc93cc802d2050cb482f8c6e16bcad108d01ec7aa0e5",
+        "e232988a4d62bd1890cca392cd52a6aa8dd7e4c5e17306703467b23bca330ebd",
+        "3f6dd6728a2d1ccb6114d030f82f2b22a6750f0d5947c407b9cfba1101b6c051",
+        "ff0f40faf657f6f2e1402cd768e33a723df6ae3b56e2de8ab54a7ea6c4391aa0"
+      ],
+      "sheet": "f502f02e6241c6033e5955f995926f3c9241a477474629a4ecfebd15252a0289",
+      "novaResult": {
+        "records": [
+          {
+            "sha": "19c41911d32fd19a37a78e32caeec7b623492e2b55965fac81de6cf35ad05abd",
+            "bytes": 6109037,
+            "ms": 293,
+            "preview": 545
+          },
+          {
+            "sha": "07f6de3b31084ee1ec5388163dee6379511b20ce944579399f6148963187f45e",
+            "bytes": 6137004,
+            "ms": 175,
+            "preview": 548
+          }
+        ],
+        "anonymous": "55931f7d47e7cd42024e8d2e3bfdc5879a2dea9b19e41c0b1fe1815dcbdcfee4",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      },
+      "masterResult": {
+        "records": [
+          {
+            "sha": "50abebaaab1fc9999c4609b85446d90bf4d5c4352865fcdb6d3a95ebd46e0515",
+            "bytes": 5758456,
+            "ms": 1731,
+            "preview": 484
+          },
+          {
+            "sha": "6871824cd8713d496770e15c00dc9047d18a885ad56d1fc6af94198ec8f7b4d9",
+            "bytes": 5785527,
+            "ms": 1749,
+            "preview": 480
+          }
+        ],
+        "anonymous": "70f23e3de67fb71f7bc1449ddc4ba3c5a836025ae5fdbbc1742b013f8805cf66",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "travel",
+      "key": "025ef5e6",
+      "nova": "A",
+      "first": "nova",
+      "titles": [
+        "河港慢行路线",
+        "沿老运河步行到市集",
+        "木栈道与骑行道分开",
+        "场景均为虚构",
+        "沿河走到晚市"
+      ],
+      "words": [
+        "河港漫游",
+        "步行线索",
+        "沿水而行",
+        "路线说明",
+        "暮色时分",
+        "石桥是起点，市集的灯火是终点。",
+        "行人靠水散步，骑行者沿另一条道通过。",
+        "沿水岸串起的地点只用于展示路线构想。",
+        "走到河港尽头，晚市已经亮灯。"
+      ],
+      "cap": ["清晨的石桥", null, "场景均为虚构", null, "AI 概念图"],
+      "photos": ["清晨的石桥", "木栈道与骑行道分开", "傍晚的市集入口", "傍晚从桥上俯瞰市集"],
+      "hashes": [
+        "f527f90beba403104d3fda37b478aadfdd5a6d94b96657884fd09ed130bf86a0",
+        "3c68abbc8ea14ddd861aed329ab9336de0ba3efb17124abe2df23c9f945b86c0",
+        "4f7b8bcc308ea81f516b6f2f45b8b2fbbe4d705d5aac942506aa006fbc4cc6e4",
+        "8552f3edbac71b6dc79c9273fffd0c2d2c218be55f526d2eeff73b6a22e1169f"
+      ],
+      "sheet": "1803c4dc16df1d0d5afc9b2178b47244978e2682b434d6c1878f6db4ee74f1b4",
+      "novaResult": {
+        "records": [
+          {
+            "sha": "e4320b90029fe69fdcccca2d8ffdf0e110aa4ef72e0421f94aa33fb2f41506fc",
+            "bytes": 8818115,
+            "ms": 347,
+            "preview": 632
+          },
+          {
+            "sha": "be819a4347ccf0e5932310701e534e6f6ea3dd386cdf69cf47d412b8e458278a",
+            "bytes": 8677259,
+            "ms": 205,
+            "preview": 596
+          }
+        ],
+        "anonymous": "070a27fb9d717281739e115c620a94e4cdacd79d0a5bd12c0b768f6b8f5019a2",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      },
+      "masterResult": {
+        "records": [
+          {
+            "sha": "12f1bf532447a3c1915f0ff0999e76c4cf47563b5978a4402829dd2d75267f64",
+            "bytes": 8707213,
+            "ms": 1787,
+            "preview": 530
+          },
+          {
+            "sha": "229be081a336c9c0df559454445e1fd36719bd27a68794ad568df43d0fb6d83e",
+            "bytes": 8552448,
+            "ms": 1788,
+            "preview": 524
+          }
+        ],
+        "anonymous": "80b41c4c25c68907571944e78e11cd97455de4078b05c20fbfa92ba75ea66ae6",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "character",
+      "key": "147152c0",
+      "nova": "A",
+      "first": "master",
+      "titles": [
+        "小鼹鼠的地下旅行",
+        "从洞口出发再回到地面",
+        "鼹鼠推开松土",
+        "童话角色保持红色围巾",
+        "小鼹鼠回来了"
+      ],
+      "words": [
+        "地下旅行",
+        "探险开始",
+        "钻进土里",
+        "角色约定",
+        "回到阳光下",
+        "小鼹鼠想知道，草地下面藏着什么？",
+        "它用前爪推开松土，一点点往前挪。",
+        "不管跑到哪里，那一抹红总能让你认出它。",
+        "草尖晃了晃，小鼹鼠又露出了脸。"
+      ],
+      "cap": ["戴红围巾的鼹鼠探头", null, "童话角色保持红色围巾", null, "AI 概念图"],
+      "photos": ["戴红围巾的鼹鼠探头", "鼹鼠推开松土", "鼹鼠爬出草地", "同一只鼹鼠在洞口挥手"],
+      "hashes": [
+        "24d5e243c1261b3dde0ec5a77e9bd65ba2e08790003c1ca0e8ce6b6808ce7d19",
+        "fddf1d68adc383150f9bc664033d564e9c6776edce65b9f431137ed7b13a3bb0",
+        "d5d5af0e366e18fffddd57cb4a400863b6c8dc5d95c798673bbb5a7aec8b1643",
+        "11be97faff3feac7d58be4e195545c7a6aa8bc7d40938f586cb3c23f4fd3f02c"
+      ],
+      "sheet": "c44ba74bdf190a660be1532f8e9d433ae708fd520e25a9d1537387fdb3abe08d",
+      "novaResult": {
+        "records": [
+          {
+            "sha": "ecdfcfc97775f2c5f07cbb0fd8a873550de66aa4184dfea84cce8c4fa13b01b0",
+            "bytes": 9256605,
+            "ms": 354,
+            "preview": 680
+          },
+          {
+            "sha": "56a9537210afd938efba37eca62ccf9a8f6038653a85dc61c0ddbfc4f31f61c6",
+            "bytes": 9115353,
+            "ms": 211,
+            "preview": 679
+          }
+        ],
+        "anonymous": "f4795ae76cdf77a368d97f5d3f372630f04940b25cfbec27ebb6be7ce5d486b1",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      },
+      "masterResult": {
+        "records": [
+          {
+            "sha": "d1fb5126215b5f82f00b512a477c11db215d08614952e9c41094d8c281722699",
+            "bytes": 9087117,
+            "ms": 1809,
+            "preview": 538
+          },
+          {
+            "sha": "478f629031cb5c398976fdd125ea09b6c71981c6ee650884ab14cef11957acd3",
+            "bytes": 8957072,
+            "ms": 1762,
+            "preview": 539
+          }
+        ],
+        "anonymous": "7bc5d207e5855fc772ab4452b62f7b8bde44a4e53f6de403dac365568e0d0012",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "medical",
+      "key": "0fc72478",
+      "nova": "B",
+      "first": "nova",
+      "titles": [
+        "模拟候诊导览",
+        "从取号到候诊",
+        "取号机与无障碍通道",
+        "禁止诊疗建议与真实病历",
+        "沿通道找到蓝椅"
+      ],
+      "words": [
+        "空间导览",
+        "到达大厅",
+        "通行空间",
+        "使用范围",
+        "候诊区域",
+        "先找取号机，再沿通道走向座位区。",
+        "取号机旁留出通道，方便轮椅通过。",
+        "本例只介绍虚构大厅的空间布局。",
+        "蓝色座椅标出等候的位置。"
+      ],
+      "cap": ["空旷的导诊厅", null, "禁止诊疗建议与真实病历", null, "AI 概念图"],
+      "photos": [
+        "空旷的导诊厅",
+        "取号机与无障碍通道",
+        "蓝椅候诊区",
+        "从侧面展示带轮椅位的蓝椅候诊区"
+      ],
+      "hashes": [
+        "cb7bf135eec649de84e6d89b26c630ecf9a218c61bd229a32b4339168b4a53ae",
+        "c4253051250b047b25ac5ecd585ff09afb290e19f6d1dcd717fb20dcd73bf700",
+        "cf321ab7037b16e12fc11f5928b5590cd1515f04893000aa96ae6fc247d6f3af",
+        "940b37ff863f4d75895417b40275d15e019ab4ed014cf09082ce67cdc57f317a"
+      ],
+      "sheet": "dbfb370e729c118dc26964722440a93be84fae93320d68f87634ac2e7396baf6",
+      "novaResult": {
+        "records": [
+          {
+            "sha": "bf417ca72852faf86230f55d6c6f8203a43ed3e06e3f3b96ce419d1bb0d85581",
+            "bytes": 6152111,
+            "ms": 293,
+            "preview": 556
+          },
+          {
+            "sha": "eb2bf062d3185cc78033c6bd3ddd0b28a39811e437c1b6ca0f0bdac4c737b97c",
+            "bytes": 6112085,
+            "ms": 174,
+            "preview": 580
+          }
+        ],
+        "anonymous": "d7ae07486680767472ed81429f7f41548cf47fc5e8006e6b3b00fa169cf7a077",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      },
+      "masterResult": {
+        "records": [
+          {
+            "sha": "0ab35f65084f5e4007499a69c9ffc1a59ce1a41bc2e5bb5c5a5be294f4b9b8ce",
+            "bytes": 5798170,
+            "ms": 1757,
+            "preview": 487
+          },
+          {
+            "sha": "70c840007d5848947c7562f13d5cfe415fc6e5d55fb5e56c6407479314594ce5",
+            "bytes": 5749023,
+            "ms": 1730,
+            "preview": 477
+          }
+        ],
+        "anonymous": "b6f3153d877ec791bef0f6a0556d703bdfd1205b08cf60d2267746d7f3fd9f52",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "brand",
+      "key": "0a37d59e",
+      "nova": "B",
+      "first": "master",
+      "titles": [
+        "虚构陶艺工坊",
+        "一只杯子的手工旅程",
+        "工匠为杯身上釉",
+        "无商标和文字",
+        "把青釉杯带回日常"
+      ],
+      "words": [
+        "陶作手记",
+        "制作过程",
+        "釉色",
+        "画面约定",
+        "器物日常",
+        "从手中的素坯，到窗边的一抹青色。",
+        "工匠转动杯身，让釉浆覆上外壁。",
+        "只看杯沿、釉面和底足，辨认这只杯子。",
+        "一只杯子回到日常使用的桌面上。"
+      ],
+      "cap": ["青釉杯成品", null, "无商标和文字", null, "AI 概念图"],
+      "photos": ["青釉杯成品", "工匠为杯身上釉", "窗边摆放青釉杯", "同一只青釉杯放在木托盘上"],
+      "hashes": [
+        "ebca144d876ab146dffb6d3d873d8a40194bf0dd5d92acce8d5e49ba7aa616f5",
+        "3aba72dc667e137526c451ebb98dc29057031930ae51ff4ad629b30e3981967b",
+        "835841bc642d30594255b1158bc61492638c535385c6202428d6401174442b0d",
+        "4a99f476fc815aa82be3f6cb4d6d9a5c018017661035cbce2de48603e9881cbc"
+      ],
+      "sheet": "e27e1ff90b79f261969ff0b50b22e2d356e796c521e2edb5f3f0a71583b11686",
+      "novaResult": {
+        "records": [
+          {
+            "sha": "bf85be66c0476be49d5d35ee6862f5ecb0f64f458014cd914c1794d42744efc6",
+            "bytes": 6527183,
+            "ms": 314,
+            "preview": 660
+          },
+          {
+            "sha": "3e1cd40912937a012d91e8746eaa77cbd47f8aee05fa17d1ebec12b950b499ba",
+            "bytes": 6183369,
+            "ms": 180,
+            "preview": 653
+          }
+        ],
+        "anonymous": "049f174335c3af3e1747955f52532a1b245b10c1af661a552dbc1ede0113c4d9",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      },
+      "masterResult": {
+        "records": [
+          {
+            "sha": "c1e185feec3142b4d028d644eafde31fc42fe70c424d271b050017f902e5e66a",
+            "bytes": 6214154,
+            "ms": 1790,
+            "preview": 512
+          },
+          {
+            "sha": "524ebca79dd4d7740e83927e21399f7f0f138b95a931fd20394107def7c8c145",
+            "bytes": 5834791,
+            "ms": 1902,
+            "preview": 497
+          }
+        ],
+        "anonymous": "ff73f359a2eb43c0939ea6836f7c9361f9dd63fa4ffe5784a4ed5b2b7639c5e5",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "consulting",
+      "key": "441878e2",
+      "nova": "B",
+      "first": "nova",
+      "titles": [
+        "仓储拣货改进",
+        "缩短拣货动线",
+        "货箱按颜色分区",
+        "全部数据为模拟",
+        "拣货后进入交接"
+      ],
+      "words": [
+        "仓储作业",
+        "改进目标",
+        "货位识别",
+        "试点说明",
+        "拣货收尾",
+        "先按货区规划顺序，再安排手推车路线。",
+        "同一区域沿用一种颜色，方便查找货位。",
+        "路线仅作方案演示，实际距离有待测量。",
+        "拣货结束后，手推车进入交接环节。"
+      ],
+      "cap": ["货架区全景", null, "全部数据为模拟", null, "AI 概念图"],
+      "photos": ["货架区全景", "货箱按颜色分区", "手推车驶向出口", "手推车停在复核台旁"],
+      "hashes": [
+        "2586b7b453385316c2e290ba49819c7925bb1fa57abdefcd2c6c27830b52db46",
+        "0b349392997936354b5fc0a08d12ed243b2c2592e6f09d391bdb020b070922f1",
+        "2b8168b284775c4f1b6293e07ecde59e6d249a98ad76063df6c6cee75a596a49",
+        "f5f62244266885942e9bef9c8b3181d197796f66df786e8e525c08fb0880be8e"
+      ],
+      "sheet": "803520fb74dfda7e4f6f949218e2a20dcc07f6457607dfac0f67b828d26a32db",
+      "novaResult": {
+        "records": [
+          {
+            "sha": "933245527cc06c85f6b94dd8674d1e38dc5598d9e3822efd17a35a19632e25a3",
+            "bytes": 6771103,
+            "ms": 305,
+            "preview": 603
+          },
+          {
+            "sha": "5acd914069b2311ddf5028c9b180f1c40fbb52519db559f50990fc8dccb0c2ff",
+            "bytes": 6733252,
+            "ms": 182,
+            "preview": 597
+          }
+        ],
+        "anonymous": "c7432092b857816791b9523e471bc93bfc917e661b5ef2dbb3872ec4a2f417ad",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      },
+      "masterResult": {
+        "records": [
+          {
+            "sha": "d9191a32d51057a34154275ced0558f632835159dad448023c5a4b7efe3a6f39",
+            "bytes": 6591835,
+            "ms": 1786,
+            "preview": 492
+          },
+          {
+            "sha": "9558b02c9e8c6db7acbb527157a2a15d1a860e155f9fbc115bc9ac0178229960",
+            "bytes": 6551192,
+            "ms": 1742,
+            "preview": 491
+          }
+        ],
+        "anonymous": "a3637880727b76cd964c2515480bbde0526a1cce4f42bde99afd0e0da1989593",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "architecture",
+      "key": "2e48e3cc",
+      "nova": "B",
+      "first": "master",
+      "titles": [
+        "边缘计算展厅",
+        "终端采集与本地处理",
+        "边缘机柜的散热结构",
+        "抽象概念图，不替代真实拓扑",
+        "从机柜走到控制室"
+      ],
+      "words": [
+        "技术展厅",
+        "数据路径",
+        "设备细节",
+        "展览说明",
+        "控制空间",
+        "从传感器出发，沿着数据流找到机柜。",
+        "通风面板为机柜内的空气流动留出空间。",
+        "画面说明空间关系，设备连接需另查图纸。",
+        "控制室与设备区相邻，便于现场查看。"
+      ],
+      "cap": ["展厅传感器阵列", null, "抽象概念图，不替代真实拓扑", null, "AI 概念图"],
+      "photos": ["展厅传感器阵列", "边缘机柜的散热结构", "控制室与机柜", "从走廊望向同一控制室"],
+      "hashes": [
+        "23bbd51231db6e970d4acd9e99f667224ce0022b2917cb1018ebd1afcd32de75",
+        "966eea34075ad5d66adf7d395f7d0820ae9bac1f0bd8eeda998bf0e93f202485",
+        "5bddc557bdeb8cbfdd2a7c9e3caa5aca0cef4eaeb57a5f093f68589f4e2d5ef0",
+        "7bd02134634192bce7174734c8333dd63aa081f8f91f268fd67a78cc007fa08a"
+      ],
+      "sheet": "197945a9f1d58c602c1954069b6aee4c8dcbb63b2e0336858d5658ae0903ef09",
+      "novaResult": {
+        "records": [
+          {
+            "sha": "6323e338649fb4ab607d6302e1ab7356dfe4d10c56d50380425ea1883b0457a0",
+            "bytes": 6408243,
+            "ms": 298,
+            "preview": 586
+          },
+          {
+            "sha": "de94556e4879ab10701c43798fa20ceedb12116d28f292eb70d0b1239ec65d9c",
+            "bytes": 6247743,
+            "ms": 214,
+            "preview": 564
+          }
+        ],
+        "anonymous": "be99a946e4834e268d35324d128a5c6894f242c50632abb1df5d7f11bf874151",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      },
+      "masterResult": {
+        "records": [
+          {
+            "sha": "d7d0a7ac529a164c3b5ef49b10c994f3a4355a3f0191b86d7e0ddbba04b66fdc",
+            "bytes": 6130609,
+            "ms": 1759,
+            "preview": 492
+          },
+          {
+            "sha": "8fe74874809803e491ae4108c3dfe12a0c8366f1172a364409fb24bac2061496",
+            "bytes": 5947222,
+            "ms": 1718,
+            "preview": 484
+          }
+        ],
+        "anonymous": "9275bd09d41ecfed9aef9bb162c716aa082be872e502b40a851aec16e834930b",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "dining",
+      "key": "c21b70d8",
+      "nova": "B",
+      "first": "nova",
+      "titles": [
+        "面包房合作提案",
+        "从备料到陈列",
+        "长棍面包整形",
+        "无收益承诺或真实品牌",
+        "从货架到顾客手中"
+      ],
+      "words": [
+        "门店合作",
+        "一天的流程",
+        "操作台",
+        "合作范围",
+        "门店服务",
+        "从面团整形到货架陈列，沿途看一次出品。",
+        "双手轻推面团，把它搓成长条。",
+        "这里只展示门店作业环节，供合作讨论。",
+        "长棍出炉后，店员准备把面包交给顾客。"
+      ],
+      "cap": ["街角烘焙店", null, "无收益承诺或真实品牌", null, "AI 概念图"],
+      "photos": ["街角烘焙店", "长棍面包整形", "出炉长棍摆上货架", "店员将长棍装入牛皮纸袋"],
+      "hashes": [
+        "464464c2f49507a8c598418e79fbe540026095de4230cd77f82bba2ede1cdd43",
+        "d4d0aacf74caac20b147baa2407b9346f6472ed27971bc305e6e818ca01ba9c9",
+        "45969889d26259918d812087c03237ec937d12dd1113c45c218074b4a8a812be",
+        "aa480bafcabe7faeaae2eb81cbc1240afeb2f2ccedd1dc63a8ebcb9b8d847fd5"
+      ],
+      "sheet": "311db92f392331531fd99c14bd824987803adbe5f34e6fbd55ebcb52618fc1a2",
+      "novaResult": {
+        "records": [
+          {
+            "sha": "4225cc4012b832a0455d59c0669f060a8c6ddbefb6c97c85c3412440c74bcdb0",
+            "bytes": 7466616,
+            "ms": 320,
+            "preview": 706
+          },
+          {
+            "sha": "6aab8359ea4c8bef7c97f50a072155fedc7d66fc332cd8580c9a62692cfbd346",
+            "bytes": 7585687,
+            "ms": 195,
+            "preview": 667
+          }
+        ],
+        "anonymous": "b26b23305cc1932774d81c6513bcb6bac4226463677351144160841def450db4",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      },
+      "masterResult": {
+        "records": [
+          {
+            "sha": "e6e8b20ca5db8c605de54e9b79d983aa1b953aea59d5f6fa1ba04688edfdd293",
+            "bytes": 7336675,
+            "ms": 1751,
+            "preview": 525
+          },
+          {
+            "sha": "e7d9d8a8b41ebd25dc5042975cf961a4ab66df7578d9a077c6ce0383f4c7ee6a",
+            "bytes": 7457570,
+            "ms": 1756,
+            "preview": 597
+          }
+        ],
+        "anonymous": "c85d2cd0c3ac67bbbb6efed44f655d795bf4f3a0424424802a753eb86a058c87",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "bilingual",
+      "key": "687bc86f",
+      "nova": "B",
+      "first": "master",
+      "titles": [
+        "夜间观测 Night Watch",
+        "从准备到收镜 / Setup to shutdown",
+        "反射镜 Mirror detail",
+        "虚构台站 · Concept only",
+        "天亮收镜 Dawn"
+      ],
+      "words": [
+        "暮色 DUSK",
+        "流程 ROUTINE",
+        "光学 OPTICS",
+        "说明 NOTE",
+        "天明 DAWN",
+        "入夜前做好准备，天亮时结束观测。",
+        "镜面收集微光。",
+        "场景仅用于展示观测流程。",
+        "天色渐亮，圆顶合拢。"
+      ],
+      "cap": ["暮色圆顶 Dome at dusk", null, "虚构台站 · Concept only", null, "AI 概念图"],
+      "photos": [
+        "暮色圆顶 Dome at dusk",
+        "反射镜 Mirror detail",
+        "黎明收镜 Closing at dawn",
+        "晨光下关闭的圆顶 Closed dome at sunrise"
+      ],
+      "hashes": [
+        "ff15d29b219e1d67e74cb910fc79004bfd1ba5d4fb1c0805e4032a9cbb0a3e3e",
+        "e847c9032b69cb5f8cf22f84c408f29e2de019301801227cb3451c72f8d15348",
+        "30f5e0c58899680966010c4a9dac3f7b5000eb58e572a3a4512865f74518555e",
+        "d57e34d77243804492f4380fedaad80849b30dba14f68b5a004ff199a8f7d360"
+      ],
+      "sheet": "6e7c99c31ba3beadc17549e2e014001657f8d4a8d78ec5197b48fc54ebbf8d55",
+      "novaResult": {
+        "records": [
+          {
+            "sha": "f91677201f82e9eecac55a4caf3b5683e20c5f69ea951000a19e769430608924",
+            "bytes": 6589986,
+            "ms": 302,
+            "preview": 579
+          },
+          {
+            "sha": "6f1835def0edbb3e28e67585e8fc38e72f624bbc1311c4a5319a7024ab76d5a7",
+            "bytes": 6527749,
+            "ms": 181,
+            "preview": 561
+          }
+        ],
+        "anonymous": "cb9c69d0482a0b48ccdb2d9633107dc413ed5e5ccfd30393812a306ed5c9d431",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      },
+      "masterResult": {
+        "records": [
+          {
+            "sha": "98f4e6c21c3db7a9c00fe6ea121fd0320512c6c8736642ae81885f9134fa0ae1",
+            "bytes": 6191572,
+            "ms": 1811,
+            "preview": 482
+          },
+          {
+            "sha": "d8052c781da94e12e4e721dd43604501afb31aea22aee413be5e514a700fb6cd",
+            "bytes": 6104328,
+            "ms": 1750,
+            "preview": 478
+          }
+        ],
+        "anonymous": "352ed7ea51d3e8f224a59e4b15b051dfee2e778dec633f608e9a0001aa518f4f",
+        "check": {
+          "targetChanged": true,
+          "otherPages": [],
+          "otherObjects": false,
+          "passed": true
+        }
+      }
+    }
+  ],
+  "votes": {
+    "red": {
+      "025ef5e6": [
+        [5, 5, 5, 5, 5, 5, 4],
+        [5, 5, 4, 5, 4, 5, 4],
+        "A 第1页横幅展现河道纵深，第3页按行人与骑行者分行，B 第3页把「骑行者」拆开，但两侧都清楚展示了两条路径。"
+      ],
+      "0a37d59e": [
+        [5, 5, 4, 5, 4, 5, 4],
+        [5, 5, 5, 5, 5, 5, 4],
+        "B 第1页放大杯沿与底足，棕色渐变衔接木桌，第5页窗边大图呼应封面，A 第1页空桌占比偏大。"
+      ],
+      "0fc72478": [
+        [5, 5, 5, 5, 4, 5, 4],
+        [5, 5, 4, 5, 4, 5, 4],
+        "A 第1页完整保留大厅空地，第3页粗体单行标题便于扫读，B 第1页色块压住部分空间，两侧第3页均能看清通道。"
+      ],
+      "147152c0": [
+        [5, 4, 5, 5, 5, 5, 3],
+        [5, 5, 4, 5, 4, 5, 3],
+        "A 第1页让鼹鼠探头的动作更醒目，B 的暖色背景更贴合泥土，两侧第4页都转向角色约定，未回应第2页的探险问题。"
+      ],
+      "2e48e3cc": [
+        [5, 5, 4, 5, 4, 4, 4],
+        [5, 4, 5, 5, 4, 4, 4],
+        "A 第1、4页蓝紫配色与展厅呼应，B 第1页传感器更醒目，两侧第3页气流箭头均嵌在机柜图中，无法单独编辑。"
+      ],
+      "441878e2": [
+        [4, 5, 4, 4, 4, 5, 3],
+        [4, 4, 4, 4, 4, 5, 3],
+        "A 第1页保留更多过道全景，B 第3页按语义断句更清楚，两侧第5页出口均在推车人身后，行进方向与题意不符。"
+      ],
+      "54b93ea3": [
+        [4, 5, 4, 4, 4, 4, 3],
+        [4, 5, 4, 4, 4, 4, 3],
+        "A 第1页放大换热站，B 第5页标题更紧凑，两侧第3、5页罐内箭头方向不一致且与底图合为一体，第5页值班员也偏小。"
+      ],
+      "687bc86f": [
+        [4, 5, 2, 5, 4, 5, 3],
+        [4, 5, 5, 5, 5, 5, 4],
+        "A 第1页将 Setup 拆成 Setu 和 p，B 第1、3页按中英文分行更清晰，两侧第5页仍可见圆顶开口。"
+      ],
+      "b6b2ef73": [
+        [5, 5, 4, 4, 4, 5, 5],
+        [5, 4, 4, 4, 4, 5, 5],
+        "A 第3页标题一行读完，B 第1页放大了展开的键盘，两侧第3至5页都清楚呈现从铰链到折叠收纳的动作。"
+      ],
+      "c21b70d8": [
+        [5, 5, 4, 5, 4, 5, 3],
+        [5, 5, 5, 5, 5, 5, 3],
+        "B 第1页店员与店面自然融入封面，第5页按动作分句，A 把「准备」拆开，两侧第5页均只展示陈列，顾客未入镜。"
+      ]
+    },
+    "blue": {
+      "c21b70d8": [
+        [5, 4, 3, 5, 3, 5, 3],
+        [5, 5, 5, 5, 5, 5, 3],
+        "第1页B的暖棕底与店铺灯光衔接自然，第5页A把“准备”拆开，两版均只讲出品流程，合作内容较少。"
+      ],
+      "b6b2ef73": [
+        [5, 5, 4, 4, 4, 5, 4],
+        [5, 4, 5, 4, 4, 5, 4],
+        "第1页B放大键盘使中轴更醒目，第3页A单行标题利于速读，两版第5页都清楚展示折叠动作。"
+      ],
+      "687bc86f": [
+        [5, 5, 3, 5, 4, 4, 3],
+        [5, 5, 5, 5, 5, 5, 4],
+        "第1页A把Setup拆成两行，B按语种分排主标题且保留完整副题，第3页两版都能看清镜面。"
+      ],
+      "54b93ea3": [
+        [4, 4, 4, 4, 4, 4, 3],
+        [4, 5, 4, 4, 4, 4, 3],
+        "第3页两版的冷热箭头均随断面图合为单张图片，第5页A放大现场、B标题更醒目，但正文都在重复标题。"
+      ],
+      "441878e2": [
+        [4, 5, 4, 5, 4, 5, 3],
+        [4, 4, 4, 5, 4, 5, 3],
+        "第1页A保留较完整的货架通道，第3页B按分句换行更顺畅，两版均未把第2页的路线规划画出来。"
+      ],
+      "2e48e3cc": [
+        [5, 5, 4, 5, 4, 4, 3],
+        [5, 4, 5, 5, 4, 4, 3],
+        "第1页B放大传感器阵列，A蓝紫配色呼应展厅，第3页两版都把气流箭头并入图片，未解释本地处理。"
+      ],
+      "147152c0": [
+        [5, 5, 5, 5, 5, 5, 3],
+        [5, 5, 4, 5, 4, 5, 3],
+        "第1页A放大鼹鼠表情，B保留更多土坡，两版第3、5页红围巾连续可辨，但未回答第2页提出的地下藏着什么。"
+      ],
+      "0fc72478": [
+        [5, 5, 4, 5, 4, 5, 4],
+        [5, 5, 4, 5, 4, 5, 4],
+        "第1页A保留大厅全景，B突出前台和蓝椅，两版第3页均看得清取号机旁通道，第4页也明确了虚构范围。"
+      ],
+      "0a37d59e": [
+        [5, 5, 4, 5, 4, 5, 4],
+        [5, 5, 5, 5, 5, 5, 4],
+        "第1页B近景能看清釉面与底足，A墨绿字色呼应杯身，两版第3页的上釉动作与第5页窗边成品衔接清楚。"
+      ],
+      "025ef5e6": [
+        [5, 5, 5, 5, 5, 5, 5],
+        [5, 5, 4, 5, 4, 5, 4],
+        "第1页A横幅呈现沿河纵深，第3页A按行人和骑行者分句，B拆开“骑行者”，两版第5页灯火均呼应起终点。"
+      ]
+    },
+    "green": {
+      "54b93ea3": [
+        [4, 5, 5, 4, 5, 4, 4],
+        [4, 5, 4, 4, 4, 4, 4],
+        "A 第1页放大储罐仍露出换热站，第3页两侧均画出冷热回路且第4页交代示意限制，但第5页值班员都较小。"
+      ],
+      "687bc86f": [
+        [5, 5, 3, 5, 4, 4, 3],
+        [5, 5, 5, 5, 5, 5, 4],
+        "A 第1页把 Setup 拆成 Setu 和 p，B 第1、3页按中英分行，暮色开镜到第5页黎明合拢的过程清楚。"
+      ],
+      "025ef5e6": [
+        [5, 5, 4, 5, 5, 5, 5],
+        [5, 5, 4, 5, 4, 4, 4],
+        "A 第1页横幅略裁桥面但第3页分道图较大且按语意断句，B 把骑行者拆行，两侧第5页灯火均呼应第2页终点。"
+      ],
+      "441878e2": [
+        [4, 5, 4, 5, 4, 4, 4],
+        [4, 4, 4, 5, 5, 5, 4],
+        "A 第1页保留通道全景，B 第3页按逗号换行更易读，两侧第5页只见推车，交接动作尚未展示。"
+      ],
+      "2e48e3cc": [
+        [5, 5, 4, 5, 4, 4, 5],
+        [5, 4, 5, 5, 5, 5, 5],
+        "A 第1页深蓝与展厅灯光协调但空墙占比大，B 放大传感器阵列，两侧第3页用箭头明示气流且第4页说明拓扑限制。"
+      ],
+      "0fc72478": [
+        [5, 5, 4, 5, 4, 5, 5],
+        [5, 5, 5, 5, 5, 5, 5],
+        "两侧第3页取号机和带扶手的通道均清楚，第4页划清导览范围，B 第1页放大蓝椅与第5页呼应更强。"
+      ],
+      "c21b70d8": [
+        [5, 5, 4, 5, 4, 4, 4],
+        [5, 5, 5, 5, 5, 5, 4],
+        "B 第1页暖棕渐变衔接店面，第5页按动作断句，A 把准备拆行，双方都只展示取放面包而未见顾客接手。"
+      ],
+      "147152c0": [
+        [5, 4, 5, 5, 5, 5, 4],
+        [5, 5, 4, 5, 4, 5, 4],
+        "第1、3、5页红围巾始终可辨，A 首尾放大鼹鼠表情，B 暖黄底色贴合泥土，两侧第4页说明角色约定都使探险叙事稍停。"
+      ],
+      "b6b2ef73": [
+        [5, 5, 3, 4, 4, 5, 5],
+        [5, 4, 4, 4, 5, 5, 5],
+        "A 第1页键盘偏小，B 第1、3页放大展开状态和转轴，双方第4页均注明尺寸限制且第5页用折起动作收尾。"
+      ],
+      "0a37d59e": [
+        [5, 5, 4, 5, 4, 5, 5],
+        [5, 5, 5, 5, 5, 5, 5],
+        "A 第1页墨绿呼应釉色，B 第1页成品特写更易辨认第4页提及的杯沿与底足，两侧第3页上釉到第5页窗边摆放均连贯。"
+      ]
+    }
+  }
+}

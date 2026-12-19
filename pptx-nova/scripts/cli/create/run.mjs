@@ -2,6 +2,7 @@
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
 import { verifyInputs, verifyPictures } from '../../lib/images/binding.mjs'
+import { verifyDeckDelivery } from '../../lib/images/deck-review.mjs'
 import { ensureRenderContext } from '../../lib/review/render-context.mjs'
 import { DESIGN_MODES } from '../../lib/review/design-quality.mjs'
 import {
@@ -979,6 +980,8 @@ function runCreate(inputArgs) {
         summary.imageBinding.manifest !== fileSha256(artifacts.canonicalManifest)
       )
         throw new Error('Image binding or visual evidence changed')
+      const deckReviewHash = verifyDeckDelivery(args, artifacts, imageReport)
+      if (deckReviewHash) summary.imageBinding.deckReviewHash = deckReviewHash
     }
     publishCandidate(summary, args, artifacts)
     summary.status = 'delivered'
@@ -1032,6 +1035,12 @@ function runCreate(inputArgs) {
     const imageReport = verifyPictures(args, artifacts)
     if (imageReport) {
       writeFileSync(artifacts.imageReadback, JSON.stringify(imageReport, null, 2) + '\n')
+      if (imageReport.studio)
+        summary.warnings.push('Complete Nova Images studio review before finalization.')
+      if (imageReport.media.violations.length)
+        summary.warnings.push(
+          'Media budget exceeded. Finalization blocked. See image-readback.json.',
+        )
       requireGate(summary, 'image-readback', true, { count: imageReport.rows.length })
     }
     runVision(summary, args, artifacts)

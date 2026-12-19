@@ -103,10 +103,32 @@ export function carryReview(task, previous) {
 // A narrower placement list can remove derived prompt clauses. The retained
 // bytes still belong to the original request, never to a new cache entry.
 
-export function retainOrigins(state, tasks, original, revised, placement) {
+export function retainOrigins(state, tasks, original, revised, placement, reposition = false) {
   const source = original.items.find((i) => i.placements.some((p) => p.placementId === placement))
   const remaining = revised.items.find((i) => i.id === source?.id)
   const style = (plan) => ({ ...plan, items: undefined })
+  // Reuse the selected bytes when only the framing changes, even when that
+  // changes a directional prompt. Never credit those bytes to the new prompt.
+  const withoutFraming = (item) => ({
+    ...item,
+    placements: item.placements.map((p) =>
+      p.placementId === placement
+        ? {
+            ...p,
+            layoutId: undefined,
+            crop: undefined,
+            fitPolicy: undefined,
+            composition: undefined,
+          }
+        : p,
+    ),
+  })
+  const reframe =
+    reposition &&
+    source &&
+    remaining &&
+    hash(style(original)) === hash(style(revised)) &&
+    hash(withoutFraming(source)) === hash(withoutFraming(remaining))
   const split =
     source?.placements.length > 1 &&
     remaining &&
@@ -122,7 +144,7 @@ export function retainOrigins(state, tasks, original, revised, placement) {
       if (previous.originalRequestHash) t.originalRequestHash = previous.originalRequestHash
       if (previous.referenceInputs) t.referenceInputs = previous.referenceInputs
     } else if (
-      split &&
+      (split || reframe) &&
       t.id === source.id &&
       hash(t.references ?? []) === hash(previous.references ?? []) &&
       (previous.candidate || previous.status === 'blocked') &&

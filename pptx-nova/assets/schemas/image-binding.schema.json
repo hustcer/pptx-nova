@@ -102,6 +102,61 @@
       "type": "string",
       "minLength": 1,
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "studio": {
+          "type": "object",
+          "properties": {
+            "maxRepairs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxCascadePlacements": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": ["maxRepairs", "maxCascadePlacements"],
+          "additionalProperties": false
+        },
+        "mediaBudget": {
+          "type": "object",
+          "properties": {
+            "warnImageBytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "warnTotalMediaBytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "warnPpi": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxImageBytes": {
+              "type": ["integer", "null"],
+              "minimum": 1
+            },
+            "maxTotalMediaBytes": {
+              "type": ["integer", "null"],
+              "minimum": 1
+            },
+            "maxPackageBytes": {
+              "type": ["integer", "null"],
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "repairs": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "required": ["schemaVersion", "snapshot", "rows", "content", "deck_lock", "assets_manifest"],

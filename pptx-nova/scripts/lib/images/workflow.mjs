@@ -35,15 +35,20 @@ import {
   pendingReview,
   applyReview,
   resolveQueue,
+  pendingRequests,
+  estimate,
   importReceipt,
   exportWaiting,
 } from './queue.mjs'
 import { createAssetContext } from '../assets/asset-manifest.mjs'
 import { bind, verifyInputs } from './binding.mjs'
+import { selectedMedia } from './media.mjs'
+import { studio } from './studio.mjs'
+import { repair } from './repair.mjs'
 import { DESIGN_MODES } from '../review/design-quality.mjs'
 
 const flags =
-  'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject change only history'.split(
+  'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject change only history create-dir revision reason slide revised-content'.split(
     ' ',
   )
 const switches = ['init', 'json', 'help', 'resume', 'auto-select', 'cascade']
@@ -162,6 +167,7 @@ function prepare(root, args, config) {
     ...data,
     persist: () => {
       synchronize(state)
+      if (!state.bound) delete state.deckReview
       assertLocks(state, state.tasks)
       save(root, 'image_state.json', state)
     },
@@ -170,6 +176,7 @@ function prepare(root, args, config) {
 // Reorder or update copy without resubmitting. A changed request needs a scoped diff instead.
 function reflow(ctx, args) {
   const { state, root } = ctx
+  ensure(state.deckReview?.status !== 'needs-repair', 'Use repair for pending deck findings')
   ensure(
     chosen(state.tasks).every((t) => t.status === 'selected'),
     'Select all pictures before reflow',
@@ -221,17 +228,6 @@ function reflow(ctx, args) {
   save(root, 'review.json', pendingReview(state))
   return report({ ...ctx, ...next })
 }
-function submissionCount(ledger, tasks, only) {
-  const received = new Set(ledger.filter((r) => r.status === 'received').map((r) => r.requestHash))
-  const pending = new Set()
-  for (const t of tasks) {
-    if (t.waitingFor || t.status !== 'planned' || t.request.mode === 'manual') continue
-    if (only && !t.placements.some((p) => only.has(p.placementId))) continue
-    const key = inputHash(t)
-    if (!received.has(key)) pending.add(key)
-  }
-  return pending.size
-}
 function report(ctx) {
   const { state, root, route } = ctx
   if (state.bound) {
@@ -276,7 +272,7 @@ function report(ctx) {
     file: t.candidate ? join(root, t.candidate.contentHash) : undefined,
   }))
   const unique = new Set(state.tasks.map((t) => (t.waitingFor ? t.requestHash : inputHash(t)))).size
-  const submissions = submissionCount(state.ledger, state.tasks)
+  const submissions = pendingRequests(state.ledger, state.tasks).size
   const active = groups(tasks.filter((t) => !t.waitingFor)).flatMap((g) => {
     const selected = g.find((t) => t.status === 'selected')
     if (selected) return [selected]
@@ -295,6 +291,10 @@ function report(ctx) {
     status,
     tasks,
     storyboard: storyboard(ctx.inputs.content, chosen(state.tasks)),
+    media: selectedMedia(root, state.tasks, route.mediaBudget),
+    repairs: state.repairs,
+    deckReview: state.deckReview,
+    remainingRepairs: route.studio && route.studio.maxRepairs - (state.repairs?.length ?? 0),
     pending: tasks.filter((t) => t.status === 'validated').length,
     snapshot: state.snapshot,
     unique,
@@ -316,26 +316,15 @@ function report(ctx) {
         planned: 'resolve',
         approved: 'select',
         selected: 'bind',
-        bound: 'create',
+        bound:
+          state.deckReview?.status === 'needs-repair'
+            ? 'repair'
+            : state.deckReview
+              ? 'finalize'
+              : 'create',
         retryable: 'resolve',
       }[status] ?? 'inspect',
     out: state.bound,
-  }
-}
-function estimate(state, route, submissions) {
-  const reserved = state.ledger.reduce((sum, r) => sum + (r.reservedMicros ?? 0), 0)
-  const deferred = state.tasks.filter((t) => t.waitingFor).length
-  const maximum = submissions + deferred
-  return {
-    deferred,
-    submissionRange: [submissions, maximum],
-    cacheHits: state.tasks.filter((t) => t.candidate).length,
-    reservedMicros: state.ledger.some((r) => !Number.isSafeInteger(r.reservedMicros))
-      ? null
-      : reserved,
-    estimatedMaxMicros:
-      maximum === 0 ? 0 : route.maxMicrosPerRequest ? maximum * route.maxMicrosPerRequest : null,
-    remainingRequests: route.budget.maxRequests - state.ledger.length,
   }
 }
 function editScope(before, after, scope, target) {
@@ -355,7 +344,7 @@ function editScope(before, after, scope, target) {
   )
   return [target]
 }
-function difference(ctx, path, scope, target) {
+function difference(ctx, path, scope, target, reposition = false) {
   const { inputs, state } = ctx
   const plan = json(regular(path))
   const route = routeFor(ctx.config, plan)
@@ -366,7 +355,14 @@ function difference(ctx, path, scope, target) {
     !state.tasks.some((t) => ['running', 'unknown-outcome'].includes(t.status)),
     'Reconcile outstanding submissions before editing',
   )
-  retainOrigins(state, tasks, inputs.plan, plan, scope === 'placement' ? target : undefined)
+  retainOrigins(
+    state,
+    tasks,
+    inputs.plan,
+    plan,
+    scope === 'placement' ? target : undefined,
+    reposition,
+  )
   const changed = placementChanges(state.tasks, tasks)
   ensure(
     changed.every((id) => allowed.includes(id)),
@@ -402,12 +398,21 @@ function difference(ctx, path, scope, target) {
   synchronize({ ...state, tasks })
   assertLocks(state, tasks)
   const affected = tasks.filter((t) => t.waitingFor).map((t) => t.id)
-  const cascade = [
-    ...new Set(affected.filter((id) => state.tasks.some((t) => t.id === id && !t.waitingFor))),
-  ]
+  // A placement-only review can temporarily hide dependents without changing any reference bytes.
+  const original =
+    reposition &&
+    chosen(state.tasks).find((t) => t.placements.some((p) => p.placementId === target))
+  const unchangedAnchor =
+    original?.anchor &&
+    tasks
+      .filter((t) => t.id === original.id)
+      .every((t) => t.candidate?.contentHash === original.candidate.contentHash)
+  const cascade = unchangedAnchor
+    ? []
+    : [...new Set(affected.filter((id) => state.tasks.some((t) => t.id === id && !t.waitingFor)))]
   guardCascade(state, cascade)
   const change = hash([state, plan, scope, target])
-  const submissions = submissionCount(state.ledger, tasks, new Set(changed))
+  const submissions = pendingRequests(state.ledger, tasks, new Set(changed)).size
   return {
     tasks,
     report: {
@@ -428,6 +433,19 @@ function difference(ctx, path, scope, target) {
 }
 async function dispatch(ctx, cmd, a) {
   const { state, root, persist } = ctx
+  if (cmd === 'studio') return studio(ctx, a)
+  if (state.deckReview?.status === 'needs-repair')
+    ensure(
+      cmd !== 'select' && cmd !== 'restore' && !(cmd === 'resolve' && a.change),
+      'Use repair for pending deck findings',
+    )
+  if (cmd === 'repair') {
+    const preview = repair(ctx, a, difference, snapshot)
+    if (preview) return preview
+    save(root, 'review.json', pendingReview(state))
+    exportWaiting(ctx)
+    return report(ctx)
+  }
   let only
   if (cmd === 'diff' || a.change) {
     const saved = cmd === 'diff' ? null : json(regular(join(root, 'change.json')))

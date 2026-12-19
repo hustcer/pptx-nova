@@ -123,7 +123,9 @@ function inputs(c) {
     { taskId: 'cover', role: 'style' },
     { taskId: 'detail', role: 'subject' },
   ]
-  return { content, plan, lock, revised, same, text, anchored }
+  const repair = structuredClone(anchored)
+  repair.items[2].prompt = c.edit
+  return { content, plan, lock, revised, same, text, anchored, repair }
 }
 
 async function prepare(dir) {
@@ -135,7 +137,7 @@ async function prepare(dir) {
     mkdirSync(root, { mode: 0o700 })
     const files = inputs(c)
     // Validate the paired plans without creating a trusted upload configuration.
-    for (const key of ['text', 'anchored']) {
+    for (const key of ['text', 'anchored', 'repair']) {
       const tasks = makeTasks(files[key], files.content, {
         mode: 'host-native',
         referencePolicy: {
@@ -151,6 +153,44 @@ async function prepare(dir) {
       )
     }
     for (const [key, value] of Object.entries(files)) save(root, key + '.json', value)
+    save(root, 'faults.json', {
+      developmentOnly: true,
+      faults: [
+        {
+          slide: 1,
+          placementId: 'cover',
+          code: 'style',
+          severity: 'high',
+          observation: 'Injected style drift',
+          disposition: 'repair',
+          expectedCascade: ['detail', 'closing'],
+        },
+        {
+          slide: 3,
+          placementId: 'detail',
+          code: 'composition',
+          severity: 'medium',
+          observation: 'Injected repeated framing',
+          disposition: 'repair',
+          expectedCascade: ['closing'],
+        },
+        {
+          slide: 5,
+          placementId: 'closing',
+          code: 'subject',
+          severity: 'high',
+          observation: 'Injected change to ' + c.invariants[0],
+          disposition: 'repair',
+          expectedCascade: [],
+        },
+      ],
+      isolatedRepair: {
+        revision: 'repair.json',
+        maximumRequests: 1,
+        unchanged: ['cover', 'detail'],
+      },
+      mediaBudget: { maxPackageBytes: 1 },
+    })
     const file = (key) => join(root, key + '.json')
     const args = { config: join(dir, 'offline.json'), content: file('content'), lock: file('lock') }
     for (const key of ['same', 'plan', 'revised']) {

@@ -17,6 +17,7 @@ import { decode } from './raster.mjs'
 import { bytesOf } from './queue.mjs'
 import { generationHash } from './candidates.mjs'
 import { checkDecision } from './dependencies.mjs'
+import { packageMedia } from './media.mjs'
 import { calloutEnd } from './geometry.mjs'
 import { checkCandidate } from './layout.mjs'
 import { readPptxPackage } from '../pptx/pptx-package.mjs'
@@ -48,6 +49,12 @@ function copyExisting(ctx, dir) {
   })
 }
 
+export function imagePolicy(ctx) {
+  const { studio, mediaBudget } = ctx.route ?? {}
+  return studio || mediaBudget
+    ? { studio, mediaBudget, repairs: hash(ctx.state.repairs ?? []) }
+    : undefined
+}
 export function bind(ctx, out) {
   const { state, inputs, root } = ctx
   ensure(
@@ -147,7 +154,9 @@ export function bind(ctx, out) {
       })
     }
   }
+  const policy = imagePolicy(ctx)
   const marker = {
+    ...(policy ? { policyHash: hash(policy) } : {}),
     rowsHash: hash(rows),
     snapshot: state.snapshot,
     required: inputs.plan.items.flatMap((i) => i.placements.map((p) => p.placementId)),
@@ -164,7 +173,7 @@ export function bind(ctx, out) {
     imageBinding: marker,
     entries,
   }
-  const binding = { schemaVersion: version('binding'), snapshot: state.snapshot, rows }
+  const binding = { schemaVersion: version('binding'), snapshot: state.snapshot, rows, policy }
   for (const [name, value] of Object.entries({
     content,
     deck_lock: lock,
@@ -216,6 +225,7 @@ export function verifyInputs(args) {
     'Image inputs changed',
   )
   ensure(marker.rowsHash === hash(binding.rows), 'Image binding changed')
+  ensure(marker.policyHash === (binding.policy && hash(binding.policy)), 'Image policy changed')
   contract('review', {
     schemaVersion: version('review'),
     snapshot: binding.snapshot,
@@ -423,6 +433,8 @@ export function verifyPictures(args, artifacts) {
   })
   return {
     rows,
+    media: packageMedia(pkg, artifacts.candidate, rows, binding),
+    studio: !!binding.policy?.studio,
     binding: fileSha256(args.imageBinding),
     candidate: fileSha256(artifacts.candidate),
   }

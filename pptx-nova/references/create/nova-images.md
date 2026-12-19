@@ -325,6 +325,105 @@ saved plan, reviews, files and current image locks. It blocks changes outside th
 placement and keeps the current spending ledger. It does not undo a content reflow across
 different input files. Use `bind --out <fresh-dir>` after restore.
 
+## Studio deck review and repair
+
+Enable Studio **before planning** by adding these top-level fields to the trusted image
+config. These example limits apply to one run. Keep the existing generation budget.
+Omit `studio` for the ordinary Express flow. Media limits also work independently.
+
+```json
+{
+  "studio": { "maxRepairs": 3, "maxCascadePlacements": 2 },
+  "mediaBudget": {
+    "warnImageBytes": 2097152,
+    "warnTotalMediaBytes": 20971520,
+    "warnPpi": 300,
+    "maxImageBytes": 12582912,
+    "maxTotalMediaBytes": null,
+    "maxPackageBytes": null
+  }
+}
+```
+
+Use the same config and run directory throughout. Finish selection and binding, then run
+Create with the bound inputs and `--image-binding` to generate a canonical candidate.
+Keep each binding, Create run and comparison directory separate and private.
+
+```bash
+node scripts/cli/images/studio.mjs --config trusted.json --run-dir work/images --create-dir work/create-01 --export work/inspect-01 --json
+node scripts/cli/images/studio.mjs --config trusted.json --run-dir work/images --create-dir work/create-01 --apply work/checked-01.json --json
+```
+
+Open `index.html` for the thumbnail sequence and click through to full-size pages and
+originals. Inspect subject invariants and allowed changes, style, repeated framing,
+page rhythm, title contrast and captions. Inspect native-only pages too. Check the
+machine warnings and media sizes in `diagnostics.json`. Repetition may be intentional.
+Only a human or vision reviewer can judge visual drift.
+
+Copy `deck-review.json` to `work/checked-01.json`. Set `reviewer` to `human` or `vision`,
+write an `overview` and supply concrete observations for all five checks on each page.
+Explain any inapplicable check. Preserve evidence, order and PNG hashes. Add findings
+to the corresponding page, for example
+
+```json
+{
+  "placementId": "closing",
+  "code": "subject",
+  "severity": "high",
+  "observation": "The closing shot shows one hull. The approved vessel has two.",
+  "disposition": "repair"
+}
+```
+
+Use `subject`, `style`, `composition`, `rhythm`, `legibility`, `crop`, `quality` or `media`.
+High and medium findings require repair. Only low findings may use `accept` with an
+explanation. Omit the placement for page-level problems that require native editing.
+For those, use `repair --slide 2 --revised-content shorter.json` with a copy of the
+original unbound content. Change only that slide's `data`, preserving every picture
+request and placement. Use one-based slide numbers. Changes outside that scope
+require replanning.
+Inspect `needs-repair` diagnostics and suggestions. Studio rechecks the exact PPTX,
+binding and all rendered pages. A completed Studio review still requires the ordinary
+Create visual review and finalization. A pending repair cannot be cleared by submitting
+an empty review, reflowing the plan or selecting another image directly.
+
+### Repair one failed placement
+
+Preview an approved alternative first (optionally specify `--candidate <id>`).
+For another crop, fit or layout, supply a plan copy with only that placement changed via
+`--revision`. Legal framing changes reuse the bytes and require placement review.
+If a picture is shared, split only the failing placement in the revision. If existing
+options cannot solve the problem, submit a scoped revised prompt. Include `--reason`
+when bypassing approved alternatives. Check the submission range, cost upper bound
+(null means unknown), remaining budgets, changed fingerprints and downstream placements.
+
+```bash
+node scripts/cli/images/repair.mjs --config trusted.json --run-dir work/images --placement closing --json
+node scripts/cli/images/repair.mjs --config trusted.json --run-dir work/images --placement closing --change <preview-hash> --json
+```
+
+Repeat the preview options exactly. Add `--cascade` only with permission for the listed
+dependencies. The change consumes one repair and stages work locally. Locked pictures
+and exceeded limits block changes. The estimate includes deferred candidates before
+retries. Each actual submission and retry still uses the shared request and cost ledger.
+For planned work run `resolve` explicitly. Review pending placements, select, bind in a
+fresh directory, rebuild and export Studio again to compare before and after. Retain the
+previous Create directory for the comparison. Review the **entire** new candidate.
+Use `status` for repair history. Scoped `restore` retains spent budgets. It is available
+for unchanged deck inputs outside a pending deck repair. Rebuilding after a restore
+also requires a fresh deck review.
+
+### Media accounting
+
+Plan and status report selected local bytes, estimated raw RGBA bytes for pending API
+pictures and unknown counts for unsized handoffs. Final package sizes come from
+`image-readback.json`. Each embedded media part counts once at uncompressed size,
+including duplicate files with equal bytes. Shared references add no extra parts.
+The package limit uses actual PPTX bytes. Warnings default to 2 MiB per part, 20 MiB
+total and 300 PPI across all tracked uses of a picture. Hard limits are opt-in and
+block finalization. Prefer smaller approved originals and reuse. Never downsample,
+spend or lower the required PPI automatically.
+
 ## Adapter verification
 
 Local checks on 2026-12-19 used xdoc 0.37.0 (c28b9db8). The host did not disclose a model

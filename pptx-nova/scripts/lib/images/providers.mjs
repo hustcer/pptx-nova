@@ -68,7 +68,8 @@ export function routeFor(config, plan = {}) {
       'Invalid ' + k,
     )
   ensure(budget.maxConcurrency >= 1 && budget.maxConcurrency <= 16, 'Invalid concurrency')
-  if (mode === 'manual') return { mode, budget }
+  const policy = { studio: config.studio, mediaBudget: config.mediaBudget }
+  if (mode === 'manual') return { mode, budget, ...policy }
   if (mode === 'host-native') {
     ensure(
       config.allowExternal === true &&
@@ -77,7 +78,7 @@ export function routeFor(config, plan = {}) {
         budget.maxCostUSD === undefined,
       'Host tool requires explicit permission and count budget',
     )
-    return { mode, budget, referencePolicy: config.hostPolicy }
+    return { mode, budget, ...policy, referencePolicy: config.hostPolicy }
   }
   const provider = config.providers?.[checkId(config.provider)]
   ensure(provider && Object.hasOwn(defaults, provider.type), 'Unknown provider')
@@ -125,6 +126,7 @@ export function routeFor(config, plan = {}) {
     type,
     apiKeyEnv,
     model,
+    ...policy,
     referencePolicy: provider.referencePolicy,
     baseUrl: url.href.replace(/\/$/, ''),
     budget,

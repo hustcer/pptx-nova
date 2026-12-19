@@ -162,6 +162,51 @@
         }
       },
       "additionalProperties": false
+    },
+    "mediaBudget": {
+      "type": "object",
+      "properties": {
+        "warnImageBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "warnTotalMediaBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "warnPpi": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxImageBytes": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "maxTotalMediaBytes": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "maxPackageBytes": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "studio": {
+      "type": "object",
+      "properties": {
+        "maxRepairs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxCascadePlacements": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["maxRepairs", "maxCascadePlacements"],
+      "additionalProperties": false
     }
   },
   "required": ["schemaVersion", "mode"],

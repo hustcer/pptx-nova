@@ -387,3 +387,38 @@ function saveText(root, md) {
   writeFileSync(tmp, md + '\n', { mode: 0o600, flag: 'wx' })
   renameSync(tmp, join(root, 'requests.md'))
 }
+
+export function pendingRequests(ledger, tasks, only) {
+  const received = new Set(ledger.filter((r) => r.status === 'received').map((r) => r.requestHash))
+  const pending = new Set()
+  for (const t of tasks) {
+    if (t.waitingFor || t.status !== 'planned' || t.request.mode === 'manual') continue
+    if (only && !t.placements.some((p) => only.has(p.placementId))) continue
+    const key = inputHash(t)
+    if (!received.has(key)) pending.add(key)
+  }
+  return pending
+}
+
+export function estimate(state, route, submissions, cascade) {
+  const reserved = state.ledger.reduce((sum, r) => sum + (r.reservedMicros ?? 0), 0)
+  const deferred = state.tasks.filter(
+    (t) => t.waitingFor && (!cascade || cascade.includes(t.id)),
+  ).length
+  const maximum = submissions + deferred
+  return {
+    deferred,
+    submissionRange: [submissions, maximum],
+    cacheHits: state.tasks.filter((t) => t.candidate).length,
+    reservedMicros: state.ledger.some((r) => !Number.isSafeInteger(r.reservedMicros))
+      ? null
+      : reserved,
+    estimatedMaxMicros:
+      maximum === 0 ? 0 : route.maxMicrosPerRequest ? maximum * route.maxMicrosPerRequest : null,
+    remainingRequests: route.budget.maxRequests - state.ledger.length,
+    remainingMicros:
+      route.budget.maxCostUSD === undefined
+        ? null
+        : Math.round(route.budget.maxCostUSD * 1e6) - reserved,
+  }
+}

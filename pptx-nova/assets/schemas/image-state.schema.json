@@ -186,6 +186,28 @@
         "type": "string",
         "pattern": "^[0-9a-f]{64}$"
       }
+    },
+    "repairs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "deckReview": {
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["needs-repair", "reviewed"] },
+        "createDir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": ["createDir", "digest", "status"],
+      "additionalProperties": false
     }
   },
   "required": ["schemaVersion", "snapshot", "paths", "tasks", "ledger"],

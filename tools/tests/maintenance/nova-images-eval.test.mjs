@@ -4,6 +4,8 @@ import { fixture } from '../helpers/image-inputs.mjs'
 import { writeJson, runNode, runNodeStatus } from '../helpers/common.mjs'
 import { json } from '../../../pptx-nova/scripts/lib/images/common.mjs'
 import { execute } from '../../../pptx-nova/scripts/lib/images/workflow.mjs'
+import { descendants } from '../../../pptx-nova/scripts/lib/images/dependencies.mjs'
+import { assessDeck, reviewForm } from '../../../pptx-nova/scripts/lib/images/deck-review.mjs'
 test('development evaluation prepares five offline cases, isolates edits and scores only complete pairs', async (t) => {
   const f = fixture(t)
   const tool = 'tools/nova-images-eval.mjs'
@@ -20,6 +22,36 @@ test('development evaluation prepares five offline cases, isolates edits and sco
       const edit = json(f.file(root + 'edit-request.json'))
       assert.equal(brief.edit, undefined)
       const anchored = json(f.file(root + 'anchored.json'))
+      const faults = json(f.file(root + 'faults.json'))
+      const repair = json(f.file(root + faults.isolatedRepair.revision))
+      assert.notEqual(repair.items[2].prompt, anchored.items[2].prompt)
+      repair.items[2].prompt = anchored.items[2].prompt
+      assert.deepEqual(repair, anchored)
+      const deck = {
+        evidence: 'fixture',
+        media: { violations: [] },
+        pages: brief.slides.map((_, i) => ({
+          slide: i + 1,
+          png: 'fixture-' + i,
+          rows: anchored.items
+            .flatMap((t) => t.placements)
+            .filter((p) => anchored.slideMap[p.slideKey] === i),
+        })),
+      }
+      const form = reviewForm(deck)
+      form.reviewer = 'human'
+      form.overview = 'Development faults'
+      for (const p of form.pages) for (const key of Object.keys(p.checks)) p.checks[key] = 'Fixture'
+      for (const { slide, expectedCascade, ...finding } of faults.faults) {
+        assert.deepEqual(descendants(anchored.items, finding.placementId), expectedCascade)
+        form.pages[slide - 1].findings.push(finding)
+      }
+      const result = assessDeck(deck, form)
+      assert.equal(result.status, 'needs-repair')
+      assert.deepEqual(
+        result.diagnostics.map((d) => d.slide),
+        [1, 3, 5],
+      )
       assert.equal(anchored.items[2].references[1].taskId, 'detail')
       for (const item of anchored.items) delete item.references
       assert.deepEqual(anchored, json(f.file(root + 'text.json')))

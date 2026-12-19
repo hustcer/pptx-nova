@@ -34,7 +34,7 @@ component API and integration boundary; it does not apply a patch or bypass the 
 
 ## Runtime and recovery
 
-- `cli/images/run.mjs` prepares reviewed local assets for Create. See [Nova Images](../references/create/nova-images.md) for trusted configuration, standalone operations and binding.
+- `cli/images/run.mjs` prepares reviewed local assets for Create. See [Nova Images](../references/create/nova-images.md) for trusted configuration, standalone operations, binding, Studio deck review, scoped repair and media limits.
 
 - `cli/runtime/probe.mjs` - capture a compact runtime capability snapshot,
   including capability truth, schema-slicing support, patch operations, bundled

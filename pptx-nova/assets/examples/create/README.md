@@ -1,5 +1,6 @@
 # Creation examples
 
+- `decision-story.json` contains a fictional warehouse pilot for the [decision story planner](../../../references/create/narrative-quality.md#decision-story). Replace the source, claims, measurements, route and actions together.
 - `qbr-outline.json` shows a quarterly business review outline with page kinds, content and branding.
   It is outline input, rather than a DeckKit content manifest or an xdoc patch.
 - `quarterly-report.patch.json` shows an xdoc quarterly-report patch with slide recipes, chart data

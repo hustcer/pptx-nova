@@ -7,7 +7,7 @@ intended to be redistributable with the skill; source examples demonstrate workf
 | ----------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [`deckkits/`](deckkits/README.md)   | Curated editable DeckKit showcases            | `manifest.json`, then `<id>/` with source content, PPTX, preview, brief and summary |
 | [`generator/`](generator/README.md) | Exploratory generator for DeckKit development | Template plus its adjacent generated themes                                         |
-| [`create/`](create/README.md)       | Creation input examples                       | Quarterly review outline and quarterly-report patch                                 |
+| [`create/`](create/README.md)       | Creation input examples                       | Decision brief, quarterly review outline and report patch                           |
 | [`edit/`](edit/README.md)           | Existing-deck edit examples                   | Title patch and Micro Edit evidence matrix                                          |
 
 Use DeckKit content and the standard create runner for ordinary delivery. The generator is a

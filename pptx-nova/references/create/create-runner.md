@@ -38,6 +38,7 @@ If these inputs are not prepared yet:
 - read `references/create/deckkit-mode.md` only when DeckKit selection or content slots are unresolved;
 - read `references/create/create-studio.md` plus `references/create/design-lock-and-assets.md` for an explicitly
   high-control Studio task;
+- for a short decision brief with comparable measurements, one operating path and named actions, use the [decision story planner](narrative-quality.md#decision-story) when Clear Impact fits;
 - read `references/create/narrative-quality.md` for persuasive decks with six or more slides.
 
 Do not load all creation references by default.

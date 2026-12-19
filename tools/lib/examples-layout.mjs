@@ -17,7 +17,7 @@ export function auditExamplesLayout(skillRoot) {
   }
   const groups = {
     generator: ['README.md', 'deck-generator-template.mjs', 'theme-packs.generated.mjs'],
-    create: ['README.md', 'qbr-outline.json', 'quarterly-report.patch.json'],
+    create: ['README.md', 'decision-story.json', 'qbr-outline.json', 'quarterly-report.patch.json'],
     edit: ['README.md', 'edit-title.patch.json', 'micro-edit-matrix.json'],
   }
   requireFile(join(root, 'README.md'))

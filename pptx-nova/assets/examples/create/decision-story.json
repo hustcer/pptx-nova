@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "pptx-nova-decision-story/v1",
+  "document": "北区仓库运营评审",
+  "audience": "仓储与质量负责人",
+  "source": "北区仓库试点记录 · 模拟数据，仅用于流程演示",
+  "opening": {
+    "section": "试点建议",
+    "title": "先改拣货路线，再决定推广",
+    "thesis": "先在一个货区验证单向拣货",
+    "reason": "少走回头路，同时把错拣拦在出库前",
+    "scope": "本次只申请一周试点。复核台负责记录异常，周五再决定是否推广。"
+  },
+  "baseline": {
+    "section": "行走距离",
+    "title": "每单从 {{baseline.first}} 缩短到 {{baseline.last}}",
+    "bridge": "对照同一批订单，先看路线调整能节省多少行走距离",
+    "direction": "decrease",
+    "series": "每单距离",
+    "unit": "米",
+    "points": [
+      { "label": "原路线", "value": 180 },
+      { "label": "分区后", "value": 150 },
+      { "label": "单向试走", "value": 120 }
+    ],
+    "notes": [
+      { "label": "统计口径", "body": "从领车到复核台，按相同订单清单记录距离。" },
+      { "label": "适用范围", "body": "样本只覆盖北区早班，晚班拥堵情况还需验证。" }
+    ],
+    "summary": "下一步要验证实际交接时能否避免折返"
+  },
+  "route": {
+    "section": "拣货动线",
+    "title": "单向拣货，异常件在出口分流",
+    "bridge": "从入口依次经过 A 区、B 区和复核台，合格箱直接交接出库",
+    "steps": [
+      { "id": "pick", "title": "按区拣货", "body": "沿 A 区进入 B 区\n依次扫描货位" },
+      { "id": "start", "title": "入口领车", "body": "领取分区清单\n绑定周转箱" },
+      { "id": "ship", "title": "出口交接", "body": "合格箱直送出库\n异常箱留在侧台" },
+      { "id": "verify", "title": "复核台验货", "body": "核对商品和数量\n标记异常箱" }
+    ],
+    "path": ["start", "pick", "verify", "ship"],
+    "feedback": "复核员按班次把错拣货位反馈给领车岗，次日调整清单。",
+    "assurance": "异常件单独复查，拣货车不逆行。"
+  },
+  "check": {
+    "section": "质量复核",
+    "title": "每百单错拣降至 {{check.last}}，仍需跟踪",
+    "bridge": "检查复核台记录，确认缩短路线是否伴随更多错拣",
+    "direction": "decrease",
+    "series": "每百单错拣数",
+    "unit": "件",
+    "points": [
+      { "label": "原路线", "value": 3 },
+      { "label": "分区后", "value": 2 },
+      { "label": "单向试走", "value": 2 }
+    ],
+    "notes": [
+      { "label": "观察结果", "body": "单向试走与分区后的错拣数相同。" },
+      { "label": "判断边界", "body": "单班记录不足以证明质量改善，试点需覆盖晚班。" }
+    ],
+    "summary": "保留出口复核，先观察一周再作推广决定"
+  },
+  "decision": {
+    "section": "试点授权",
+    "title": "先批一周试点，周五复盘",
+    "bridge": "由运营和质量两岗分别验证距离与错拣，任何一项恶化都暂停推广",
+    "items": [
+      {
+        "step": "start",
+        "ask": "安排早晚班试走",
+        "impact": "按同一批订单对比每单距离，记录拥堵点。",
+        "owner": "仓储主管",
+        "due": "周一开班前"
+      },
+      {
+        "step": "verify",
+        "ask": "保留双人核对",
+        "impact": "按班次统计每百单错拣数，周五提交推广建议。",
+        "owner": "质量主管",
+        "due": "周五收班前"
+      }
+    ],
+    "consequence": "若复核岗未到位，维持原路线并顺延试点。"
+  }
+}

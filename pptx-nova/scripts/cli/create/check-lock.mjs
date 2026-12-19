@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { checkStory } from '../../lib/create/decision-story.mjs'
 import { SKILL_ROOT as skillRoot } from '../../lib/runtime/skill-paths.mjs'
 import { createAssetContext } from '../../lib/assets/asset-manifest.mjs'
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -1332,6 +1333,12 @@ function main() {
   checkAssets(assets, args.assets, referencedAssets, errors, warnings)
   checkContent(content, lock, errors, warnings)
   checkPatch(patch, lock, content, assets, args, errors, warnings)
+  let decisionStory
+  try {
+    decisionStory = checkStory(lock, content, patch)
+  } catch (error) {
+    push(errors, 'decision-story-drift', error.message)
+  }
   if (content?.meta?.deckProfile === 'animation-corpus') {
     if (!patch)
       push(
@@ -1352,6 +1359,7 @@ function main() {
       assets: assets ? assetEntries(assets).length : 0,
       patchOps: patch?.ops?.length ?? 0,
       sessionRules: sessionRules?.rules?.length ?? 0,
+      ...(decisionStory ? { decisionStory } : {}),
     },
     errors,
     warnings,

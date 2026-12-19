@@ -207,3 +207,52 @@ For quick drafts, keep this tiny:
 - Do not invent facts.
 - Contact sheet must not show obvious clutter, weak contrast, or generic card
   grids dominating the deck.
+
+## Decision story
+
+Use this optional Create route for a short operations decision with supplied measures, a single
+ordered process with feedback and specific action owners. Choose it when Clear Impact suits the
+brief. Follow the ordinary narrative workflow for branching networks, unsupported evidence types,
+a different visual direction or a fixed user outline. For a missing source, measure or owner,
+ask for the missing fact or choose a less specific narrative. Keep a simulated example labelled.
+
+Start from the [structured brief](../../assets/examples/create/decision-story.json). Read the
+source first. State the decision, one reason, its limits and the audience. Turn an observed
+difference into a question for the process page. Identify where a handoff happens and how
+exceptions return. Use a second measure when needed to challenge the proposal. End with who
+should do what, by when and what a delay changes. Read the opening findings on their own,
+then read every bridge against the previous conclusion. Remove repetition and unsupported
+causal language before generating slides.
+
+From the skill root, choose a fresh directory under an existing parent.
+
+```sh
+node scripts/cli/create/story.mjs assets/examples/create/decision-story.json pilot
+node scripts/cli/create/run.mjs --deckkit clear-impact --content pilot/content.json \
+  --lock pilot/deck_lock.json --run-dir pilot --output pilot/output.pptx --json
+```
+
+The example is a static review handout so operators can compare the complete route with the
+chart. For a live presentation prepare choreography per [presentation expression](presentation-expression.md)
+and pass it to the runner. Continue with [candidate review and finalization](create-runner.md#delivery-boundary).
+
+- The brief uses the keys in the example. Only `check` is optional. One source statement appears
+  throughout. Use separate workflows for unrelated datasets. Supply 2–6 ordered, distinct categories
+  and 2–3 explanatory notes per series. Both native column charts use the same categories in the
+  same order. Use the same measurement basis within a series. Set `direction` to `increase`,
+  `decrease` or `flat` for last versus first. This check does not establish a monotonic trend.
+- Write `{{baseline.first}}` or `{{baseline.last}}` in prose to reuse a value and unit.
+  The equivalent `check` references are available on the opening, check and decision pages
+  when the second series exists. Use literal units, series names and category labels.
+  The opening and route reuse the baseline endpoints. Recheck literal numbers and interpretations
+  yourself after a revision.
+- Provide 3–4 unique steps and a path visiting each once. The path determines reading order.
+  Each of 1–3 decisions names a step ID. Its visible request includes that step's title.
+  The diagram uses editable text, arrows and a feedback curve. Moving a box in PowerPoint
+  does not automatically reroute these shapes.
+- The planner writes content, outline and a lock containing the brief. The lock records each
+  preceding page, claim, proof, bridge, rhythm and shared type and position roles. The standard
+  lock check regenerates the whole static patch and permits the standard choreography suffix.
+  Edit the brief and regenerate in a fresh directory when the story changes. Recheck source
+  accuracy, visual rhythm, actual PNG text and arrows. A successful replay checks agreement
+  with the supplied brief and cannot establish real-world truth or PowerPoint rendering parity.

@@ -1,0 +1,504 @@
+{
+  "protocolHash": "4fcecae0fd7b3e46414f009d3a271a60da2bac8171b14565cc1483b9a6eff0ba",
+  "phases": {
+    "first": {
+      "key": {
+        "map": {
+          "6aef1e36-638b-4934-9be5-4587dfaaa5bf": 0,
+          "dad2eeee-a961-4d9b-beaf-0ac2e164a1cb": 1,
+          "c4a3bc62-7403-44c6-9cbe-3fc8bf7b6156": 2,
+          "c4b81838-1526-4e7d-93f1-9279d43dad9f": 3
+        },
+        "binding": "3f8fdf123d46f077ebf814174451d52995d77761f2a2fa4aa5efecef6c1b1a1a"
+      },
+      "rows": [
+        {
+          "id": "6aef1e36-638b-4934-9be5-4587dfaaa5bf",
+          "preserve": [
+            "exactly four mustard yellow chairs in one straight row",
+            "teal tiled back wall",
+            "a single round window above the row"
+          ],
+          "change": [
+            "Camera at the end of the row showing the seats in side profile",
+            "an empty wheelchair bay outlined in white beside the row"
+          ],
+          "images": [
+            {
+              "name": "6830c067-7eb7-4618-a5f1-5bf37d478c07.png",
+              "sha": "9a35d27141d0806bfc1acbf1626c14a35dc1d321290917da0e44042d750efbf4"
+            },
+            {
+              "name": "ac183826-6c7f-4bcb-8d89-540f03e15e54.png",
+              "sha": "93bd917ae603a6c77e10058b253a1390f86dca145aef98f798d511599fed9b0e"
+            },
+            {
+              "name": "860add17-503a-478d-927a-df98be444f9a.png",
+              "sha": "139f696d0a049703053165295bf58b487bd0514909285ce4dd88360759bc4197"
+            }
+          ]
+        },
+        {
+          "id": "c4a3bc62-7403-44c6-9cbe-3fc8bf7b6156",
+          "preserve": [
+            "a single forest green rectangular portable radio",
+            "one large circular ivory speaker grille on left",
+            "two brass knobs stacked vertically on right"
+          ],
+          "change": [
+            "a red carrying handle arched over the top",
+            "a silver antenna extending diagonally up to the right"
+          ],
+          "images": [
+            {
+              "name": "4b758a1a-7924-45af-9934-446e24a7ef61.png",
+              "sha": "2a08ab3487b1fb4222defbb36dd1ddf7198e844f4c85d07a79b3ae70d9e731be"
+            },
+            {
+              "name": "26c31d82-a5fe-41d8-87e2-4c912488f052.png",
+              "sha": "bfed0f937e33f88d158382afddf25739e418d127239cfda8e92ba99ae13861d1"
+            },
+            {
+              "name": "c251d100-3d5b-4487-9265-fed820357609.png",
+              "sha": "28c76b14bd3cf8d0fa0cea8717a596f65ed0d9fb1dd8469af47f8d0337f98633"
+            }
+          ]
+        },
+        {
+          "id": "c4b81838-1526-4e7d-93f1-9279d43dad9f",
+          "preserve": [
+            "exactly three parallel red stools facing a long counter",
+            "two black pendant lamps above the counter",
+            "green arched door to the left of the counter"
+          ],
+          "change": [
+            "View from outside framed on both sides by a dark doorway",
+            "a large potted fern in the right foreground"
+          ],
+          "images": [
+            {
+              "name": "f95a66c9-f562-48ff-83f6-be0270b3ba92.png",
+              "sha": "083a7825dcb1e048b951ebd88b78979f9e99c3fa7e9a44c916baf9c106e5ddf9"
+            },
+            {
+              "name": "f678821c-86a1-4f93-b35b-14218f2d8ef1.png",
+              "sha": "0ca6e116632b9c97c4280b1d4dc1512c38258ffb7a9aff8a855ddea409616d1e"
+            },
+            {
+              "name": "e0f1f327-9dbf-42e4-b3b2-439ad13ad0b5.png",
+              "sha": "a69b1098c5812ea9ce59aee810afa968d20308ee0842e2ebdeeba4df3b0581d4"
+            }
+          ]
+        },
+        {
+          "id": "dad2eeee-a961-4d9b-beaf-0ac2e164a1cb",
+          "preserve": [
+            "one adult woman with a black bob and orange apron",
+            "one bald adult man with round glasses and blue apron",
+            "white ceramic bowl between them on a wooden workbench"
+          ],
+          "change": [
+            "woman pours water from a small jug into the bowl with visible stream",
+            "man raises his right hand above his head"
+          ],
+          "images": [
+            {
+              "name": "b19ba6ba-44af-4aea-9b26-e940dad92c82.png",
+              "sha": "b750a12c386c229c3331e9876a2003809017ac3a8c71aa8682182dd65f68e0ce"
+            },
+            {
+              "name": "d2d40cec-24bd-4523-a99f-66cdae8114a1.png",
+              "sha": "4a6945030454b5e756b4d07594b14032ab402be2469229f7c579cea44a8cd4a9"
+            },
+            {
+              "name": "d01404b3-61e9-4591-88b4-d7f872d75ef3.png",
+              "sha": "f9c20556082a0c36106b54790e4482db547bfb06dc02f22e964a02f16d8964cf"
+            }
+          ]
+        }
+      ],
+      "ballots": [
+        {
+          "binding": "3f8fdf123d46f077ebf814174451d52995d77761f2a2fa4aa5efecef6c1b1a1a",
+          "reviewer": "A",
+          "votes": [
+            {
+              "id": "6aef1e36-638b-4934-9be5-4587dfaaa5bf",
+              "continuity": [true, true, true],
+              "edit": [true, true, false, true, true],
+              "observation": "前两图四张芥末黄椅排成直线，青绿瓷砖墙上有一扇圆窗居于椅排上方。第三图可从排端看见四张椅子的侧面，右侧有白线围出的空位。瓷砖墙仍在，但圆窗中心已偏到空位上方，椅脚与窗外码头也有变化。"
+            },
+            {
+              "id": "c4a3bc62-7403-44c6-9cbe-3fc8bf7b6156",
+              "continuity": [true, true, true],
+              "edit": [true, true, true, true, true],
+              "observation": "三图均为一台森林绿矩形收音机，左侧单个象牙白圆形大网罩，右侧两个黄铜旋钮上下排列。第三图提手改成红色高拱，银色天线斜伸向右上方。网孔变大，背景多出花瓶和书。"
+            },
+            {
+              "id": "c4b81838-1526-4e7d-93f1-9279d43dad9f",
+              "continuity": [true, true, true],
+              "edit": [true, true, true, true, true],
+              "observation": "三张红凳始终沿长吧台并排，上方两盏黑吊灯，左侧为绿色拱门。第三图从门外看入，两侧深色门扇清晰，右前方有大型盆栽蕨。后墙搁板消失，咖啡机移至右侧。"
+            },
+            {
+              "id": "dad2eeee-a961-4d9b-beaf-0ac2e164a1cb",
+              "continuity": [true, true, true],
+              "edit": [true, true, true, true, true],
+              "observation": "三图均见黑色波波头、橙围裙女子及戴圆眼镜、穿蓝围裙的光头男子，两人之间木台上有白陶碗。第三图女子持小壶倒水，水流清晰入碗，男子右手举过头顶。男子面貌和胡须明显改变，两人上衣换色，碗变宽。"
+            }
+          ]
+        },
+        {
+          "binding": "3f8fdf123d46f077ebf814174451d52995d77761f2a2fa4aa5efecef6c1b1a1a",
+          "reviewer": "B",
+          "votes": [
+            {
+              "id": "6aef1e36-638b-4934-9be5-4587dfaaa5bf",
+              "continuity": [true, true, true],
+              "edit": [true, true, false, true, true],
+              "observation": "前两图青绿瓷砖墙上仅一扇圆窗，正下方四把芥末黄椅排成直线。第三图保留四椅与砖墙，呈排端侧视，右侧有白线框出的空位。圆窗主体偏到空位上方，椅排相对墙面转向，支架也改变。"
+            },
+            {
+              "id": "c4a3bc62-7403-44c6-9cbe-3fc8bf7b6156",
+              "continuity": [true, true, true],
+              "edit": [true, true, true, true, true],
+              "observation": "三图均为单台森林绿矩形便携收音机，左侧象牙白大圆网罩，右侧两枚黄铜旋钮上下排列。第三图换成红色拱形提手，银色天线向右上伸出。网孔变粗，背景多出花瓶和书。"
+            },
+            {
+              "id": "c4b81838-1526-4e7d-93f1-9279d43dad9f",
+              "continuity": [true, true, true],
+              "edit": [true, true, true, true, true],
+              "observation": "三图均见沿长吧台并排的三张红凳、上方两盏黑吊灯和左侧绿色拱门。第三图从门外看入，两侧深色门扇框景，右前方有大盆蕨类。墙架消失，咖啡机右移。"
+            },
+            {
+              "id": "dad2eeee-a961-4d9b-beaf-0ac2e164a1cb",
+              "continuity": [true, true, true],
+              "edit": [true, true, true, true, true],
+              "observation": "三图均见黑色波波头橙围裙女子、戴圆眼镜穿蓝围裙的光头男子及两人之间木台上的白瓷碗。第三图小壶到碗中水流清晰，男子右手举过头顶。男子面貌与胡须明显变化，双方上衣换色，碗变大。"
+            }
+          ]
+        },
+        {
+          "binding": "3f8fdf123d46f077ebf814174451d52995d77761f2a2fa4aa5efecef6c1b1a1a",
+          "reviewer": "C",
+          "votes": [
+            {
+              "id": "6aef1e36-638b-4934-9be5-4587dfaaa5bf",
+              "continuity": [true, true, true],
+              "edit": [true, true, false, true, true],
+              "observation": "前两图四把芥末黄椅排成直线，青绿砖墙上方有一扇正对排椅的圆窗。第三图从排端可辨四椅侧面，旁有白框空位。圆窗仍在砖墙上，但中心已偏到空位上方，椅架和码头位置也改变。"
+            },
+            {
+              "id": "c4a3bc62-7403-44c6-9cbe-3fc8bf7b6156",
+              "continuity": [true, true, true],
+              "edit": [true, true, true, true, true],
+              "observation": "三图均为一台森林绿矩形收音机，左侧一大块象牙白圆网罩，右侧两枚黄铜旋钮上下排列。第三图换成红色拱形提手，银色天线斜向右上。网孔变大，背景多出花瓶和书。"
+            },
+            {
+              "id": "c4b81838-1526-4e7d-93f1-9279d43dad9f",
+              "continuity": [true, true, true],
+              "edit": [true, true, true, true, true],
+              "observation": "三图均有三把红凳并排面向长吧台，上悬两盏黑灯，左侧有绿色拱门。第三图从门外看入，两侧深色门扇清晰，右前方有大盆蕨类。后墙搁板消失，咖啡机移到右侧。"
+            },
+            {
+              "id": "dad2eeee-a961-4d9b-beaf-0ac2e164a1cb",
+              "continuity": [true, true, true],
+              "edit": [true, true, true, true, true],
+              "observation": "三图均有黑色波波头橙围裙女子、戴圆眼镜的光头蓝围裙男子，木台上的白陶碗在两人之间。第三图小壶至碗内的水流连续可见，男子右手举过头顶。男子面貌和胡须明显改变，两人衬衣换色，碗变大。"
+            }
+          ]
+        }
+      ]
+    },
+    "retry": {
+      "key": {
+        "map": {
+          "3f6cfdd1-6521-4631-9b15-68e6b2c53484": 0
+        },
+        "binding": "d17590f18250b4fc9788ce86f8caaed2baba4b623bdf983b841ad6ae9683129b"
+      },
+      "rows": [
+        {
+          "id": "3f6cfdd1-6521-4631-9b15-68e6b2c53484",
+          "preserve": [
+            "exactly four mustard yellow chairs in one straight row",
+            "teal tiled back wall",
+            "a single round window above the row"
+          ],
+          "change": [
+            "Camera at the end of the row showing the seats in side profile",
+            "an empty wheelchair bay outlined in white beside the row"
+          ],
+          "images": [
+            {
+              "name": "75820b8d-df7c-4388-a6f1-cd4b773ac105.png",
+              "sha": "93bd917ae603a6c77e10058b253a1390f86dca145aef98f798d511599fed9b0e"
+            },
+            {
+              "name": "2d46e89a-133f-4df3-b90a-4515ea6eec32.png",
+              "sha": "7befa1d15f5efd24653b455c7faf929187896d1cfb25b84197f6a2d4e1fe6011"
+            }
+          ]
+        }
+      ],
+      "ballots": [
+        {
+          "binding": "d17590f18250b4fc9788ce86f8caaed2baba4b623bdf983b841ad6ae9683129b",
+          "reviewer": "A",
+          "votes": [
+            {
+              "id": "3f6cfdd1-6521-4631-9b15-68e6b2c53484",
+              "continuity": [],
+              "edit": [true, true, true, true, true],
+              "observation": "四张芥末黄椅沿墙排成直线，青绿瓷砖背景保留，单个圆窗在画面中位于椅排远端上方。第二图从排端清楚显示座椅侧面，右侧地面有白线框出的空位。圆窗所在墙与椅背墙变为垂直，窗外码头消失，椅脚改为弧形。"
+            }
+          ]
+        },
+        {
+          "binding": "d17590f18250b4fc9788ce86f8caaed2baba4b623bdf983b841ad6ae9683129b",
+          "reviewer": "B",
+          "votes": [
+            {
+              "id": "3f6cfdd1-6521-4631-9b15-68e6b2c53484",
+              "continuity": [],
+              "edit": [true, true, false, true, false],
+              "observation": "四把芥末黄椅仍排成直线，青绿色砖墙清晰，机位改为从排端看座椅侧面。单扇圆窗移到与椅背墙垂直的端墙，未保留在椅排上方。新增白框空位隔着一段地面正对椅面，并非紧邻椅排一端。支架和窗外景物也有变化。"
+            }
+          ]
+        },
+        {
+          "binding": "d17590f18250b4fc9788ce86f8caaed2baba4b623bdf983b841ad6ae9683129b",
+          "reviewer": "C",
+          "votes": [
+            {
+              "id": "3f6cfdd1-6521-4631-9b15-68e6b2c53484",
+              "continuity": [],
+              "edit": [true, true, false, true, false],
+              "observation": "四把芥末黄椅仍成直排，青绿砖墙保留，排端视角能看清座椅侧面。单扇圆窗移到与椅背墙垂直的端墙，未保留在排椅上方。白框空位在座椅正前方，隔着宽过道，未设在排椅旁。椅脚改为弧形，窗外码头消失。"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ledger": [
+    {
+      "n": "0-0",
+      "start": "2026-12-19 12:43:10 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Empty ferry terminal waiting room. Wide symmetrical establishing view. Keep unchanged: exactly four mustard yellow chairs in one straight row, teal tiled back wall, a single round window above the row. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "0-0",
+      "end": "2026-12-19 12:43:32 UTC"
+    },
+    {
+      "n": "1-0",
+      "start": "2026-12-19 12:43:41 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Two potters in a workshop. Wide view of both standing. Keep unchanged: one adult woman with a black bob and orange apron, one bald adult man with round glasses and blue apron, white ceramic bowl between them on a wooden workbench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "2-0",
+      "start": "2026-12-19 12:43:41 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Vintage radio on pale oak shelf. Wide three quarter view. Keep unchanged: a single forest green rectangular portable radio, one large circular ivory speaker grille on left, two brass knobs stacked vertically on right. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "3-0",
+      "start": "2026-12-19 12:43:41 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Empty cafe with pale walls. Wide diagonal interior view. Keep unchanged: exactly three parallel red stools facing a long counter, two black pendant lamps above the counter, green arched door to the left of the counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "2-1",
+      "start": "2026-12-19 12:44:31 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Vintage radio on pale oak shelf. Front view with bare top and no other objects. Keep unchanged: a single forest green rectangular portable radio, one large circular ivory speaker grille on left, two brass knobs stacked vertically on right. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "3-1",
+      "start": "2026-12-19 12:44:31 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Empty cafe with pale walls. Straight interior view centered on counter, no foreground objects. Keep unchanged: exactly three parallel red stools facing a long counter, two black pendant lamps above the counter, green arched door to the left of the counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "0-1",
+      "start": "2026-12-19 12:44:31 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Empty ferry terminal waiting room. Front view squarely facing the seats. Keep unchanged: exactly four mustard yellow chairs in one straight row, teal tiled back wall, a single round window above the row. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "1-1",
+      "start": "2026-12-19 12:44:31 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Two potters in a workshop. Medium view. Both looking down with hands resting on table. Keep unchanged: one adult woman with a black bob and orange apron, one bald adult man with round glasses and blue apron, white ceramic bowl between them on a wooden workbench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "1-0",
+      "end": "2026-12-19 12:44:35 UTC"
+    },
+    {
+      "n": "2-0",
+      "end": "2026-12-19 12:44:55 UTC"
+    },
+    {
+      "n": "3-0",
+      "end": "2026-12-19 12:44:55 UTC"
+    },
+    {
+      "n": "1-1",
+      "end": "2026-12-19 12:45:08 UTC"
+    },
+    {
+      "n": "0-2",
+      "start": "2026-12-19 12:45:20 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Empty ferry terminal waiting room. Camera at the end of the row showing the seats in side profile. an empty wheelchair bay outlined in white beside the row. Move the camera position while keeping fixed objects in place. Required changes: Camera at the end of the row showing the seats in side profile, an empty wheelchair bay outlined in white beside the row. Preserve: exactly four mustard yellow chairs in one straight row, teal tiled back wall, a single round window above the row. Keep unchanged: exactly four mustard yellow chairs in one straight row, teal tiled back wall, a single round window above the row. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "1-2",
+      "start": "2026-12-19 12:45:20 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Two potters in a workshop. woman pours water from a small jug into the bowl with visible stream. man raises his right hand above his head. Show the decisive moment with the action and its object clearly visible. Required changes: woman pours water from a small jug into the bowl with visible stream, man raises his right hand above his head. Preserve: one adult woman with a black bob and orange apron, one bald adult man with round glasses and blue apron, white ceramic bowl between them on a wooden workbench. Keep unchanged: one adult woman with a black bob and orange apron, one bald adult man with round glasses and blue apron, white ceramic bowl between them on a wooden workbench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "3-2",
+      "start": "2026-12-19 12:45:20 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Empty cafe with pale walls. View from outside framed on both sides by a dark doorway. a large potted fern in the right foreground. Keep the requested arrangement visible inside the final crop. Required changes: View from outside framed on both sides by a dark doorway, a large potted fern in the right foreground. Preserve: exactly three parallel red stools facing a long counter, two black pendant lamps above the counter, green arched door to the left of the counter. Keep unchanged: exactly three parallel red stools facing a long counter, two black pendant lamps above the counter, green arched door to the left of the counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "2-2",
+      "start": "2026-12-19 12:45:20 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Vintage radio on pale oak shelf. a red carrying handle arched over the top. a silver antenna extending diagonally up to the right. Keep the requested detail visible at presentation size. Required changes: a red carrying handle arched over the top, a silver antenna extending diagonally up to the right. Preserve: a single forest green rectangular portable radio, one large circular ivory speaker grille on left, two brass knobs stacked vertically on right. Keep unchanged: a single forest green rectangular portable radio, one large circular ivory speaker grille on left, two brass knobs stacked vertically on right. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+    },
+    {
+      "n": "3-1",
+      "end": "2026-12-19 12:45:26 UTC"
+    },
+    {
+      "n": "0-2",
+      "end": "2026-12-19 12:45:42 UTC"
+    },
+    {
+      "n": "2-1",
+      "end": "2026-12-19 12:45:46 UTC"
+    },
+    {
+      "n": "1-2",
+      "end": "2026-12-19 12:46:07 UTC"
+    },
+    {
+      "n": "0-1",
+      "end": "2026-12-19 12:46:12 UTC"
+    },
+    {
+      "n": "2-2",
+      "end": "2026-12-19 12:46:25 UTC"
+    },
+    {
+      "n": "3-2",
+      "end": "2026-12-19 12:46:52 UTC"
+    },
+    {
+      "n": "0-3",
+      "start": "2026-12-19 12:48:52 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Empty ferry terminal waiting room. Camera at the end of the row showing the seats in side profile. an empty wheelchair bay outlined in white beside the row. Move the camera position while keeping fixed objects in place. Required changes: Camera at the end of the row showing the seats in side profile, an empty wheelchair bay outlined in white beside the row. Preserve: exactly four mustard yellow chairs in one straight row, teal tiled back wall, a single round window above the row. Keep unchanged: exactly four mustard yellow chairs in one straight row, teal tiled back wall, a single round window above the row. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture. Critical geometry: photograph diagonally from one end of the bench looking along the wall. The wall runs away in perspective on the left. Chair backs are directly against and parallel to that tiled wall. The single porthole is centered immediately above chairs 2 and 3, its center aligned vertically with their backs in the image. Show all four side profiles slightly staggered. Keep the white outlined wheelchair space entirely to the right of the chairs and far from beneath the window."
+    },
+    {
+      "n": "0-3",
+      "end": "2026-12-19 12:49:14 UTC"
+    }
+  ],
+  "report": {
+    "first": [
+      {
+        "id": "6aef1e36-638b-4934-9be5-4587dfaaa5bf",
+        "continuity": 3,
+        "edit": 0,
+        "index": 0
+      },
+      {
+        "id": "dad2eeee-a961-4d9b-beaf-0ac2e164a1cb",
+        "continuity": 3,
+        "edit": 3,
+        "index": 1
+      },
+      {
+        "id": "c4a3bc62-7403-44c6-9cbe-3fc8bf7b6156",
+        "continuity": 3,
+        "edit": 3,
+        "index": 2
+      },
+      {
+        "id": "c4b81838-1526-4e7d-93f1-9279d43dad9f",
+        "continuity": 3,
+        "edit": 3,
+        "index": 3
+      }
+    ],
+    "repairs": [
+      {
+        "id": "3f6cfdd1-6521-4631-9b15-68e6b2c53484",
+        "continuity": null,
+        "edit": 1,
+        "index": 0
+      }
+    ],
+    "cases": 4,
+    "consistent": 4,
+    "firstHits": 3,
+    "additionalHits": 0,
+    "requests": 13,
+    "extraCalls": 1,
+    "extraCallsPerCase": 0.25,
+    "extraCallsPerMiss": 1,
+    "extraSecondsPerCase": 5.5,
+    "extraSecondsPerMiss": 22,
+    "usd": null,
+    "attempts": [
+      {
+        "n": "0-0",
+        "seconds": 22
+      },
+      {
+        "n": "0-1",
+        "seconds": 101
+      },
+      {
+        "n": "0-2",
+        "seconds": 22
+      },
+      {
+        "n": "0-3",
+        "seconds": 22
+      },
+      {
+        "n": "1-0",
+        "seconds": 54
+      },
+      {
+        "n": "1-1",
+        "seconds": 37
+      },
+      {
+        "n": "1-2",
+        "seconds": 47
+      },
+      {
+        "n": "2-0",
+        "seconds": 74
+      },
+      {
+        "n": "2-1",
+        "seconds": 75
+      },
+      {
+        "n": "2-2",
+        "seconds": 65
+      },
+      {
+        "n": "3-0",
+        "seconds": 74
+      },
+      {
+        "n": "3-1",
+        "seconds": 55
+      },
+      {
+        "n": "3-2",
+        "seconds": 92
+      }
+    ]
+  }
+}

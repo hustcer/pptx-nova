@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "viewpoint",
+    "preserve": [
+      "exactly four mustard yellow chairs in one straight row",
+      "teal tiled back wall",
+      "a single round window above the row"
+    ],
+    "scene": "Empty ferry terminal waiting room",
+    "first": "Wide symmetrical establishing view",
+    "second": "Front view squarely facing the seats",
+    "change": [
+      "Camera at the end of the row showing the seats in side profile",
+      "an empty wheelchair bay outlined in white beside the row"
+    ]
+  },
+  {
+    "kind": "action",
+    "preserve": [
+      "one adult woman with a black bob and orange apron",
+      "one bald adult man with round glasses and blue apron",
+      "white ceramic bowl between them on a wooden workbench"
+    ],
+    "scene": "Two potters in a workshop",
+    "first": "Wide view of both standing",
+    "second": "Medium view. Both looking down with hands resting on table",
+    "change": [
+      "woman pours water from a small jug into the bowl with visible stream",
+      "man raises his right hand above his head"
+    ]
+  },
+  {
+    "kind": "detail",
+    "preserve": [
+      "a single forest green rectangular portable radio",
+      "one large circular ivory speaker grille on left",
+      "two brass knobs stacked vertically on right"
+    ],
+    "scene": "Vintage radio on pale oak shelf",
+    "first": "Wide three quarter view",
+    "second": "Front view with bare top and no other objects",
+    "change": [
+      "a red carrying handle arched over the top",
+      "a silver antenna extending diagonally up to the right"
+    ]
+  },
+  {
+    "kind": "composition",
+    "preserve": [
+      "exactly three parallel red stools facing a long counter",
+      "two black pendant lamps above the counter",
+      "green arched door to the left of the counter"
+    ],
+    "scene": "Empty cafe with pale walls",
+    "first": "Wide diagonal interior view",
+    "second": "Straight interior view centered on counter, no foreground objects",
+    "change": [
+      "View from outside framed on both sides by a dark doorway",
+      "a large potted fern in the right foreground"
+    ]
+  }
+]

@@ -2,11 +2,30 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { bytesOf } from './queue.mjs'
 import { ensure } from './common.mjs'
+const escape = (text) =>
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+
+function details(t) {
+  const rows = [t.purpose]
+  if (t.anchor) rows.push('Reference source')
+  for (const r of t.references ?? []) rows.push(r.role + ' ← ' + r.taskId)
+  for (const p of t.placements)
+    rows.push(
+      ['Slide ' + (p.index + 1), p.continuityGroup, p.shot, p.viewpoint]
+        .filter(Boolean)
+        .join(' · '),
+    )
+  for (const subject of t.placements[0].subjects ?? []) {
+    rows.push(subject.id + ' · Keep ' + subject.invariants.join(', '))
+    if (subject.allowedChanges) rows.push('May vary · ' + subject.allowedChanges.join(', '))
+  }
+  return rows.map(escape).join('<br>')
+}
 
 export function exportComparison({ root, state }, out) {
   const cards = []
-  for (const t of state.tasks) {
-    if (!t.candidate) continue
+  for (const t of [...state.tasks].sort((a, b) => a.placements[0].index - b.placements[0].index)) {
+    if (!t.candidate || t.waitingFor) continue
     const { contentHash, format } = t.candidate
     ensure(
       ['jpeg', 'png'].includes(format) && /^[a-f0-9]{64}$/.test(t.candidateId),
@@ -23,6 +42,8 @@ export function exportComparison({ root, state }, out) {
         t.request.variant +
         ' · ' +
         t.status +
+        '<br>' +
+        details(t) +
         '<br>' +
         t.candidateId +
         '</figcaption></figure>',

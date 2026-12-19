@@ -8,7 +8,7 @@ export function facing({ layoutId }) {
     return -1
   return 0
 }
-export function compile(plan, item, ratio, placements) {
+export function compile(plan, item, ratio, placements, instructions) {
   const style = plan.style
   fields(style, 'preset medium palette lighting avoid')
   ensure(Object.hasOwn(presets, style.preset), 'Unknown rendering preset')
@@ -29,6 +29,26 @@ export function compile(plan, item, ratio, placements) {
   for (const term of plan.preserveTerms ?? [])
     ensure(subject.includes(term), 'Translation lost a preserved term')
   const phrases = [presets[style.preset][Number(en)], subject]
+  if (item.useSubjectText)
+    for (const profile of placements[0].subjects) {
+      phrases.push(
+        (en ? 'Keep unchanged: ' : '保持不变：') + profile.invariants.join(en ? ', ' : '、'),
+      )
+      if (profile.allowedChanges)
+        phrases.push(
+          (en ? 'May vary: ' : '允许变化：') + profile.allowedChanges.join(en ? ', ' : '、'),
+        )
+    }
+  const roles = {
+    style: en ? 'match only the medium, palette and lighting' : '只沿用媒介、配色与光线',
+    subject: en
+      ? 'preserve the same subject and its distinctive features'
+      : '保持主体身份与外观特征一致',
+    composition: en ? 'follow the framing and spatial balance' : '沿用取景和空间布局',
+  }
+  for (const [i, r] of (instructions?.references ?? []).entries())
+    phrases.push((en ? 'Reference ' : '参考图 ') + (i + 1) + (en ? ': ' : '：') + roles[r.role])
+  for (const r of instructions?.fallbacks ?? []) phrases.push(r.fallback)
   if (style.lighting || style.medium)
     phrases.push([style.medium, style.lighting].filter(Boolean).join(', '))
   phrases.push((en ? 'Compose for ' : '构图比例 ') + ratio)

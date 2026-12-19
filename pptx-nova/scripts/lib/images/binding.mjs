@@ -16,6 +16,7 @@ import { createAssetContext, ASSETS_MANIFEST_SCHEMA_VERSION } from '../assets/as
 import { decode } from './raster.mjs'
 import { bytesOf } from './queue.mjs'
 import { generationHash } from './candidates.mjs'
+import { checkDecision } from './dependencies.mjs'
 import { calloutEnd } from './geometry.mjs'
 import { checkCandidate } from './layout.mjs'
 import { readPptxPackage } from '../pptx/pptx-package.mjs'
@@ -130,6 +131,14 @@ export function bind(ctx, out) {
         assetId: id,
         taskId: task.id,
         requestHash: generationHash(task),
+        ...(task.references
+          ? {
+              references: task.references.map((ref, i) => ({
+                ...ref,
+                contentHash: task.referenceInputs[i].contentHash,
+              })),
+            }
+          : {}),
         candidateId: task.candidateId,
         contentHash: file.contentHash,
         originalHash: file.originalHash,
@@ -236,6 +245,14 @@ export function verifyInputs(args) {
     )
     required(review.observations, 'Visual observations')
     required(review.rightsBasis, 'Rights basis')
+    if (r.references) {
+      checkDecision({ id: r.taskId, references: r.references }, review)
+      for (const ref of r.references) {
+        const source = binding.rows.find((row) => row.taskId === ref.taskId)
+        ensure(source && source.contentHash === ref.contentHash, 'Missing reference picture')
+        checkDecision({ id: ref.taskId, anchor: true }, source.review)
+      }
+    }
     const asset = assets.resolveImageSlot(slide, r.slotId)
     const { fit, ppi, empty, cropped, placementHash, contentHash, ...placement } = r
     for (const k of [
@@ -246,6 +263,7 @@ export function verifyInputs(args) {
       'originalHash',
       'orientation',
       'review',
+      'references',
     ])
       delete placement[k]
     ensure(

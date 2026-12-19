@@ -78,6 +78,30 @@
           "maxMicrosPerRequest": {
             "type": "integer",
             "minimum": 0
+          },
+          "referencePolicy": {
+            "type": "object",
+            "properties": {
+              "allowSubjectText": {
+                "type": "boolean"
+              },
+              "allowReferenceUpload": {
+                "type": "boolean"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "enum": ["style", "subject", "composition"]
+                },
+                "maxItems": 3
+              },
+              "maxReferences": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              }
+            },
+            "additionalProperties": false
           }
         },
         "required": ["type", "model", "apiKeyEnv", "sizes"],
@@ -113,6 +137,30 @@
         }
       },
       "required": [],
+      "additionalProperties": false
+    },
+    "hostPolicy": {
+      "type": "object",
+      "properties": {
+        "allowSubjectText": {
+          "type": "boolean"
+        },
+        "allowReferenceUpload": {
+          "type": "boolean"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": ["style", "subject", "composition"]
+          },
+          "maxItems": 3
+        },
+        "maxReferences": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        }
+      },
       "additionalProperties": false
     }
   },

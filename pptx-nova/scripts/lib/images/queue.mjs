@@ -13,7 +13,8 @@ import {
   version,
   required,
 } from './common.mjs'
-import { decode } from './raster.mjs'
+import { inputHash, needsContinuity, checkDecision } from './dependencies.mjs'
+import { decode, header } from './raster.mjs'
 import { generate } from './providers.mjs'
 import { checkCandidate } from './layout.mjs'
 import { groups, selectCandidate, generationHash } from './candidates.mjs'
@@ -61,11 +62,10 @@ export function accept(task, candidate) {
 }
 export function importReceipt(ctx, r, path) {
   contract('receipt', r)
-  const t = ctx.state.tasks.find((t) => t.id === r.taskId && t.requestHash === r.requestHash)
+  const { requestHash } = r
+  const t = ctx.state.tasks.find((t) => t.id === r.taskId && inputHash(t) === requestHash)
   ensure(
-    r.schemaVersion === version('receipt') &&
-      t?.status === 'waiting-input' &&
-      r.requestHash === t.requestHash,
+    r.schemaVersion === version('receipt') && t?.status === 'waiting-input' && !t.waitingFor,
     'Stale or mismatched receipt',
   )
   const kind = r.source?.kind
@@ -80,12 +80,18 @@ export function importReceipt(ctx, r, path) {
   const bytes = readBounded(regular(path))
   ensure(r.contentHash === digest(bytes), 'Receipt file hash mismatch')
   const same = ctx.state.tasks.filter(
-    (other) => other.requestHash === t.requestHash && other.status === 'waiting-input',
+    (other) =>
+      !other.waitingFor && other.status === 'waiting-input' && inputHash(other) === requestHash,
   )
   const candidate = receive(ctx, t, bytes, { kind, licenseNote }, r.allowNormalize === true)
   for (const other of same) if (other !== t) accept(other, candidate)
-  const row = ctx.state.ledger.findLast((r) => r.requestHash === t.requestHash)
-  if (row) Object.assign(row, { status: 'received', blob: candidate.originalHash })
+  const row = ctx.state.ledger.findLast((row) => row.requestHash === requestHash)
+  if (row)
+    Object.assign(row, {
+      status: 'received',
+      blob: candidate.originalHash,
+      normalizedHash: candidate.contentHash,
+    })
   ctx.persist()
   exportWaiting(ctx)
   return t
@@ -96,12 +102,14 @@ export function pendingReview(state) {
     schemaVersion: version('review'),
     snapshot: state.snapshot,
     entries: state.tasks
-      .filter((t) => t.status === 'validated')
+      .filter((t) => !t.waitingFor && t.status === 'validated')
       .map((t) => ({
         taskId: t.id,
         candidateId: t.candidateId,
         contentHash: t.candidate.contentHash,
         placements: t.actual.map((p) => p.placementHash),
+        ...(t.anchor ? { allowReference: false } : {}),
+        ...(needsContinuity(t) ? { continuity: { style: '', subject: '', action: '' } } : {}),
         reviewer: '',
         decision: '',
         observations: '',
@@ -109,7 +117,7 @@ export function pendingReview(state) {
       })),
   }
 }
-export function applyReview(ctx, review, select) {
+export function applyReview(ctx, review, select, cascade) {
   contract('review', review)
   const expected = pendingReview(ctx.state)
   const seen = new Set()
@@ -147,23 +155,27 @@ export function applyReview(ctx, review, select) {
     required(r.observations, 'Visual observations')
     if (r.decision === 'approved') required(r.rightsBasis, 'Rights basis')
     bytesOf(ctx.root, r.contentHash)
+    if (r.decision === 'approved') checkDecision(t, r)
     t.review = r
     t.status = r.decision
   }
   if (select)
     for (const group of groups(ctx.state.tasks)) {
       const approved = group.filter((t) => t.status === 'approved')
-      if (approved.length === 1 && group.every((t) => ['approved', 'rejected'].includes(t.status)))
-        selectCandidate(ctx.state, approved[0])
+      if (
+        approved.length === 1 &&
+        !approved[0].waitingFor &&
+        group.every((t) => ['approved', 'rejected'].includes(t.status))
+      )
+        selectCandidate(ctx.state, approved[0], cascade)
     }
-  ctx.persist()
 }
 function reserve(ctx, t) {
   const { ledger } = ctx.state,
     { budget, maxMicrosPerRequest } = ctx.route
   const limit = budget.maxCostUSD === undefined ? Infinity : Math.round(budget.maxCostUSD * 1e6)
   const count = new Set(ledger.map((r) => r.requestHash))
-  count.add(t.requestHash)
+  count.add(inputHash(t))
   if (
     ledger.length >= budget.maxRequests ||
     count.size > budget.maxImages ||
@@ -173,7 +185,7 @@ function reserve(ctx, t) {
   const row = {
     key: randomUUID(),
     task: t.id,
-    requestHash: t.requestHash,
+    requestHash: inputHash(t),
     status: 'running',
     reservedMicros: maxMicrosPerRequest ?? null,
   }
@@ -190,14 +202,16 @@ export async function resolveQueue(ctx, only) {
   const { state, route, root, persist } = ctx
   const groups = new Map()
   for (const t of state.tasks) {
-    if (only && !t.placements.some((p) => p.placementId === only)) continue
+    if (t.waitingFor) continue
+    if (only && !t.placements.some((p) => only.has(p.placementId))) continue
     if (!['planned', 'running', 'retryable', 'received'].includes(t.status)) continue
     if (t.request.mode === 'manual') {
       t.status = 'waiting-input'
       continue
     }
-    if (!groups.has(t.requestHash)) groups.set(t.requestHash, [])
-    groups.get(t.requestHash).push(t)
+    const key = inputHash(t)
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(t)
   }
   const pending = [...groups.values()]
   let concurrency = route.budget.maxConcurrency,
@@ -209,7 +223,8 @@ export async function resolveQueue(ctx, only) {
   ensure(Number.isSafeInteger(concurrency) && concurrency > 0, 'Invalid recovered concurrency')
   const denied = state.ledger.some((r) => [401, 402, 403].includes(r.httpStatus))
   async function execute(t) {
-    let row = state.ledger.findLast((r) => r.requestHash === t.requestHash)
+    const requestHash = inputHash(t)
+    let row = state.ledger.findLast((r) => r.requestHash === requestHash)
     if (row?.status === 'running') {
       row.status = 'unknown-outcome'
       return stop(t, 'Interrupted submission', 'unknown-outcome')
@@ -229,6 +244,16 @@ export async function resolveQueue(ctx, only) {
       return
     }
     if (row?.status === 'rejected') return stop(t, 'Request was rejected')
+    let images
+    try {
+      images = (t.referenceInputs ?? []).map(({ contentHash, format }) => {
+        const bytes = bytesOf(root, contentHash)
+        ensure(header(bytes).format === format, 'Reference format changed')
+        return { bytes, format }
+      })
+    } catch (e) {
+      return stop(t, e.message)
+    }
     if (t.request.mode === 'host-native') {
       if (!reserve(ctx, t)) return stop(t, 'Budget exhausted')
       state.ledger.at(-1).status = 'waiting-input'
@@ -236,7 +261,7 @@ export async function resolveQueue(ctx, only) {
       return
     }
     if (
-      state.ledger.filter((r) => r.requestHash === t.requestHash).length >
+      state.ledger.filter((r) => r.requestHash === requestHash).length >
       route.budget.maxRetriesPerImage
     )
       return stop(t, 'Retry limit reached')
@@ -253,7 +278,7 @@ export async function resolveQueue(ctx, only) {
       if (!row) return stop(t, 'Budget exhausted')
       let result
       try {
-        result = await generate(t.request, key)
+        result = await generate(t.request, key, images)
       } catch {
         row.status = 'unknown-outcome'
         return stop(t, 'Submission outcome unknown', 'unknown-outcome')
@@ -263,7 +288,7 @@ export async function resolveQueue(ctx, only) {
       if (status === 429) {
         row.status = 'rate-limited'
         concurrency = Math.max(1, Math.floor(concurrency / 2))
-        const attempts = state.ledger.filter((r) => r.requestHash === t.requestHash).length
+        const attempts = state.ledger.filter((r) => r.requestHash === requestHash).length
         const wait =
           Math.max(result.retryMs, 250 * 2 ** Math.min(10, attempts)) +
           Math.floor(Math.random() * 150)
@@ -331,20 +356,27 @@ export async function resolveQueue(ctx, only) {
   persist()
   exportWaiting(ctx)
 }
-function exportWaiting({ root, state }) {
-  const waiting = state.tasks.filter((t) => t.status === 'waiting-input')
-  const items = [...new Map(waiting.map((t) => [t.requestHash, t])).values()].map((t) => ({
+export function exportWaiting({ root, state }) {
+  const waiting = state.tasks.filter((t) => !t.waitingFor && t.status === 'waiting-input')
+  const items = [...new Map(waiting.map((t) => [inputHash(t), t])).values()].map((t) => ({
     taskId: t.id,
-    requestHash: t.requestHash,
+    requestHash: inputHash(t),
     purpose: t.purpose,
     ...t.request,
+    references: t.referenceInputs,
     filename: t.id + (t.request.variant ? '.' + t.request.variant : '') + '.' + t.request.format,
   }))
   if (items.length || existsSync(join(root, 'requests.json'))) {
     save(root, 'requests.json', { items })
     const md = items
       .map((t) =>
-        ['## ' + t.taskId, t.purpose, t.ratio + ' / ' + t.filename, t.prompt].join('\n\n'),
+        [
+          '## ' + t.taskId,
+          t.purpose,
+          t.ratio + ' / ' + t.filename,
+          t.prompt,
+          ...(t.references ?? []).map((r, i) => i + 1 + ' ' + r.role + ' ' + r.contentHash),
+        ].join('\n\n'),
       )
       .join('\n\n')
     saveText(root, md)

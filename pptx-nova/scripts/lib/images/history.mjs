@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { assertLocks, chosen, carryReview, generationHash } from './candidates.mjs'
 import { ensure, hash, contract, json, regular, save } from './common.mjs'
 import { accept, bytesOf } from './queue.mjs'
+import { synchronize } from './dependencies.mjs'
 
 export function checkpoint({ root, state }) {
   if (!chosen(state.tasks).every((t) => t.status === 'selected')) return
@@ -73,6 +74,7 @@ export function restore(ctx, key, placement, snapshot) {
     const source = historical.has(t.id) ? old : state
     const previous = source.tasks.find((o) => o.id === t.id && o.requestHash === t.requestHash)
     ensure(previous, 'Stale history request')
+    if (previous.referenceInputs) t.referenceInputs = previous.referenceInputs
     if (previous.originalRequestHash) t.originalRequestHash = previous.originalRequestHash
     if (!previous.candidate) {
       ensure(['blocked', 'rejected'].includes(previous.status), 'Unfinished history candidate')
@@ -93,6 +95,7 @@ export function restore(ctx, key, placement, snapshot) {
     chosen(next.tasks).every((t) => t.status === 'selected'),
     'Stale history review',
   )
+  synchronize({ ...state, tasks: next.tasks }, true)
   assertLocks(state, next.tasks)
   checkpoint(ctx)
   // History owns plan and selections only. Never rewind spending or remove current locks.

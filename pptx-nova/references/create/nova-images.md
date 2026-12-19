@@ -4,7 +4,8 @@ Use this optional Create workflow before [the standard runner](create-runner.md)
 It produces independent PowerPoint pictures. Keep text, charts and annotations native.
 Only plan concept scenes and illustrations. Use existing trusted assets for logos, UI,
 identity, case evidence and real events. Never upload a deck, customer photo or confidential brief.
-Only the compiled scene description goes to the configured remote model.
+By default only the compiled scene description goes to the configured remote model.
+Subject text and approved generated reference images require separate permissions below.
 
 ## Scope and setup
 
@@ -77,7 +78,7 @@ Update the map after reordering. Never insert keys into DeckKit content.
 
 Use `user` or `licensed` for a known local origin, `manual` for an explicit manual task and
 `generate` for a concept asset. A manual route can import an AI result for a generation task.
-A plan may only reduce user budgets. Reference uploads and anchor dependencies are unavailable.
+A plan may only reduce user budgets. Reference uploads are off by default.
 Omit layout and fit to search legal options. Boundaries default to 150 effective PPI, 20% crop
 and 15% unused frame area. Check any subject-retention requirement visually.
 The compiler uses the selected [preset catalog](../../assets/image-renderings/presets.json).
@@ -157,8 +158,8 @@ continuityGroup and frame against the argument. Mark intentional returns with `e
 (an earlier placement ID). Use `distinctFrom` for placement IDs that need visibly different
 shots. Review warnings for repeated compositions and byte-identical sources before approval.
 Record recurring subjects in plan `subjects` with id, invariants and optional allowedChanges
-(string arrays). Reference them with item `subjectIds`. Profiles serve local review only.
-Put any authorized visual directions for generation in the actual prompt.
+(string arrays). Reference them with item `subjectIds`. Profiles stay local by default.
+Use the workflow below for explicitly authorized subject text or image conditioning.
 
 Full covers use cover fit and a solid ink title plate. Keep the main subject outside
 the reported source-space quietZone. Verify all type on the rendered slide. For transparent
@@ -185,6 +186,82 @@ An optional L1 `callout` on editorial-left requires a user or licensed task, a v
 normalized `point` pair, short `label`, verification `basis` and the matching `contentHash`.
 Keep the point to the right of the label plate. Inspect the endpoint at full size.
 Never use AI output as a source of part coordinates.
+
+## Style anchors and recurring subjects
+
+Choose one illustrated page as the style anchor. Give it an ordinary generation task and
+placement, then refer to its task ID from later generation tasks. A subject reference needs
+at least one shared subject ID. A composition reference guides framing. Do not use photos,
+logos, real identities or files from other runs as references. Only selected AI concept
+pictures generated in this run may be passed to the configured API or authorized host.
+
+Set the following policy on the **trusted provider entry** as `referencePolicy`, or at
+the top of a host configuration as `hostPolicy`. Only declare roles and limits verified for
+that endpoint, model or host. Keep the original external permission and count limits.
+Strict API cost bounds must cover all input images as well as the output.
+
+```json
+{
+  "allowReferenceUpload": true,
+  "roles": ["style", "subject", "composition"],
+  "maxReferences": 2,
+  "allowSubjectText": true
+}
+```
+
+For example, set plan `subjects` to
+`[{"id":"boat","invariants":["Yellow twin hull"],"allowedChanges":["Viewpoint"]}]`.
+Give the cover, detail and closing tasks `subjectIds: ["boat"]`. To generate the detail
+from the cover, set its `references` to `[{"taskId":"cover","role":"style"}]`.
+Merge these fields into the closing task.
+
+```json
+{
+  "subjectIds": ["boat"],
+  "useSubjectText": true,
+  "references": [
+    { "taskId": "cover", "role": "style" },
+    { "taskId": "detail", "role": "subject", "required": false, "fallback": "Yellow twin hull" }
+  ]
+}
+```
+
+- `useSubjectText` includes the listed invariants and allowed changes in the prompt only
+  with `allowSubjectText`. Supply them in the intended prompt language. Fallback text is
+  part of the scene prompt. It must be safe to send. Never paste confidential details.
+- References are required by default. Up to four are supported, subject to the configured
+  limit. Required roles take priority. An optional reference must provide a fallback.
+  Unsupported optional roles use that text and appear in `fallbackRoles`. A rejected anchor
+  pauses consumers. It does not silently trigger fallback. Manual mode supports text fallback
+  only. A continuity group alone never causes a submission.
+- Inspect `submissionRange`, `deferred`, and the maximum estimate before authorizing generation.
+  The range counts planned requests before retries, including possible dependent candidates.
+  The ledger gates each attempt. While `waiting-reference`, a task has no final request hash.
+  Only the active generation edges participate in scheduling. Independent tasks can proceed.
+- Review each available batch. Compare the subject, style and requested action separately
+  in `continuity` and give concrete observations. Use `review --export` for a local comparison
+  with subject traits, page numbers and reference roles. Approve an anchor with
+  `allowReference: true` only when the user permits reuse at that destination. Reject unsafe
+  candidates. A selected anchor releases its consumers on the next `resolve` or Express run.
+  For host handoff attach the exact files named by `references[].contentHash` from the run
+  directory in order. Use the request hash from the current requests file for the receipt.
+- For an anchor change inspect `diff` and its `cascade` list. If affected tasks are authorized,
+  add `--cascade` to `resolve --change ... --only ...` or to an anchor candidate switch with
+  `select`. The switch itself makes no submission. After reflow, switching anchors through
+  `review --apply ... --auto-select` or `run --review ...` also needs `--cascade`. The latter
+  can submit dependent requests immediately. Recheck status before resolving. Locked
+  dependent tasks block the change. Only changed reference bytes invalidate the next level.
+  A one-placement history restore cannot replace an active dependency chain. Use a reviewed
+  anchor switch instead. Keep all candidate versions and use a new binding directory.
+- For a shared subject edit, change only that profile in a plan copy. Run
+  `diff --plan revised.json --scope subject --subject boat` and inspect `changed`, `review`,
+  `cascade` and the budget. Use `resolve --change <hash> --only boat`, adding `--cascade`
+  only when authorized. Local profile changes require fresh review of linked placements.
+  Changes to compiled subject text can require new images. An outstanding host handoff
+  counts as an affected dependency even before its image arrives.
+
+Visual consistency remains a review decision. The workflow checks approval, identity of
+reference bytes and placement evidence. It cannot detect visual drift on its own.
 
 ## Candidate comparison and selection
 
@@ -256,8 +333,8 @@ version. The HTTP tests used a local server and a mock model. No API model is ce
 | Route                                           | Evidence                                                  | Limit                                                                     |
 | ----------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Manual and host                                 | Local receipts and real host PNGs, including transparency | Host tool invocation, rights and review remain the Agent's responsibility |
-| OpenAI Images and explicit compatible endpoints | Loopback HTTP contract tests                              | Single base64 image, no SDK, no remote download                           |
-| Gemini Interactions                             | Loopback HTTP contract tests                              | Single inline image from model output, no remote download                 |
+| OpenAI Images and explicit compatible endpoints | Loopback generation and multipart edit tests              | Ordered image inputs, one base64 image, no remote download                |
+| Gemini Interactions                             | Loopback generation and inline reference tests            | Ordered inline inputs, one inline image from model output                 |
 
 API modes are experimental. Do not automatically select them. For a user-authorized test set
 `mode: api`, `allowExternal: true`, explicit count budgets, `provider` alias and a matching

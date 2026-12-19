@@ -51,6 +51,28 @@
           },
           "rightsBasis": {
             "type": "string"
+          },
+          "allowReference": {
+            "type": "boolean"
+          },
+          "continuity": {
+            "type": "object",
+            "properties": {
+              "style": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subject": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["style", "subject", "action"],
+            "additionalProperties": false
           }
         },
         "required": [

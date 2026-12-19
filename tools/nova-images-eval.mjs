@@ -11,6 +11,7 @@ import {
   version,
 } from '../pptx-nova/scripts/lib/images/common.mjs'
 import { execute } from '../pptx-nova/scripts/lib/images/workflow.mjs'
+import { makeTasks } from '../pptx-nova/scripts/lib/images/layout.mjs'
 
 const cases = json(
   fileURLToPath(new URL('./fixtures/nova-images/development.json', import.meta.url)),
@@ -113,7 +114,16 @@ function inputs(c) {
       rhythm: 'dense',
     })),
   }
-  return { content, plan, lock, revised, same }
+  const text = structuredClone(plan)
+  text.subjects = [{ id: c.id, invariants: c.invariants, allowedChanges: ['景别', '视角', '动作'] }]
+  for (const item of text.items) Object.assign(item, { subjectIds: [c.id], useSubjectText: true })
+  const anchored = structuredClone(text)
+  anchored.items[1].references = [{ taskId: 'cover', role: 'style' }]
+  anchored.items[2].references = [
+    { taskId: 'cover', role: 'style' },
+    { taskId: 'detail', role: 'subject' },
+  ]
+  return { content, plan, lock, revised, same, text, anchored }
 }
 
 async function prepare(dir) {
@@ -124,6 +134,22 @@ async function prepare(dir) {
     const root = join(dir, c.id)
     mkdirSync(root, { mode: 0o700 })
     const files = inputs(c)
+    // Validate the paired plans without creating a trusted upload configuration.
+    for (const key of ['text', 'anchored']) {
+      const tasks = makeTasks(files[key], files.content, {
+        mode: 'host-native',
+        referencePolicy: {
+          allowSubjectText: true,
+          allowReferenceUpload: true,
+          maxReferences: 2,
+          roles: ['style', 'subject'],
+        },
+      })
+      ensure(
+        tasks.length === 4 && tasks.filter((t) => t.references).length === (key === 'text' ? 0 : 2),
+        'Invalid continuity experiment',
+      )
+    }
     for (const [key, value] of Object.entries(files)) save(root, key + '.json', value)
     const file = (key) => join(root, key + '.json')
     const args = { config: join(dir, 'offline.json'), content: file('content'), lock: file('lock') }

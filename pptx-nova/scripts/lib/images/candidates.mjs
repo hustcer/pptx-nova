@@ -1,3 +1,5 @@
+import { generationHash, descendants, guardCascade } from './dependencies.mjs'
+export { generationHash }
 import { ensure, hash } from './common.mjs'
 
 // Queue rows are independent attempts at the same logical task. Only one row
@@ -49,9 +51,12 @@ export function changeLock(state, id, lock) {
       state.locks.push({ placement, contentHash: t.candidate.contentHash })
 }
 
-export function selectCandidate(state, t) {
+export function selectCandidate(state, t, cascade = false) {
   ensure(
-    t && ['approved', 'selected'].includes(t.status) && t.review?.decision === 'approved',
+    t &&
+      !t.waitingFor &&
+      ['approved', 'selected'].includes(t.status) &&
+      t.review?.decision === 'approved',
     'Candidate not approved',
   )
   if (t.status === 'selected') return
@@ -62,8 +67,14 @@ export function selectCandidate(state, t) {
     ),
     'Resolve and review all candidates before selection',
   )
-  for (const other of state.tasks)
-    if (other.id === t.id && other.status === 'selected') other.status = 'approved'
+  const variants = state.tasks.filter((other) => other.id === t.id)
+  const current = variants.find((other) => other.status === 'selected')
+  const previous = variants.find((other) => other.previousSelection)
+  const priorHash = current?.candidate.contentHash ?? previous?.previousSelection
+  if (t.anchor && priorHash && priorHash !== t.candidate.contentHash)
+    guardCascade(state, descendants(state.tasks, t.id), cascade)
+  if (previous) delete previous.previousSelection
+  if (current) current.status = 'approved'
   t.status = 'selected'
   assertLocks(state, state.tasks)
   if (state.bound) state.out = null
@@ -91,14 +102,13 @@ export function carryReview(task, previous) {
 
 // A narrower placement list can remove derived prompt clauses. The retained
 // bytes still belong to the original request, never to a new cache entry.
-export const generationHash = (task) => task.originalRequestHash ?? task.requestHash
 
 export function retainOrigins(state, tasks, original, revised, placement) {
   const source = original.items.find((i) => i.placements.some((p) => p.placementId === placement))
-  const remaining = revised.items.find((i) => i.id === source.id)
+  const remaining = revised.items.find((i) => i.id === source?.id)
   const style = (plan) => ({ ...plan, items: undefined })
   const split =
-    source.placements.length > 1 &&
+    source?.placements.length > 1 &&
     remaining &&
     hash(style(original)) === hash(style(revised)) &&
     hash(remaining) ===
@@ -110,13 +120,16 @@ export function retainOrigins(state, tasks, original, revised, placement) {
     if (!previous) continue
     if (previous.requestHash === t.requestHash) {
       if (previous.originalRequestHash) t.originalRequestHash = previous.originalRequestHash
+      if (previous.referenceInputs) t.referenceInputs = previous.referenceInputs
     } else if (
       split &&
       t.id === source.id &&
+      hash(t.references ?? []) === hash(previous.references ?? []) &&
       (previous.candidate || previous.status === 'blocked') &&
       hash({ ...previous.request, prompt: t.request.prompt }) === hash(t.request)
     ) {
       t.originalRequestHash = generationHash(previous)
+      if (previous.referenceInputs) t.referenceInputs = previous.referenceInputs
     }
   }
 }

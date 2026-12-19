@@ -339,11 +339,11 @@ These rules apply to all new decks, including Express and Studio:
 - Plan real composition changes: statements, relationships/processes, native data, open comparisons or
   authentic product visuals. Judge overview geometry/density; changing markers alone does not create variety.
 - For approved Create picture tasks in Editorial Photo, Cartesian image.editorial or Midnight Pulse cover.photo,
-  read [Nova Images](references/create/nova-images.md) before building. Use local imports or the
-  authorized host first. Direct API adapters are experimental and require explicit configuration.
+  read [Nova Images](references/create/nova-images.md). Prefer local imports or an authorized host.
+  APIs are experimental and require explicit configuration. For recurring subjects use only
+  approved, authorized anchors generated in this run. Check identity and style across pages.
   Never send private material or treat generated scenes as factual evidence.
-  Otherwise use finished [native visuals](references/create/native-visuals.md). Do not deliver
-  empty image holders. Report any unfulfilled required picture before delivery.
+  Otherwise use [native visuals](references/create/native-visuals.md). Report missing required images. Never deliver empty holders.
   Supplied/authorized images and protected source pictures retain their normal input/preservation rules.
 
 ## Common Edit Hard Rules

@@ -77,7 +77,7 @@ export function routeFor(config, plan = {}) {
         budget.maxCostUSD === undefined,
       'Host tool requires explicit permission and count budget',
     )
-    return { mode, budget }
+    return { mode, budget, referencePolicy: config.hostPolicy }
   }
   const provider = config.providers?.[checkId(config.provider)]
   ensure(provider && Object.hasOwn(defaults, provider.type), 'Unknown provider')
@@ -125,6 +125,7 @@ export function routeFor(config, plan = {}) {
     type,
     apiKeyEnv,
     model,
+    referencePolicy: provider.referencePolicy,
     baseUrl: url.href.replace(/\/$/, ''),
     budget,
     sizes,
@@ -135,9 +136,33 @@ export function routeFor(config, plan = {}) {
   }
 }
 
-export function prepare(request, key) {
+export function prepare(request, key, images = []) {
   const { type, model, prompt, background, format, size, quality } = request
   const google = type === 'gemini'
+  if (!google && images.length) {
+    const body = new FormData()
+    for (const [name, value] of Object.entries({
+      model,
+      prompt,
+      size: size.width + 'x' + size.height,
+      n: 1,
+      output_format: format,
+      quality,
+      background,
+    }))
+      if (value !== undefined) body.set(name, String(value))
+    for (const [i, image] of images.entries())
+      body.append(
+        'image[]',
+        new Blob([image.bytes], { type: 'image/' + image.format }),
+        'ref-' + i + '.' + image.format,
+      )
+    return {
+      url: request.endpoint + '/images/edits',
+      headers: { authorization: 'Bearer ' + key },
+      body,
+    }
+  }
   return {
     url: request.endpoint + (google ? '/interactions' : '/images/generations'),
     headers: {
@@ -150,7 +175,14 @@ export function prepare(request, key) {
       google
         ? {
             model,
-            input: [{ type: 'text', text: prompt }],
+            input: [
+              { type: 'text', text: prompt },
+              ...images.map((image) => ({
+                type: 'image',
+                mime_type: 'image/' + image.format,
+                data: image.bytes.toString('base64'),
+              })),
+            ],
             response_format: {
               type: 'image',
               background,
@@ -172,8 +204,8 @@ export function prepare(request, key) {
   }
 }
 
-export async function generate(request, key) {
-  const { url, headers, body } = prepare(request, key)
+export async function generate(request, key, inputs) {
+  const { url, headers, body } = prepare(request, key, inputs)
   const response = await fetch(url, {
     method: 'POST',
     headers,

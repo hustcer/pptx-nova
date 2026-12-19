@@ -80,6 +80,38 @@
             "items": {
               "type": "object"
             }
+          },
+          "referenceInputs": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "enum": ["style", "subject", "composition"]
+                },
+                "contentHash": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "format": {
+                  "enum": ["png", "jpeg"]
+                }
+              },
+              "required": ["role", "contentHash", "format"],
+              "additionalProperties": false
+            }
+          },
+          "previousSelection": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "waitingFor": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         },
         "required": ["id", "priority", "status", "request", "requestHash", "placements"],

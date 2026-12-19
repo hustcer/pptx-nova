@@ -3,6 +3,7 @@ import { createDeck as pulse } from '../../../assets/deckkits/midnight-pulse/mid
 import { contract, ensure, hash } from './common.mjs'
 import { measure } from './geometry.mjs'
 import { compile, facing } from './prompt.mjs'
+import { referencePlan } from './dependencies.mjs'
 import { checkDimensions } from './raster.mjs'
 import { photoOptions, validateSequence, withQuietZone } from './storyboard.mjs'
 const kits = {
@@ -93,6 +94,7 @@ function placementOptions(plan, content, kit, p, taken) {
 
 export function makeTasks(plan, content, route) {
   contract('plan', plan)
+  const graph = referencePlan(plan, route)
   ensure(content.meta.deckkit === plan.deckkit, 'Unsupported plan or DeckKit')
   const kit = kits[plan.deckkit],
     taken = new Set(),
@@ -176,8 +178,11 @@ export function makeTasks(plan, content, route) {
       'Inconsistent provider ratio and dimensions',
     )
     const mode = item.sourcePolicy === 'generate' ? route.mode : 'manual'
+    const instructions = graph.entries.get(item.id)
     const prompt =
-      item.sourcePolicy === 'generate' ? compile(plan, item, requested, placements) : ''
+      item.sourcePolicy === 'generate'
+        ? compile(plan, item, requested, placements, instructions)
+        : ''
     const transparent = item.background === 'transparent'
     if (api && transparent) ensure(route.transparent === true, 'Unverified transparent output')
     const request = {
@@ -185,7 +190,9 @@ export function makeTasks(plan, content, route) {
       protocol: api
         ? route.type === 'gemini'
           ? 'interactions/2026-05-20'
-          : 'images/generations/v1'
+          : instructions?.references.length
+            ? 'images/edits/v1'
+            : 'images/generations/v1'
         : mode + '/v1',
       prompt,
       ratio: requested,
@@ -207,6 +214,11 @@ export function makeTasks(plan, content, route) {
       id: item.id,
       priority: item.priority,
       purpose: item.purpose,
+      ...(graph.anchors.has(item.id) ? { anchor: true } : {}),
+      ...(instructions?.references.length ? { references: instructions.references } : {}),
+      ...(instructions?.fallbacks.length
+        ? { fallbackRoles: instructions.fallbacks.map((r) => r.role) }
+        : {}),
       request,
       placements,
       status: 'planned',
@@ -233,7 +245,11 @@ export function makeTasks(plan, content, route) {
       return {
         ...task,
         request,
-        requestHash: hash({ ...request, ...(request.mode === 'manual' ? { id: task.id } : {}) }),
+        requestHash: hash({
+          ...request,
+          ...(request.mode === 'manual' ? { id: task.id } : {}),
+          ...(task.references ? { references: task.references } : {}),
+        }),
       }
     })
   })

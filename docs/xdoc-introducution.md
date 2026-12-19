@@ -3,7 +3,7 @@
 > A compact native runtime for document conversion, editable PPTX execution,
 > rendering, validation, and auditable delivery.
 
-> **Runtime contract source for this document:** `v0.37.0 (19cd782f)`
+> **Runtime contract source for this document:** `v0.37.0 (7fa21a66)`
 >
 > **CLI contract:** `cli-agent/v1`
 >
@@ -24,7 +24,7 @@ library API.
 
 The installed runtime is the authority for executable behavior. At this
 verification point, the checked-in snapshot records the contract-bearing part
-of the runtime response for `v0.37.0 (19cd782f)`; JSON formatting may differ,
+of the runtime response for `v0.37.0 (7fa21a66)`; JSON formatting may differ,
 and the environment-specific top-level `build` and `authContract` provenance
 records are intentionally omitted. Implementation-specific prose is normalized,
 and selected catalog identifiers use JSON Unicode escaping without changing
@@ -531,7 +531,7 @@ xdoc schema > runtime-schema.json
 The expected runtime identity for this document is:
 
 ```text
-0.37.0 (19cd782f)
+0.37.0 (7fa21a66)
 ```
 
 The top-level schema response identifies itself as:
@@ -539,7 +539,7 @@ The top-level schema response identifies itself as:
 ```json
 {
   "schemaVersion": "cli-agent/v1",
-  "version": "0.37.0 (19cd782f)"
+  "version": "0.37.0 (7fa21a66)"
 }
 ```
 
@@ -2170,7 +2170,7 @@ Then store:
 - the final diff and preflight reports; and
 - the runtime backend and font inventory when visual fidelity matters.
 
-This document is anchored to xdoc 0.37.0 (19cd782f). Re-run the discovery
+This document is anchored to xdoc 0.37.0 (7fa21a66). Re-run the discovery
 commands when upgrading; do not assume that a newer binary has the same
 operation fields, report fields, or preservation defaults.
 

@@ -697,12 +697,44 @@ function createReport(args) {
     ])
     if (detail.ok) arrows = connectorArrows(parseJson(detail.stdout))
   }
+  let inspect = pptx.inspectReportSchema
+  if (!inspect && pptx.subcommands?.inspect) {
+    const detail = run(args.xdocBin, ['schema', '--report', 'pptx-inspect/v1', '--minimal'])
+    if (detail.ok) inspect = parseJson(detail.stdout)?.commands?.pptx?.inspectReportSchema
+  }
+  const shape = inspect?.properties?.slides?.items?.properties?.shapes?.items?.properties
+  const connector = shape?.connector?.properties
+  const chart = shape?.chart?.properties
+  const axis = chart?.axes?.items?.properties
+  const labels = chart?.plots?.items?.properties?.dataLabels?.properties
   const capabilities = {
     connectorArrows: arrows,
+    nativeReadback: {
+      connectors:
+        ['headEnd', 'tailEnd'].every((k) => connector?.[k]?.properties?.type) &&
+        ['begin', 'end'].every(
+          (k) => connector?.[k]?.properties?.shapeId && connector[k].properties.site,
+        ),
+      groupConnectors: Boolean(shape?.groupConnectors?.items?.properties?.connector),
+      chartAxes: [
+        'min',
+        'max',
+        'majorUnit',
+        'minorUnit',
+        'numberFormat',
+        'numberFormatLinked',
+      ].every((k) => axis?.[k]),
+      chartLabels: Boolean(labels?.numberFormat && labels.showPercent && labels.showValue),
+    },
     commands: objectKeys(schema?.commands).sort(),
     pptxSubcommands: objectKeys(pptx.subcommands).sort(),
     visualAudit: {
       renderedContrast: contrastModes(audit),
+      renderedContrastLimits: Object.fromEntries(
+        ['maximumPdfBytes', 'maximumObjectsPerPage', 'maximumProbePixelsPerPage']
+          .filter((key) => Number.isSafeInteger(audit?.renderedContrast?.[key]))
+          .map((key) => [key, audit.renderedContrast[key]]),
+      ),
       modes: pptx.subcommands?.['visual-audit']?.visualModes?.values ?? [],
       defaultMode: pptx.subcommands?.['visual-audit']?.visualModes?.default ?? null,
     },

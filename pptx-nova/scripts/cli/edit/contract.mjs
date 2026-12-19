@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { validateNativeChanges } from '../../lib/edit/native-changes.mjs'
 import { pictureEvidence } from '../../lib/edit/picture-evidence.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -193,6 +194,7 @@ function normalizeTargets(value) {
     if (!id) throw new Error(`targets[${index}].id is required`)
     if (ids.has(id)) throw new Error(`duplicate target id: ${id}`)
     ids.add(id)
+    validateNativeChanges(target)
     if (target.kind === 'document-fonts') return { ...target, id }
     if (!Number.isInteger(target.slide) || target.slide < 0) {
       throw new Error(`targets[${index}].slide must be a non-negative 0-based index`)
@@ -356,6 +358,11 @@ function normalizeContract(draft, args) {
   if (operationKind === 'picture-replacement')
     for (const kind of pictureEvidence)
       if (!requiredEvidence.includes(kind)) requiredEvidence.push(kind)
+  if (
+    targets.some((target) => target.expected?.nativeChanges) &&
+    !requiredEvidence.includes('semantic-diff')
+  )
+    requiredEvidence.push('semantic-diff')
   if (operationKind === 'slide-copy' && !requiredEvidence.includes('copy-size-gate')) {
     requiredEvidence.push('copy-size-gate')
   }

@@ -133,16 +133,16 @@ Use these only to choose the entry reference; the routing table owns details.
 - **Local CLI license / renewal / authorization failure**: `references/runtime/licensing.md`;
   choose the helper action by user intent. For file verification only, stop after `verify`.
 - **Create**: `references/create/create-runner.md`, `references/create/design-quality.md` and `references/create/presentation-expression.md`; the design floor and proactive icons/motion apply even to a one-sentence Express brief. Formal/high-risk work also follows the Studio/design-lock references.
-  The runner prepares canonical candidate evidence first; after actual PNG review, use its
-  `--finalize --visual-review` phase to publish the same hash-bound candidate without rendering again.
+  Check canonical evidence and `native-semantic-readback` for directed links and chart scales.
+  After actual PNG review, use `--finalize --visual-review` to publish the same hash-bound candidate without rendering again.
 - **Edit or micro-edit**: inspect/select, normalize the Edit Contract, dry-run, apply in the run,
   collect scoped evidence, run the contract gate, then review changed slides. Guarded `set-run` and
   all `replace-paragraph-text` edits require top-level ops, zero-based input slide indexes and numeric
   shape IDs. Read `references/edit/inspect-and-edit.md` for paragraph guards and `textLayout`: ordinary edits
   respect autofit; geometry-preserving edits require the disclosed policy and final fit checks.
-  For a unique literal across equivalent runs, try the disclosed `replace-paragraph-text-range`
-  and verify the required style signature. Use `set-image` for in-place picture replacement.
-  For stacking changes, use the disclosed `reorder-shape` and verify the top-level order.
+  For a unique literal across equivalent runs, try the disclosed `replace-paragraph-text-range` and verify the required style signature.
+  Use `set-image` for in-place picture replacement. For stacking, use the disclosed `reorder-shape` and verify the top-level order.
+  Declare arrow, binding, unit and scale edits in [nativeChanges](references/edit/edit-contract.md) and require `native-semantic-preservation`.
   For a picture that belongs to the slide background, see `references/content/styles-and-themes.md`.
 - **Connectors / groups / OLE / embedded models**: read `references/edit/native-shape-editing.md` before geometry
   edits or duplication. Use native connection sites, retain owner-specific resources and reject

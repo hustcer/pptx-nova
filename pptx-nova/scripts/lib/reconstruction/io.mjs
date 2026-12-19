@@ -14,6 +14,7 @@ import { delimiter, isAbsolute, relative, resolve, sep } from 'node:path'
 
 export const limits = Object.freeze({
   sourceBytes: 16 * 1024 * 1024,
+  pdfBytes: 300 * 1024 * 1024,
   runInputBytes: 32 * 1024 * 1024,
   pages: 16,
   pixels: 34_000_000,
@@ -29,10 +30,16 @@ export function digest(bytes) {
   return createHash('sha256').update(bytes).digest('hex')
 }
 
-export function readBounded(path, limit = limits.sourceBytes) {
+// Only source inputs may use the larger budget. Check the same descriptor before allocation.
+export function readBounded(path, limit = limits.sourceBytes, allowPdf = false) {
   const fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK)
   try {
     const before = fstatSync(fd, { bigint: true })
+    if (allowPdf && before.isFile() && before.size > BigInt(limit)) {
+      const header = Buffer.alloc(5)
+      if (readSync(fd, header, 0, 5, 0) === 5 && header.equals(Buffer.from('%PDF-')))
+        limit = limits.pdfBytes
+    }
     if (!before.isFile() || before.size < 1n || before.size > BigInt(limit))
       throw new Error(`Expected a regular file of at most ${limit} bytes: ${path}`)
     const bytes = Buffer.alloc(Number(before.size))
@@ -118,7 +125,7 @@ export function openXdoc(name) {
   }
 }
 
-export function checkedAsset(root, entry, limit = limits.sourceBytes) {
+export function checkedAsset(root, entry, limit = limits.sourceBytes, allowPdf = false) {
   if (!entry || typeof entry.path !== 'string' || isAbsolute(entry.path))
     throw new Error('Expected a run-relative asset path')
   const path = resolve(root, entry.path)
@@ -131,7 +138,7 @@ export function checkedAsset(root, entry, limit = limits.sourceBytes) {
     realpathSync(path) !== path
   )
     throw new Error(`Asset is not an ordinary run-owned path: ${entry.path}`)
-  const bytes = readBounded(path, limit)
+  const bytes = readBounded(path, limit, allowPdf)
   if (digest(bytes) !== entry.sha256) throw new Error(`Asset hash changed: ${entry.path}`)
   return { path, bytes }
 }

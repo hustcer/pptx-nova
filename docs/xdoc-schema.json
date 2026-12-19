@@ -6852,9 +6852,12 @@
             ],
             "minimumDpi": 72,
             "maximumDpi": 288,
-            "scope": "Opt-in required check on selected candidate slides only, at 72–288 DPI. Uses the published PDF and PNG grid. Measures independent opaque text fills, excluding rasterized text. No accessibility or PowerPoint parity claim.",
+            "scope": "Opt-in required check on selected candidate slides only, at 72–288 DPI. Uses the published PDF and PNG grid. Measures independent opaque text fills including matching opaque strokes, excluding rasterized text. Borderless links without appearance or border overrides may be measured. No accessibility or PowerPoint parity claim.",
+            "maximumPdfBytes": 314572800,
+            "maximumObjectsPerPage": 256,
+            "maximumProbePixelsPerPage": 256000000,
             "thresholds": "Standard uses 4.5:1 below 18pt and 3:1 at 18pt or larger. Strict uses 7:1 and 4.5:1 respectively.",
-            "policy": "The fraction of visible ink pixels below threshold determines risk. High (>=50%) stops, medium (>=5%) and low (>0%) require review. Missing measurements or source marks require review. Off omits the check.",
+            "policy": "The fraction of visible ink pixels below threshold determines risk. High (>=50%) stops, medium (>=5%) and low (>0%) require review. Missing measurements or source marks require review. A page over its probe budget leaves an evidence gap and later pages are still checked. Off omits the check.",
             "evidence": "Read evidence[].metrics.renderedContrast and provenance[].parameters for this check. PDF pages are one-based within the selection and PDF objects are zero-based. Source marks identify top-level slide elements, including a whole group. Weak regions use normalized top-left coordinates."
           },
           "scope": {
@@ -102141,6 +102144,244 @@
                           }
                         ]
                       },
+                      "connector": {
+                        "type": "object",
+                        "description": "Native connector declarations. headEnd belongs to begin and tailEnd to end, including flipped connectors. Omitted or invalid arrow attributes are not defaulted. Explicit none overrides inherited arrows. No theme resolution or bend routing is implied.",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": ["straight", "elbow", "curve"],
+                            "strict": true
+                          },
+                          "preset": {
+                            "type": "string"
+                          },
+                          "begin": {
+                            "type": "object",
+                            "description": "Route box endpoint in the immediate parent's frame, after local flip and rotation. shapeId and site are the declared slide reference and zero-based connection site, without target validation.",
+                            "additionalProperties": false,
+                            "properties": {
+                              "shapeId": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "site": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "xEmu": {
+                                "type": ["integer", "string"],
+                                "pattern": "^-?[0-9]+$"
+                              },
+                              "yEmu": {
+                                "type": ["integer", "string"],
+                                "pattern": "^-?[0-9]+$"
+                              }
+                            }
+                          },
+                          "end": {
+                            "type": "object",
+                            "description": "Route box endpoint in the immediate parent's frame, after local flip and rotation. shapeId and site are the declared slide reference and zero-based connection site, without target validation.",
+                            "additionalProperties": false,
+                            "properties": {
+                              "shapeId": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "site": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "xEmu": {
+                                "type": ["integer", "string"],
+                                "pattern": "^-?[0-9]+$"
+                              },
+                              "yEmu": {
+                                "type": ["integer", "string"],
+                                "pattern": "^-?[0-9]+$"
+                              }
+                            }
+                          },
+                          "headEnd": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": ["none", "triangle", "stealth", "diamond", "oval", "arrow"],
+                                "strict": true
+                              },
+                              "width": {
+                                "type": "string",
+                                "enum": ["small", "medium", "large"],
+                                "strict": true
+                              },
+                              "length": {
+                                "type": "string",
+                                "enum": ["small", "medium", "large"],
+                                "strict": true
+                              }
+                            }
+                          },
+                          "tailEnd": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": ["none", "triangle", "stealth", "diamond", "oval", "arrow"],
+                                "strict": true
+                              },
+                              "width": {
+                                "type": "string",
+                                "enum": ["small", "medium", "large"],
+                                "strict": true
+                              },
+                              "length": {
+                                "type": "string",
+                                "enum": ["small", "medium", "large"],
+                                "strict": true
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "groupConnectors": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["id", "parentId", "connector"],
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "parentId": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "connector": {
+                              "type": "object",
+                              "description": "Native connector declarations. headEnd belongs to begin and tailEnd to end, including flipped connectors. Omitted or invalid arrow attributes are not defaulted. Explicit none overrides inherited arrows. No theme resolution or bend routing is implied.",
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": ["straight", "elbow", "curve"],
+                                  "strict": true
+                                },
+                                "preset": {
+                                  "type": "string"
+                                },
+                                "begin": {
+                                  "type": "object",
+                                  "description": "Route box endpoint in the immediate parent's frame, after local flip and rotation. shapeId and site are the declared slide reference and zero-based connection site, without target validation.",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "shapeId": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "site": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    "xEmu": {
+                                      "type": ["integer", "string"],
+                                      "pattern": "^-?[0-9]+$"
+                                    },
+                                    "yEmu": {
+                                      "type": ["integer", "string"],
+                                      "pattern": "^-?[0-9]+$"
+                                    }
+                                  }
+                                },
+                                "end": {
+                                  "type": "object",
+                                  "description": "Route box endpoint in the immediate parent's frame, after local flip and rotation. shapeId and site are the declared slide reference and zero-based connection site, without target validation.",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "shapeId": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "site": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    "xEmu": {
+                                      "type": ["integer", "string"],
+                                      "pattern": "^-?[0-9]+$"
+                                    },
+                                    "yEmu": {
+                                      "type": ["integer", "string"],
+                                      "pattern": "^-?[0-9]+$"
+                                    }
+                                  }
+                                },
+                                "headEnd": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "none",
+                                        "triangle",
+                                        "stealth",
+                                        "diamond",
+                                        "oval",
+                                        "arrow"
+                                      ],
+                                      "strict": true
+                                    },
+                                    "width": {
+                                      "type": "string",
+                                      "enum": ["small", "medium", "large"],
+                                      "strict": true
+                                    },
+                                    "length": {
+                                      "type": "string",
+                                      "enum": ["small", "medium", "large"],
+                                      "strict": true
+                                    }
+                                  }
+                                },
+                                "tailEnd": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "none",
+                                        "triangle",
+                                        "stealth",
+                                        "diamond",
+                                        "oval",
+                                        "arrow"
+                                      ],
+                                      "strict": true
+                                    },
+                                    "width": {
+                                      "type": "string",
+                                      "enum": ["small", "medium", "large"],
+                                      "strict": true
+                                    },
+                                    "length": {
+                                      "type": "string",
+                                      "enum": ["small", "medium", "large"],
+                                      "strict": true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
                       "groupChildTransforms": {
                         "type": "array",
                         "items": {
@@ -102288,12 +102529,252 @@
                       },
                       "chart": {
                         "type": "object",
-                        "description": "Chart kind, cached data (classic c:chartSpace and extended cx:chartSpace), chartEx binning and statistics, and the explicit c:view3D scene. Categories can be empty even when series have values. Statistics appear on the chart when shared, otherwise on each series with explicit settings. Both cached arrays are empty if the chart point allowance is exceeded. Authoring a 3D view does not imply the bundled Viewer/PDF renderers reproduce the projection. See capabilityTruth chart-3d/pdf-rendering and chart-3d/viewer-rendering.",
+                        "description": "Title, detected single-plot variant, classic legend, axes, plots and cached data (classic c:chartSpace and extended cx:chartSpace), chartEx binning and statistics, and the explicit c:view3D scene. Classic declarations preserve explicit false and zero. Number formats are literal format codes, fontSizePt is the first paragraph default. Workbook values and theme inheritance are not evaluated. Categories can be empty even when series have values. Statistics appear on the chart when shared, otherwise on each series with explicit settings. Both cached arrays are empty if the chart point allowance is exceeded. Authoring a 3D view does not imply the bundled Viewer/PDF renderers reproduce the projection. See capabilityTruth chart-3d/pdf-rendering and chart-3d/viewer-rendering.",
                         "additionalProperties": false,
                         "required": ["supportsView3D", "categories", "series"],
                         "properties": {
                           "kind": {
                             "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "variant": {
+                            "type": "string"
+                          },
+                          "legend": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [],
+                            "properties": {
+                              "position": {
+                                "type": "string"
+                              },
+                              "overlay": {
+                                "type": "boolean"
+                              },
+                              "fontSizePt": {
+                                "type": "number"
+                              },
+                              "numberFormat": {
+                                "type": "string"
+                              },
+                              "numberFormatLinked": {
+                                "type": "boolean"
+                              },
+                              "deleted": {
+                                "type": "boolean"
+                              }
+                            }
+                          },
+                          "axes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": ["kind"],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": ["category", "value", "date", "series"],
+                                  "strict": true
+                                },
+                                "id": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "crossAxisId": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "position": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "orientation": {
+                                  "type": "string"
+                                },
+                                "min": {
+                                  "type": "number"
+                                },
+                                "max": {
+                                  "type": "number"
+                                },
+                                "majorUnit": {
+                                  "type": "number"
+                                },
+                                "minorUnit": {
+                                  "type": "number"
+                                },
+                                "logBase": {
+                                  "type": "number"
+                                },
+                                "tickLabelPosition": {
+                                  "type": "string"
+                                },
+                                "fontSizePt": {
+                                  "type": "number"
+                                },
+                                "numberFormat": {
+                                  "type": "string"
+                                },
+                                "numberFormatLinked": {
+                                  "type": "boolean"
+                                },
+                                "deleted": {
+                                  "type": "boolean"
+                                }
+                              }
+                            }
+                          },
+                          "plots": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "description": "Classic chart group in document order. element, grouping and direction use chart XML tokens. Match axisIds to axes[].id. Plot and series dataLabels are local declarations, excluding point-level overrides.",
+                              "additionalProperties": false,
+                              "required": ["element", "axisIds", "series"],
+                              "properties": {
+                                "element": {
+                                  "type": "string"
+                                },
+                                "axisIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "series": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "description": "Series declarations in document order within this plot. index and order are authored values. Formula text identifies source references, without reading cells. fillColor is a direct solid sRGB base color.",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "index": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "order": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "nameFormula": {
+                                        "type": "string"
+                                      },
+                                      "categoryFormula": {
+                                        "type": "string"
+                                      },
+                                      "valueFormula": {
+                                        "type": "string"
+                                      },
+                                      "xFormula": {
+                                        "type": "string"
+                                      },
+                                      "yFormula": {
+                                        "type": "string"
+                                      },
+                                      "sizeFormula": {
+                                        "type": "string"
+                                      },
+                                      "fillColor": {
+                                        "type": "string",
+                                        "pattern": "^[0-9A-F]{6}$"
+                                      },
+                                      "dataLabels": {
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "required": [],
+                                        "properties": {
+                                          "position": {
+                                            "type": "string"
+                                          },
+                                          "showValue": {
+                                            "type": "boolean"
+                                          },
+                                          "showPercent": {
+                                            "type": "boolean"
+                                          },
+                                          "showCategoryName": {
+                                            "type": "boolean"
+                                          },
+                                          "showSeriesName": {
+                                            "type": "boolean"
+                                          },
+                                          "showLegendKey": {
+                                            "type": "boolean"
+                                          },
+                                          "showBubbleSize": {
+                                            "type": "boolean"
+                                          },
+                                          "fontSizePt": {
+                                            "type": "number"
+                                          },
+                                          "numberFormat": {
+                                            "type": "string"
+                                          },
+                                          "numberFormatLinked": {
+                                            "type": "boolean"
+                                          },
+                                          "deleted": {
+                                            "type": "boolean"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "dataLabels": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [],
+                                  "properties": {
+                                    "position": {
+                                      "type": "string"
+                                    },
+                                    "showValue": {
+                                      "type": "boolean"
+                                    },
+                                    "showPercent": {
+                                      "type": "boolean"
+                                    },
+                                    "showCategoryName": {
+                                      "type": "boolean"
+                                    },
+                                    "showSeriesName": {
+                                      "type": "boolean"
+                                    },
+                                    "showLegendKey": {
+                                      "type": "boolean"
+                                    },
+                                    "showBubbleSize": {
+                                      "type": "boolean"
+                                    },
+                                    "fontSizePt": {
+                                      "type": "number"
+                                    },
+                                    "numberFormat": {
+                                      "type": "string"
+                                    },
+                                    "numberFormatLinked": {
+                                      "type": "boolean"
+                                    },
+                                    "deleted": {
+                                      "type": "boolean"
+                                    }
+                                  }
+                                },
+                                "grouping": {
+                                  "type": "string"
+                                },
+                                "direction": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           },
                           "categories": {
                             "type": "array",
@@ -110962,7 +111443,7 @@
             }
           }
         ],
-        "description": "Semantic PPTX diff report. Success criteria: deterministic conclusions are emitted only for stably identified slide/shape/text/media/table/chart summaries; unstable matches and unsupported structures are reported as uncertain/unsupported instead of presented as facts. Matching: slides match by 0-based index; shapes match by unique shape id + element kind, falling back to unique shape name + element kind, and ambiguous or non-unique fallback keys are reported as uncertain instead of guessed. Coverage: text/shapeGeometry/shapeStyle reliable; shapeOrder compares relative order of uniquely identified top-level shapes; backgroundPicture compares embedded image hashes and picture fill settings and flags unavailable media; freeform move/line/cubic/close paths include control points, while preserve-only custom geometry is unsupported; cached chart data/layout and group descendant local transforms are compared; mediaSummary/tableSummary summary-level; mediaBinary compares SHA-256 for resolved top-level embedded pictures, with media part names and optional package-wide reference counts in full shape references. External and nested media, audio/video payloads, tableCells/smartArt/animations remain unsupported; themeInheritance partial; for visual rendering use xdoc pptx preview or the visual-audit evidence flow. CI policy: use only reliability=reliable entries (summary.reliableChanges, slides[].summaryChanges/shapeChanges/changes where reliability == reliable) as machine facts and never treat uncertain or unsupported entries (summary.uncertainChanges, summary.unsupportedRegions, slides[].shapeChanges where reliability == uncertain, slides[].unsupported) as pass-gate evidence. Review policy: this semantic report is advisory and never authorizes delivery; run the canonical visual-evidence command from agentGate.visualEvidence and consume manifest.decision before acceptance.",
+        "description": "Semantic PPTX diff report. Success criteria: deterministic conclusions are emitted only for stably identified slide/shape/text/media/table/chart summaries; unstable matches and unsupported structures are reported as uncertain/unsupported instead of presented as facts. Matching: slides match by 0-based index; shapes match by unique shape id + element kind, falling back to unique shape name + element kind, and ambiguous or non-unique fallback keys are reported as uncertain instead of guessed. Coverage: text/shapeGeometry/shapeStyle reliable; shapeOrder compares relative order of uniquely identified top-level shapes; backgroundPicture compares embedded image hashes and picture fill settings and flags unavailable media; freeform move/line/cubic/close paths include control points, while preserve-only custom geometry is unsupported; connector routes, bindings and explicit arrows (also within groups), group descendant local transforms, cached chart data and chart declarations are compared; mediaSummary/tableSummary summary-level; mediaBinary compares SHA-256 for resolved top-level embedded pictures, with media part names and optional package-wide reference counts in full shape references. External and nested media, audio/video payloads, tableCells/smartArt/animations remain unsupported; themeInheritance partial; for visual rendering use xdoc pptx preview or the visual-audit evidence flow. CI policy: use only reliability=reliable entries (summary.reliableChanges, slides[].summaryChanges/shapeChanges/changes where reliability == reliable) as machine facts and never treat uncertain or unsupported entries (summary.uncertainChanges, summary.unsupportedRegions, slides[].shapeChanges where reliability == uncertain, slides[].unsupported) as pass-gate evidence. Review policy: this semantic report is advisory and never authorizes delivery; run the canonical visual-evidence command from agentGate.visualEvidence and consume manifest.decision before acceptance.",
         "required": [
           "schemaVersion",
           "status",
@@ -119947,7 +120428,8 @@
             "userUnit is the scale from PDF user units to points. macOS geometry requires a verified page unit. Other platforms report null and retain PDFium sizing. Geometry stays in PDF user space. Render dimensions and style sizes apply the resolved scale.",
             "Source ranges are half-open PDFium character indexes. A paint-mode hint cannot establish actual visibility.",
             "With --text-style, independentTextObject is a zero-based page-level ordinal for structurally eligible text whose bounds are separable from other page text and Form objects within the inspection budget. Use it only with the same file, page and runtime; it is not an editability or visibility verdict.",
-            "One regular PDF up to 16777216 bytes and 10000 pages. A report allows at most 64 selected pages, 50000 character observations, 100000 page object tree entries, Form depth 16 and 25165824 encoded bytes."
+            "One regular PDF up to 10000 pages. With --pages N (one positive decimal page number), the input limit is 314572800 bytes. Without a selector or with a list or range, the limit is 16777216 bytes.",
+            "A report allows at most 64 selected pages, 50000 character observations, 100000 page object tree entries, Form depth 16 and 25165824 encoded bytes."
           ],
           "ioContract": {
             "stdout": {
@@ -125653,7 +126135,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.37.0 (19cd782f)",
+  "version": "0.37.0 (7fa21a66)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {

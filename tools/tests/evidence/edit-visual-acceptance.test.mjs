@@ -152,7 +152,12 @@ function fixture(mutateParts = () => {}, selectedBody = '', extraParts = []) {
     },
     blockers: [],
     agentGate: { passed: true, nextAction: 'publish', scope: '2' },
-    checks: ['source-freshness', 'target-coverage', 'semantic-diff-locality'].map((name) => ({
+    checks: [
+      'source-freshness',
+      'target-coverage',
+      'semantic-diff-locality',
+      'native-semantic-preservation',
+    ].map((name) => ({
       name,
       status: 'pass',
     })),

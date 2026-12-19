@@ -5,6 +5,13 @@ xdoc 的 `schema` 子命令是机器可读的 JSON Schema 入口。完整输出�
 
 ## Native connector arrows
 
+Read `capabilities.nativeReadback` for `connectors`, `groupConnectors`, `chartAxes` and
+`chartLabels`. Probe the report directly with `xdoc schema --report pptx-inspect/v1 --minimal`.
+Use the same capable executable for generation, inspection and diff. Missing fields leave
+preservation unverified. Upgrade before accepting native edits when the required fields are absent.
+The probe also reports disclosed `capabilities.visualAudit.renderedContrastLimits`.
+Check the actual contrast outcome and evidence gaps on every run.
+
 Check `capabilities.connectorArrows` in the runtime probe. Each operation discloses its own
 `headEnd` and `tailEnd` types, widths and lengths. An absent entry means support is unverified.
 Inspect the exact executable with

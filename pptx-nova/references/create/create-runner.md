@@ -6,6 +6,16 @@ the conditions listed below.
 Apply [shared object integrity](../review/object-integrity.md) to the authored objects; source-bound
 preservation guards apply only when the task actually retains source objects, not to a fresh deck.
 
+## Native semantic readback
+
+After apply, the runner shares `design-inspect.json` with the design checks.
+`native-semantic-readback` compares bound shape IDs, sites, arrow ends and explicitly
+authored axis ranges, intervals, number formats and plot or series labels. It also checks
+value-axis display units in the chart part. The first mismatch identifies the zero-based
+slide, object and field. Fix the authoring input and rerun in a fresh directory.
+The evidence workflow uses the same checks in `evidence.mjs verify` and accepts
+`--xdoc-bin PATH`. Retain workbook checks and inspect individual point overrides visually.
+
 ## Inputs
 
 For a Create run intended for delivery, prepare:

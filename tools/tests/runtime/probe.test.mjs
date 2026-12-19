@@ -128,6 +128,7 @@ process.exit(2)
   const report = JSON.parse(result.stdout)
 
   assert.equal(report.capabilities.schemaSlicing.fieldsAvailable, false)
+  assert.ok(Object.values(report.capabilities.nativeReadback).every((v) => v === false))
   assert.equal(report.capabilities.schemaSlicing.defsAvailable, false)
   assert.deepEqual(report.capabilities.schemaSlicing.defsModes, [])
   assert.equal(
@@ -144,7 +145,7 @@ test('probe resolves rendered contrast modes from the action behind a compact ca
 const args = process.argv.slice(2)
 if (args[0] !== 'schema') process.exit(2)
 const audit = args.includes('pptx.visual-audit') && args.includes('--minimal')
-  ? {options:[{name:'rendered-contrast',enum:['off','standard','strict']}]}
+  ? {options:[{name:'rendered-contrast',enum:['off','standard','strict']}],renderedContrast:{maximumPdfBytes:314572800}}
   : {visualModes:{values:['regression','create'],default:'regression'},usage:'visual-audit [--rendered-contrast off|standard|strict]'}
 process.stdout.write(JSON.stringify({version:'test',commands:{pptx:{subcommands:{'visual-audit':audit}}}}))
 `,
@@ -153,4 +154,24 @@ process.stdout.write(JSON.stringify({version:'test',commands:{pptx:{subcommands:
   const audit = JSON.parse(result.stdout).capabilities.visualAudit
   assert.deepEqual(audit.modes, ['regression', 'create'])
   assert.deepEqual(audit.renderedContrast, ['standard', 'strict'])
+  assert.deepEqual(audit.renderedContrastLimits, { maximumPdfBytes: 314572800 })
 })
+
+test(
+  'installed inspect report discloses connector bindings, groups, axes and labels',
+  { skip: !process.env.XDOC_TEST_BIN },
+  () => {
+    const result = runNode([
+      skillPath('scripts/cli/runtime/probe.mjs'),
+      '--xdoc-bin',
+      process.env.XDOC_TEST_BIN,
+      '--json',
+    ])
+    assert.deepEqual(JSON.parse(result.stdout).capabilities.nativeReadback, {
+      connectors: true,
+      groupConnectors: true,
+      chartAxes: true,
+      chartLabels: true,
+    })
+  },
+)

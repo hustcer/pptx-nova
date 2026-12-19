@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+import {
+  displayUnitDiff,
+  protectedChanges,
+  validateNativeChanges,
+} from '../../lib/edit/native-changes.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix, resolve } from 'node:path'
@@ -1156,7 +1161,67 @@ function diffCategories(item) {
   return [...new Set((item.shape?.categories ?? [item.shape?.category]).filter(Boolean))]
 }
 
+function checkNativeDiff(contract, diff, coverageResult, report) {
+  const units = displayUnitDiff(contract.source.pptx, report.candidate.pptx)
+  const pending = []
+  const observed = []
+  const failures = []
+  for (const target of contract.targets) {
+    try {
+      validateNativeChanges(target)
+      const coverage = coverageResult.coverage.find((item) => item.id === target.id)
+      for (const change of target.expected?.nativeChanges ?? [])
+        pending.push({ target, change, identities: coverage?.resolvedIdentities ?? [] })
+    } catch (error) {
+      failures.push({ targetId: target.id, message: error.message })
+    }
+  }
+  for (const slide of diff.slides ?? []) {
+    for (const shape of slide.shapeChanges ?? []) {
+      const identity = diffIdentity({ slide: slide.index, shape })
+      try {
+        const changes = [...protectedChanges(shape), ...units(slide.index, shape)]
+        for (const change of changes) {
+          const fact = { identity, ...change }
+          observed.push(fact)
+          const category = change.field.startsWith('chart.') ? 'chart' : 'shape'
+          const index = pending.findIndex(
+            (entry) =>
+              shape.reliability === 'reliable' &&
+              contract.allowedChanges.includes(category) &&
+              entry.target.expected.changeCategories?.includes(category) &&
+              entry.identities.some((item) => sameIdentity(identity, item)) &&
+              entry.change.field === change.field &&
+              entry.change.before === change.before &&
+              entry.change.after === change.after,
+          )
+          if (index < 0) failures.push({ ...fact, message: 'Unexpected native change' })
+          else pending.splice(index, 1)
+        }
+      } catch (error) {
+        failures.push({ identity, message: error.message })
+      }
+    }
+  }
+  for (const { target, change } of pending)
+    failures.push({
+      targetId: target.id,
+      ...change,
+      message: 'Expected native change not observed',
+    })
+  if (failures.length)
+    addIssue(
+      report,
+      'blockers',
+      'native-semantic-drift',
+      'Native changes must match the resolved target and exact before/after values',
+      { failures },
+    )
+  addCheck(report, 'native-semantic-preservation', failures.length ? 'fail' : 'pass', { observed })
+}
+
 function checkDiff(contract, diff, coverageResult, report) {
+  checkNativeDiff(contract, diff, coverageResult, report)
   const counts = diffSlideCounts(diff)
   const coveredIdentities = coverageResult.coveredIdentities
   const outOfScope = []
@@ -1553,6 +1618,13 @@ function checkEvidence(contract, args, report) {
     }
   }
   const diff = loaded['semantic-diff']
+  if (!diff && contract.targets.some((target) => target.expected?.nativeChanges))
+    addIssue(
+      report,
+      'blockers',
+      'semantic-diff-detail-insufficient',
+      'Native changes require a full semantic diff',
+    )
   if (diff && (diff.schemaVersion !== 'pptx-diff/v1' || diff.status !== 'success')) {
     addIssue(
       report,
@@ -1562,7 +1634,25 @@ function checkEvidence(contract, args, report) {
     )
   }
   if (diff) {
-    if (diff.detail === 'summary') {
+    if (
+      (diff.detail === 'full' || diff.inputBinding) &&
+      (diff.inputBinding?.algorithm !== 'sha256' ||
+        diff.inputBinding.baseline !== contract.source.sha256 ||
+        diff.inputBinding.target !== report.candidate.sha256)
+    ) {
+      addIssue(
+        report,
+        'blockers',
+        'semantic-diff-input-mismatch',
+        'Full diff must bind both current PPTX files by SHA-256',
+      )
+    }
+    if (
+      diff.detail === 'summary' ||
+      !Array.isArray(diff.slides) ||
+      (diff.detail === 'full' && diff.slides.some((slide) => !Array.isArray(slide.shapeChanges))) ||
+      (diff.detail !== 'full' && contract.targets.some((target) => target.expected?.nativeChanges))
+    ) {
       addIssue(
         report,
         'blockers',

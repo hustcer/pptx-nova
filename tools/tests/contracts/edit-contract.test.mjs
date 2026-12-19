@@ -476,6 +476,74 @@ function runGate(fixture, expectedStatus = 0, { refreshManifest = true } = {}) {
   return JSON.parse(result.stdout)
 }
 
+test('full diff protects native fields inside an allowed target and requires exact intent', (t) => {
+  const f = writeFixture()
+  t.after(() => rmSync(f.root, { recursive: true, force: true }))
+  const draft = contractDraft()
+  const expected = draft.targets[0].expected
+  expected.changeCategories = draft.allowedChanges = ['text', 'chart', 'shape']
+  writeJson(f.draft, draft)
+  generateContract(f)
+  const diff = diffFixture({ source: f.source, candidate: f.candidate })
+  diff.detail = 'full'
+  diff.inputBinding = {
+    algorithm: 'sha256',
+    baseline: sha256(f.source),
+    target: sha256(f.candidate),
+  }
+  const shape = diff.slides[0].shapeChanges[0]
+  const chart = (value, majorUnit, numberFormat) =>
+    JSON.stringify({
+      kind: 'column',
+      axes: [{ kind: 'value', majorUnit, numberFormat }],
+      series: [{ values: [value] }],
+    })
+  const change = {
+    field: 'chart',
+    category: 'chart',
+    reliability: 'reliable',
+    before: chart(40, 10, '0%'),
+    after: chart(42, 10, '0%'),
+  }
+  shape.changedFields.push('chart')
+  shape.changes.push(change)
+  writeJson(f.diff, diff)
+  assert.equal(runGate(f).agentGate.passed, true)
+  change.after = chart(42, 20, '0"%"')
+  writeJson(f.diff, diff)
+  const check = (report) => report.checks.find((c) => c.name === 'native-semantic-preservation')
+  assert.deepEqual(
+    check(runGate(f, 2)).observed.map((x) => x.field),
+    ['chart.axes[0].majorUnit', 'chart.axes[0].numberFormat'],
+  )
+  expected.nativeChanges = [{ field: 'chart.axes[0].majorUnit', before: 10, after: 20 }]
+  writeJson(f.draft, draft)
+  const rebuild = () =>
+    runNode([
+      contractScript,
+      '--draft',
+      f.draft,
+      '--source',
+      f.source,
+      '--output',
+      f.contract,
+      '--overwrite',
+      '--json',
+    ])
+  rebuild()
+  assert.equal(check(runGate(f, 2)).status, 'fail')
+  change.after = chart(42, 20, '0%')
+  writeJson(f.diff, diff)
+  assert.equal(check(runGate(f)).status, 'pass')
+  diff.inputBinding.target = diff.inputBinding.baseline
+  writeJson(f.diff, diff)
+  assert.ok(runGate(f, 2).blockers.some((x) => x.code === 'semantic-diff-input-mismatch'))
+  diff.inputBinding.target = sha256(f.candidate)
+  change.after = change.before
+  writeJson(f.diff, diff)
+  assert.equal(check(runGate(f, 2)).status, 'fail')
+})
+
 function sessionRuleSlideXml({
   color = '0076A8',
   elementKind = 'slide-title',

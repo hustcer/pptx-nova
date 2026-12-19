@@ -52,6 +52,12 @@ budget. An explicit region list takes precedence over automatic selection.
 node <skill-root>/scripts/cli/reconstruction/prepare.mjs --spec request.json --run-dir reconstruction
 ```
 
+PDF inputs have a separate 300 MiB total budget after deduplication. Above 16 MiB, prepare
+requests `pdf text-geometry --pages N` once per selected page in request order. A runtime
+that rejects these requests requires a smaller source or a compatible executable. Keep the
+16-page and 34-million-pixel run limits. PDF text-plate repair still requires a source up to
+16 MiB. Images retain their 16 MiB per-file and 32 MiB combined limits.
+
 Inspect `source-pages.json`, the source PNGs, and each `text-evidence.json`. PDF character positions
 are evidence for reviewing visible text. Check hidden or uncertain characters against the image.
 Whole-frame OCR can also find text inside a scan, an outline, or an embedded image on a page with

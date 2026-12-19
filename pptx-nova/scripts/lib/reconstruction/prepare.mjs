@@ -237,10 +237,15 @@ export function prepareReconstruction({ spec, runDir, executable, resume = false
       throw new Error('Prepared input binding changed; create a fresh run')
     ensureRenderContext(root)
     for (const [index, source] of manifest.sources.entries()) {
-      checkedAsset(root, source.file)
+      checkedAsset(root, source.file, limits.sourceBytes, source.kind === 'pdf')
       if (
-        digest(readBounded(resolve(dirname(requestFile), request.sources[index].path))) !==
-        source.file.sha256
+        digest(
+          readBounded(
+            resolve(dirname(requestFile), request.sources[index].path),
+            limits.sourceBytes,
+            source.kind === 'pdf',
+          ),
+        ) !== source.file.sha256
       )
         throw new Error('Original source bytes changed; create a fresh run')
     }
@@ -252,16 +257,19 @@ export function prepareReconstruction({ spec, runDir, executable, resume = false
   }
   const uniqueInputs = new Map()
   let sourceBytes = 0
+  let pdfBytes = 0
   const inputs = request.sources.map((value) => {
     const options = requireRecord(value, ['path', 'pages', 'frames', 'ocrRegions'], 'source')
     if (typeof options.path !== 'string' || !options.path.trim())
       throw new Error('Empty source path')
     if (/^[A-Za-z][A-Za-z0-9+.-]*:\/\//u.test(options.path))
       throw new Error('Reconstruction requires a local source path')
-    const data = readBounded(resolve(dirname(requestFile), options.path))
+    const data = readBounded(resolve(dirname(requestFile), options.path), limits.sourceBytes, true)
     const sha256 = digest(data)
     if (!uniqueInputs.has(sha256)) {
-      sourceBytes += data.length
+      if (data.subarray(0, 5).equals(Buffer.from('%PDF-'))) pdfBytes += data.length
+      else sourceBytes += data.length
+      if (pdfBytes > limits.pdfBytes) throw new Error('Run PDF input budget exceeded')
       if (sourceBytes > limits.runInputBytes)
         throw new Error('Run compressed input budget exceeded')
       uniqueInputs.set(sha256, data)
@@ -281,7 +289,7 @@ export function prepareReconstruction({ spec, runDir, executable, resume = false
   const copies = new Map()
   for (const [ordinal, { options, sha256 }] of inputs.entries()) {
     const input = uniqueInputs.get(sha256)
-    const isPDF = input.subarray(0, 5).toString('ascii') === '%PDF-'
+    const isPDF = input.subarray(0, 5).equals(Buffer.from('%PDF-'))
     const own = join(root, 'sources', String(ordinal))
     mkdirSync(own, { mode: 0o700 })
     const frozen = copies.get(sha256) ?? join(own, isPDF ? 'input.pdf' : 'input.img')
@@ -291,7 +299,7 @@ export function prepareReconstruction({ spec, runDir, executable, resume = false
     }
     const source = {
       ordinal,
-      file: assetEntry(root, frozen),
+      file: assetEntry(root, frozen, { limit: isPDF ? limits.pdfBytes : limits.sourceBytes }),
       originalName: options.path.split(sep).at(-1),
       kind: isPDF ? 'pdf' : 'image',
       ocrRegions: options.ocrRegions,
@@ -306,14 +314,16 @@ export function prepareReconstruction({ spec, runDir, executable, resume = false
           `PDF selection requires ${pixels} raster pixels and the run limit is ${limits.pixels}. Reduce the selected page count or DPI.`,
         )
       const selector = admitted.selected.join(',')
-      const geometry = xdoc.json([
-        'pdf',
-        'text-geometry',
-        frozen,
-        '--pages',
-        selector,
-        ...(request.pdfTextStyle ? ['--text-style'] : []),
-      ])
+      const readGeometry = (selection) =>
+        xdoc.json([
+          'pdf',
+          'text-geometry',
+          frozen,
+          '--pages',
+          selection,
+          ...(request.pdfTextStyle ? ['--text-style'] : []),
+        ])
+      const batch = input.length <= limits.sourceBytes ? readGeometry(selector) : null
       const rendered = join(own, 'render')
       xdoc.run([
         'pdf',
@@ -334,6 +344,14 @@ export function prepareReconstruction({ spec, runDir, executable, resume = false
         throw new Error('Missing PDF render page mapping')
       const rasterPaths = new Map(listing.pagesSelected.map((n, i) => [n, listing.outputs.png[i]]))
       for (const number of admitted.selected) {
+        const geometry = batch ?? readGeometry(String(number))
+        if (
+          !batch &&
+          (geometry?.pageCount !== admitted.physical.size ||
+            geometry.pages?.length !== 1 ||
+            geometry.pages[0]?.page !== number)
+        )
+          throw new Error(`Unbound PDF text geometry for page ${number}`)
         const name = rasterPaths.get(number)
         if (typeof name !== 'string' || !/^page-\d+\.png$/.test(name))
           throw new Error('PDF render page missing')
@@ -396,7 +414,7 @@ export function prepareReconstruction({ spec, runDir, executable, resume = false
     render,
     canvas,
     capabilities,
-    resourceUse: { sourceBytes, pixels, pageCount: pages.length },
+    resourceUse: { sourceBytes: sourceBytes + pdfBytes, pdfBytes, pixels, pageCount: pages.length },
     sources,
     pages: pages.map((page) => ({ ...page, placement: positioned(page.frame, canvas) })),
   }

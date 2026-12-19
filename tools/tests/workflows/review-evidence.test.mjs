@@ -4,6 +4,10 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
+import {
+  displayUnitDiff,
+  protectedChanges,
+} from '../../../pptx-nova/scripts/lib/edit/native-changes.mjs'
 import { sampleReview } from '../../../pptx-nova/assets/examples/create/review-brief.mjs'
 import {
   composeReview,
@@ -203,6 +207,24 @@ test(
       '--json',
     ])
     const args = [cli, 'verify', source, base, out, candidate]
+    const nativeFields = (file) => {
+      const diff = JSON.parse(
+        execFileSync(
+          process.env.XDOC_TEST_BIN,
+          ['pptx', 'diff', candidate, file, '--detail', 'full', '--json'],
+          { maxBuffer: 32 * 1024 * 1024 },
+        ),
+      )
+      const units = displayUnitDiff(candidate, file)
+      return diff.slides
+        .flatMap((slide) =>
+          slide.shapeChanges.flatMap((shape) => [
+            ...protectedChanges(shape),
+            ...units(slide.index, shape),
+          ]),
+        )
+        .map((change) => change.field)
+    }
     const readback = JSON.parse(runNode(args).stdout)
     assert.deepEqual(readback, {
       pages: 5,
@@ -231,18 +253,55 @@ test(
       '--json',
     ])
     assert.deepEqual(JSON.parse(runNode([...args.slice(0, -1), moved]).stdout), readback)
-    for (const [i, [change, message]] of [
-      [(ops) => (ops.find((o) => o.op === 'add-connector').begin.site = 0), /misrouted/],
+    assert.deepEqual(nativeFields(moved), [])
+    for (const [i, [change, message, field]] of [
+      [
+        (ops) => (ops.find((o) => o.op === 'add-connector').begin.site = 0),
+        /misrouted/,
+        'connector.begin.site',
+      ],
+      [
+        (ops) => (ops.find((o) => o.op === 'add-connector').begin.shape.name = 'review.step.3'),
+        /misrouted/,
+        'connector.begin.shapeId',
+      ],
       [(ops) => (ops.find((o) => o.name === 'review.step.2').x = '3in'), /collapsed/],
-      [(ops) => (ops.find((o) => o.op === 'add-connector').line.tailEnd.type = 'none'), /arrow/],
+      [
+        (ops) => (ops.find((o) => o.op === 'add-connector').line.tailEnd.type = 'none'),
+        /arrow/,
+        'connector.tailEnd.type',
+      ],
       [
         (ops) => (ops.find((o) => o.op === 'add-connector').line.headEnd.type = 'triangle'),
         /arrow/,
+        'connector.headEnd.type',
       ],
       [(ops) => (ops.find((o) => o.op === 'set-chart').legend.font.size = '9pt'), /14pt/],
       [
+        (ops) => (ops.find((o) => o.op === 'set-chart').axes[1].scale.majorUnit = 25),
+        /majorUnit/,
+        'chart.axes[1].majorUnit',
+      ],
+      [
+        (ops) => (ops.find((o) => o.op === 'set-chart').axes[1].scale.max = 150),
+        /axes.value.max/,
+        'chart.axes[1].max',
+      ],
+      [
+        (ops) => (ops.find((o) => o.op === 'set-chart').axes[1].ticks.numberFormat = '0%'),
+        /percentage format/,
+        'chart.axes[1].numberFormat',
+      ],
+      [
+        (ops) =>
+          (ops.find((o) => o.op === 'set-chart').axes[1].displayUnits = { unit: 'thousands' }),
+        /displayUnits/,
+        'chart.valueAxes[0].displayUnits.unit',
+      ],
+      [
         (ops) => (ops.find((o) => o.op === 'set-chart').dataLabels[0].showValue = false),
         /hidden values/,
+        'chart.plots[0].dataLabels.showValue',
       ],
     ].entries()) {
       const patch = JSON.parse(readFileSync(join(out, 'patch.json'), 'utf8'))
@@ -259,6 +318,7 @@ test(
         '--json',
       ])
       assert.match(runNodeStatus([...args.slice(0, -1), wrong + '.pptx'], 1).stderr, message)
+      if (field) assert.ok(nativeFields(wrong + '.pptx').includes(field), field)
     }
     writeFileSync(source, fixture().source + '\n')
     assert.match(runNodeStatus(args, 1).stderr, /stale source/)

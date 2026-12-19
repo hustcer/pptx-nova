@@ -2,6 +2,7 @@
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { directedStory } from '../../lib/create/story-links.mjs'
 import { verifyStoryLinks } from '../../lib/create/link-readback.mjs'
+import { checkNativeReadback, nativeOps } from '../../lib/create/native-readback.mjs'
 import { fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
 import { selectContrast } from '../../lib/review/rendered-contrast.mjs'
 import { verifyInputs, verifyPictures } from '../../lib/images/binding.mjs'
@@ -798,15 +799,27 @@ function runApply(summary, args, artifacts) {
 }
 
 function runDesignReadback(summary, args, artifacts) {
-  if (!existsSync(artifacts.designPlan)) return
-  const plan = readJson(artifacts.designPlan)
   const patch = readJson(artifacts.patch)
-  runJsonPhase(summary, {
+  const native = nativeOps(patch).length > 0
+  const design = existsSync(artifacts.designPlan)
+  if (!design && !native) return
+  const inspect = runJsonPhase(summary, {
     name: 'design-inspect',
     bin: args.xdocBin,
     args: ['pptx', 'inspect', artifacts.candidate, '--json'],
     artifact: artifacts.designInspect,
   })
+  if (native) {
+    const facts = checkNativeReadback(patch, inspect, artifacts.candidate)
+    requireGate(summary, 'native-semantic-readback', !facts.issues.length, {
+      ...facts,
+      message: facts.issues.length
+        ? 'Native readback mismatch: ' + JSON.stringify(facts.issues[0])
+        : undefined,
+    })
+  }
+  if (!design) return
+  const plan = readJson(artifacts.designPlan)
   const checkArgs = [
     DESIGN_SCRIPT,
     '--deckkit',

@@ -217,7 +217,35 @@ export function readNativeCharts(path, { verifyWorkbook = () => false } = {}) {
   return readNativeChartsFromPackage(readPptxPackage(path), { verifyWorkbook })
 }
 
-export function readNativeChartsFromPackage(pkg, { verifyWorkbook, include = () => true }) {
+// pptx-inspect/v1 omits c:dispUnits. Read the referenced part even when the
+// cache and xdoc's entire chart projection are unchanged.
+export function readDisplayUnits(path) {
+  const entries = mapCharts(readPptxPackage(path), {
+    verifyWorkbook: () => false,
+    project: (root, slide, id) => {
+      const area = child(child(root, 'chart'), 'plotArea')
+      const axes = children(area, 'valAx').map((axis) => {
+        const units = child(axis, 'dispUnits')
+        if (!units) return null
+        const custom = val(units, 'custUnit')
+        const unit = custom === undefined ? val(units, 'builtInUnit') : Number(custom)
+        if (!unit || (custom !== undefined && (!Number.isFinite(unit) || unit <= 0)))
+          throw Error('Invalid chart display unit')
+        return { unit, showLabel: Boolean(child(units, 'dispUnitsLbl')) }
+      })
+      return [slide + ':' + id, axes]
+    },
+  })
+  const index = new Map(entries)
+  if (entries.length !== index.size) throw Error('Ambiguous chart identity')
+  return index
+}
+
+export function readNativeChartsFromPackage(pkg, { verifyWorkbook, include }) {
+  return mapCharts(pkg, { verifyWorkbook, include })
+}
+
+function mapCharts(pkg, { verifyWorkbook, include = () => true, project }) {
   return pkg.slides().flatMap((slide) =>
     all(pkg.partTree(slide.part))
       .filter((n) => n.local === 'graphicFrame')
@@ -227,10 +255,8 @@ export function readNativeChartsFromPackage(pkg, { verifyWorkbook, include = () 
         if (refs.length !== 1) throw Error('Ambiguous native chart reference')
         const ref = refs[0],
           id = ref.attrs.find((a) => a.local === 'id' && R.has(a.uri))?.value
-        const name = attr(
-          all(frame).find((n) => n.local === 'cNvPr'),
-          'name',
-        )
+        const props = all(frame).find((n) => n.local === 'cNvPr')
+        const name = attr(props, 'name')
         if (!include(slide.slide - 1, name)) return null
         const withWorkbook = verifyWorkbook(slide.slide - 1, name)
         if (!id || (withWorkbook && !C.has(ref.uri))) throw Error('Invalid chart relationship')
@@ -245,6 +271,7 @@ export function readNativeChartsFromPackage(pkg, { verifyWorkbook, include = () 
             : undefined,
         )
         const root = pkg.partTree(part)
+        if (project) return project(root, slide.slide - 1, attr(props, 'id'))
         if (withWorkbook && (!C.has(root.uri) || root.local !== 'chartSpace'))
           throw Error('Invalid native chart root')
         const result = {

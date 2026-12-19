@@ -67,7 +67,12 @@ export function acceptScopedEditVisuals({ candidate, contract, manifest, review,
     gate.summary?.targetCount !== gate.summary?.coveredTargetCount
   )
     fail('Fresh Edit Contract gate did not pass complete target coverage and locality')
-  for (const name of ['source-freshness', 'target-coverage', 'semantic-diff-locality'])
+  for (const name of [
+    'source-freshness',
+    'target-coverage',
+    'semantic-diff-locality',
+    'native-semantic-preservation',
+  ])
     if (gate.checks?.filter((check) => check.name === name && check.status === 'pass').length !== 1)
       fail(`A fresh passing ${name} check is required`)
   if (

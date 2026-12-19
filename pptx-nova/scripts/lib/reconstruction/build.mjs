@@ -48,7 +48,20 @@ export function bindInputs(root, planPath, xdoc) {
     manifest.pages.length > limits.pages
   )
     throw new Error('Prepared manifest does not match the available xdoc or rendering context')
-  for (const source of manifest.sources) checkedAsset(root, source.file)
+  for (const source of manifest.sources) {
+    const { bytes } = checkedAsset(root, source.file, limits.sourceBytes, source.kind === 'pdf')
+    if (
+      bytes.length > limits.sourceBytes &&
+      plan.value.pages?.some(
+        (page) =>
+          page.pdfPlate &&
+          manifest.pages.some(
+            (frame) => frame.pageId === page.pageId && frame.sourceOrdinal === source.ordinal,
+          ),
+      )
+    )
+      throw new Error('PDF text-plate repair requires a PDF of at most 16 MiB')
+  }
   for (const page of manifest.pages) {
     const grid = pngSize(checkedAsset(root, page.frame).bytes)
     if (grid.width !== page.frame.width || grid.height !== page.frame.height)

@@ -12,6 +12,7 @@ import {
 import { readOcr } from '../../../pptx-nova/scripts/lib/reconstruction/ocr.mjs'
 import { proposePage } from '../../../pptx-nova/scripts/lib/reconstruction/proposals.mjs'
 import { cliPath } from '../../../pptx-nova/scripts/lib/runtime/skill-paths.mjs'
+import { prepareReconstruction } from '../../../pptx-nova/scripts/lib/reconstruction/prepare.mjs'
 
 test('bound OCR reports preserve requested region order and use legacy single calls when needed', () => {
   const frame = { width: 200, height: 150, sha256: 'bound-image' }
@@ -109,7 +110,7 @@ const rightAlignedRows = [
   ['Cash', '$125.5M'],
 ]
 
-function businessPdf(rows, rightAligned = false) {
+function businessPdf(rows, rightAligned = false, large = false) {
   const label = (x, y, size, text) => `BT /F1 ${size} Tf 1 0 0 1 ${x} ${y} Tm (${text}) Tj ET\n`
   const widths = { M: 833, ',': 278, '.': 278 }
   const valueStart = (text) =>
@@ -132,7 +133,11 @@ function businessPdf(rows, rightAligned = false) {
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
     `<< /Length ${content.length} >>\nstream\n${content}endstream`,
   ]
-  let pdf = '%PDF-1.4\n'
+  if (large) {
+    objects[1] = '<< /Type /Pages /Count 2 /Kids [3 0 R 6 0 R] >>'
+    objects.push(objects[2])
+  }
+  let pdf = '%PDF-1.4\n' + (large ? ' '.repeat(16 * 1024 * 1024) : '')
   const offsets = objects.map((body, i) => {
     const offset = pdf.length
     pdf += `${i + 1} 0 obj\n${body}\nendobj\n`
@@ -141,11 +146,55 @@ function businessPdf(rows, rightAligned = false) {
   const xref = pdf.length
   return (
     pdf +
-    `xref\n0 6\n0000000000 65535 f \n${offsets.map((i) => `${String(i).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+    `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((i) => `${String(i).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
   )
 }
 
 const xdoc = process.env.XDOC_TEST_BIN
+test(
+  'large PDF geometry uses one page per request and preserves selection on resume',
+  { skip: !xdoc || process.platform !== 'darwin' || process.arch !== 'arm64' },
+  (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'nova-pdf-pages-'))
+    t.after(() => rmSync(root, { recursive: true, force: true }))
+    const spec = join(root, 'request.json')
+    const path = join(root, 'source.pdf')
+    const data = businessPdf(leftAlignedRows, false, true)
+    writeFileSync(path, data)
+    writeFileSync(
+      spec,
+      JSON.stringify({
+        schemaVersion: 'reconstruction-request/v1',
+        dpi: 72,
+        pdfTextStyle: true,
+        sources: [{ path, pages: [2, 1] }],
+      }),
+    )
+    for (const resume of [false, true]) {
+      const report = prepareReconstruction({
+        spec,
+        executable: xdoc,
+        runDir: join(root, 'run'),
+        resume,
+      })
+      assert.deepEqual(
+        report.pages.map((p) => p.sourcePage),
+        [2, 1],
+      )
+      assert.equal(report.resourceUse.pdfBytes, data.length)
+      for (const page of report.pages) {
+        const evidence = JSON.parse(readFileSync(join(root, 'run', page.text.path)))
+        assert.equal(evidence.pdf.page, page.sourcePage)
+        assert.ok(evidence.pdf.observations.length)
+      }
+    }
+    writeFileSync(path, Buffer.alloc(data.length))
+    assert.throws(
+      () => prepareReconstruction({ spec, executable: xdoc, runDir: join(root, 'bad') }),
+      /16777216/,
+    )
+  },
+)
 test(
   'opt-in proposals rebuild a PDF title, rule and table through the native writer',
   {

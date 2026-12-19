@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
+import { directedStory } from '../../lib/create/story-links.mjs'
+import { verifyStoryLinks } from '../../lib/create/link-readback.mjs'
 import { fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
 import { selectContrast } from '../../lib/review/rendered-contrast.mjs'
 import { verifyInputs, verifyPictures } from '../../lib/images/binding.mjs'
@@ -567,7 +569,7 @@ function buildPerformanceSummary(summary, totalMs) {
   })
 }
 
-function runCapabilityProbe(summary, args, artifacts, repairMode) {
+function runCapabilityProbe(summary, args, artifacts, repairMode, content) {
   const report = runJsonPhase(summary, {
     name: 'xdoc-capability-probe',
     bin: process.execPath,
@@ -588,6 +590,20 @@ function runCapabilityProbe(summary, args, artifacts, repairMode) {
   if (report.status !== 'ready') {
     summary.warnings.push(
       'xdoc capability schema is degraded; runner continued and will rely on direct command results as gate evidence.',
+    )
+  }
+  if (directedStory(content)) {
+    const arrow = report.capabilities?.connectorArrows?.['add-connector']
+    requireGate(
+      summary,
+      'native-arrow-contract',
+      arrow?.headEnd.types.includes('none') &&
+        arrow.tailEnd.types.includes('triangle') &&
+        arrow.tailEnd.widths.includes('large'),
+      {
+        message:
+          'This story needs add-connector.line.headEnd and tailEnd. Use an xdoc build that discloses native arrows.',
+      },
     )
   }
   summary.canonicalCreateAvailable =
@@ -1038,13 +1054,25 @@ function runCreate(inputArgs) {
       reason:
         'Use design-context.json and actual rendered pages to judge hierarchy, proof scale and rhythm.',
     })
-    runCapabilityProbe(summary, args, artifacts, binding?.policy?.renderedContrast)
+    runCapabilityProbe(summary, args, artifacts, binding?.policy?.renderedContrast, contentJson)
     runValidation(summary, args, artifacts)
     runBuild(summary, args, artifacts)
     runCheckLock(summary, args, artifacts)
     runDryRun(summary, args, artifacts)
     runApply(summary, args, artifacts)
     runDesignReadback(summary, args, artifacts)
+    if (directedStory(contentJson)) {
+      try {
+        const counts = verifyStoryLinks(
+          artifacts.candidate,
+          readJson(args.lock),
+          readJson(artifacts.patch),
+        )
+        requireGate(summary, 'native-arrow-readback', true, counts)
+      } catch (err) {
+        requireGate(summary, 'native-arrow-readback', false, { message: err.message })
+      }
+    }
     const imageReport = verifyPictures(args, artifacts)
     if (imageReport) {
       writeFileSync(artifacts.imageReadback, JSON.stringify(imageReport, null, 2) + '\n')

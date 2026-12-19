@@ -6,6 +6,7 @@ import {
   nativeCategoryWorkbookMatches,
 } from '../pptx/native-chart-readback.mjs'
 import { composeReview } from './review-evidence.mjs'
+import { checkDirectedLinks } from './link-readback.mjs'
 
 function need(ok, reason) {
   if (!ok) throw Error('Evidence readback: ' + reason)
@@ -22,7 +23,8 @@ const content = (n) =>
 
 export function verifyReview(file, source, base, lock, patch) {
   const { reviewBinding, ...original } = lock
-  const rebuilt = composeReview(original, base, source)
+  const legacy = reviewBinding?.links === undefined
+  const rebuilt = composeReview(original, base, source, { legacy })
   need(
     equal(reviewBinding, rebuilt.lock.reviewBinding) && equal(patch, rebuilt.patch),
     'stale source, lock or patch',
@@ -54,21 +56,29 @@ export function verifyReview(file, source, base, lock, patch) {
     const object = shape(op.slide + 1, op.shape.name, 'sp')
     need(content(object) === op.text.replace(/\s/g, ''), 'text differs on ' + op.shape.name)
   }
-  const ids = flow.steps.map((_, i) =>
-    attr(find(shape(flow.page, 'review.step.' + (i + 1), 'sp'), 'cNvPr'), 'id'),
-  )
-  need(ids.every(Boolean) && new Set(ids).size === 4, 'invalid node identities')
-  for (let i = 0; i < 3; i++) {
-    const link = shape(flow.page, 'review.link.' + (i + 1), 'cxnSp')
-    for (const [key, id, index] of [
-      ['stCxn', ids[i], '3'],
-      ['endCxn', ids[i + 1], '1'],
-    ]) {
-      const end = find(link, key)
-      need(
-        attr(end, 'id') === id && attr(end, 'idx') === index,
-        'unbound or misrouted link ' + (i + 1),
-      )
+  if (!legacy) {
+    const links = patch.ops.filter(
+      (o) => o.op === 'add-connector' && o.name?.startsWith('review.link.'),
+    )
+    need(links.length === 3, 'missing flow arrows')
+    checkDirectedLinks(trees[flow.page - 1], links)
+  } else {
+    const ids = flow.steps.map((_, i) =>
+      attr(find(shape(flow.page, 'review.step.' + (i + 1), 'sp'), 'cNvPr'), 'id'),
+    )
+    need(ids.every(Boolean) && new Set(ids).size === 4, 'invalid node identities')
+    for (let i = 0; i < 3; i++) {
+      const link = shape(flow.page, 'review.link.' + (i + 1), 'cxnSp')
+      for (const [key, id, index] of [
+        ['stCxn', ids[i], '3'],
+        ['endCxn', ids[i + 1], '1'],
+      ]) {
+        const end = find(link, key)
+        need(
+          attr(end, 'id') === id && attr(end, 'idx') === index,
+          'unbound or misrouted link ' + (i + 1),
+        )
+      }
     }
   }
   const op = patch.ops.find((o) => o.op === 'add-chart' && o.name === 'review.comparison')
@@ -101,6 +111,7 @@ export function verifyReview(file, source, base, lock, patch) {
     pages: slides.length,
     claims: lock.reviewPlan.citations.length,
     links: 3,
+    arrows: legacy ? 0 : 3,
     chartDefaultsPt: 14,
     series: charts[0].series.length,
     workbook: true,

@@ -4,7 +4,7 @@ import { composeChoreography } from '../animation/animation-choreography.mjs'
 import { validateDeckkitContent } from '../../../assets/deckkits/shared/validate-deckkit.mjs'
 import { createDeck, DESIGN } from '../../../assets/deckkits/clear-impact/clear-impact.kit.mjs'
 
-const version = 'pptx-nova-decision-story/v1'
+import { bindStoryLinks, directedStyle, storyVersion as version } from './story-links.mjs'
 const deckkit = 'clear-impact'
 function requireValue(ok, message) {
   if (!ok) throw Error(message)
@@ -107,7 +107,7 @@ function validate(brief) {
 
 // Chart values have one owner. Text references include the unit and never
 // interpret expressions. The opening previews the later page titles verbatim.
-export function planStory(brief) {
+export function planStory(brief, { legacy = false } = {}) {
   const nodes = validate(brief)
   const { document, source, opening, baseline, route, check, decision } = brief
   const order = ['opening', 'baseline', 'route', ...(check ? ['check'] : []), 'decision']
@@ -221,11 +221,14 @@ export function planStory(brief) {
     spine.map((s) => s.purpose),
     'Page handoffs',
   )
-  const content = { meta: { deckkit, style: version + '#' + hash(brief) }, slides }
+  const content = {
+    meta: { deckkit, style: (legacy ? version + '#' : directedStyle) + hash(brief) },
+    slides,
+  }
   const result = validateDeckkitContent(content, { deckkit, mode: 'delivery' })
   requireValue(result.valid, result.errors.map((e) => e.message).join('\n'))
-  const { patch } = createDeck(content)
-  const visual = visualContract(patch, slides)
+  const { patch } = bindStoryLinks(content, createDeck(content))
+  const visual = visualContract(patch, slides, legacy)
   const lock = {
     schemaVersion: 'pptx-nova-deck-lock/v1',
     mode: 'express',
@@ -252,7 +255,7 @@ export function planStory(brief) {
   return { content, lock, patch }
 }
 
-function visualContract(patch, slides) {
+function visualContract(patch, slides, legacy) {
   const { ops } = patch
   requireValue(ops.filter((o) => o.op === 'set-theme').length === 1, 'Expected a single theme')
   const roles = {}
@@ -284,18 +287,32 @@ function visualContract(patch, slides) {
     }
     if (s.type === 'impactProcessSlide') {
       const arrows = pageOps.filter(
-        (o) => o.op === 'add-freeform' && o.name.startsWith('S' + i + '_StepArrow'),
+        (o) =>
+          o.op === (legacy ? 'add-freeform' : 'add-connector') &&
+          o.name.startsWith('S' + i + '_StepArrow'),
       )
       requireValue(arrows.length === s.data.steps.length - 1, 'Incomplete native route')
     }
   }
-  return { roles, patchHash: hash(JSON.parse(JSON.stringify(patch))) }
+  const handoffs = slides.slice(1).map((s, i) => ({
+    arrow: 'S0_Handoff' + i,
+    targetSlide: i + 1,
+    title: s.data.title,
+    section: s.data.section,
+  }))
+  return {
+    roles,
+    patchHash: hash(JSON.parse(JSON.stringify(patch))),
+    ...(!legacy ? { links: 'directed/v1', handoffs } : {}),
+  }
 }
 
 export function checkStory(lock, content, patch) {
   if (!Object.hasOwn(lock, 'decisionStory') && !content?.meta?.style?.startsWith?.(version + '#'))
     return
-  const expected = planStory(lock.decisionStory?.brief)
+  const expected = planStory(lock.decisionStory?.brief, {
+    legacy: lock.decisionStory?.visual?.links === undefined,
+  })
   requireValue(
     equal(expected.content, content),
     'Content diverged from decision story. Regenerate from the brief.',

@@ -2,11 +2,13 @@ import { createHash } from 'node:crypto'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { canonicalSha256V1 as hash } from '../runtime/canonical-json.mjs'
 import { createOps } from '../../../assets/deckkits/shared/core-primitives.kit.mjs'
+import { directedLink } from './directed-links.mjs'
 
 const roles = {
   evaluation: ['sample', 'replay', 'verify', 'decide'],
   coordination: ['split', 'dispatch', 'verify', 'merge'],
   operations: ['receive', 'execute', 'verify', 'deliver'],
+  causal: ['cause', 'mechanism', 'effect', 'impact'],
 }
 const need = (ok, message) => {
   if (!ok) throw Error(message)
@@ -121,7 +123,7 @@ function validate(plan, source, count) {
   const { question, kind, citations, chart, flow } = plan
   need(
     text(question) && typeof kind === 'string' && Object.hasOwn(roles, kind),
-    'Declare a question and evaluation, coordination or operations intent',
+    'Declare a question and evaluation, coordination, operations or causal intent',
   )
   const valid = (p) => Number.isInteger(p) && p >= 1 && p <= count
   need(
@@ -200,7 +202,7 @@ function validate(plan, source, count) {
   )
 }
 
-function proofOps({ chart, flow, palette = {} }) {
+function proofOps({ chart, flow, palette = {} }, legacy) {
   const p = createOps()
   const {
     ink = '163448',
@@ -299,10 +301,15 @@ function proofOps({ chart, flow, palette = {} }) {
       },
     })
   })
-  // Rectangle sites 3 and 1 are the horizontal midpoints. Step numbers
-  // convey direction even on runtimes without a connector arrowhead setter.
+  // Pre-arrow locks must replay their original operations byte for byte.
   for (let i = 0; i < 3; i++) {
     const id = prefix + 'link.' + (i + 1)
+    if (!legacy) {
+      p.ops.push(
+        directedLink(f, id, node(i), node(i + 1), line, { hypothesis: flow.kind === 'causal' }),
+      )
+      continue
+    }
     p.ops.push({
       op: 'add-connector',
       slide: f,
@@ -317,7 +324,7 @@ function proofOps({ chart, flow, palette = {} }) {
 }
 
 // Compose into explicitly reserved spaces. Never remove existing chart or flow objects.
-export function composeReview(lock, base, source) {
+export function composeReview(lock, base, source, { legacy = false } = {}) {
   const plan = lock.reviewPlan
   need(
     base.schemaVersion === 'pptx-patch/v1' &&
@@ -398,6 +405,16 @@ export function composeReview(lock, base, source) {
   }
   const chartCopy = pageText(rendered, chart.page)
   const { trigger, response } = flow.exception ?? {}
+  if (flow.kind === 'causal') {
+    need(
+      !legacy &&
+        text(flow.hypothesis) &&
+        compact(flow.hypothesis).length >= 6 &&
+        plan.citations.some((c) => c.page === flow.page && c.claim === flow.hypothesis) &&
+        pageText(rendered, flow.page).some((t) => t.includes(flow.hypothesis)),
+      'Show and cite the causal hypothesis on the flow page',
+    )
+  } else need(legacy || flow.hypothesis === undefined, 'Only causal flows may declare a hypothesis')
   need(
     distinct([trigger, response]) &&
       pageText(rendered, flow.page).some((t) => {
@@ -416,8 +433,9 @@ export function composeReview(lock, base, source) {
       pageText(rendered, page).some((t) => compact(t).includes(compact(claim))),
       'Missing visible source claim on page ' + page,
     )
-  const patch = { ...base, ops: [...rendered, ...proofOps(plan)] }
+  const patch = { ...base, ops: [...rendered, ...proofOps(plan, legacy)] }
   const reviewBinding = {
+    ...(!legacy ? { links: 'directed/v1' } : {}),
     sourceHash: digest(source),
     baseHash: hash(base),
     planHash: hash(plan),
@@ -458,7 +476,9 @@ export function checkReview(lock, patch) {
         (Math.min(...plan.chart.series[1].values) >= plan.chart.threshold ? 'approve' : 'hold'),
     'Review lock drift',
   )
-  const proof = proofOps(plan)
+  const legacy = b.links === undefined
+  need(legacy ? plan.kind !== 'causal' : b.links === 'directed/v1', 'Invalid review link contract')
+  const proof = proofOps(plan, legacy)
   need(equal(patch.ops.slice(-proof.length), proof), 'Native evidence drift')
   return {
     kind: plan.kind,

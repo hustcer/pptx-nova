@@ -9,6 +9,7 @@ import { validateDeckkitContent as validateContent } from '../../../assets/deckk
 import { createAssetContext, readAssetManifest } from '../../lib/assets/asset-manifest.mjs'
 import { resolveFilesystemPath } from '../../lib/runtime/filesystem-paths.mjs'
 import { loadDeckkitModule } from '../../lib/deckkits/load-deckkit.mjs'
+import { bindStoryLinks } from '../../lib/create/story-links.mjs'
 
 const usage = `Usage:
   node <skill-root>/scripts/cli/create/build.mjs --deckkit <id> content.json [options]
@@ -139,7 +140,7 @@ try {
   const assets = args.assets
     ? createAssetContext(readAssetManifest(args.assets), args.assets)
     : null
-  const result = deckkitModule.createDeck(content, { assets })
+  const result = bindStoryLinks(content, deckkitModule.createDeck(content, { assets }))
   const patch = result.patch ?? result
   const quality = assessDeckQuality({ patch, deckkit })
   if (result.designPlan) {

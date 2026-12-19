@@ -13,7 +13,8 @@ and run the required dry-run and visual checks.
 
 Run this fictional [review brief](review-brief.mjs) from the skill root with a fresh
 `pilot` directory. Read the [input contract](../../../references/create/narrative-quality.md#long-form-evidence-review)
-before adapting it.
+before adapting it. Use `sampleReview({ causal: true })` in place of `sampleReview()` for a
+separate run with a cited hypothesis, dashed arrows and an explicit fallback.
 
 ```sh
 node --input-type=module <<'JS'

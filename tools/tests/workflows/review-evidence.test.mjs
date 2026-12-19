@@ -29,9 +29,32 @@ test('native review binds three source sections to five slides, two series and f
   const links = patch.ops.filter((o) => o.op === 'add-connector')
   assert.equal(links.length, 3)
   links.forEach((o, i) => {
+    assert.equal(o.line.tailEnd.type, 'triangle')
+    assert.equal(o.line.headEnd.type, 'none')
     assert.deepEqual(o.begin, { shape: { name: 'review.step.' + (i + 1) }, site: 3 })
     assert.deepEqual(o.end, { shape: { name: 'review.step.' + (i + 2) }, site: 1 })
   })
+})
+test('cause, mechanism, effect and impact form a qualified hypothesis, not an inferred sequence', () => {
+  const input = sampleReview({ causal: true })
+  const { patch } = compose(input)
+  const links = patch.ops.filter((o) => o.op === 'add-connector')
+  assert.equal(links.length, 3)
+  assert.ok(links.every((o) => o.line.tailEnd.type === 'stealth' && o.line.dash === 'dash'))
+  const other = sampleReview({ causal: true })
+  other.lock.reviewPlan.flow.hypothesis = '仅凭语义相似度'
+  assert.throws(() => compose(other), /hypothesis/)
+  const plain = fixture()
+  plain.lock.reviewPlan.flow.hypothesis = input.lock.reviewPlan.flow.hypothesis
+  assert.throws(() => compose(plain), /Only causal/)
+  input.lock.reviewPlan.flow.steps.reverse()
+  assert.throws(() => compose(input), /roles/)
+})
+test('historical flow patches replay with their original plain connectors', () => {
+  const { lock, base, source } = fixture()
+  const result = composeReview(lock, base, source, { legacy: true })
+  checkReview(result.lock, result.patch)
+  assert.ok(result.patch.ops.filter((o) => o.op === 'add-connector').every((o) => !o.line?.tailEnd))
 })
 test('crossing the gate changes both decisions and the supplied data without touching other pages', () => {
   const input = fixture(),
@@ -185,12 +208,37 @@ test(
       pages: 5,
       claims: 3,
       links: 3,
+      arrows: 3,
       chartDefaultsPt: 14,
       series: 2,
       workbook: true,
     })
+    const move = join(out, 'move.json')
+    writeJson(move, {
+      schemaVersion: 'pptx-patch/v1',
+      ops: [{ op: 'set-shape', slide: 2, shape: { name: 'review.step.2' }, dy: '0.25in' }],
+    })
+    const moved = join(out, 'moved.pptx')
+    execFileSync(process.env.XDOC_TEST_BIN, [
+      'pptx',
+      'apply',
+      '--input',
+      candidate,
+      '-p',
+      move,
+      '-o',
+      moved,
+      '--json',
+    ])
+    assert.deepEqual(JSON.parse(runNode([...args.slice(0, -1), moved]).stdout), readback)
     for (const [i, [change, message]] of [
       [(ops) => (ops.find((o) => o.op === 'add-connector').begin.site = 0), /misrouted/],
+      [(ops) => (ops.find((o) => o.name === 'review.step.2').x = '3in'), /collapsed/],
+      [(ops) => (ops.find((o) => o.op === 'add-connector').line.tailEnd.type = 'none'), /arrow/],
+      [
+        (ops) => (ops.find((o) => o.op === 'add-connector').line.headEnd.type = 'triangle'),
+        /arrow/,
+      ],
       [(ops) => (ops.find((o) => o.op === 'set-chart').legend.font.size = '9pt'), /14pt/],
       [
         (ops) => (ops.find((o) => o.op === 'set-chart').dataLabels[0].showValue = false),

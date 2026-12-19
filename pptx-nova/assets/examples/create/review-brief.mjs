@@ -1,6 +1,6 @@
 // Standalone, fictional input example. Run the commands in create/README.md.
 import { createOps } from '../../deckkits/shared/core-primitives.kit.mjs'
-export function sampleReview() {
+export function sampleReview({ causal = false } = {}) {
   const source = `# 知识库试点记录
 ## 故障代码
 报码必须精确匹配原始编号。仅按语义相似度检索可能混入不同故障。
@@ -44,7 +44,35 @@ export function sampleReview() {
     },
     { page: 4, heading: '资料治理', anchor: '过期条目不得进入答复', claim: '没有有效出处就转人工' },
   ]
-  const reviewPlan = { question, kind: 'coordination', chart, flow, citations }
+  if (causal) {
+    flow.kind = 'causal'
+    flow.hypothesis = '待验证假设：仅凭语义相似度可能误引故障资料'
+    flow.exception = { trigger: '故障码不匹配', response: '停止引用并交人工核对' }
+    flow.steps = [
+      { role: 'cause', title: '编号被忽略', action: '只比对语义', output: '没有核验故障码' },
+      {
+        role: 'mechanism',
+        title: '近义结果混入',
+        action: '相似表述排在前',
+        output: '候选包含其他机型',
+      },
+      { role: 'effect', title: '引用偏离问题', action: '选错故障条目', output: '答复与编号不符' },
+      { role: 'impact', title: '处置可能延误', action: '现场重新排查', output: '等待人工复核' },
+    ]
+    citations[1] = {
+      page: 3,
+      heading: '故障代码',
+      anchor: '仅按语义相似度检索可能混入不同故障',
+      claim: flow.hypothesis,
+    }
+    citations[0] = {
+      page: 2,
+      heading: '双路召回',
+      anchor: '按文档版本与编号合并候选',
+      claim: '合并候选时保留文档编号',
+    }
+  }
+  const reviewPlan = { question, kind: flow.kind, chart, flow, citations }
   const p = createOps(),
     slides = []
   const ink = '163448',
@@ -111,13 +139,26 @@ export function sampleReview() {
     17,
     paper,
   )
-  page('故障代码需要精确匹配', '试点结果  /  两组分别验收', 'column-chart', 'dense')
+  page(citations[0].claim, '试点结果  /  两组分别验收', 'column-chart', 'dense')
   line('metric', 0.6, 1.86, 7, 0.48, '正确引用率  /  每组 100 题', 16, teal, true)
   line('threshold', 8.52, 2.54, 4.4, 0.65, '逐组门槛  {{threshold}}', 21, teal, true)
   line('codes', 8.52, 3.53, 4.4, 0.92, '故障代码\n{{baseline.0}}  →  {{candidate.0}}', 19)
   line('queries', 8.52, 4.94, 4.4, 0.92, '自然问句\n{{baseline.1}}  →  {{candidate.1}}', 19)
-  page('先分路检索，再核对版本', '检索链路  /  汇总前的核验', 'workflow', 'anchor')
-  line('exception', 0.6, 5.48, 12, 0.65, '两路都没有有效结果时，保留原问题并转交值班人员。', 19)
+  page(
+    citations[1].claim,
+    causal ? '风险推演  /  虚线表示假设，需逐步复核' : '检索链路  /  汇总前的核验',
+    'workflow',
+    'anchor',
+  )
+  line(
+    'exception',
+    0.6,
+    5.48,
+    12,
+    0.65,
+    flow.exception.trigger + '时，' + flow.exception.response + '。',
+    19,
+  )
   page('没有有效出处就转人工', '风险控制  /  资料时效', 'actions', 'dense')
   const rows = [
     ['检索团队', '保留每次召回的文档编号、版本和排序。'],

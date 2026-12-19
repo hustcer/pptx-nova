@@ -248,8 +248,14 @@ and pass it to the runner. Continue with [candidate review and finalization](cre
   yourself after a revision.
 - Provide 3–4 unique steps and a path visiting each once. The path determines reading order.
   Each of 1–3 decisions names a step ID. Its visible request includes that step's title.
-  The diagram uses editable text, arrows and a feedback curve. Moving a box in PowerPoint
-  does not automatically reroute these shapes.
+  The route uses native triangle arrows attached to consecutive step titles or vertical
+  step numbers. The feedback curve is a separate editable path. Recheck it after layout edits.
+- The opening connects each section label to its claim on the same slide. The lock maps
+  each arrow to a zero-based destination slide, section and title in
+  `decisionStory.visual.handoffs`. Create checks both copies, the route text, connector
+  endpoints and arrowheads in the exported PPTX. These are reading cues without hyperlinks.
+  New stories need [native arrow support](../runtime/schema-discovery.md#native-connector-arrows).
+  Existing static locks still replay. Regenerate from the brief to adopt bound arrows.
 - The planner writes content, outline and a lock containing the brief. The lock records each
   preceding page, claim, proof, bridge, rhythm and shared type and position roles. The standard
   lock check regenerates the whole static patch and permits the standard choreography suffix.
@@ -286,6 +292,13 @@ axis or legend sizes. Review warnings against rendered pages.
    | evaluation   | sample → replay → verify → decide    |
    | coordination | split → dispatch → verify → merge    |
    | operations   | receive → execute → verify → deliver |
+   | causal       | cause → mechanism → effect → impact  |
+
+   Ordinary flows use solid triangle arrows. Choose `causal` only for an explicit hypothesis.
+   Include uncertainty in `flow.hypothesis`, repeat it verbatim in one visible text frame and
+   use it as the cited claim on that page. Explain the dashed arrows in the page copy.
+   Each arrow is a proposed dependency. Verify the mechanism and alternatives with the author.
+   Matching a source passage and drawing a chain cannot prove causation.
 
 4. Supply two to four short categories, baseline then candidate values and a common
    threshold, all integer percentages from 0 to 100. The minimum candidate value determines
@@ -303,5 +316,7 @@ axis or legend sizes. Review warnings against rendered pages.
 Recompose from the original inputs in a fresh directory for each revision. The lock check
 detects plan and patch drift. Run `evidence.mjs verify` with the original Markdown and base
 patch to check source identity, text, embedded data, chart defaults and both endpoints of
-each numbered connection in the exported file. This check covers the specified evidence.
+each numbered connection in the exported file. New locks also check line style, direction
+and attachment geometry. Old plain connectors count as zero native arrows. Recompose to
+upgrade, then dry-run and verify against the exact executable.
 Review the full deck and follow the normal delivery gates.

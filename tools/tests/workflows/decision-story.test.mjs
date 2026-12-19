@@ -3,12 +3,93 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { verifyStoryLinks } from '../../../pptx-nova/scripts/lib/create/link-readback.mjs'
+import { bindStoryLinks } from '../../../pptx-nova/scripts/lib/create/story-links.mjs'
+import { createDeck } from '../../../pptx-nova/assets/deckkits/clear-impact/clear-impact.kit.mjs'
 import { runNode, runNodeStatus, skillPath, writeJson } from '../helpers/common.mjs'
 import { checkStory, planStory } from '../../../pptx-nova/scripts/lib/create/decision-story.mjs'
 const sample = skillPath('assets/examples/create/decision-story.json')
 const read = (f) => JSON.parse(readFileSync(f, 'utf8'))
 const roundtrip = (data) => JSON.parse(JSON.stringify(data))
 const example = () => roundtrip(planStory(read(sample)))
+
+test('the vertical process variant attaches bottom to top and ordinary kit content stays unchanged', () => {
+  const { content } = example()
+  content.slides[2].layoutId = 'vertical'
+  const result = createDeck(content)
+  const plain = { ...content, meta: { deckkit: 'clear-impact' } }
+  assert.equal(bindStoryLinks(plain, result), result)
+  const directed = bindStoryLinks(content, result)
+  const links = directed.patch.ops.filter((o) => o.slide === 2 && o.op === 'add-connector')
+  assert.equal(links.length, 3)
+  for (const [i, link] of links.entries()) {
+    assert.deepEqual(link.begin, { shape: { name: 'S2_StepIndex' + i }, site: 2 })
+    assert.deepEqual(link.end, { shape: { name: 'S2_StepIndex' + (i + 1) }, site: 0 })
+  }
+})
+
+test('old static locks replay, but removing a current link contract invalidates the story', () => {
+  const old = roundtrip(planStory(read(sample), { legacy: true }))
+  checkStory(old.lock, old.content, old.patch)
+  assert.ok(!old.patch.ops.some((o) => o.op === 'add-connector'))
+  const current = example()
+  delete current.lock.decisionStory.visual.links
+  assert.throws(() => checkStory(current.lock, current.content, current.patch), /diverged/)
+})
+
+test(
+  'readback follows Morph names and rejects lost, reversed, retargeted and stale arrows',
+  { skip: !process.env.XDOC_TEST_BIN },
+  (t) => {
+    const dir = mkdtempSync(join(tmpdir(), 'story-links-'))
+    t.after(() => rmSync(dir, { recursive: true, force: true }))
+    const { patch, lock, content } = example()
+    for (const [slide, name] of [
+      [0, 'S0_Handoff0'],
+      [0, 'S0_FindingBody0'],
+      [1, 'S1_Title'],
+      [2, 'S2_StepTitle1'],
+    ])
+      patch.ops.push({ op: 'set-shape', slide, shape: { name }, name: '!!' + name })
+    checkStory(lock, content, patch)
+    let n = 0
+    function verify(change) {
+      const copy = roundtrip(patch)
+      const one = (name) => copy.ops.find((o) => o.op === 'add-connector' && o.name === name)
+      change?.(one('S0_Handoff0'), one('S2_StepArrow0'), copy.ops)
+      const path = join(dir, String(n++))
+      writeJson(path + '.json', copy)
+      execFileSync(process.env.XDOC_TEST_BIN, [
+        'pptx',
+        'apply',
+        '-p',
+        path + '.json',
+        '-o',
+        path + '.pptx',
+        '--json',
+      ])
+      return verifyStoryLinks(path + '.pptx', lock, patch)
+    }
+    assert.deepEqual(verify(), { arrows: 7, handoffs: 4 })
+    assert.throws(() => verify((a) => (a.line.tailEnd.type = 'none')), /arrow/)
+    assert.throws(
+      () =>
+        verify((a, b) => {
+          ;[b.begin, b.end] = [b.end, b.begin]
+        }),
+      /misrouted/,
+    )
+    assert.throws(() => verify((a) => (a.end.shape.name = 'S0_FindingBody1')), /misrouted/)
+    assert.throws(
+      () =>
+        verify(
+          (a, b, ops) => (ops.find((o) => o.shape?.name === 'S1_Title' && o.text).text = 'Changed'),
+        ),
+      /destination drift/,
+    )
+  },
+)
 
 test('business brief produces a claim spine, aligned measurements and path-ordered handoffs', () => {
   const { lock, content, patch } = example()
@@ -36,9 +117,24 @@ test('business brief produces a claim spine, aligned measurements and path-order
       [3, 2, 2],
     ],
   )
+  const links = patch.ops.filter((o) => o.op === 'add-connector')
+  assert.equal(links.length, 7)
   assert.equal(
-    patch.ops.filter((o) => o.op === 'add-freeform' && o.name.includes('StepArrow')).length,
-    3,
+    patch.ops.some((o) => o.op === 'add-freeform' && o.name.includes('StepArrow')),
+    false,
+  )
+  for (const [i, o] of links.filter((o) => o.slide === 2).entries()) {
+    assert.deepEqual(o.begin, { shape: { name: 'S2_StepTitle' + i }, site: 3 })
+    assert.deepEqual(o.end, { shape: { name: 'S2_StepTitle' + (i + 1) }, site: 1 })
+    assert.equal(o.line.tailEnd.type, 'triangle')
+  }
+  assert.deepEqual(
+    lock.decisionStory.visual.handoffs.map((o) => o.targetSlide),
+    [1, 2, 3, 4],
+  )
+  assert.deepEqual(
+    lock.decisionStory.visual.handoffs.map((o) => o.title),
+    slides.slice(1).map((o) => o.data.title),
   )
   assert.equal(patch.ops.filter((o) => o.op === 'add-image').length, 0)
   assert.equal(Object.keys(lock.decisionStory.visual.roles).length, 6)

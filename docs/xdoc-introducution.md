@@ -3,11 +3,11 @@
 > A compact native runtime for document conversion, editable PPTX execution,
 > rendering, validation, and auditable delivery.
 
-> **Runtime contract source for this document:** `v0.37.0 (9b2516fa)`
+> **Runtime contract source for this document:** `v0.37.0 (19cd782f)`
 >
 > **CLI contract:** `cli-agent/v1`
 >
-> **Verification date:** 2026-12-17
+> **Verification date:** 2026-12-20
 >
 > **Evidence policy:** A capability is described as runtime-supported only when
 > the executable exposes it through its versioned schema/help surface and the
@@ -24,7 +24,7 @@ library API.
 
 The installed runtime is the authority for executable behavior. At this
 verification point, the checked-in snapshot records the contract-bearing part
-of the runtime response for `v0.37.0 (9b2516fa)`; JSON formatting may differ,
+of the runtime response for `v0.37.0 (19cd782f)`; JSON formatting may differ,
 and the environment-specific top-level `build` and `authContract` provenance
 records are intentionally omitted. Implementation-specific prose is normalized,
 and selected catalog identifiers use JSON Unicode escaping without changing
@@ -263,7 +263,7 @@ screenshots or log interpretation alone.
 | Enum families                  | 23 controlled vocabularies                                                                                            |
 | Published bridge error catalog | Discover current entries through `commands.pptx.errorCatalog.codes`                                                   |
 | Embedded PPTX report schemas   | 31 report schemas                                                                                                     |
-| Patch schema definitions       | 258 `$defs` in the current runtime schema                                                                             |
+| Patch schema definitions       | 263 `$defs` in the current runtime schema                                                                             |
 | Runtime examples               | 45 PPTX CLI examples, 25 patch examples, and 7 recipe examples                                                        |
 | Chart status breakdown         | 54 supported, 31 partial, and 18 unsupported entries in the 103-type catalog                                          |
 
@@ -531,7 +531,7 @@ xdoc schema > runtime-schema.json
 The expected runtime identity for this document is:
 
 ```text
-0.37.0 (9b2516fa)
+0.37.0 (19cd782f)
 ```
 
 The top-level schema response identifies itself as:
@@ -539,7 +539,7 @@ The top-level schema response identifies itself as:
 ```json
 {
   "schemaVersion": "cli-agent/v1",
-  "version": "0.37.0 (9b2516fa)"
+  "version": "0.37.0 (19cd782f)"
 }
 ```
 
@@ -2170,7 +2170,7 @@ Then store:
 - the final diff and preflight reports; and
 - the runtime backend and font inventory when visual fidelity matters.
 
-This document is anchored to xdoc 0.37.0 (9b2516fa). Re-run the discovery
+This document is anchored to xdoc 0.37.0 (19cd782f). Re-run the discovery
 commands when upgrading; do not assume that a newer binary has the same
 operation fields, report fields, or preservation defaults.
 

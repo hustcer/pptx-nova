@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { contrastModes } from '../../lib/review/rendered-contrast.mjs'
+import { connectorArrows, connectorOps } from '../../lib/runtime/connector-arrows.mjs'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -679,7 +680,25 @@ function createReport(args) {
     if (!contrastModes(audit).length)
       throw new Error('Cannot verify advertised visual-audit --rendered-contrast modes')
   }
+  let arrows = connectorArrows(schema)
+  if (
+    !patchSchema.jsonSchema &&
+    namesFromCollection(patchSchema.supportedOps).includes('add-connector')
+  ) {
+    const detail = run(args.xdocBin, [
+      'schema',
+      '--mode',
+      'ops',
+      '--ops',
+      connectorOps.join(','),
+      '--fields',
+      'line',
+      '--minimal',
+    ])
+    if (detail.ok) arrows = connectorArrows(parseJson(detail.stdout))
+  }
   const capabilities = {
+    connectorArrows: arrows,
     commands: objectKeys(schema?.commands).sort(),
     pptxSubcommands: objectKeys(pptx.subcommands).sort(),
     visualAudit: {

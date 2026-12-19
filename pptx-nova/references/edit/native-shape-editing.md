@@ -32,11 +32,20 @@ xdoc schema --mode ops --ops add-connector,set-connector,set-shape,ungroup-shape
   "name": "Decision link",
   "kind": "straight",
   "begin": { "shape": { "name": "Decision" }, "site": 3 },
-  "end": { "x": "8in", "y": "3in" }
+  "end": { "shape": { "name": "Action" }, "site": 1 },
+  "line": {
+    "color": "006B62",
+    "width": "2pt",
+    "headEnd": { "type": "none" },
+    "tailEnd": { "type": "triangle", "width": "large" }
+  }
 }
 ```
 
-示例的 `site: 3` 只适用于已核实的目标，不能套到箭头、三角形等其他 preset。
+示例假设 Decision 和 Action 是左右排列的矩形，已核实右侧站点 3 和左侧站点 1。
+先检查[当前运行时的端点能力](../runtime/schema-discovery.md#native-connector-arrows)。
+`headEnd` 对应起点，`tailEnd` 对应终点。图形关系指向 Action 时，三角箭头放在终点。
+修改已有线条前先核对连接顺序和样式，不能把矩形站点套到箭头、三角形等其他 preset。
 部分 preset 的非空 adjustment 列表可能触发 `preset-adjustments`；先按
 `../runtime/troubleshooting.md` 诊断，禁止为消除 finding 丢弃作者的 adjustment 值。
 

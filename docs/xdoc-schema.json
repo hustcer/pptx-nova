@@ -2353,6 +2353,13 @@
           "type": "string"
         },
         {
+          "name": "rendered-contrast",
+          "description": "Candidate text contrast for visual-audit: off (default), standard (4.5:1, 3:1 at 18pt+) or strict (7:1, 4.5:1 at 18pt+). Enabled modes require 72–288 DPI.",
+          "required": false,
+          "global": false,
+          "type": "string"
+        },
+        {
           "name": "name",
           "description": "Stable asset id for pptx import-template; defaults to the input file stem",
           "required": false,
@@ -2438,6 +2445,14 @@
         {
           "name": "no-sidecar",
           "description": "Disable writing the .xdoc.json sidecar for apply/new",
+          "required": false,
+          "global": false,
+          "type": "bool",
+          "style": "flag"
+        },
+        {
+          "name": "prune-unused-media",
+          "description": "Only for pptx apply. Remove unreferenced media after the patch, or preview parts and uncompressed byte savings with --dry-run",
           "required": false,
           "global": false,
           "type": "bool",
@@ -2680,6 +2695,7 @@
         "Use `xdoc pptx preview deck.pptx --layout 1 --output-dir layout-preview --json` for a real registered-layout preview backed by a temporary one-slide candidate; the input deck remains read-only.",
         "Use `xdoc pptx recipe --recipe recipe.json --compile --json` to compile high-level recipe ops into ordinary patch JSON before apply.",
         "Use `--asset-root <dir>` with apply to resolve schema-v1 assetSource.path values; omitted asset roots default to the patch file directory.",
+        "Use `xdoc pptx apply --input in.pptx --patch patch.json --prune-unused-media --dry-run --json` to preview unreferenced media parts and their uncompressed byte counts. Omit --dry-run and specify an output to apply the same policy.",
         "Use `--daemon` on apply/inspect to reuse an existing daemon session when available; inspect reuses the parsed deck directly, while apply patches a serialized candidate snapshot before commit for atomic failure handling.",
         "Use `--daemon-strict` when an Agent workflow requires daemon reuse and should fail instead of falling back.",
         "--output is required for new/apply unless --dry-run is set. Inspect never writes output.",
@@ -5530,7 +5546,7 @@
           }
         },
         "apply": {
-          "usage": "xdoc pptx apply --patch patch.json [--input in.pptx] --output out.pptx [--daemon] [--detail full|summary]",
+          "usage": "xdoc pptx apply --patch patch.json [--input in.pptx] --output out.pptx [--prune-unused-media] [--daemon] [--detail full|summary]",
           "outputKind": "pptx",
           "inputs": ["patch JSON", "optional input PPTX"],
           "outputs": [
@@ -5543,6 +5559,13 @@
             "default": "full",
             "full": "Complete before/after values; preserves the default report format.",
             "summary": "Omit semantic before/after strings over 1024 UTF-8 bytes and emit valueSummaries with JSON Pointer, UTF-8 byte count, SHA-256 and a preview of at most 128 Unicode scalars. Validation, authored patches and sidecars retain complete values."
+          },
+          "mediaPruning": {
+            "option": "--prune-unused-media",
+            "default": false,
+            "scope": "After patching, remove only recognized, unreferenced image, audio and video parts under ppt/media/. Check package relationships, preserve unknown content and fail on ambiguous references.",
+            "report": "mediaPruning.removed lists part paths and raw bytes. savedBytes sums their uncompressed sizes. Dry-run reports planned removals. ZIP size changes can differ.",
+            "replay": "Pruned sidecars require pptx-sidecar-patch/v2, patchSource.pruneUnusedMedia=true and expandedInlineAssets=inline-asset/v1. Replay recomputes removals against the actual candidate."
           },
           "dryRun": {
             "scope": "complete-candidate-package",
@@ -5640,6 +5663,14 @@
             {
               "name": "allow-raw-xml",
               "description": "Enable raw OOXML mutations through patch-ooxml. Guarded repair-child-order, repair-preset-adjustments and repair-relationships actions do not require this flag.",
+              "required": false,
+              "global": false,
+              "type": "bool",
+              "style": "flag"
+            },
+            {
+              "name": "prune-unused-media",
+              "description": "Only for pptx apply. Remove unreferenced media after the patch, or preview parts and uncompressed byte savings with --dry-run",
               "required": false,
               "global": false,
               "type": "bool",
@@ -5792,6 +5823,10 @@
                 "type": "boolean",
                 "default": false
               },
+              "prune-unused-media": {
+                "type": "boolean",
+                "default": false
+              },
               "daemon": {
                 "type": "boolean",
                 "default": false
@@ -5837,6 +5872,7 @@
               "explain",
               "no-sidecar",
               "allow-raw-xml",
+              "prune-unused-media",
               "daemon",
               "daemon-strict",
               "json",
@@ -6781,7 +6817,7 @@
           }
         },
         "visual-audit": {
-          "usage": "xdoc pptx visual-audit --candidate new.pptx [--visual-mode regression|create] [--reference approved.pptx] --output-dir evidence [--slides 1,3-5] [--dpi 144] [--channel-threshold 26] --json",
+          "usage": "xdoc pptx visual-audit --candidate new.pptx [--visual-mode regression|create] [--reference approved.pptx] --output-dir evidence [--slides 1,3-5] [--dpi 144] [--channel-threshold 26] [--rendered-contrast off|standard|strict] --json",
           "outputKind": "asset-dir",
           "inputs": ["required candidate PPTX", "optional approved or pre-change reference PPTX"],
           "visualModes": {
@@ -6796,6 +6832,31 @@
             "full manifest on stdout with --json",
             "human decision summary"
           ],
+          "renderedContrast": {
+            "default": "off",
+            "values": ["off", "standard", "strict"],
+            "checkId": "rendered-contrast",
+            "requiredWhenEnabled": true,
+            "checksWhenEnabled": [
+              "input-integrity",
+              "static-layout",
+              "pdf-final-layout",
+              "pdfium-raster",
+              "pixel-diff",
+              "ocr-overflow",
+              "font-resolution",
+              "region-attribution",
+              "independent-reference",
+              "rendered-contrast",
+              "policy"
+            ],
+            "minimumDpi": 72,
+            "maximumDpi": 288,
+            "scope": "Opt-in required check on selected candidate slides only, at 72–288 DPI. Uses the published PDF and PNG grid. Measures independent opaque text fills, excluding rasterized text. No accessibility or PowerPoint parity claim.",
+            "thresholds": "Standard uses 4.5:1 below 18pt and 3:1 at 18pt or larger. Strict uses 7:1 and 4.5:1 respectively.",
+            "policy": "The fraction of visible ink pixels below threshold determines risk. High (>=50%) stops, medium (>=5%) and low (>0%) require review. Missing measurements or source marks require review. Off omits the check.",
+            "evidence": "Read evidence[].metrics.renderedContrast and provenance[].parameters for this check. PDF pages are one-based within the selection and PDF objects are zero-based. Source marks identify top-level slide elements, including a whole group. Weak regions use normalized top-left coordinates."
+          },
           "scope": {
             "option": "--slides",
             "valueSyntax": "N|N-M[,N|N-M...]",
@@ -6935,6 +6996,16 @@
               "type": "string"
             },
             {
+              "name": "rendered-contrast",
+              "description": "Candidate text contrast for visual-audit: off (default), standard (4.5:1, 3:1 at 18pt+) or strict (7:1, 4.5:1 at 18pt+). Enabled modes require 72–288 DPI.",
+              "required": false,
+              "global": false,
+              "type": "string",
+              "enum": ["off", "standard", "strict"],
+              "strict": true,
+              "default": "off"
+            },
+            {
               "name": "field-date",
               "description": "Freeze dynamic date fields as YYYY-MM-DD; overrides XDOC_FIELD_DATE and never changes authorization time",
               "required": false,
@@ -7010,6 +7081,12 @@
               "visual-mode": {
                 "type": "string"
               },
+              "rendered-contrast": {
+                "type": "string",
+                "enum": ["off", "standard", "strict"],
+                "strict": true,
+                "default": "off"
+              },
               "field-date": {
                 "type": "string"
               },
@@ -7026,7 +7103,7 @@
                 "default": "info"
               }
             },
-            "required": ["dpi", "overwrite", "json", "quiet", "log-level"],
+            "required": ["dpi", "overwrite", "rendered-contrast", "json", "quiet", "log-level"],
             "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
           }
         },
@@ -7262,7 +7339,7 @@
             "shapeOrder": "relative order of uniquely identified top-level shapes shared by both slides",
             "backgroundPicture": "embedded media SHA-256 and picture fill settings; unavailable linked media is unsupported",
             "mediaSummary": "summary",
-            "mediaBinary": "unsupported",
+            "mediaBinary": "Compare image.mediaSha256 for resolved top-level embedded pictures. Compare crop and mask preset separately. Full shape references include the media part and, when available, its package-wide reference count. External, unresolved and nested media and audio/video payloads remain unsupported.",
             "chartData": "cached chart data and layout are compared; embedded chart workbooks are unsupported",
             "tableSummary": "summary",
             "tableCells": "unsupported",
@@ -7280,7 +7357,7 @@
             "pixel diff",
             "embedded chart workbook internals",
             "table cell internals",
-            "embedded media binary equality",
+            "audio and video payload equality",
             "custom geometry outside the canonical freeform path subset"
           ],
           "options": [
@@ -22741,6 +22818,77 @@
             "description": "position is a 0..1 fraction along the gradient axis (serialized as a:gs pos 0..100000).",
             "required": ["position"]
           },
+          "lineEnd": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["none", "triangle", "stealth", "diamond", "oval", "arrow"],
+                "strict": true
+              },
+              "width": {
+                "$ref": "#/$defs/lineEndSize"
+              },
+              "length": {
+                "$ref": "#/$defs/lineEndSize"
+              }
+            },
+            "description": "Replace this end only. Use type none to suppress an arrow. Omitted dimensions use the DrawingML medium default."
+          },
+          "lineEndSize": {
+            "type": "string",
+            "enum": ["small", "medium", "large"],
+            "strict": true
+          },
+          "connectorLine": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "width": {
+                "$ref": "#/$defs/length"
+              },
+              "dash": {
+                "type": "string"
+              },
+              "clearDash": {
+                "type": "boolean"
+              },
+              "noLine": {
+                "type": "boolean"
+              },
+              "headEnd": {
+                "$ref": "#/$defs/lineEnd"
+              },
+              "tailEnd": {
+                "$ref": "#/$defs/lineEnd"
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/$defs/lineRules"
+              }
+            ],
+            "description": "Sparse line override. Use headEnd at the start and tailEnd at the finish. Omit either end to preserve it."
+          },
+          "connectorLineChange": {
+            "$ref": "#/$defs/connectorLine",
+            "anyOf": [
+              {
+                "required": ["headEnd"]
+              },
+              {
+                "required": ["tailEnd"]
+              },
+              {
+                "$ref": "#/$defs/lineChange"
+              }
+            ]
+          },
           "line": {
             "type": "object",
             "additionalProperties": false,
@@ -22763,6 +22911,14 @@
                 "description": "Set true to hide the outline. Omit color. Width and dash can still be stored."
               }
             },
+            "allOf": [
+              {
+                "$ref": "#/$defs/lineRules"
+              }
+            ],
+            "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
+          },
+          "lineRules": {
             "allOf": [
               {
                 "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
@@ -22800,8 +22956,7 @@
                   }
                 ]
               }
-            ],
-            "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
+            ]
           },
           "shapeEffect": {
             "type": "object",
@@ -29871,6 +30026,9 @@
                         "kind": {
                           "$ref": "#/$defs/connectorKind"
                         },
+                        "line": {
+                          "$ref": "#/$defs/connectorLine"
+                        },
                         "name": {
                           "type": "string"
                         },
@@ -29880,7 +30038,8 @@
                         }
                       },
                       "required": ["op", "slide", "begin", "end"],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "description": "Use line.headEnd at begin and line.tailEnd at end. Arrows do not replace shape/site bindings."
                     },
                     {
                       "type": "object",
@@ -31853,6 +32012,9 @@
                         "end": {
                           "$ref": "#/$defs/connectorEndpoint"
                         },
+                        "line": {
+                          "$ref": "#/$defs/connectorLineChange"
+                        },
                         "shape": {
                           "$ref": "#/$defs/shapeSelector"
                         },
@@ -31863,7 +32025,7 @@
                       },
                       "required": ["op", "slide", "shape"],
                       "additionalProperties": false,
-                      "description": "Only begin and end are editable here; connector kind is fixed at creation. Style the line with set-shape line.",
+                      "description": "Changing only line preserves both endpoint bindings. Connector kind is fixed at creation. Use line.headEnd at begin and line.tailEnd at end.",
                       "allOf": [
                         {
                           "anyOf": [
@@ -31872,6 +32034,9 @@
                             },
                             {
                               "required": ["end"]
+                            },
+                            {
+                              "required": ["line"]
                             }
                           ]
                         }
@@ -32180,7 +32345,7 @@
                           "description": "New height, at least one EMU after truncation. Omit to keep the current height."
                         },
                         "line": {
-                          "$ref": "#/$defs/line"
+                          "$ref": "#/$defs/connectorLine"
                         },
                         "name": {
                           "type": "string"
@@ -32307,7 +32472,7 @@
                               "required": ["line"],
                               "properties": {
                                 "line": {
-                                  "$ref": "#/$defs/lineChange"
+                                  "$ref": "#/$defs/connectorLineChange"
                                 }
                               }
                             },
@@ -33454,6 +33619,39 @@
             "enum": ["straight", "elbow", "curve"],
             "strict": true
           },
+          "connectorLine": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "width": {
+                "$ref": "#/$defs/length"
+              },
+              "dash": {
+                "type": "string"
+              },
+              "clearDash": {
+                "type": "boolean"
+              },
+              "noLine": {
+                "type": "boolean"
+              },
+              "headEnd": {
+                "$ref": "#/$defs/lineEnd"
+              },
+              "tailEnd": {
+                "$ref": "#/$defs/lineEnd"
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/$defs/lineRules"
+              }
+            ],
+            "description": "Sparse line override. Use headEnd at the start and tailEnd at the finish. Omit either end to preserve it."
+          },
           "svgAssetSource": {
             "allOf": [
               {
@@ -33993,40 +34191,7 @@
             },
             "allOf": [
               {
-                "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
-                "anyOf": [
-                  {
-                    "properties": {
-                      "clearDash": {
-                        "const": false
-                      }
-                    }
-                  },
-                  {
-                    "properties": {
-                      "dash": {
-                        "const": "none"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "description": "Choose noLine: true to hide the outline or color to show it. Remove the other field.",
-                "anyOf": [
-                  {
-                    "properties": {
-                      "noLine": {
-                        "const": false
-                      }
-                    }
-                  },
-                  {
-                    "not": {
-                      "required": ["color"]
-                    }
-                  }
-                ]
+                "$ref": "#/$defs/lineRules"
               }
             ],
             "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
@@ -36021,6 +36186,20 @@
               }
             ]
           },
+          "connectorLineChange": {
+            "$ref": "#/$defs/connectorLine",
+            "anyOf": [
+              {
+                "required": ["headEnd"]
+              },
+              {
+                "required": ["tailEnd"]
+              },
+              {
+                "$ref": "#/$defs/lineChange"
+              }
+            ]
+          },
           "defaultTextStyleLevels": {
             "type": "array",
             "minItems": 1,
@@ -36325,43 +36504,6 @@
             "$ref": "#/$defs/length",
             "pattern": "^(?:0*[1-9]\\d*(?:\\.\\d+)?(?:emu|in|cm|mm|pt|px)|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:109361329833770778652668416447944006999125)*(?:[2-9]|1(?:[1-9]|09(?:[4-9]|3(?:[7-9]|6(?:[2-9]|1(?:[4-9]|3(?:[3-9]|29(?:9|8(?:[4-9]|3(?:[4-9]|3(?:[8-9]|7(?:[8-9]|7(?:[1-9]|0(?:[8-9]|7(?:[8-9]|7(?:9|8(?:[7-9]|6(?:[6-9]|5(?:[3-9]|2(?:[7-9]|6(?:[7-9]|6(?:9|8(?:[5-9]|4(?:[2-9]|1(?:[7-9]|6(?:[5-9]|4(?:[5-9]|4(?:[8-9]|79(?:[5-9]|4(?:[5-9]|4(?:[1-9]|0(?:[1-9]|0(?:[7-9]|6999(?:[2-9]|1(?:[3-9]|2[6-9])))))))))))))))))))))))))))))))))))))))))\\d*in|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:7)*[8-9])))))))\\d*cm|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:7)*[8-9]))))))\\d*mm|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:007874015748031496062992125984251968503937)*(?:[1-9]|0(?:[1-9]|0(?:[8-9]|7(?:9|8(?:[8-9]|7(?:[5-9]|4(?:[1-9]|0(?:[2-9]|1(?:[6-9]|5(?:[8-9]|7(?:[5-9]|4(?:9|8(?:[1-9]|0(?:[4-9]|3(?:[2-9]|1(?:[5-9]|49(?:[7-9]|6(?:[1-9]|0(?:[7-9]|6(?:[3-9]|299(?:[3-9]|2(?:[2-9]|1(?:[3-9]|2(?:[6-9]|59(?:9|8(?:[5-9]|4(?:[3-9]|2(?:[6-9]|5(?:[2-9]|19(?:[7-9]|6(?:9|8(?:[6-9]|5(?:[1-9]|0(?:[4-9]|39(?:[4-9]|3[8-9]))))))))))))))))))))))))))))))))))))))\\d*pt|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:010498687664041994750656167979002624671916)*(?:[1-9]|0(?:[2-9]|1(?:[1-9]|0(?:[5-9]|49(?:9|8(?:[7-9]|6(?:9|8(?:[8-9]|7(?:[7-9]|6(?:[7-9]|6(?:[5-9]|4(?:[1-9]|0(?:[5-9]|4(?:[2-9]|199(?:[5-9]|4(?:[8-9]|7(?:[6-9]|5(?:[1-9]|0(?:[7-9]|6(?:[6-9]|5(?:[7-9]|6(?:[2-9]|1(?:[7-9]|6(?:[8-9]|79(?:[8-9]|79(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:[7-9]|6(?:[3-9]|2(?:[5-9]|4(?:[7-9]|6(?:[8-9]|7(?:[2-9]|19(?:[2-9]|1[7-9]))))))))))))))))))))))))))))))))))))))\\d*px)$",
             "description": "A length that remains at least one EMU after fractional EMUs are truncated."
-          },
-          "lineChange": {
-            "$ref": "#/$defs/line",
-            "allOf": [
-              {
-                "minProperties": 1
-              },
-              {
-                "anyOf": [
-                  {
-                    "required": ["color"]
-                  },
-                  {
-                    "required": ["width"]
-                  },
-                  {
-                    "required": ["dash"]
-                  },
-                  {
-                    "required": ["clearDash"],
-                    "properties": {
-                      "clearDash": {
-                        "const": true
-                      }
-                    }
-                  },
-                  {
-                    "required": ["noLine"],
-                    "properties": {
-                      "noLine": {
-                        "const": true
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
           },
           "slideAnimationPatches": {
             "type": "array",
@@ -37023,6 +37165,70 @@
               }
             }
           },
+          "color": {
+            "type": "string",
+            "pattern": "^#?[0-9A-Fa-f]{6}$",
+            "description": "Six-digit hex RGB, with or without the leading '#' (e.g. '1F6FEB')."
+          },
+          "lineEnd": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["none", "triangle", "stealth", "diamond", "oval", "arrow"],
+                "strict": true
+              },
+              "width": {
+                "$ref": "#/$defs/lineEndSize"
+              },
+              "length": {
+                "$ref": "#/$defs/lineEndSize"
+              }
+            },
+            "description": "Replace this end only. Use type none to suppress an arrow. Omitted dimensions use the DrawingML medium default."
+          },
+          "lineRules": {
+            "allOf": [
+              {
+                "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "clearDash": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "dash": {
+                        "const": "none"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "description": "Choose noLine: true to hide the outline or color to show it. Remove the other field.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "noLine": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": ["color"]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
           "freeformCommand": {
             "oneOf": [
               {
@@ -37116,11 +37322,6 @@
                 }
               }
             ]
-          },
-          "color": {
-            "type": "string",
-            "pattern": "^#?[0-9A-Fa-f]{6}$",
-            "description": "Six-digit hex RGB, with or without the leading '#' (e.g. '1F6FEB')."
           },
           "fontKernThreshold": {
             "type": "string",
@@ -38073,6 +38274,43 @@
               }
             }
           },
+          "lineChange": {
+            "$ref": "#/$defs/line",
+            "allOf": [
+              {
+                "minProperties": 1
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": ["color"]
+                  },
+                  {
+                    "required": ["width"]
+                  },
+                  {
+                    "required": ["dash"]
+                  },
+                  {
+                    "required": ["clearDash"],
+                    "properties": {
+                      "clearDash": {
+                        "const": true
+                      }
+                    }
+                  },
+                  {
+                    "required": ["noLine"],
+                    "properties": {
+                      "noLine": {
+                        "const": true
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
           "defaultTextStyleLevel": {
             "type": "object",
             "additionalProperties": false,
@@ -38916,6 +39154,11 @@
                 }
               }
             }
+          },
+          "lineEndSize": {
+            "type": "string",
+            "enum": ["small", "medium", "large"],
+            "strict": true
           },
           "presetGradient": {
             "type": "string",
@@ -40800,6 +41043,9 @@
                       "kind": {
                         "$ref": "#/$defs/connectorKind"
                       },
+                      "line": {
+                        "$ref": "#/$defs/connectorLine"
+                      },
                       "name": {
                         "type": "string"
                       },
@@ -40809,7 +41055,8 @@
                       }
                     },
                     "required": ["op", "slide", "begin", "end"],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "description": "Use line.headEnd at begin and line.tailEnd at end. Arrows do not replace shape/site bindings."
                   },
                   {
                     "type": "object",
@@ -42782,6 +43029,9 @@
                       "end": {
                         "$ref": "#/$defs/connectorEndpoint"
                       },
+                      "line": {
+                        "$ref": "#/$defs/connectorLineChange"
+                      },
                       "shape": {
                         "$ref": "#/$defs/shapeSelector"
                       },
@@ -42792,7 +43042,7 @@
                     },
                     "required": ["op", "slide", "shape"],
                     "additionalProperties": false,
-                    "description": "Only begin and end are editable here; connector kind is fixed at creation. Style the line with set-shape line.",
+                    "description": "Changing only line preserves both endpoint bindings. Connector kind is fixed at creation. Use line.headEnd at begin and line.tailEnd at end.",
                     "allOf": [
                       {
                         "anyOf": [
@@ -42801,6 +43051,9 @@
                           },
                           {
                             "required": ["end"]
+                          },
+                          {
+                            "required": ["line"]
                           }
                         ]
                       }
@@ -43109,7 +43362,7 @@
                         "description": "New height, at least one EMU after truncation. Omit to keep the current height."
                       },
                       "line": {
-                        "$ref": "#/$defs/line"
+                        "$ref": "#/$defs/connectorLine"
                       },
                       "name": {
                         "type": "string"
@@ -43236,7 +43489,7 @@
                             "required": ["line"],
                             "properties": {
                               "line": {
-                                "$ref": "#/$defs/lineChange"
+                                "$ref": "#/$defs/connectorLineChange"
                               }
                             }
                           },
@@ -45751,6 +46004,77 @@
               "description": "position is a 0..1 fraction along the gradient axis (serialized as a:gs pos 0..100000).",
               "required": ["position"]
             },
+            "lineEnd": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["none", "triangle", "stealth", "diamond", "oval", "arrow"],
+                  "strict": true
+                },
+                "width": {
+                  "$ref": "#/$defs/lineEndSize"
+                },
+                "length": {
+                  "$ref": "#/$defs/lineEndSize"
+                }
+              },
+              "description": "Replace this end only. Use type none to suppress an arrow. Omitted dimensions use the DrawingML medium default."
+            },
+            "lineEndSize": {
+              "type": "string",
+              "enum": ["small", "medium", "large"],
+              "strict": true
+            },
+            "connectorLine": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "$ref": "#/$defs/color"
+                },
+                "width": {
+                  "$ref": "#/$defs/length"
+                },
+                "dash": {
+                  "type": "string"
+                },
+                "clearDash": {
+                  "type": "boolean"
+                },
+                "noLine": {
+                  "type": "boolean"
+                },
+                "headEnd": {
+                  "$ref": "#/$defs/lineEnd"
+                },
+                "tailEnd": {
+                  "$ref": "#/$defs/lineEnd"
+                }
+              },
+              "allOf": [
+                {
+                  "$ref": "#/$defs/lineRules"
+                }
+              ],
+              "description": "Sparse line override. Use headEnd at the start and tailEnd at the finish. Omit either end to preserve it."
+            },
+            "connectorLineChange": {
+              "$ref": "#/$defs/connectorLine",
+              "anyOf": [
+                {
+                  "required": ["headEnd"]
+                },
+                {
+                  "required": ["tailEnd"]
+                },
+                {
+                  "$ref": "#/$defs/lineChange"
+                }
+              ]
+            },
             "line": {
               "type": "object",
               "additionalProperties": false,
@@ -45773,6 +46097,14 @@
                   "description": "Set true to hide the outline. Omit color. Width and dash can still be stored."
                 }
               },
+              "allOf": [
+                {
+                  "$ref": "#/$defs/lineRules"
+                }
+              ],
+              "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
+            },
+            "lineRules": {
               "allOf": [
                 {
                   "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
@@ -45810,8 +46142,7 @@
                     }
                   ]
                 }
-              ],
-              "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
+              ]
             },
             "shapeEffect": {
               "type": "object",
@@ -52104,6 +52435,12 @@
                     "x": "6.5in",
                     "y": "1.3in"
                   },
+                  "line": {
+                    "tailEnd": {
+                      "type": "triangle",
+                      "width": "large"
+                    }
+                  },
                   "name": "Connector",
                   "op": "add-connector"
                 },
@@ -53657,9 +53994,10 @@
             "op": "add-connector",
             "category": "shape",
             "summary": "Add a connector between points or shapes.",
+            "description": "Use line.headEnd at begin and line.tailEnd at end. Arrows do not replace shape/site bindings.",
             "required": ["op", "slide", "begin", "end"],
             "constraints": [],
-            "optional": ["as", "kind", "name"],
+            "optional": ["as", "kind", "line", "name"],
             "level": "patch"
           },
           {
@@ -54626,17 +54964,17 @@
           {
             "op": "set-connector",
             "category": "shape",
-            "summary": "Reattach or move connector begin and end endpoints.",
-            "description": "Only begin and end are editable here; connector kind is fixed at creation. Style the line with set-shape line.",
+            "summary": "Reattach, move or style a connector.",
+            "description": "Changing only line preserves both endpoint bindings. Connector kind is fixed at creation. Use line.headEnd at begin and line.tailEnd at end.",
             "required": ["op", "slide", "shape"],
             "constraints": [
               {
                 "kind": "at-least-one",
-                "fields": ["begin", "end"],
-                "summary": "At least one connector endpoint is required."
+                "fields": ["begin", "end", "line"],
+                "summary": "Provide an endpoint or a line style change."
               }
             ],
-            "optional": ["begin", "end"],
+            "optional": ["begin", "end", "line"],
             "level": "patch"
           },
           {
@@ -54885,7 +55223,7 @@
                       "required": ["line"],
                       "properties": {
                         "line": {
-                          "$ref": "#/$defs/lineChange"
+                          "$ref": "#/$defs/connectorLineChange"
                         }
                       }
                     },
@@ -96020,6 +96358,34 @@
               }
             },
             "additionalProperties": false
+          },
+          "mediaPruning": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["removed", "savedBytes"],
+            "properties": {
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["part", "bytes"],
+                  "properties": {
+                    "part": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "savedBytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
           }
         }
       },
@@ -98232,6 +98598,34 @@
               }
             },
             "additionalProperties": false
+          },
+          "mediaPruning": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["removed", "savedBytes"],
+            "properties": {
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["part", "bytes"],
+                  "properties": {
+                    "part": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "savedBytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
           }
         }
       },
@@ -105020,6 +105414,325 @@
                               "const": true
                             }
                           }
+                        },
+                        "renderedContrast": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "p05",
+                                "risk",
+                                "median",
+                                "pixels",
+                                "reason",
+                                "source",
+                                "minimum",
+                                "pdfPage",
+                                "pdfObject",
+                                "threshold",
+                                "belowRatio",
+                                "fontSizePt",
+                                "weakRegion"
+                              ],
+                              "properties": {
+                                "pdfPage": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "pdfObject": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "fontSizePt": {
+                                  "type": "number"
+                                },
+                                "threshold": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 21
+                                },
+                                "risk": {
+                                  "type": "string",
+                                  "enum": ["none", "low", "medium", "high"],
+                                  "strict": true
+                                },
+                                "source": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "required": [
+                                        "subjectId",
+                                        "slide",
+                                        "kind",
+                                        "shapeId",
+                                        "shapeName",
+                                        "elementKey",
+                                        "region",
+                                        "confidence",
+                                        "basis"
+                                      ],
+                                      "properties": {
+                                        "subjectId": {
+                                          "type": "string"
+                                        },
+                                        "slide": {
+                                          "type": "integer",
+                                          "minimum": 1
+                                        },
+                                        "kind": {
+                                          "type": "string"
+                                        },
+                                        "shapeId": {
+                                          "type": ["string", "null"]
+                                        },
+                                        "shapeName": {
+                                          "type": ["string", "null"]
+                                        },
+                                        "elementKey": {
+                                          "oneOf": [
+                                            {
+                                              "type": "integer"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "region": {
+                                          "oneOf": [
+                                            {
+                                              "type": "object",
+                                              "required": ["x", "y", "width", "height"],
+                                              "properties": {
+                                                "x": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1
+                                                },
+                                                "y": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1
+                                                },
+                                                "width": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1
+                                                },
+                                                "height": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "confidence": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "basis": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "reason": {
+                                  "type": ["string", "null"]
+                                },
+                                "pixels": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "minimum": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 21
+                                },
+                                "p05": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 21
+                                },
+                                "median": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 21
+                                },
+                                "belowRatio": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "weakRegion": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "required": ["x", "y", "width", "height"],
+                                      "properties": {
+                                        "x": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "y": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "width": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "height": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": ["risk", "reason", "source", "pdfPage"],
+                              "properties": {
+                                "pdfPage": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "pdfObject": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "fontSizePt": {
+                                  "type": "number"
+                                },
+                                "threshold": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 21
+                                },
+                                "risk": {
+                                  "const": "unknown"
+                                },
+                                "source": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "required": [
+                                        "subjectId",
+                                        "slide",
+                                        "kind",
+                                        "shapeId",
+                                        "shapeName",
+                                        "elementKey",
+                                        "region",
+                                        "confidence",
+                                        "basis"
+                                      ],
+                                      "properties": {
+                                        "subjectId": {
+                                          "type": "string"
+                                        },
+                                        "slide": {
+                                          "type": "integer",
+                                          "minimum": 1
+                                        },
+                                        "kind": {
+                                          "type": "string"
+                                        },
+                                        "shapeId": {
+                                          "type": ["string", "null"]
+                                        },
+                                        "shapeName": {
+                                          "type": ["string", "null"]
+                                        },
+                                        "elementKey": {
+                                          "oneOf": [
+                                            {
+                                              "type": "integer"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "region": {
+                                          "oneOf": [
+                                            {
+                                              "type": "object",
+                                              "required": ["x", "y", "width", "height"],
+                                              "properties": {
+                                                "x": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1
+                                                },
+                                                "y": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1
+                                                },
+                                                "width": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1
+                                                },
+                                                "height": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 1
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "confidence": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "basis": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "unresolvedFragments": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              }
+                            }
+                          ]
                         }
                       }
                     }
@@ -105858,7 +106571,7 @@
                     "description": "New height, at least one EMU after truncation. Omit to keep the current height."
                   },
                   "line": {
-                    "$ref": "#/$defs/line"
+                    "$ref": "#/$defs/connectorLine"
                   },
                   "name": {
                     "type": "string"
@@ -105985,7 +106698,7 @@
                         "required": ["line"],
                         "properties": {
                           "line": {
-                            "$ref": "#/$defs/lineChange"
+                            "$ref": "#/$defs/connectorLineChange"
                           }
                         }
                       },
@@ -106182,7 +106895,7 @@
             "pattern": "^(?:0*[1-9]\\d*(?:\\.\\d+)?(?:emu|in|cm|mm|pt|px)|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:109361329833770778652668416447944006999125)*(?:[2-9]|1(?:[1-9]|09(?:[4-9]|3(?:[7-9]|6(?:[2-9]|1(?:[4-9]|3(?:[3-9]|29(?:9|8(?:[4-9]|3(?:[4-9]|3(?:[8-9]|7(?:[8-9]|7(?:[1-9]|0(?:[8-9]|7(?:[8-9]|7(?:9|8(?:[7-9]|6(?:[6-9]|5(?:[3-9]|2(?:[7-9]|6(?:[7-9]|6(?:9|8(?:[5-9]|4(?:[2-9]|1(?:[7-9]|6(?:[5-9]|4(?:[5-9]|4(?:[8-9]|79(?:[5-9]|4(?:[5-9]|4(?:[1-9]|0(?:[1-9]|0(?:[7-9]|6999(?:[2-9]|1(?:[3-9]|2[6-9])))))))))))))))))))))))))))))))))))))))))\\d*in|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:7)*[8-9])))))))\\d*cm|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:7)*[8-9]))))))\\d*mm|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:007874015748031496062992125984251968503937)*(?:[1-9]|0(?:[1-9]|0(?:[8-9]|7(?:9|8(?:[8-9]|7(?:[5-9]|4(?:[1-9]|0(?:[2-9]|1(?:[6-9]|5(?:[8-9]|7(?:[5-9]|4(?:9|8(?:[1-9]|0(?:[4-9]|3(?:[2-9]|1(?:[5-9]|49(?:[7-9]|6(?:[1-9]|0(?:[7-9]|6(?:[3-9]|299(?:[3-9]|2(?:[2-9]|1(?:[3-9]|2(?:[6-9]|59(?:9|8(?:[5-9]|4(?:[3-9]|2(?:[6-9]|5(?:[2-9]|19(?:[7-9]|6(?:9|8(?:[6-9]|5(?:[1-9]|0(?:[4-9]|39(?:[4-9]|3[8-9]))))))))))))))))))))))))))))))))))))))\\d*pt|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:010498687664041994750656167979002624671916)*(?:[1-9]|0(?:[2-9]|1(?:[1-9]|0(?:[5-9]|49(?:9|8(?:[7-9]|6(?:9|8(?:[8-9]|7(?:[7-9]|6(?:[7-9]|6(?:[5-9]|4(?:[1-9]|0(?:[5-9]|4(?:[2-9]|199(?:[5-9]|4(?:[8-9]|7(?:[6-9]|5(?:[1-9]|0(?:[7-9]|6(?:[6-9]|5(?:[7-9]|6(?:[2-9]|1(?:[7-9]|6(?:[8-9]|79(?:[8-9]|79(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:[7-9]|6(?:[3-9]|2(?:[5-9]|4(?:[7-9]|6(?:[8-9]|7(?:[2-9]|19(?:[2-9]|1[7-9]))))))))))))))))))))))))))))))))))))))\\d*px)$",
             "description": "A length that remains at least one EMU after fractional EMUs are truncated."
           },
-          "line": {
+          "connectorLine": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
@@ -106196,53 +106909,24 @@
                 "type": "string"
               },
               "clearDash": {
-                "type": "boolean",
-                "description": "Set true to remove the local dash pattern. Omit dash or use the equivalent dash: 'none'."
+                "type": "boolean"
               },
               "noLine": {
-                "type": "boolean",
-                "description": "Set true to hide the outline. Omit color. Width and dash can still be stored."
+                "type": "boolean"
+              },
+              "headEnd": {
+                "$ref": "#/$defs/lineEnd"
+              },
+              "tailEnd": {
+                "$ref": "#/$defs/lineEnd"
               }
             },
             "allOf": [
               {
-                "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
-                "anyOf": [
-                  {
-                    "properties": {
-                      "clearDash": {
-                        "const": false
-                      }
-                    }
-                  },
-                  {
-                    "properties": {
-                      "dash": {
-                        "const": "none"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "description": "Choose noLine: true to hide the outline or color to show it. Remove the other field.",
-                "anyOf": [
-                  {
-                    "properties": {
-                      "noLine": {
-                        "const": false
-                      }
-                    }
-                  },
-                  {
-                    "not": {
-                      "required": ["color"]
-                    }
-                  }
-                ]
+                "$ref": "#/$defs/lineRules"
               }
             ],
-            "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
+            "description": "Sparse line override. Use headEnd at the start and tailEnd at the finish. Omit either end to preserve it."
           },
           "shapeSelector": {
             "oneOf": [
@@ -106342,40 +107026,17 @@
             ],
             "description": "0-based index or {ref} to a new page. Follows moves."
           },
-          "lineChange": {
-            "$ref": "#/$defs/line",
-            "allOf": [
+          "connectorLineChange": {
+            "$ref": "#/$defs/connectorLine",
+            "anyOf": [
               {
-                "minProperties": 1
+                "required": ["headEnd"]
               },
               {
-                "anyOf": [
-                  {
-                    "required": ["color"]
-                  },
-                  {
-                    "required": ["width"]
-                  },
-                  {
-                    "required": ["dash"]
-                  },
-                  {
-                    "required": ["clearDash"],
-                    "properties": {
-                      "clearDash": {
-                        "const": true
-                      }
-                    }
-                  },
-                  {
-                    "required": ["noLine"],
-                    "properties": {
-                      "noLine": {
-                        "const": true
-                      }
-                    }
-                  }
-                ]
+                "required": ["tailEnd"]
+              },
+              {
+                "$ref": "#/$defs/lineChange"
               }
             ]
           },
@@ -106635,6 +107296,65 @@
             "pattern": "^#?[0-9A-Fa-f]{6}$",
             "description": "Six-digit hex RGB, with or without the leading '#' (e.g. '1F6FEB')."
           },
+          "lineEnd": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["none", "triangle", "stealth", "diamond", "oval", "arrow"],
+                "strict": true
+              },
+              "width": {
+                "$ref": "#/$defs/lineEndSize"
+              },
+              "length": {
+                "$ref": "#/$defs/lineEndSize"
+              }
+            },
+            "description": "Replace this end only. Use type none to suppress an arrow. Omitted dimensions use the DrawingML medium default."
+          },
+          "lineRules": {
+            "allOf": [
+              {
+                "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "clearDash": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "dash": {
+                        "const": "none"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "description": "Choose noLine: true to hide the outline or color to show it. Remove the other field.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "noLine": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": ["color"]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
           "sourceGuardShapeSelector": {
             "oneOf": [
               {
@@ -106758,6 +107478,43 @@
                 }
               }
             }
+          },
+          "lineChange": {
+            "$ref": "#/$defs/line",
+            "allOf": [
+              {
+                "minProperties": 1
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": ["color"]
+                  },
+                  {
+                    "required": ["width"]
+                  },
+                  {
+                    "required": ["dash"]
+                  },
+                  {
+                    "required": ["clearDash"],
+                    "properties": {
+                      "clearDash": {
+                        "const": true
+                      }
+                    }
+                  },
+                  {
+                    "required": ["noLine"],
+                    "properties": {
+                      "noLine": {
+                        "const": true
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "fillColorChoice": {
             "oneOf": [
@@ -107072,6 +107829,40 @@
               }
             ],
             "description": "a:tile parameters for a tiled picture fill. scaleX/scaleY are fractions of the natural image size (1 = 100%); omitted fields keep the DrawingML default."
+          },
+          "lineEndSize": {
+            "type": "string",
+            "enum": ["small", "medium", "large"],
+            "strict": true
+          },
+          "line": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "width": {
+                "$ref": "#/$defs/length"
+              },
+              "dash": {
+                "type": "string"
+              },
+              "clearDash": {
+                "type": "boolean",
+                "description": "Set true to remove the local dash pattern. Omit dash or use the equivalent dash: 'none'."
+              },
+              "noLine": {
+                "type": "boolean",
+                "description": "Set true to hide the outline. Omit color. Width and dash can still be stored."
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/$defs/lineRules"
+              }
+            ],
+            "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
           },
           "themeColorScheme": {
             "type": "string",
@@ -107625,7 +108416,7 @@
                     "description": "New height, at least one EMU after truncation. Omit to keep the current height."
                   },
                   "line": {
-                    "$ref": "#/$defs/line"
+                    "$ref": "#/$defs/connectorLine"
                   },
                   "name": {
                     "type": "string"
@@ -107752,7 +108543,7 @@
                         "required": ["line"],
                         "properties": {
                           "line": {
-                            "$ref": "#/$defs/lineChange"
+                            "$ref": "#/$defs/connectorLineChange"
                           }
                         }
                       },
@@ -107949,7 +108740,7 @@
             "pattern": "^(?:0*[1-9]\\d*(?:\\.\\d+)?(?:emu|in|cm|mm|pt|px)|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:109361329833770778652668416447944006999125)*(?:[2-9]|1(?:[1-9]|09(?:[4-9]|3(?:[7-9]|6(?:[2-9]|1(?:[4-9]|3(?:[3-9]|29(?:9|8(?:[4-9]|3(?:[4-9]|3(?:[8-9]|7(?:[8-9]|7(?:[1-9]|0(?:[8-9]|7(?:[8-9]|7(?:9|8(?:[7-9]|6(?:[6-9]|5(?:[3-9]|2(?:[7-9]|6(?:[7-9]|6(?:9|8(?:[5-9]|4(?:[2-9]|1(?:[7-9]|6(?:[5-9]|4(?:[5-9]|4(?:[8-9]|79(?:[5-9]|4(?:[5-9]|4(?:[1-9]|0(?:[1-9]|0(?:[7-9]|6999(?:[2-9]|1(?:[3-9]|2[6-9])))))))))))))))))))))))))))))))))))))))))\\d*in|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:7)*[8-9])))))))\\d*cm|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:7)*[8-9]))))))\\d*mm|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:007874015748031496062992125984251968503937)*(?:[1-9]|0(?:[1-9]|0(?:[8-9]|7(?:9|8(?:[8-9]|7(?:[5-9]|4(?:[1-9]|0(?:[2-9]|1(?:[6-9]|5(?:[8-9]|7(?:[5-9]|4(?:9|8(?:[1-9]|0(?:[4-9]|3(?:[2-9]|1(?:[5-9]|49(?:[7-9]|6(?:[1-9]|0(?:[7-9]|6(?:[3-9]|299(?:[3-9]|2(?:[2-9]|1(?:[3-9]|2(?:[6-9]|59(?:9|8(?:[5-9]|4(?:[3-9]|2(?:[6-9]|5(?:[2-9]|19(?:[7-9]|6(?:9|8(?:[6-9]|5(?:[1-9]|0(?:[4-9]|39(?:[4-9]|3[8-9]))))))))))))))))))))))))))))))))))))))\\d*pt|0+\\.(?:(?:[1-9]|0(?:[1-9]|0(?:010498687664041994750656167979002624671916)*(?:[1-9]|0(?:[2-9]|1(?:[1-9]|0(?:[5-9]|49(?:9|8(?:[7-9]|6(?:9|8(?:[8-9]|7(?:[7-9]|6(?:[7-9]|6(?:[5-9]|4(?:[1-9]|0(?:[5-9]|4(?:[2-9]|199(?:[5-9]|4(?:[8-9]|7(?:[6-9]|5(?:[1-9]|0(?:[7-9]|6(?:[6-9]|5(?:[7-9]|6(?:[2-9]|1(?:[7-9]|6(?:[8-9]|79(?:[8-9]|79(?:[1-9]|0(?:[1-9]|0(?:[3-9]|2(?:[7-9]|6(?:[3-9]|2(?:[5-9]|4(?:[7-9]|6(?:[8-9]|7(?:[2-9]|19(?:[2-9]|1[7-9]))))))))))))))))))))))))))))))))))))))\\d*px)$",
             "description": "A length that remains at least one EMU after fractional EMUs are truncated."
           },
-          "line": {
+          "connectorLine": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
@@ -107963,53 +108754,24 @@
                 "type": "string"
               },
               "clearDash": {
-                "type": "boolean",
-                "description": "Set true to remove the local dash pattern. Omit dash or use the equivalent dash: 'none'."
+                "type": "boolean"
               },
               "noLine": {
-                "type": "boolean",
-                "description": "Set true to hide the outline. Omit color. Width and dash can still be stored."
+                "type": "boolean"
+              },
+              "headEnd": {
+                "$ref": "#/$defs/lineEnd"
+              },
+              "tailEnd": {
+                "$ref": "#/$defs/lineEnd"
               }
             },
             "allOf": [
               {
-                "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
-                "anyOf": [
-                  {
-                    "properties": {
-                      "clearDash": {
-                        "const": false
-                      }
-                    }
-                  },
-                  {
-                    "properties": {
-                      "dash": {
-                        "const": "none"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "description": "Choose noLine: true to hide the outline or color to show it. Remove the other field.",
-                "anyOf": [
-                  {
-                    "properties": {
-                      "noLine": {
-                        "const": false
-                      }
-                    }
-                  },
-                  {
-                    "not": {
-                      "required": ["color"]
-                    }
-                  }
-                ]
+                "$ref": "#/$defs/lineRules"
               }
             ],
-            "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
+            "description": "Sparse line override. Use headEnd at the start and tailEnd at the finish. Omit either end to preserve it."
           },
           "shapeSelector": {
             "oneOf": [
@@ -108109,40 +108871,17 @@
             ],
             "description": "0-based index or {ref} to a new page. Follows moves."
           },
-          "lineChange": {
-            "$ref": "#/$defs/line",
-            "allOf": [
+          "connectorLineChange": {
+            "$ref": "#/$defs/connectorLine",
+            "anyOf": [
               {
-                "minProperties": 1
+                "required": ["headEnd"]
               },
               {
-                "anyOf": [
-                  {
-                    "required": ["color"]
-                  },
-                  {
-                    "required": ["width"]
-                  },
-                  {
-                    "required": ["dash"]
-                  },
-                  {
-                    "required": ["clearDash"],
-                    "properties": {
-                      "clearDash": {
-                        "const": true
-                      }
-                    }
-                  },
-                  {
-                    "required": ["noLine"],
-                    "properties": {
-                      "noLine": {
-                        "const": true
-                      }
-                    }
-                  }
-                ]
+                "required": ["tailEnd"]
+              },
+              {
+                "$ref": "#/$defs/lineChange"
               }
             ]
           },
@@ -108402,6 +109141,65 @@
             "pattern": "^#?[0-9A-Fa-f]{6}$",
             "description": "Six-digit hex RGB, with or without the leading '#' (e.g. '1F6FEB')."
           },
+          "lineEnd": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["none", "triangle", "stealth", "diamond", "oval", "arrow"],
+                "strict": true
+              },
+              "width": {
+                "$ref": "#/$defs/lineEndSize"
+              },
+              "length": {
+                "$ref": "#/$defs/lineEndSize"
+              }
+            },
+            "description": "Replace this end only. Use type none to suppress an arrow. Omitted dimensions use the DrawingML medium default."
+          },
+          "lineRules": {
+            "allOf": [
+              {
+                "description": "Choose clearDash: true to clear the pattern or dash to set it. Only dash: 'none' can accompany clearDash: true.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "clearDash": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "dash": {
+                        "const": "none"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "description": "Choose noLine: true to hide the outline or color to show it. Remove the other field.",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "noLine": {
+                        "const": false
+                      }
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": ["color"]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
           "sourceGuardShapeSelector": {
             "oneOf": [
               {
@@ -108525,6 +109323,43 @@
                 }
               }
             }
+          },
+          "lineChange": {
+            "$ref": "#/$defs/line",
+            "allOf": [
+              {
+                "minProperties": 1
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": ["color"]
+                  },
+                  {
+                    "required": ["width"]
+                  },
+                  {
+                    "required": ["dash"]
+                  },
+                  {
+                    "required": ["clearDash"],
+                    "properties": {
+                      "clearDash": {
+                        "const": true
+                      }
+                    }
+                  },
+                  {
+                    "required": ["noLine"],
+                    "properties": {
+                      "noLine": {
+                        "const": true
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "fillColorChoice": {
             "oneOf": [
@@ -108839,6 +109674,40 @@
               }
             ],
             "description": "a:tile parameters for a tiled picture fill. scaleX/scaleY are fractions of the natural image size (1 = 100%); omitted fields keep the DrawingML default."
+          },
+          "lineEndSize": {
+            "type": "string",
+            "enum": ["small", "medium", "large"],
+            "strict": true
+          },
+          "line": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "width": {
+                "$ref": "#/$defs/length"
+              },
+              "dash": {
+                "type": "string"
+              },
+              "clearDash": {
+                "type": "boolean",
+                "description": "Set true to remove the local dash pattern. Omit dash or use the equivalent dash: 'none'."
+              },
+              "noLine": {
+                "type": "boolean",
+                "description": "Set true to hide the outline. Omit color. Width and dash can still be stored."
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/$defs/lineRules"
+              }
+            ],
+            "description": "Sparse outline override. Omit unchanged fields. Use clearDash: true without a dash pattern or noLine: true without color."
           },
           "themeColorScheme": {
             "type": "string",
@@ -109795,6 +110664,24 @@
                             },
                             "textPreview": {
                               "type": "string"
+                            },
+                            "image": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": ["mediaSha256", "mediaPartName"],
+                              "properties": {
+                                "mediaSha256": {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-f]{64}$"
+                                },
+                                "mediaPartName": {
+                                  "type": "string"
+                                },
+                                "mediaReferenceCount": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              }
                             }
                           }
                         },
@@ -109857,6 +110744,24 @@
                             },
                             "textPreview": {
                               "type": "string"
+                            },
+                            "image": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": ["mediaSha256", "mediaPartName"],
+                              "properties": {
+                                "mediaSha256": {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-f]{64}$"
+                                },
+                                "mediaPartName": {
+                                  "type": "string"
+                                },
+                                "mediaReferenceCount": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              }
                             }
                           }
                         },
@@ -110057,7 +110962,7 @@
             }
           }
         ],
-        "description": "Semantic PPTX diff report. Success criteria: deterministic conclusions are emitted only for stably identified slide/shape/text/media/table/chart summaries; unstable matches and unsupported structures are reported as uncertain/unsupported instead of presented as facts. Matching: slides match by 0-based index; shapes match by unique shape id + element kind, falling back to unique shape name + element kind, and ambiguous or non-unique fallback keys are reported as uncertain instead of guessed. Coverage: text/shapeGeometry/shapeStyle reliable; shapeOrder compares relative order of uniquely identified top-level shapes; backgroundPicture compares embedded image hashes and picture fill settings and flags unavailable media; freeform move/line/cubic/close paths include control points, while preserve-only custom geometry is unsupported; cached chart data/layout and group descendant local transforms are compared; mediaSummary/tableSummary summary-level; mediaBinary/tableCells/smartArt/animations unsupported; themeInheritance partial; for visual rendering use xdoc pptx preview or the visual-audit evidence flow. CI policy: use only reliability=reliable entries (summary.reliableChanges, slides[].summaryChanges/shapeChanges/changes where reliability == reliable) as machine facts and never treat uncertain or unsupported entries (summary.uncertainChanges, summary.unsupportedRegions, slides[].shapeChanges where reliability == uncertain, slides[].unsupported) as pass-gate evidence. Review policy: this semantic report is advisory and never authorizes delivery; run the canonical visual-evidence command from agentGate.visualEvidence and consume manifest.decision before acceptance.",
+        "description": "Semantic PPTX diff report. Success criteria: deterministic conclusions are emitted only for stably identified slide/shape/text/media/table/chart summaries; unstable matches and unsupported structures are reported as uncertain/unsupported instead of presented as facts. Matching: slides match by 0-based index; shapes match by unique shape id + element kind, falling back to unique shape name + element kind, and ambiguous or non-unique fallback keys are reported as uncertain instead of guessed. Coverage: text/shapeGeometry/shapeStyle reliable; shapeOrder compares relative order of uniquely identified top-level shapes; backgroundPicture compares embedded image hashes and picture fill settings and flags unavailable media; freeform move/line/cubic/close paths include control points, while preserve-only custom geometry is unsupported; cached chart data/layout and group descendant local transforms are compared; mediaSummary/tableSummary summary-level; mediaBinary compares SHA-256 for resolved top-level embedded pictures, with media part names and optional package-wide reference counts in full shape references. External and nested media, audio/video payloads, tableCells/smartArt/animations remain unsupported; themeInheritance partial; for visual rendering use xdoc pptx preview or the visual-audit evidence flow. CI policy: use only reliability=reliable entries (summary.reliableChanges, slides[].summaryChanges/shapeChanges/changes where reliability == reliable) as machine facts and never treat uncertain or unsupported entries (summary.uncertainChanges, summary.unsupportedRegions, slides[].shapeChanges where reliability == uncertain, slides[].unsupported) as pass-gate evidence. Review policy: this semantic report is advisory and never authorizes delivery; run the canonical visual-evidence command from agentGate.visualEvidence and consume manifest.decision before acceptance.",
         "required": [
           "schemaVersion",
           "status",
@@ -114878,43 +115783,102 @@
           "required": ["patchSource"],
           "properties": {
             "patchSource": {
-              "required": ["expandedInlineAssets"],
-              "properties": {
-                "expandedInlineAssets": {
-                  "type": "string",
-                  "enum": ["inline-asset/v1"],
-                  "strict": true
-                }
-              }
+              "required": ["pruneUnusedMedia"]
             }
           }
         },
         "then": {
           "properties": {
-            "patch": {
-              "required": ["schemaVersion"],
-              "properties": {
-                "schemaVersion": {
-                  "const": "pptx-sidecar-patch/v1"
-                }
-              }
+            "mode": {
+              "const": "apply"
             }
           }
         },
-        "else": {
-          "properties": {
-            "patch": {
-              "not": {
-                "required": ["schemaVersion"],
+        "allOf": [
+          {
+            "if": {
+              "required": ["patchSource"],
+              "properties": {
+                "patchSource": {
+                  "required": ["pruneUnusedMedia"],
+                  "properties": {
+                    "pruneUnusedMedia": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "allOf": [
+                {
+                  "required": ["patchSource"],
+                  "properties": {
+                    "patchSource": {
+                      "required": ["expandedInlineAssets"],
+                      "properties": {
+                        "expandedInlineAssets": {
+                          "const": "inline-asset/v1"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "patch": {
+                      "required": ["schemaVersion"],
+                      "properties": {
+                        "schemaVersion": {
+                          "const": "pptx-sidecar-patch/v2"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "else": {
+              "if": {
+                "required": ["patchSource"],
                 "properties": {
-                  "schemaVersion": {
-                    "const": "pptx-sidecar-patch/v1"
+                  "patchSource": {
+                    "required": ["expandedInlineAssets"],
+                    "properties": {
+                      "expandedInlineAssets": {
+                        "const": "inline-asset/v1"
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "patch": {
+                    "required": ["schemaVersion"],
+                    "properties": {
+                      "schemaVersion": {
+                        "const": "pptx-sidecar-patch/v1"
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "patch": {
+                    "required": ["schemaVersion"],
+                    "properties": {
+                      "schemaVersion": {
+                        "const": "pptx-patch/v1"
+                      }
+                    }
                   }
                 }
               }
             }
           }
-        },
+        ],
         "properties": {
           "schemaVersion": {
             "const": "pptx-apply-sidecar/v1"
@@ -114958,6 +115922,9 @@
               },
               "assetRoot": {
                 "type": ["string", "null"]
+              },
+              "pruneUnusedMedia": {
+                "type": "boolean"
               },
               "expandedInlineAssets": {
                 "type": "string",
@@ -115023,7 +115990,23 @@
             "minimum": 0
           },
           "patchSource": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": ["string", "null"]
+              },
+              "assetRoot": {
+                "type": ["string", "null"]
+              },
+              "pruneUnusedMedia": {
+                "type": "boolean"
+              },
+              "expandedInlineAssets": {
+                "type": "string",
+                "enum": ["inline-asset/v1"],
+                "strict": true
+              }
+            }
           },
           "patch": {
             "type": "object"
@@ -122921,6 +123904,7 @@
               "dryRun",
               "explain",
               "allowRawXml",
+              "pruneUnusedMedia",
               "intent",
               "progressToken"
             ],
@@ -122929,7 +123913,8 @@
             "dryRunReportSchemaRef": "#/commands/pptx/dryRunReportSchema",
             "intentSchemaRef": "#/commands/pptx/intentSchema",
             "intent": "Optional xdoc-cli-feature-intent/v1 object matching the apply Feature/output. File paths, intentJson and CLI convenience flags are not accepted.",
-            "assetRule": "patch is an object with no duplicate decoded keys. The authored request is frozen before assetSource paths are materialized once relative to assetRoot under the shared CLI asset policy."
+            "assetRule": "patch is an object with no duplicate decoded keys. The authored request is frozen before assetSource paths are materialized once relative to assetRoot under the shared CLI asset policy.",
+            "pruneUnusedMedia": "Optional boolean, default false. Remove only verified unused media after patching. With dryRun, report the plan and raw byte savings without writing files."
           },
           "pptx.preview": {
             "kind": "artifact-writing",
@@ -124668,7 +125653,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.37.0 (9b2516fa)",
+  "version": "0.37.0 (19cd782f)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {

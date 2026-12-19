@@ -3,6 +3,20 @@
 xdoc 的 `schema` 子命令是机器可读的 JSON Schema 入口。完整输出包含操作、定义、示例和报告合同，
 体积随版本与格式变化；按需获取投影，避免每次加载完整 schema。
 
+## Native connector arrows
+
+Check `capabilities.connectorArrows` in the runtime probe. Each operation discloses its own
+`headEnd` and `tailEnd` types, widths and lengths. An absent entry means support is unverified.
+Inspect the exact executable with
+`xdoc schema --mode ops --ops add-connector,set-connector,set-shape --fields line --minimal`.
+The version string and operation names alone cannot distinguish builds with different line fields.
+
+For new directed stories and reviews use `add-connector` with both shape sites bound,
+`line.headEnd.type` set to `none` and `line.tailEnd` set to
+`{"type":"triangle","width":"large"}`. A causal hypothesis uses `stealth` and
+`line.dash` set to `dash`. Check the projected fields, dry-run the full patch and inspect the
+exported slide. If unsupported, use a compatible executable before generating directed links.
+
 ## Focused Lookup and Output Flags
 
 When unsure, first check exact capability truth, then the op index in `xdoc-capabilities.json`; use

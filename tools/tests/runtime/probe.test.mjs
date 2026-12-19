@@ -1,10 +1,34 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import {
+  connectorArrows,
+  connectorOps,
+} from '../../../pptx-nova/scripts/lib/runtime/connector-arrows.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { runNode, skillPath } from '../helpers/common.mjs'
 import { writeFakeXdoc } from '../helpers/fake-xdoc.mjs'
+
+test('connector arrow disclosures follow each line schema and fail closed on missing or circular refs', () => {
+  const snapshot = JSON.parse(
+    readFileSync(new URL('../../../docs/xdoc-schema.json', import.meta.url)),
+  )
+  const actual = connectorArrows(snapshot)
+  assert.deepEqual(Object.keys(actual), connectorOps)
+  const root = snapshot.commands.pptx.patchSchema.jsonSchema
+  const operations = connectorOps.map((op) => {
+    const variant = root.properties.ops.items.oneOf.find((s) => s.properties.op.const === op)
+    assert.ok(actual[op].headEnd.types.includes('none'))
+    for (const type of ['stealth', 'triangle']) assert.ok(actual[op].tailEnd.types.includes(type))
+    return { op, jsonSchema: { ...variant, $defs: root.$defs } }
+  })
+  assert.deepEqual(connectorArrows({ operations }), actual)
+  delete operations[0].jsonSchema.properties.line
+  operations[1].jsonSchema.properties.line = { $ref: '#/$defs/circular' }
+  root.$defs.circular = { $ref: '#/$defs/circular' }
+  assert.deepEqual(Object.keys(connectorArrows({ operations })), ['set-shape'])
+})
 
 test('capability probe advertises field-scoped schema lookup when disclosed', () => {
   const root = mkdtempSync(join(tmpdir(), 'pptx-nova-probe-fields-'))

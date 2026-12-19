@@ -1,10 +1,14 @@
+import { resolvePhoto } from '../../../pptx-nova/assets/deckkits/editorial-photo/layouts.mjs'
 import { subjectCrop } from '../../../pptx-nova/scripts/lib/images/geometry.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { fixture, png, rasterAvailable } from '../helpers/image-inputs.mjs'
 import { skillPath, writeJson } from '../helpers/common.mjs'
-import { createDeck } from '../../../pptx-nova/assets/deckkits/editorial-photo/editorial-photo.kit.mjs'
+import {
+  DESIGN,
+  createDeck,
+} from '../../../pptx-nova/assets/deckkits/editorial-photo/editorial-photo.kit.mjs'
 import { makeTasks, checkCandidate } from '../../../pptx-nova/scripts/lib/images/layout.mjs'
 import { storyboard } from '../../../pptx-nova/scripts/lib/images/storyboard.mjs'
 import { version, json, digest } from '../../../pptx-nova/scripts/lib/images/common.mjs'
@@ -15,6 +19,8 @@ const kit = 'editorial-photo'
 const sample = json(skillPath('assets/deckkits/editorial-photo/examples/content.json'))
 const cases = new Map(sample.slides.map((s) => [s.layoutId, s]))
 for (const layoutId of [
+  'inset-left',
+  'inset-right',
   'hero-fade',
   'scene-fade',
   'cutout-stage',
@@ -445,4 +451,28 @@ test('zoom keeps the minimum subject area across both rounded crop axes', () => 
   const { left, top } = crop(0.2, 0.9)
   assert.ok((0.45 - left) * (0.45 - top) >= 0.04 * 0.9 - 1e-12)
   assert.throws(() => crop(0.56, 0.85), /fit|feasible/)
+})
+
+test('bound essays group short copy, preserve author breaks and fall back for dense captions', () => {
+  const { slide, content } = setup('editorial-left')
+  slide.imageSlots = { 'photo.1': 'img' }
+  slide.data.title = '一座桥'
+  slide.data.body = '沿岸穿行。'
+  slide.data.captions = ['两岸']
+  content.slides.push(structuredClone(cases.get('statement')))
+  const resolve = () => resolvePhoto(DESIGN, content).layouts
+  const part = (layout, name) => layout.components.find((c) => c.name === name)
+  const [story, pause] = resolve()
+  const title = part(story, 'Title'),
+    body = part(story, 'Body')
+  assert.ok(DESIGN.photo.styles[title.key].bold)
+  assert.ok(DESIGN.photo.styles[body.key].sizePt > 18)
+  assert.ok(DESIGN.photo.styles[part(story, 'Caption1').key].sizePt > 12)
+  assert.ok(body.frame[1] - title.frame[1] - title.requiredHeight < 0.55)
+  assert.ok(part(pause, 'Body').frame[1] < 4.85)
+  slide.data.captions = ['沿岸'.repeat(17)]
+  slide.data.title = '短句\n换行'
+  const [dense] = resolve()
+  assert.equal(part(dense, 'Caption1').key, 'caption')
+  assert.equal(part(dense, 'Title').value, slide.data.title)
 })

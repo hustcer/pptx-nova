@@ -2173,7 +2173,7 @@
       "caseId": "editorial-photo.golden-library",
       "kind": "golden",
       "readiness": "candidate",
-      "version": "1.2.0",
+      "version": "1.4.0",
       "title": "The first proof",
       "bestFor": ["photo essay", "field report", "illustrated feature", "visual case study"],
       "defaultFor": [],

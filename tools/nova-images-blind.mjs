@@ -14,7 +14,8 @@ import {
   digest,
   regular,
 } from '../pptx-nova/scripts/lib/images/common.mjs'
-import { weights, sides, summarize } from './lib/nova-image-scoring.mjs'
+import { weights, sides, summarize, retest } from './lib/nova-image-scoring.mjs'
+import { coordinatorReport, reviewRoot } from './lib/nova-image-report.mjs'
 import { renderDeck, checkEdit } from './lib/nova-image-evidence.mjs'
 
 const topics = json(fileURLToPath(new URL('./fixtures/nova-images/formal.json', import.meta.url)))
@@ -374,6 +375,20 @@ function compare(a, out) {
   }
 }
 
+function reviewed(path, files) {
+  const record = json(regular(path))
+  ensure(
+    hash(protocolFor(record.protocol)) === hash(record.protocol) &&
+      hash(record.pairs.map(({ id, topic }) => ({ id, topic }))) === hash(runs),
+    'Changed experiment or runtime',
+  )
+  ensure(
+    hash(reviewFiles(dirname(dirname(resolve(path))))) === hash(record.files),
+    'Changed review materials',
+  )
+  return [record, (files ?? []).map((file) => json(regular(file)))]
+}
+
 function main() {
   const {
     values: a,
@@ -382,11 +397,12 @@ function main() {
     allowPositionals: true,
     options: {
       ...Object.fromEntries(
-        'config protocol results out record nova master date'
+        'config protocol results out record nova master date baseline-record'
           .split(' ')
           .map((k) => [k, { type: 'string' }]),
       ),
       ballot: { type: 'string', multiple: true },
+      'baseline-ballot': { type: 'string', multiple: true },
     },
   })
   const out = resolve(required(a.out, '--out'))
@@ -394,20 +410,24 @@ function main() {
   if (action === 'pack') return pack(json(a.protocol), json(a.results), out)
   if (action === 'compare') return compare(a, out)
   ensure(action === 'score', 'Choose freeze, pack, compare or score')
-  const record = json(a.record)
-  ensure(
-    hash(protocolFor(record.protocol)) === hash(record.protocol) &&
-      hash(record.pairs.map(({ id, topic }) => ({ id, topic }))) === hash(runs),
-    'Changed experiment or runtime',
-  )
-  ensure(
-    hash(reviewFiles(dirname(dirname(resolve(a.record))))) === hash(record.files),
-    'Changed review materials',
-  )
-  const ballots = (a.ballot ?? []).map((path) => json(regular(path)))
+  const [record, ballots] = reviewed(a.record, a.ballot)
   const report = summarize(record, ballots)
+  const root = reviewRoot(a.record, out)
+  let baseline
+  if (a['baseline-record'] !== undefined || a['baseline-ballot']) {
+    const [base, prior] = reviewed(
+      required(a['baseline-record'], '--baseline-record'),
+      a['baseline-ballot'],
+    )
+    baseline = { pack: base, root: reviewRoot(a['baseline-record'], out) }
+    report.retest = retest(base, prior, record, ballots)
+  }
   mkdir(out)
   save(out, 'report.json', { ...report, record: hash(record), ballots: ballots.map(hash) })
+  writeFileSync(join(out, 'index.html'), coordinatorReport(report, record, root, baseline), {
+    flag: 'wx',
+    mode: 0o600,
+  })
   return report.overall
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(JSON.stringify(main()))

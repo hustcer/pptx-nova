@@ -131,7 +131,7 @@ alone cannot release the deck. Keep the private state and prompt exports out of 
 
 ## Editorial Photo storyboard
 
-Editorial Photo 1.3 defaults to indigo, porcelain and apricot. Use
+Editorial Photo 1.4 defaults to indigo, porcelain and apricot. Use
 `"meta": {"deckkit": "editorial-photo", "photoPalette": "auto"}` for a first pass.
 The opening title and label supply Chinese or English keywords. Storybooks favor
 `iris`, craft and food `clay`, care and travel `azure`, and hardware and architecture
@@ -153,16 +153,16 @@ for the content shape. Each numbered caption belongs to the corresponding number
 The [composition map](../../assets/image-renderings/compositions.json) names the primary
 pattern for each layout. Keep `composition` consistent or let the planner derive it.
 
-| Page type                        | Layouts                                                                                                                              | Pictures |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| photoCoverSlide                  | hero-full, hero-split, hero-right, hero-wide, hero-fade                                                                              | 1        |
-| photoChapterSlide                | chapter-scene                                                                                                                        | 1        |
-| photoStorySlide                  | editorial-left, editorial-right, vertical-rail, panoramic-band, portrait-left, feature-left, feature-right, scene-fade, cutout-stage | 1        |
-| photoStatSlide                   | image-stat                                                                                                                           | 1        |
-| photoPairSlide                   | paired-contrast                                                                                                                      | 2        |
-| photoGridSlide                   | image-grid                                                                                                                           | 3        |
-| photoStatementSlide              | statement, interlude                                                                                                                 | 0        |
-| photoChartSlide, photoTableSlide | chart, table                                                                                                                         | 0        |
+| Page type                        | Layouts                                                                                                                                                       | Pictures |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| photoCoverSlide                  | hero-full, hero-split, hero-right, hero-wide, hero-fade                                                                                                       | 1        |
+| photoChapterSlide                | chapter-scene                                                                                                                                                 | 1        |
+| photoStorySlide                  | editorial-left, editorial-right, vertical-rail, panoramic-band, portrait-left, feature-left, feature-right, inset-left, inset-right, scene-fade, cutout-stage | 1        |
+| photoStatSlide                   | image-stat                                                                                                                                                    | 1        |
+| photoPairSlide                   | paired-contrast                                                                                                                                               | 2        |
+| photoGridSlide                   | image-grid                                                                                                                                                    | 3        |
+| photoStatementSlide              | statement, interlude                                                                                                                                          | 0        |
+| photoChartSlide, photoTableSlide | chart, table                                                                                                                                                  | 0        |
 
 Use one task per independently replaceable image. Give every placement a unique ID, one
 stable `slideKey` per page and a zero-based `slideMap` when types repeat. For a pair use
@@ -178,6 +178,18 @@ shots. Review warnings for repeated compositions and byte-identical sources befo
 Record recurring subjects in plan `subjects` with id, invariants and optional allowedChanges
 (string arrays). Reference them with item `subjectIds`. Profiles stay local by default.
 Use the workflow below for explicitly authorized subject text or image conditioning.
+
+Use inset-left or inset-right for a landscape scene that needs space on both
+sides. Their image frames are 3:2. Compare both ends of a process or route against
+the original. In directed planning, loss beyond 12% costs extra on story pages
+unless the author requested magnification. This preference leaves the hard crop
+limits intact. Use contain to protect the entire original.
+
+On illustrated pages and their native statement breaks, short copy can receive
+larger type within the existing line budget. Stacked titles and explanations
+move closer together when space permits. Review explicit line breaks, dense
+captions and bilingual headings at presentation size. The text-only edition
+retains its original typography.
 
 Full-bleed pictures use cover fit. Choose hero-full or hero-right for a solid plate.
 Use hero-fade for a left title and scene-fade for a right title. Check the editable

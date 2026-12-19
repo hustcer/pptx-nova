@@ -1,7 +1,7 @@
 {
   "schemaVersion": "pptx-nova-design/v1",
   "id": "editorial-photo",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "canvas": {
     "widthIn": 13.333,
     "heightIn": 7.5
@@ -220,6 +220,36 @@
         "sizePt": 14,
         "bold": false,
         "lineHeight": 1.1
+      },
+      "headline": {
+        "role": "display",
+        "sizePt": 39,
+        "bold": true,
+        "lineHeight": 1.1
+      },
+      "opening": {
+        "role": "display",
+        "sizePt": 47,
+        "bold": true,
+        "lineHeight": 1.1
+      },
+      "emphasis": {
+        "role": "display",
+        "sizePt": 53,
+        "bold": true,
+        "lineHeight": 1.1
+      },
+      "lead": {
+        "role": "body",
+        "sizePt": 22,
+        "bold": false,
+        "lineHeight": 1.1
+      },
+      "credit": {
+        "role": "body",
+        "sizePt": 14,
+        "bold": false,
+        "lineHeight": 1.1
       }
     },
     "families": {
@@ -378,6 +408,20 @@
               "layer": [9.05, 0.99, 4.283, 5.66],
               "title": [0.6, 1.6, 5.34, 1.9],
               "body": [0.65, 3.8, 5.14, 2.1]
+            }
+          },
+          "inset-left": {
+            "regions": {
+              "image": [0.58, 1.02, 7.56, 5.04],
+              "title": [8.64, 1.63, 4.12, 1.85],
+              "body": [8.67, 3.75, 4.04, 2.35]
+            }
+          },
+          "inset-right": {
+            "regions": {
+              "image": [5.19, 1.02, 7.56, 5.04],
+              "title": [0.58, 1.63, 4.12, 1.85],
+              "body": [0.61, 3.75, 4.04, 2.35]
             }
           }
         }

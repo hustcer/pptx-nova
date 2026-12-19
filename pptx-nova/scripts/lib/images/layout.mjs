@@ -172,7 +172,17 @@ export function makeTasks(plan, content, route, sequence) {
           if (!sequence.has(id)) sequence.set(id, new Map())
           const options = sequence.get(id),
             key = p.layoutId + '/' + p.fitPolicy
-          const score = loss + Math.abs(Math.log(((size.width / size.height) * h) / w))
+          // An off-centre crop may pass every measured box while losing the
+          // other end of a process. Beyond 12% loss, charge 0.1 per extra
+          // percentage point. Purposeful magnification remains available.
+          const context =
+            p.slideType === 'photoStorySlide' &&
+            p.fitPolicy === 'cover' &&
+            (p.crop?.zoom ?? 1) === 1
+          const score =
+            loss +
+            (context ? Math.max(0, loss - 0.12) * 10 : 0) +
+            Math.abs(Math.log(((size.width / size.height) * h) / w))
           if (!options.has(key) || options.get(key).score > score) options.set(key, { p, score })
         }
       }

@@ -3,11 +3,21 @@ import { SKILL_ROOT } from '../runtime/skill-paths.mjs'
 import { json, ensure, required, fields } from './common.mjs'
 export const presets = json(join(SKILL_ROOT, 'assets/image-renderings/presets.json'))
 export function facing({ layoutId }) {
-  if (['image-left', 'editorial-left', 'portrait-left', 'feature-left'].includes(layoutId)) return 1
   if (
-    ['image-right', 'editorial-right', 'hero-split', 'vertical-rail', 'feature-right'].includes(
+    ['image-left', 'editorial-left', 'portrait-left', 'feature-left', 'inset-left'].includes(
       layoutId,
     )
+  )
+    return 1
+  if (
+    [
+      'image-right',
+      'editorial-right',
+      'hero-split',
+      'vertical-rail',
+      'feature-right',
+      'inset-right',
+    ].includes(layoutId)
   )
     return -1
   return 0

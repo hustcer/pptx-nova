@@ -69,6 +69,38 @@ function vote(entry, side) {
   }, 0)
 }
 
+const dimensionsOf = (fn) => Object.fromEntries(Object.keys(weights).map((k) => [k, fn(k)]))
+const margin = (a, b) => Math.round((a - b) * 1e9) / 1e9
+function verdict(n, m, difference) {
+  if (n !== m) return n ? 'win' : 'loss'
+  return difference > 2 ? 'win' : difference < -2 ? 'loss' : 'tie'
+}
+function panelSummary(pairs, rows, reviewers, differences) {
+  const renders = pairs.flatMap((p) => {
+    if (!sides.every((side) => p[side].initial.delivered && p[side].initial.deck)) return []
+    return [hash(sides.map((side) => p[side].initial.deck.pages.map((page) => page.png)))]
+  })
+  return {
+    renderedPairs: renders.length,
+    distinctPairs: new Set(renders).size,
+    unanimous: rows.filter((row) => new Set(row.votes).size === 1).length,
+    opposed: rows
+      .filter((row) => row.votes.includes('win') && row.votes.includes('loss'))
+      .map((row) => row.id),
+    reviewers: reviewers.map((id, i) => ({
+      id,
+      ...summary(rows.map((row, j) => ({ result: row.votes[i], difference: differences[j][i] }))),
+    })),
+    contributions: dimensionsOf((key) =>
+      mean(
+        rows.map(
+          (row) => ((row.nova.dimensions[key] - row.master.dimensions[key]) * weights[key]) / 5,
+        ),
+      ),
+    ),
+  }
+}
+
 export function summarize(pack, ballots) {
   const { pairs, protocol } = pack
   ensure(ballots.length >= 3, 'At least three reviewers')
@@ -82,8 +114,10 @@ export function summarize(pack, ballots) {
     )
     reviewers.add(id)
   }
+  const differences = []
   const rows = pairs.map((pair, i) => {
     const row = { id: pair.id, topic: pair.topic }
+    const scores = {}
     for (const side of sides) {
       const evidence = pair[side]
       const votes = ballots.map((b) => {
@@ -91,7 +125,8 @@ export function summarize(pack, ballots) {
         ensure(item.id === pair.id, 'Misaligned pair')
         return item[pair.A === side ? 'A' : 'B']
       })
-      const score = mean(votes.map((v) => vote(v, evidence)))
+      scores[side] = votes.map((v) => vote(v, evidence))
+      const score = mean(scores[side])
       const dimensions = Object.fromEntries(
         Object.keys(weights).map((k) => [k, mean(votes.map((v) => v?.scores[k] ?? 0))]),
       )
@@ -112,12 +147,17 @@ export function summarize(pack, ballots) {
         ].filter(Boolean),
       }
     }
-    const difference = Math.round((row.nova.score - row.master.score) * 1e9) / 1e9
+    const difference = margin(row.nova.score, row.master.score)
     const n = pair.nova.initial.delivered,
       m = pair.master.initial.delivered
-    const result =
-      n !== m ? (n ? 'win' : 'loss') : difference > 2 ? 'win' : difference < -2 ? 'loss' : 'tie'
-    return { ...row, difference, result }
+    const deltas = scores.nova.map((score, j) => margin(score, scores.master[j]))
+    differences.push(deltas)
+    return {
+      ...row,
+      difference,
+      result: verdict(n, m, difference),
+      votes: deltas.map((d) => verdict(n, m, d)),
+    }
   })
   const topics = [...new Set(rows.map((r) => r.topic))].map((topic) => ({
     topic,
@@ -155,6 +195,7 @@ export function summarize(pack, ballots) {
   return {
     track: protocol.track,
     reviewers: [...reviewers],
+    panel: panelSummary(pairs, rows, [...reviewers], differences),
     overall,
     topics,
     positive,
@@ -177,5 +218,60 @@ export function summarize(pack, ballots) {
       'anonymity and reviewer independence',
       'rights and factual accuracy',
     ],
+  }
+}
+
+// Keep the original experiment and its ballots immutable. Compare relative
+// margins, since a second blind reading can also move the unchanged control.
+export function retest(before, priorBallots, after, ballots) {
+  const conditions = (p) => {
+    const copy = { ...p.protocol }
+    delete copy.novaCommit
+    delete copy.novaTree
+    return hash(copy)
+  }
+  ensure(
+    before.protocol.track === 'same-images' && conditions(before) === conditions(after),
+    'Retest requires the same fixed-image protocol',
+  )
+  const baseline = summarize(before, priorBallots),
+    current = summarize(after, ballots)
+  ensure(hash(before) !== hash(after), 'Expected a new blind packet')
+  for (const [i, p] of before.pairs.entries()) {
+    const q = after.pairs[i]
+    ensure(p.id === q.id && p.topic === q.topic, 'Different paired samples')
+    for (const stage of ['initial', 'edit']) {
+      const a = p.master[stage],
+        b = q.master[stage]
+      ensure(
+        a?.delivered &&
+          b?.delivered &&
+          a.deck &&
+          b.deck &&
+          hash(a.deck.pages) === hash(b.deck.pages),
+        'Changed or missing control: ' + p.id,
+      )
+    }
+  }
+  const change = (side) =>
+    mean(current.rows.map((row, i) => row[side].score - baseline.rows[i][side].score))
+  const topics = current.topics.map((t, i) => ({
+    topic: t.topic,
+    difference: margin(t.difference, baseline.topics[i].difference),
+  }))
+  return {
+    baseline: hash(before),
+    ballots: priorBallots.map(hash),
+    novaChange: change('nova'),
+    controlDrift: change('master'),
+    difference: margin(current.overall.difference, baseline.overall.difference),
+    dimensions: dimensionsOf((k) =>
+      margin(current.panel.contributions[k], baseline.panel.contributions[k]),
+    ),
+    topics,
+    interval95: interval(
+      topics.map((t) => t.difference),
+      after.protocol.seed,
+    ),
   }
 }

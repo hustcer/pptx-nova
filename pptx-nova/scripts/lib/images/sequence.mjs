@@ -64,7 +64,10 @@ function preference(p, role, intent) {
     reveal: ['scene-fade', 'cutout-stage'],
     return: closing[intent],
   }[role]
-  return !preferred || preferred.includes(id) ? 0 : 0.43
+  if (!preferred || preferred.includes(id)) return 0
+  // Preserve context around an explanation, even outside measured boxes.
+  if (id.startsWith('inset-') && preferred.includes(id.replace('inset-', 'editorial-'))) return 0.07
+  return 0.43
 }
 function side(p) {
   const [x, , w] = p.scrim?.frame ?? p.frame
@@ -92,7 +95,10 @@ export function exportSequence(data, choices, mode, out) {
   const { inputs, route, tasks } = data
   const { plan, content } = structuredClone(inputs)
   const art = artDirection({ inputs }, [], mode)
-  if (!art.pinned && art.intent !== 'documentary') content.meta.photoPalette = art.suggested
+  if (!art.pinned) {
+    if (art.intent === 'documentary') content.meta.photoPalette ??= 'auto'
+    else content.meta.photoPalette = art.suggested
+  }
   const source = new Map(
     plan.items.flatMap((item) => item.placements.map((p) => [p.placementId, { item, p }])),
   )
@@ -209,7 +215,7 @@ export function exportSequence(data, choices, mode, out) {
     schemaVersion: version('sequence'),
     status: 'proposed',
     intent: art.intent,
-    palette: art.suggested,
+    palette: layouts[0].palette,
     submissions: 0,
     pages,
   }

@@ -134,7 +134,9 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 
 ## Editorial Photo
 
-`editorial-photo` 1.3.0 为 candidate。采用 `photo-journal/v1` 合同，含十八种图文布局及原生陈述、单系列柱图、三列表格。图表接收 3–6 个不同分类，表格含表头共 3–5 行。故事页可用一个 Tabler `icons` 数组项替换刊头标记。
+`editorial-photo` 1.4.0 为 candidate。采用 `photo-journal/v1` 合同，含二十种图文布局及原生陈述、单系列柱图、三列表格。图表接收 3–6 个不同分类，表格含表头共 3–5 行。故事页可用一个 Tabler `icons` 数组项替换刊头标记。
+
+1.4 新增 `inset-left` 和 `inset-right`，在页边距内呈现 3∶2 横图。整套分镜对正文大幅裁剪增加代价，既有显式版式、裁剪限制和放大细节仍有效。绑定图片的页面及图文稿中的陈述页按容量突出短标题、缩小标题与解释的间距。纯阅读版本保持原排版。旧版绑定须重建并审核。
 
 1.3 新增左侧渐变封面 `hero-fade`、右侧渐变场景 `scene-fade` 和跨色块透明图 `cutout-stage`。可显式指定，也可在生图前[规划整套分镜](../../references/create/nova-images.md#plan-a-photo-essay)。原有自动布局不主动使用这三种效果。
 

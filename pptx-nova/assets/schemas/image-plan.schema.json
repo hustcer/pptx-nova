@@ -123,6 +123,8 @@
                     "hero-fade",
                     "scene-fade",
                     "cutout-stage",
+                    "inset-left",
+                    "inset-right",
                     "hero-wide",
                     "portrait-left",
                     "feature-left",

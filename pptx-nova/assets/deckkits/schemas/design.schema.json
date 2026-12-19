@@ -6118,6 +6118,11 @@
         "styles": {
           "type": "object",
           "properties": {
+            "headline": { "$ref": "#/$defs/photoStyle" },
+            "opening": { "$ref": "#/$defs/photoStyle" },
+            "emphasis": { "$ref": "#/$defs/photoStyle" },
+            "lead": { "$ref": "#/$defs/photoStyle" },
+            "credit": { "$ref": "#/$defs/photoStyle" },
             "pull": {
               "$ref": "#/$defs/photoStyle"
             },

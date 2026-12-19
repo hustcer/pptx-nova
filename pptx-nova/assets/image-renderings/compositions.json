@@ -1,4 +1,6 @@
 {
+  "inset-left": "inset-landscape",
+  "inset-right": "inset-landscape",
   "hero-fade": "faded-opening",
   "scene-fade": "scene-background",
   "cutout-stage": "cutout-stage",

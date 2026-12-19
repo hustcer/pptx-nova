@@ -18,7 +18,7 @@ const cues = {
     /产品|设备|硬件|发布|键盘|计算|建筑|展厅|工业|\b(product|launch|architecture|hardware|computing)\b/iu,
 }
 export const photoPalettes = ['indigo', ...Object.keys(cues)]
-const effects = ['hero-fade', 'scene-fade', 'cutout-stage']
+const effects = ['hero-fade', 'scene-fade', 'cutout-stage', 'inset-left', 'inset-right']
 export const directedLayouts = [
   ...effects,
   'hero-right',
@@ -129,6 +129,52 @@ function fit(design, c, layoutId) {
     requiredHeight: (estimatedLines * b.fontPt * 1.32) / 72,
   })
 }
+// Start from the accepted line breaks and capacity. Larger type must fit
+// the same lines with a little room for glyph and font variation.
+const emphasis = {
+  title: 'headline',
+  hero: 'opening',
+  statement: 'emphasis',
+  body: 'lead',
+  caption: 'credit',
+}
+function groupCopy(design, layers, id) {
+  for (const c of layers) {
+    const key = emphasis[c.key]
+    if (!key || !design.photo.styles[key]) continue
+    const b = budget(design, key, c.frame)
+    const lines = c.value.split('\n')
+    if (
+      lines.length !== c.estimatedLines ||
+      lines.length > b.maxLines ||
+      lines.some((line) => textUnits(line) * b.fontPt > b.widthIn * 65) ||
+      estimateSlotBudgetTextFit(c.value, b).estimatedLines !== lines.length
+    )
+      continue
+    c.key = key
+    c.requiredHeight = (lines.length * b.fontPt * 1.32) / 72
+  }
+  // Only move stacked text. Keep the established frames on grids, charts,
+  // panoramic bands and spreads where a picture separates title and body.
+  if (
+    !/^(editorial-|inset-|feature-|hero-(full|right|fade|split)$|scene-fade$|statement$|interlude$)/u.test(
+      id,
+    )
+  )
+    return
+  const title = layers.find((c) => c.name === 'Title'),
+    body = layers.find((c) => c.name === 'Body')
+  const [x, y, w] = title.frame
+  const pause = id === 'interlude' || id === 'statement'
+  const gap = pause ? 0.42 : 0.27
+  const slack = body.frame[1] - y - title.requiredHeight - gap
+  if (slack <= 0.1) return
+  const top = y + slack * (pause ? 0.45 : 0.38)
+  title.frame = [x, top, w, title.requiredHeight + 0.06]
+  const [bx, , bw, bh] = body.frame
+  body.frame = [id === 'statement' ? x : bx, top + title.requiredHeight + gap, bw, bh]
+}
+
 // Without a requested photo set, present captions as pull quotes on the reading spread.
 function reading(layers, id) {
   const frames = layers.filter((c) => c.kind === 'image')
@@ -194,6 +240,7 @@ function validateData(design, slide) {
 }
 export function resolvePhoto(design, content) {
   const palette = photoPalette(content)
+  const illustrated = content.slides.some((s) => Object.keys(s.imageSlots ?? {}).length)
   const layouts = [],
     warnings = []
   for (const [i, slide] of content.slides.entries()) {
@@ -218,6 +265,8 @@ export function resolvePhoto(design, content) {
         const plan = compose(design, layoutId, regions, slide.data, i)
         if (!keys.length && N) plan.components = reading(plan.components, layoutId)
         for (const c of plan.components) if (c.kind === 'text') fit(design, c, layoutId)
+        if (keys.length || (illustrated && family.role === 'statement'))
+          groupCopy(design, plan.components, layoutId)
         return [
           {
             ...plan,

@@ -13,6 +13,8 @@ const layouts = {
     'feature-right',
     'scene-fade',
     'cutout-stage',
+    'inset-left',
+    'inset-right',
   ],
   stat: ['image-stat'],
   pair: ['paired-contrast'],

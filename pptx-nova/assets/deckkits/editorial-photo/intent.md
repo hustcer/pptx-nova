@@ -8,6 +8,8 @@ Use hero-right when the action is on the left. If both sides carry meaning, try 
 
 Open with hero-fade when light or texture can dissolve into the title on the left. Try scene-fade for a return with the subject on the left. Keep faces, hands and signs clear of the entire fade. For a silhouette on cutout-stage, inspect the alpha edge across both colors. Compare a whole object with a magnified detail in paired-contrast when the original can support the extra crop.
 
+Use inset-left or inset-right to keep both ends of a landscape scene inside the page margins. A process can lose its meaning when the destination falls outside a crop, even if the principal object is intact. Compare the edges of the original with the slide. Check any change of emphasis at thumbnail size, then inspect the caption, a long heading and the nearest line of body text at reading size.
+
 Choose one palette for the essay. Give a dark opening room to breathe with a centered interlude. Use the left-aligned statement for a change of emphasis. Preserve deliberate echoes with explicit layouts.
 
 Bind all ordered photo slots on a spread together. Without assets the captions become independent pull quotes. Replan a partial set as a pair, a single story or an entirely typographic spread. Use the right split cover or a scene to close. Inspect the full deck at reading size, including transparent edges, repeated viewpoints and the separation of text and subject.

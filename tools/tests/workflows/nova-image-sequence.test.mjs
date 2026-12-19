@@ -102,3 +102,32 @@ test('sequence flags fixed loops through native pauses, respecting a deliberate 
   assert.equal(report.pages[6].beat, 'echo')
   assert.equal(json(f.file('sequence/content.json')).meta.photoPalette, 'iris')
 })
+
+test('directed explanatory shots keep context outside measured subjects when width is available', async (t) => {
+  const { args, plan, save } = essay(t)
+  for (const item of plan.items.slice(1)) {
+    const p = item.placements[0]
+    p.shot = 'detail'
+    p.crop = {
+      mode: 'subject-safe',
+      contentHash: '1'.repeat(64),
+      protectedRegions: [[0.25, 0.05, 0.5, 0.85]],
+    }
+  }
+  save()
+  const { pages } = await execute('plan', { ...args, direction: 'documentary' })
+  assert.equal(pages[3].layoutId, 'editorial-right')
+  assert.ok(pages.some((p) => p.layoutId.startsWith('inset-')))
+  for (const p of pages.slice(1))
+    if (p.pictures.length && p.slide !== 4) assert.match(p.layoutId, /^(feature|inset)-/)
+})
+
+test('documentary preflight uses the opening cues while leaving real-photo review unlocked', async (t) => {
+  const { content, save, args, f } = essay(t)
+  content.slides[0].data.title = '门诊候诊区'
+  f.lock.slides[0].title = content.slides[0].data.title
+  save()
+  const result = await execute('plan', { ...args, direction: 'documentary' })
+  assert.equal(result.palette, 'azure')
+  assert.equal(json(f.file('sequence/content.json')).meta.photoPalette, 'auto')
+})

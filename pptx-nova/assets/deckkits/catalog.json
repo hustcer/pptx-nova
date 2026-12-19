@@ -9774,7 +9774,7 @@
     },
     {
       "id": "editorial-photo",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "path": "editorial-photo/editorial-photo.kit.mjs",
       "designContract": "editorial-photo/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
@@ -9888,7 +9888,9 @@
               "feature-left",
               "feature-right",
               "scene-fade",
-              "cutout-stage"
+              "cutout-stage",
+              "inset-left",
+              "inset-right"
             ],
             "semanticIconSlots": [
               {

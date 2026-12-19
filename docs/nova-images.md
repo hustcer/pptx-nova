@@ -19,6 +19,8 @@
 
 **Batch 6 实现状态（2026-12-19）**　分镜按相邻配图页的全部槽位检查景别、视角和构图，提供连续性组回看和受约束的布局建议。候选比较展示实测裁剪窗口。Studio 对每个放置要求图文语义观察，改图、改文后按当前成片重新审核。旧表需重新导出。语义、画面漂移与有意呼应仍由人或视觉模型判断，详见[分镜与候选预览](../pptx-nova/references/create/nova-images.md#storyboard-diagnostics-and-candidate-framing)。
 
+**Batch 8 实现状态（2026-12-19）**　已提供独立十题、版本和预算冻结、匿名配对、局部改稿核对及多评审统计工具，见第 13 节。已用 15 页开发样例跑通同图核验，未执行正式 30 对盲评。
+
 ## 1. 产品决策
 
 用户说“做一份图文并茂的海上风电汇报”，制作 Agent 应能选出值得配图的页面，按真实版式生成一组风格协调的图片，把图片作为可独立替换的 PowerPoint 对象交付。用户随后说“第 5 页换成海上检修场景”，系统应能说明哪张图会改变、预计发出几次请求，并保留其他已确认的素材。
@@ -811,3 +813,59 @@ node tools/nova-images-probe.mjs --config "$HOME/.config/pptx-nova/images.json" 
 首条只做离线预检。先按[配置说明](../pptx-nova/references/create/nova-images.md#adapter-verification)指定 OpenAI Images 或 Gemini、实际型号和可用尺寸。第二条会产生费用，仅在授权后运行，要求配置有效凭据、`allowExternal`、明确次数预算、已核实的 `maxMicrosPerRequest` 和足以覆盖一次请求的 `budget.maxCostUSD`。固定提交一张虚构茶壶，禁用重试。可单独加 `--transparent` 验证已配置的透明 PNG 能力。不得使用真实客户素材。
 
 检查输出目录内的 `probe.json` 与私有 `images/`。报告包含运行时、端点来源、模型、规格、预留、用量与实际文件信息。`waiting-review` 只表示文件通过机器检查，人工仍须检查图片和实际放置。状态未知时先核实账单，禁止换目录盲目重试。工具不验证参考图或自动认证模型，不向外发布报告。
+
+## 13. 配对评测工具
+
+[评测入口](../tools/nova-images-blind.mjs)只读取本地结果，不制作参赛稿、不提交生图请求。所有命令在仓库根目录运行，使用新输出目录。仅使用已获授权、可在本机打开和渲染的输入。
+
+### 13.1 同图快速核对
+
+```bash
+node tools/nova-images-blind.mjs compare --nova nova.pptx --master master.pptx \
+  --date 2026-12-19 --out .tmp/pair-01
+```
+
+双方每页独立图片的 SHA-256 多重集合必须相同，页数一致。打开 `blind/sample/index.html` 查看同尺度页面，点击图片放大。此模式仅用于开发，同图结果不计入正式胜率。
+
+### 13.2 冻结赛题和实验条件
+
+[独立题库](../tools/fixtures/nova-images/formal.json)每行依次是题材 ID、标题、主张、限定语、封面画面、正文画面、结尾画面与改稿要求。每题五页，第 1、3、5 页各放一张可独立替换的直接嵌入图片，文字保持原生。只改第 5 页图片。每题按预定编号冷启动三次，改稿在同次运行内进行。测试范围限定在这类短篇图文稿。
+
+准备 `controls.json`，按实际条件填写。以下金额仅演示工具输入，不授权消费。
+
+```json
+{
+  "track": "same-budget",
+  "novaCommit": "8038707",
+  "masterCommit": "de4d0172",
+  "makerModel": "填写相同制作模型及版本",
+  "imageModel": "填写相同生图模型及版本",
+  "fonts": "填写字体清单与版本",
+  "environment": "填写操作系统与运行环境",
+  "exportPolicy": "填写双方导出方式和统一重试规则",
+  "rights": "填写素材授权记录位置",
+  "maxCostUSD": 2,
+  "editCostUSD": 1,
+  "maxInterventions": 0,
+  "fieldDate": "2026-12-19",
+  "seed": 20261219
+}
+```
+
+同预算轨每次最多提交 4 次，改稿另限 1 次，含重试。同图轨另开目录，将 `track` 设为 `same-images`，两项金额设为 0，生图模型填 `none`，增加 `assets` 对象，以十个题材 ID 为键。每题按封面、正文、结尾、改稿顺序列出四个互异的授权原图 SHA-256 小写十六进制值，提交上限均为 0。
+
+```bash
+node tools/nova-images-blind.mjs freeze --config controls.json --out .tmp/trial-01
+node tools/nova-images-blind.mjs pack --protocol .tmp/trial-01/protocol.json \
+  --results filled.json --out .tmp/packet-01
+node tools/nova-images-blind.mjs score --record .tmp/packet-01/private/record.json \
+  --ballot vote1.json --ballot vote2.json --ballot vote3.json --out .tmp/report-01
+```
+
+1. 保存 `freeze` 返回的摘要与原始协议。制作方只拿 `briefs/` 中对应题目和相同授权素材，初稿交付后再发 `edits/` 的要求。逐次保留实际模型、用量、日志与失败证据。模型不一致须另报。
+2. 将 `results.json` 复制为 `filled.json`。逐对填写 `nova`、`master` 的 `initial` 和 `edit`，路径相对启动目录。记录是否交付、请求数、实际美元费用（未知填 null）、耗时秒、重绘次数、该阶段采用的不同生成图片数、干预次数及证据说明。失败填 `failure` 并保留投入，未交付初稿的 `edit` 设为 null。禁止删行或挑选结果。
+3. 每个交付填写原稿 `path` 和经人工检查的匿名副本 `anonymousPath`。先清除或核对作者、批注、备注、文件属性、对象名及画面中的来源标记。工具不会清除这些信息。副本与原稿字节不同时，逐页复核对象和渲染一致性。不可将未核验的文件交给评审。
+4. `pack` 使用同一 xdoc 版本、日期和 120 DPI 渲染，随机决定每对左右顺序。仅分发 `blind/`，保密 `private/`。每位评审独立查看全套 PNG 和可编辑副本，复制 `ballot.json` 到包外填写唯一评审名、六项 0–5 分、观察说明、可编辑性检查及改稿是否符合要求。缺交的一侧保留 null。
+5. `score` 复验评审文件与评分表绑定。查看 `report.json` 的分题材胜平负、分项均分、逐对问题、费用、耗时及按题材重采样 10,000 次的 95% 区间。改稿须目标图片字节与页面画面均变化、其他对象与裁剪未变、其余页面回读和 PNG 一致，且过半评审认可。单列改稿，不加入初稿分数。
+
+只比较直接形状、其 XML 属性与直接关系目标、页面背景和渲染。组内图片、母版继承和间接依赖不保证完整识别，遇到不支持的结构须人工核实并保留失败记录。工具按申报的预算和干预上限判定违规，无法核实真实账单、评审独立性或授权。未知费用阻止数值门槛通过。`numericGate` 仅表示同预算轨第 10.3 节的数值条件，还须独立复核工程硬指标、控制变量、真实性与授权。

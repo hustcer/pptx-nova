@@ -148,8 +148,8 @@ runtime/build、源文件 hash 和字体替代。按 preview 报告的实际 art
 | ---------------------- | ------------------------------ | -------------------------------------------------------------- |
 | 图标/装饰符号          | 用 Tabler 最接近图标替代       | 固定为 kit 图标选择，图标名来自现有 pack                       |
 | logo/品牌标识          | 默认不复用原图；只重建摆放外壳 | 变成 `asset` 槽位或 catalog known limit；授权+用户确认才可纳入 |
-| 内容截图/产品界面图    | 默认 scoped out；必要时占位框  | 变成显式 `assetSource`/slot，或在 knownLimits 披露             |
-| 照片/插画/背景位图     | 默认 scoped out；不搬原图      | 默认不进 kit/examples/assets；只保留图片使用结构               |
+| 内容截图/产品界面图    | 重建容器、标注和图文关系       | 显式槽位，测试不同长宽比和定位依据                             |
+| 照片/插画/背景位图     | 重建版式，按授权另验实图       | 默认不进 kit/examples/assets，保留可复用的图片使用结构         |
 | 嵌入对象/视频/SmartArt | 记录位置和预览，不搬预览图     | 默认 unsupported/known limit，不为单一 deck 下沉 primitive     |
 ```
 
@@ -187,9 +187,8 @@ DeckKit（`schemas/content.schema.json` 的 `type` enum）的页型名不冲突�
 ## 6. fidelity-scope.md 模板
 
 高保真范围默认是 `full`：Phase 1 重建全部 slides。只有在参考 deck 页数很多、重复页占比高、
-明显包含大量一次性/低复用页面，或存在图片主导页时，才考虑 `scoped`。图片主导页默认
-scoped out；若要纳入 rebuild set，必须说明它贡献了新的可复用页型/外壳，而不是为了复刻图片。
-非图片原因的 `scoped` 必须先向用户确认；图片主导页按本规则默认排除，但要向用户披露。
+明显包含大量一次性/低复用页面时，才考虑 `scoped`。缩减范围须有用户确认。
+图片授权决定能用哪些素材。图片主导页仍需覆盖版式和资产职责，标明尚未验证的真实裁切与遮罩。
 
 ```markdown
 # <id> Fidelity Scope
@@ -225,7 +224,7 @@ Reason: <为什么全量，或为什么需要 scoped>
 
 - 覆盖每种页型至少一页；同一页型如有不同密度、不同资产形态或不同语言方向，分别覆盖。
 - 覆盖所有跨页 chrome、signature visual element、图表/表格/图片/截图/图标形态。
-- 图片主导页默认不进 rebuild set；如该页型可复用，只重建外壳和 asset slot，不复制原图。
+- 图片主导页保留代表构图与 asset slot，记录使用授权图或原生替代的验证范围。
 - 未重建页必须逐页记录归属页型和省略原因，后续写入 coverage/knownLimits 或 benchmark。
 - Phase 1 对比只按 rebuild set 验收，但 Phase 2 的 schema、slot budget、density 仍要参考
   全量 `slide-inventory.md`，不能只看重建页。

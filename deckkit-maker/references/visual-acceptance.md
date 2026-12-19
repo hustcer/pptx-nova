@@ -132,6 +132,38 @@ Green Slate 首轮在机器检查通过后，由用户发现以下缺陷。原�
   检查轴域留白与标签间距，保留原始值，不能靠伪造最小条长解决。表格最后一行和来源也须放大复核。
 - 明确记录字体替代与跨平台限制，不下载或打包来源不明的字体。
 
+## 绑定本轮逐页记录
+
+用真实产物初始化待审清单。先将 `MANIFEST`、`CANDIDATE` 指向同一次 canonical Create 的
+manifest 和 PPTX，`LEDGER` 指向本轮私有目录下尚不存在的 JSON。沿用本轮冻结的
+`XDOC_FIELD_DATE`，也可显式传 `--field-date YYYY-MM-DD`。
+
+```bash
+node deckkit-maker/scripts/review-ledger.mjs --manifest "$MANIFEST" --candidate "$CANDIDATE" --init "$LEDGER"
+# 逐张检查并填完记录后再执行
+node deckkit-maker/scripts/review-ledger.mjs --manifest "$MANIFEST" --candidate "$CANDIDATE" --check "$LEDGER"
+```
+
+1. 看全套缩略图，记录 `reviewer` 和 `sequence`。说明阅读重心如何变化，哪些重复是有意对照，
+   哪些地方需要重排。再按每行相对 manifest 的 `path` 打开完整 PNG。
+2. 在 `observation` 记录该页实际对象、位置和判断，例如“第 4 行单位与右边线分离，末行来源仍可读”。
+   需要局部放大时在 `detail` 写检查区域、发现及局部证据位置。不要预填通过或用同一句话批量代替观察。
+3. 未看用 `pending`，发现问题用 `fix`，核验后才能用 `pass`。不要修改绑定、页序、路径或哈希。
+   检查返回 1 表示有待审、待修、缺少记录或机器决策未放行，2 表示输入错误或证据过期。
+   新候选用新的记录文件。若缺少对应的 Create manifest，按支持的兼容流程留证并写明工具未覆盖。
+
+工具复用正式证据绑定，复算候选、manifest、PDF 和逐页 PNG 的身份。它只检查记录完整性，
+不能判断观察是否属实，不能充当标准 Create 的 visual review、PowerPoint 宿主验证或发布授权。
+
+**审查现有材料时**先找已有的逐页记录和同一候选的正式审查。新建清单始终从待审开始，
+不能据此推断过去是否已审。核查已有 Create 授权使用正式命令并传入原始 lock 和 review。
+缺件时明确说明无法从当前材料确认。不要把开发清单作为 `--review` 输入。
+
+```bash
+node pptx-nova/scripts/cli/review/visual-evidence-gate.mjs \
+  --manifest "$MANIFEST" --candidate "$CANDIDATE" --lock "$LOCK" --review "$REVIEW" --json
+```
+
 ## 逐页记录与返修
 
 在当前 run 的 `visual-review-ledger.md` 或 JSON 记录候选 PPTX hash、manifest、冻结日期，

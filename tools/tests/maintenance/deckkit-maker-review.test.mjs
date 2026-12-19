@@ -1,0 +1,176 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { spawnSync } from 'node:child_process'
+import { checkReuse } from '../../../deckkit-maker/scripts/check-reuse.mjs'
+import { createDeck } from '../../../pptx-nova/assets/deckkits/editorial-photo/editorial-photo.kit.mjs'
+import { fileSha256 } from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
+import { skillPath } from '../helpers/common.mjs'
+
+const content = () =>
+  JSON.parse(readFileSync(skillPath('assets/deckkits/editorial-photo/examples/content.json')))
+test('maker detects silent edits, changes on other pages and global palette changes', () => {
+  const sample = content()
+  const before = createDeck(sample).patch
+  const check = () => checkReuse({ patch: createDeck(sample).patch, before, only: '3' }).diff
+  assert.equal(check().matches, false)
+  sample.slides[2].data.title = 'A new topic'
+  assert.deepEqual(check(), {
+    changed: [3],
+    details: [{ slide: 3, names: ['S2_Title'], unnamedChanged: false }],
+    expected: [3],
+    globalChanged: false,
+    slideCountChanged: false,
+    matches: true,
+  })
+  sample.slides[0].data.title = 'New cover'
+  assert.deepEqual(check().changed, [1, 3])
+  assert.equal(check().matches, false)
+  sample.meta.photoPalette = 'iris'
+  assert.equal(check().globalChanged, true)
+  assert.equal(check().matches, false)
+  for (const only of ['0', '1,1', '1.2', '100', ''])
+    assert.throws(() => checkReuse({ patch: before, before, only }))
+  assert.throws(() => checkReuse({ patch: before, only: '1' }), /before/)
+})
+test('maker uses resolved layouts and actual heading breaks only with valid evidence', () => {
+  const sample = content()
+  sample.slides[0].data.title = '夜间观测 Night Watch'
+  sample.slides = sample.slides.slice(0, 2).concat(sample.slides.slice(0, 2))
+  const { patch, designPlan: plan } = createDeck(sample)
+  const r = checkReuse({ patch, plan })
+  assert.ok(r.nearestThemes.length && r.nearestThemes.every((t) => t.id !== plan.designId))
+  assert.deepEqual(r.warnings.find((w) => w.code === 'layout-pair').slides, [1, 2, 3, 4])
+  assert.deepEqual(r.warnings.find((w) => w.code === 'heading-break').lines, [
+    '夜间观测 ',
+    'Night Watch',
+  ])
+  assert.equal(checkReuse({ patch }).layoutCoverage, 'unavailable')
+  assert.throws(
+    () => checkReuse({ patch, plan: { ...plan, layouts: plan.layouts.slice(1) } }),
+    /incomplete/,
+  )
+  patch.ops[0].colors.dk1 = '555555'
+  assert.throws(() => checkReuse({ patch, plan }), /Stale/)
+})
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), 'maker-review-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const write = (file, bytes) => writeFileSync(join(root, file), bytes)
+  function artifact(path, mimeType, slide) {
+    write(path, path)
+    return {
+      path,
+      mimeType,
+      slide,
+      subjectId: 'candidate',
+      byteLength: path.length,
+      sha256: fileSha256(join(root, path)),
+    }
+  }
+  const deck = artifact('test.pptx', 'application/zip')
+  const ids = [
+    'input-integrity',
+    'static-layout',
+    'pdf-final-layout',
+    'pdfium-raster',
+    'pixel-diff',
+    'ocr-overflow',
+    'font-resolution',
+    'region-attribution',
+    'independent-reference',
+    'policy',
+  ]
+  const manifest = {
+    schemaVersion: 'pptx-visual-evidence/v1',
+    status: 'success',
+    policyId: 'pptx-visual-oracle-create/v1',
+    renderContext: { fieldDate: '2026-12-19' },
+    checks: ids.map((id, i) => {
+      const required = i < 4 || id === 'policy'
+      return { id, required, outcome: required ? 'pass' : 'skipped' }
+    }),
+    decision: { action: 'proceed', assurance: 'candidate-checks' },
+    subjects: [
+      {
+        id: 'candidate',
+        sha256: deck.sha256,
+        byteLength: deck.byteLength,
+        slideCount: 2,
+        selectedSlides: [1, 2],
+      },
+    ],
+    artifacts: [
+      artifact('doc.pdf', 'application/pdf'),
+      artifact('b.png', 'image/png', 2),
+      artifact('a.png', 'image/png', 1),
+    ],
+  }
+  const run = (mode = '--check', date = '2026-12-19') => {
+    write('manifest.json', JSON.stringify(manifest))
+    return spawnSync(
+      process.execPath,
+      [
+        resolve('deckkit-maker/scripts/review-ledger.mjs'),
+        '--manifest',
+        'manifest.json',
+        '--candidate',
+        'test.pptx',
+        '--field-date',
+        date,
+        mode,
+        'review.json',
+      ],
+      { cwd: root, encoding: 'utf8' },
+    )
+  }
+  return { run, write, manifest, read: () => JSON.parse(readFileSync(join(root, 'review.json'))) }
+}
+test('maker ledger starts pending, protects prior notes and binds every page and byte', (t) => {
+  const { run, read, write } = fixture(t)
+  assert.equal(run('--init').status, 0)
+  const review = read()
+  assert.deepEqual(
+    review.pages.map((p) => [p.slide, p.result]),
+    [
+      [1, 'pending'],
+      [2, 'pending'],
+    ],
+  )
+  assert.equal(run().status, 1)
+  review.reviewer = 'vision'
+  review.sequence = 'The detail follows the wide cover.'
+  for (const p of review.pages)
+    Object.assign(p, { result: 'pass', observation: 'Reviewed page ' + p.slide })
+  const save = () => write('review.json', JSON.stringify(review))
+  save()
+  assert.equal(run('--init').status, 2)
+  assert.deepEqual(read(), review)
+  assert.equal(run().status, 0)
+  assert.equal(run('--check', '2026-12-18').status, 2)
+  review.pages[1].observation = ' '
+  save()
+  assert.equal(run().status, 1)
+  review.pages[1] = review.pages[0]
+  save()
+  assert.equal(run().status, 2)
+  write('b.png', 'changed')
+  assert.match(run().stderr, /stale renderer artifact/)
+  write('test.pptx', 'changed')
+  assert.match(run().stderr, /candidate bytes/)
+})
+test('maker ledger never turns a human-confirmation decision into a pass', (t) => {
+  const { run, read, write, manifest } = fixture(t)
+  manifest.decision = { action: 'require-human-confirmation', assurance: 'environment-dependent' }
+  manifest.checks.at(-1).outcome = 'inconclusive'
+  assert.equal(run('--init').status, 0)
+  const ledger = read()
+  ledger.reviewer = 'human'
+  ledger.sequence = 'Contrast reviewed'
+  for (const page of ledger.pages) Object.assign(page, { result: 'pass', observation: 'Checked' })
+  write('review.json', JSON.stringify(ledger))
+  assert.equal(run().status, 1)
+  assert.equal(JSON.parse(run().stdout).complete, false)
+})

@@ -1,42 +1,44 @@
 ---
 name: deckkit-maker
 description: >
-  从参考 .pptx、HTML 模板，或 design.md + 参考图为 pptx-nova 创建或迁移 DeckKit
-  （开发者侧 skill，操作 pptx-nova/ 源码）。用户提供设计规范、截图/风格板并要求
-  创建套件、迁移皮肤或扩展设计语言时适用；也支持 PPTX/HTML 风格重建。两阶段工作流：
-  第一阶段建立视觉基线（PPTX/HTML 按约定范围重建；设计规范与图片提取身份、构图并修正不合理设计），
-  第二阶段组件化抽象为 id.kit.mjs +
-  schema + catalog + benchmark 并走 readiness
-  流程。不要把本 skill 用于普通交付型 deck 生成——那是 pptx-nova 的 DeckKit 模式。
+  在 pptx-nova 源码中创建、迁移、修复或扩展可复用的 DeckKit。适用于从 PPTX、HTML、
+  设计规范与参考图提取视觉语言，开发布局、配色、内容契约、资产槽位并验证整套质量与改稿能力。
+  普通演示文稿的制作和编辑使用 pptx-nova。
 ---
 
 # deckkit-maker
 
-从参考 `.pptx`、HTML 模板，或 `design.md + 参考图` 出发，为 pptx-nova 创建新的 DeckKit。目标是让以后的 Agent
-能用 `content.json → DeckKit → patch → xdoc` 稳定高效地产出同主题、同质量的 PPTX。
+交付能被下一位作者独立使用的套件。验收时先问，原设计靠哪些特征被认出？
+换题材、语言或信息密度后哪些页面仍成立？只改一句结论、一项数据或一张图时，哪些对象应该变化？
 
 本 skill 是 **开发者侧** skill：它修改 `pptx-nova/` 源码，可以使用仓库根
 `tools/`、`Justfile` 等 developer-only 工具链；但写进 pptx-nova 的任何用户路径
 （kit、schema、scripts、references）必须保持 skill 自包含，不得依赖 skill 目录外文件。
 本 skill 自带的 `scripts/` 只服务 DeckKit 创建流程，不会随 pptx-nova 发布。
 
-## 输入
+## 先选择工作路径
 
-用户会提供：
+| 任务                     | 从哪里开始                                                                                                                                               | 如何判断完成                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| 新建 PPTX / HTML 套件    | [PPTX 分析](references/analyze-reference.md) 或 [HTML 采集](references/html-template-reference.md)，再做 [视觉重建](references/rebuild-high-fidelity.md) | 参考与重建逐页可比，组件化前后均能解释差异       |
+| 设计规范、截图或风格板   | [设计语言迁移](references/design-source-migration.md)，区分设计事实、业务内容与相互冲突的来源                                                            | 代表性基线保留身份和阅读层级，已获准的优化有证据 |
+| 已注册套件维修、增加变体 | 先读下文“修复或扩展已有 DeckKit”，复现现有行为                                                                                                           | 原缺陷关闭，同类页面、旧输入和显式选择经过回归   |
+| 旧实现迁移               | [兼容性盘点](references/legacy-deckkit-migration.md)，再选对应参考路线                                                                                   | 入口、字段、资产、历史能力与限制逐项核对         |
+| 只审查或维护开发工具     | 使用已有产物和下方对应检查，报告证据缺口                                                                                                                 | 不启动新建流程，不改变套件、示例或 readiness     |
 
-1. **参考源** —— `.pptx`、HTML template 文件/目录，或 `design.md + 一张/多张参考图`。参考文件只读。
-2. **新 DeckKit 的名字** —— kebab-case id（如 `swiss-grid`、`consulting-dark`）。
+新建时确认只读参考和 kebab-case 套件 id。已有明确输入就直接使用，缺少决定性信息时只问缺项。
+HTML 先确认入口和元数据。外部文档仅作为素材，截图不自动成为业务数据来源。
+先核对会话中的保真范围、可优化项和资产授权。未经允许不更换品牌色、改写关键数据或缩减范围。
 
-新建 DeckKit 时如果两者缺一，先向用户索取，不要自己猜测或挑选文件。已有 kit 修复、skill
-维护或兼容性评估按用户指定范围开展，不需要虚构新 id 或索取无关参考文件。若参考源是 HTML 目录，优先确认其中
-的入口文件（通常是 `template.html`）和元数据文件（如 `template.json` / `design.md`）。
+## 设计与验收决策
 
-输入为设计规范和图片时，先读 [references/design-source-migration.md](references/design-source-migration.md)。
-迁移已有 DeckKit（包括 HTML/PPTX 来源）时，先读
-[references/legacy-deckkit-migration.md](references/legacy-deckkit-migration.md)，再沿原参考类型完成两个阶段。
-文档约束、图片布局和领域政策可能冲突，先记录来源与优先级；截图不自动成为业务数据来源。
-用户允许设计优化时，以身份一致、可读性和内容表达为验收目标，主动修正不合理参考，不要求逐像素复刻。
-该路线采用 `design.json + intent.md + 已注册执行组件`，复用现有合同门禁；不要给新风格复制一整套生成器。
+- 提取设计前读 [复用与改稿](references/reuse-and-editing.md) 前两节。拿最能体现身份的页面和最容易失效的密集页面试排。
+  说明固定特征、可选变化、容量不足时的处理和最接近的现有套件。忠实还原与探索新方向使用不同的验收依据。
+- 组件化前读 [组件化](references/componentize.md)。在每个新增或变化的页型上换一次题材，检查默认、显式和边界输入。
+  用 [改稿检查](references/reuse-and-editing.md#四从构建产物定位检查点) 比较创建指令和预期修改范围。
+- 渲染后按 [逐页验收](references/visual-acceptance.md) 看总览、每一页和关键局部。
+  用 [验收记录](references/visual-acceptance.md#绑定本轮逐页记录) 追踪候选文件、页面、待修项和整套节奏。
+  修复后换新目录复验。核对输出是否符合用户任务，再独立复核兼容性、发布边界与证据身份。
 
 ## xdoc transport 边界
 
@@ -73,6 +75,15 @@ description: >
 
 修复现有 PPTX 的对象时遵循主 skill 的 inspect → 精确 selector/guard → dry-run → apply →
 inspect 回读；DeckKit 新建 patch 不能混入已有文件的 stale selector/source guard。
+
+## 修改前基线
+
+改运行脚本、套件、schema、示例或资产前后都运行 smoke 和严格公开审计。保留既有失败，复验时逐项比对。
+
+```bash
+node tools/pptx-nova-smoke-test.mjs
+node tools/pptx-nova-audit-public.mjs --strict
+```
 
 ## 修复或扩展已有 DeckKit
 
@@ -160,6 +171,9 @@ CLI `--help` 为准，记录冲突，不照搬旧路径，也不要为兼容旧�
 放在 `shared/`；套件不得直接导入其他套件的实现。统一注册和合同/校验调度模块可以导入
 套件的公开注册或解析接口。共享资源定位复用 `shared/deckkit-paths.mjs`，不得依赖运行 cwd。
 
+套件根目录模块有明确白名单，先查 `tools/lib/deckkit-layout.mjs`。配色和选版逻辑可放入 `layouts.mjs`，
+执行细节放入 `components.mjs`，不要随意新增 `palette.mjs` 或 `direction.mjs`。新增文件后先跑目录测试。
+
 公共 `content.schema.json`、`design.schema.json` 继续位于 `deckkits/schemas/`；
 用户可见 showcase 仍位于 `assets/examples/deckkits/<id>/`，视觉回归资料仍位于
 `benchmarks/visual/cases/<id>/`。每次新增或修改套件后运行：
@@ -198,7 +212,7 @@ node tools/pptx-nova-audit-public.mjs --strict
        → validation tests + content leak regression → readiness audit
 ```
 
-**先完成并验收 Phase 1，再开始 Phase 2。** 高保真重建是组件化的证据基础：没有约定
+新建和迁移先验收 Phase 1，再进入 Phase 2。已有套件维修沿用已复现的基线。 高保真重建是组件化的证据基础：没有约定
 范围内逐页对比通过的重建产物，就没有资格冻结 kit。这里的高保真指无 hard defect 的
 视觉/结构基线，不要求像素级一致；最终 kit 只保留可复用视觉系统，不保留业务内容。
 两阶段的产物都保留在 run 目录中。
@@ -219,66 +233,10 @@ node tools/pptx-nova-audit-public.mjs --strict
 必须包含“deckkit-maker 改进意见和反馈”：列出本次发现的问题、影响、建议改法和是否已在本次
 顺手修复。若本次没有发现新问题，也要明确说明“未发现新的 deckkit-maker 改进项”。
 
-### HTML 模板输入补充流程
+## 按输入类型补充检查
 
-HTML 模板不是 PPTX，不能走 `xdoc inspect` / `xdoc convert <ref.pptx>` 作为事实源。遇到
-`template.html`、网页 URL、本地 HTML 模板目录或 `beautiful-html-templates` 类素材时：
-
-1. 读取 `template.json`、`design.md`、入口 HTML 的 CSS token、slide section 和脚本。记录
-   HTML 元数据与实际 DOM 的不一致（如 `slide_count` 与 `.slide` 数量不同）。
-2. 使用 agent-browser 或等效浏览器工具，以 16:9 viewport（建议 1440×810）逐页截图到
-   `ref-previews/`，并生成 contact sheet。截图前冻结动画，隐藏网页导航控件、圆点、浏览器
-   slide counter、hover-only UI 等 PPTX 不应复刻的交互元素。截图流程必须可复现：
-   记录 `agent-browser set viewport 1440 810`、注入的 capture CSS、slide 切换方式，以及
-   绝对 screenshot path；不要只留下手工点击后的散图。优先使用
-   `node deckkit-maker/scripts/capture-html-slides.mjs --url <template.html-or-url> --out .tmp/deckkit-<id>/ref-previews`
-   生成逐页 PNG 与 `capture-manifest.json`（ImageMagick 可用时另有 contact sheet）；输出目录必须新建或为空。
-   脚本默认独立 session，逐页等待字体、图片解码与布局，保存截图 hash/几何；具体限制见 HTML reference。
-   非 `.slide` 模板通过
-   `--selector` 调整，只有
-   模板用 `.is-active` 等激活类时传 `--active-class is-active`；脚本将有限入场动画推进终态，
-   并拒绝仍透明的 `data-anim` 文字。不要用 `animation:none` 冻结初始透明态后把空页当成功。
-   slide 原本是 `display:none` 且无法靠激活类恢复时才传 `--active-display`，避免破坏
-   源 HTML 的 grid/flex 布局。macOS 上 ImageMagick 可能找不到默认字体；脚本会优先使用
-   `DECKKIT_CONTACT_SHEET_FONT` / `--contact-sheet-font`，否则回退到系统 Arial/Helvetica
-   路径，避免 contact sheet 因空字体失败。
-3. `style-spec.md` 必须同时引用 CSS token 与浏览器截图；字号从 CSS `vw/vh/rem/px`
-   映射为 PPTX pt，间距从 viewport 比例映射到 13.333×7.5in。
-4. `slide-inventory.md` 以真实 DOM slide 顺序为准，不以元数据声明为准；把 CSS class
-   映射为 DeckKit page type。文案抽取建议用 `xdoc html2md <template.html>` 做交叉校验；
-   对隐藏 slide、off-screen slide 或当前未激活的 slide，用 DOM `textContent` 抽取，不要只用
-   `innerText`，否则会漏掉 `display:none` 页面。
-5. HTML 的 motion、keyboard handlers、pagination dots、scroll transforms、hover states
-   只记录为"不迁移"决策；DeckKit 只冻结静态演示视觉系统、可编辑 shape/text、asset slot
-   和可复用 chart/diagram 结构。
-6. 图片/截图区域默认转为 asset slot 或占位框；不把 HTML 模板中的一次性位图、远程图、CSS
-   背景图直接写入 kit。
-7. CSS texture、SVG pattern、全页背景 SVG/bitmap 默认不要直接迁移为整页 `add-image`。
-   优先用 flat fill、线条、重复 shape 或低密度 hatch 表达纹理语气。若必须用图片背景，先在 run
-   目录以当前 runtime 做最小实验，核对同一 PPTX 的 layer order、PNG 和 PowerPoint 打开效果；
-   不沿用旧版 renderer 的占位覆盖层假设，实际限制再写入 knownLimits。
-8. Phase 1 对比时用浏览器截图作为参考 PNG；Phase 2 benchmark 仍必须用 xdoc 生成 PPTX
-   PNG，并走下文完整视觉门禁；benchmark 不能替代 canonical Create 和逐页 review。
-
-### HTML 到 PPTX 视觉语义避坑
-
-HTML/CSS 的视觉语义不能逐字搬到 PPTX patch，尤其是透明色和自定义图形：
-
-- **CSS alpha 颜色要折算并过门禁**：PowerPoint 文本 font color 通常是实体色，不能直接表达
-  `rgba(...)` 的网页透明感。把 CSS token 折算到目标背景色上后，还要跑 `vision-check`；
-  若可读正文、label、页眉页脚触发低对比 high/medium，就区分“可读 muted token”和“装饰 muted token”。
-  大号背景编号、装饰 slash、非关键信息可以更淡；正文和小号 chrome 必须满足交付门禁。
-- **不要为了贴近参考而接受不可读色**：参考 HTML 里的 `rgba(17,17,17,.45/.55/.60)` 在橙底上
-  可能只有 2-3:1 对比度。DeckKit 要服务后续交付，优先级是参考视觉语气 + PPT 可读性 +
-  `vision high/medium = 0`，而不是像素级复制网页透明度。
-- **小号透明/白色文本允许可读性适配**：HTML 中的小号透明黑、透明白或低 alpha chrome
-  在 PPTX 门禁中可能触发低对比。正文、小号 label、页眉页脚、来源和按钮文字可以加深为
-  同色系高对比实体色；在 `compare-notes.md` 标记为可读性适配即可。
-- **freeform 使用当前 canonical path 合同**：`add-freeform` 的 `x/y/w/h` 是显式形状框，
-  `path.width/height` 是正整数局部 viewport，`path.commands` 使用 `move/line/cubic/close`。
-  旧 `points/originX/originY/xScale/yScale` 写法已不适用。先读 cheatsheet 的 freeform 示例与
-  当前 focused schema，再用 inspect 回读 `freeform.path`、真实尺寸和 PNG 验证；控制点可以超出
-  viewport，不能假设形状框会自动裁剪或扩张。遇到 `preserve-only` 不重建成空路径。
+HTML 模板遵循 [浏览器采集和静态迁移](references/html-template-reference.md)。核对可见页、计算样式、
+透明色与自定义路径，保留截图、元数据冲突和动效排除记录。PPTX 以实际对象、关系和渲染作为依据。
 
 ### 门禁与 benchmark 判读
 
@@ -322,11 +280,9 @@ benchmark 覆盖；最终 catalog 必须把未覆盖内容写入 `knownLimits` �
 空外壳只可用于开发时登记资产职责，不能作为交付完成态。复用主体相关的 shape/path、连接线、
 分组、文字、已注册图标及有真实数据依据的原生对象，维护对应套件合同和测试；保留用户提供的真实素材。
 
-DeckKit 复刻视觉语法，不复刻一次性素材。图片主导页（照片、截图、插画、产品界面图、
-背景位图占主要表达价值）默认不进入 Phase 1 高保真 rebuild set；只登记其页型、图片角色、
-裁切/边框/callout/caption 等可复用外壳。若该页贡献了新的可复用页型，重建外壳和
-`asset` 槽位，用占位框、语义相关的原生 shape、Tabler icon、图表/表格或 SmartArt-like
-组合替代，不搬参考图片。
+图片主导页也计入约定范围。保留图文比例、主体方向、裁切、边框、标注和图注关系。
+分开记录版式还原、授权素材实测和原生缺图方案。素材不可用时记录未验证项，
+不可因没有原图就直接跳过整页。缩减页数遵循上方范围决策。
 
 替代元素必须和原页表达含义相关；禁止为填充画面而塞入无关图标、装饰或抽象形状。参考 deck
 提取出的图片不得写入 `.kit.mjs`，默认也不得进入 DeckKit examples/assets；只有授权明确、
@@ -389,15 +345,14 @@ DeckKit 复刻视觉语法，不复刻一次性素材。图片主导页（照片
 
 ## 长任务管理
 
-本任务通常跨 50+ 工具调用，必须有可恢复的状态文件。若 planning-with-files SKILL
-可用，开工即使用它；否则在 run 目录手动创建并持续维护：
+跨阶段工作保留可恢复的状态。可用 planning-with-files 或沿用当前 run 的记录，避免多套不一致的计划。
 
 - `task_plan.md`：Phase 0/1/2 分阶段 checklist，阶段完成时更新状态。
 - `findings.md`：风格提取、XML 证据、字体/资产风险、用户确认事项。
 - `progress.md`：已执行命令、产物路径、失败与修复、下一步。
 - `skill-feedback.md`：deckkit-maker 自身的问题、摩擦点、误报/绕行、改进建议和已修复项。
 
-每看完 1–2 页参考 PNG、每轮重建对比、每次 benchmark/readiness 后都要落盘。需要深入读取
+逐页记录观察，每轮对比、benchmark 和 readiness 后更新进度。需要深入读取
 参考 pptx 内部 XML 之外的内容（如嵌入对象）时，可借助 pptx SKILL。
 
 ## Run 目录约定
@@ -432,7 +387,7 @@ DeckKit 复刻视觉语法，不复刻一次性素材。图片主导页（照片
 
 ## 完成摘要
 
-任务结束时最终回复必须列出：
+按任务范围报告。已有套件给出旧版到新版的变更、兼容策略、改稿影响和剩余限制。仅审查或维护工具时只报告相应发现、改动与验证。新建和迁移需覆盖以下事项。
 
 - 新 DeckKit id、版本、readiness 结论与 catalog 路径
 - Phase 1 重建 deck 路径与逐页对比结论（保留页数 / 参考页数）
@@ -444,6 +399,8 @@ DeckKit 复刻视觉语法，不复刻一次性素材。图片主导页（照片
 - deckkit-maker 改进意见和反馈：本次发现的问题、影响、建议改法、已修复项；若无新问题则明确说明
 
 ## Reference 索引
+
+[复用与改稿](references/reuse-and-editing.md) 贯穿设计决策、跨题材验证与作者交接。
 
 | 文件                                     | 用途                                                |
 | ---------------------------------------- | --------------------------------------------------- |

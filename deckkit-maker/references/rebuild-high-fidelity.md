@@ -53,13 +53,13 @@ Phase 1 的高保真目标不包括复刻一次性图片素材。优先重建图
 不写进最终 DeckKit；只有调试需要定位尺寸时，才可在 run 目录短暂登记来源和尺寸。
 
 - 图标/装饰符号：优先用 Tabler 替代；若替代会明显破坏高保真，在 `compare-notes.md` 记录差异。
-- 图片主导页：默认不进 rebuild set；若贡献可复用页型，只重建外壳和 `asset` 槽位，用占位框、
-  语义相关 Tabler icon、原生 shape、图表/表格或 SmartArt-like 组合替代。
+- 图片主导页按已确定范围重建外壳和槽位。分别验证有图、无图及部分缺图时的可读性或明确拒绝行为。
+  公开示例使用有语义的原生组合，私有回归另按[实图与改稿验证](reuse-and-editing.md)核查。
 - logo/品牌标识：默认建成 `asset` 槽位或 known limit；只有授权明确、跨 deck 可复用且用户确认时，
   才可作为例外进入 examples/assets。
 - 内容截图/产品界面图：不从参考 deck 搬图；重建截图容器、标注和信息架构，真实截图由 content
   的 `assetSource` 提供。
-- 照片、插画、背景位图、嵌入对象预览：默认 scope out 或用中性占位，不为单一 deck 下沉 primitive。
+- 照片、插画、背景位图和嵌入对象预览须区分可复用结构和一次性素材，不为单一 deck 下沉 primitive。
 - HTML/CSS texture、SVG pattern、全页背景图：默认用可编辑 flat fill、线条、重复 shape 或
   hatch 近似，不直接作为整页 `add-image` 背景。确需使用时以当前 runtime 做最小实验，
   验证同一 PPTX 的 layer order、PNG 渲染和 PowerPoint

@@ -133,6 +133,15 @@ PowerPoint. Probe the actual typeface string and regular/bold/italic/script comb
 
 ## Phase 2 Notes
 
+- Capture computed styles together with screenshots. For hidden pages, use DOM text and check each visible
+  state before mapping content. Verify the local runtime before relying on `xdoc html2md`.
+- Composite translucent CSS labels over their actual background and test the resulting opaque color in PPTX.
+  Separate decorative muted fills from readable label colors. Recheck small headers and footers on both surfaces.
+- For custom paths, inspect the exact runtime's focused schema and the
+  [patch reference](../../pptx-nova/references/edit/patch-ops-cheatsheet.md). Check frame, integer path viewport,
+  commands and control points, then read back the path and compare its visible bounds in the rendered slide.
+  Preserve-only shapes cannot be treated as writable paths.
+
 - Use the HTML example text only in `<id>/examples/content.json` and benchmark fixtures.
 - Run content leak audit against a non-reference content patch, not the golden example patch. The golden patch is
   expected to contain reference text because its content fixture is the HTML example; it cannot distinguish legitimate

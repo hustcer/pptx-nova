@@ -26,12 +26,13 @@ readiness 全链路。规范以仓库 `AGENTS.md`、`pptx-nova/references/create
 
 把 `generate.mjs` 的业务内容与视觉执行分离：
 
-- `pptx-nova/assets/deckkits/<id>/<id>.kit.mjs` —— 视觉语言（C/F 常量、chrome、
-  几何 helper、页型函数）+ `export function createDeck(content)` 返回
-  `{ patch, warnings }`。页型函数只消费 `slide.data`。
+- `pptx-nova/assets/deckkits/<id>/<id>.kit.mjs` 提供稳定的 `createDeck(content, options)` 入口，
+  返回 patch、warnings 和相应的设计计划与检查结果。新合同把决策放在 `layouts.mjs`，
+  由执行组件消费同一计划。预检、选版、渲染和回读共用尺寸与角色定义。
 - `pptx-nova/assets/deckkits/<id>/examples/content.json` —— Phase 1 内联的
-  **全部业务内容**原样搬入，结构 `{ meta: { deckkit: "<id>" }, slides: [{ type, data }] }`。
-  这份"参考 deck 内容"就是天然的 golden example。例外：参考 deck 中的一次性图片、截图、
+  业务内容按 `{ meta: { deckkit: "<id>" }, slides: [{ type, data }] }` 分离。
+  只用可公开的材料制作 golden。原稿含私有业务信息时，原始回归留在本轮私有目录，另作同结构、
+  同密度、同字符宽度风险的公开样例，复验两种输入。参考 deck 中的一次性图片、截图、
   照片、插画和背景位图不搬入 examples/assets；对应字段写成 `asset` 槽位、占位行为或
   known limit。
 
@@ -180,6 +181,11 @@ schema 或 examples 中消失。需要直接调试 `createDeck` 时才临时 imp
 
 ## 5. 测试（强制）
 
+按[复用与改稿](reuse-and-editing.md)选择有真实区分度的案例。在测试里锁定可观察行为，
+包括实际可见值、布局选择、编辑对象、失败位置和未受影响范围。不要只断言脚本退出码。
+先核对版本影响。新增可选能力用 minor，删改字段、新增拒绝条件或改变布局容量按 major
+写迁移说明，兼容修复按 patch。已有套件保留旧样例输入重建结果，核对新增能力关闭时的差异。
+
 为已有 DeckKit 新增第二个 golden case 时，在 `benchmarks/visual/index.json` 中为原有展示案例
 保留唯一的 `showcase: true`；新增能力案例仍参与 benchmark，不自动替换用户展示稿。
 用实际 index 检查 showcase 选择，并执行 `just deckkit-examples -d <id>` 与对应 `check`，
@@ -207,7 +213,7 @@ node tools/run-tests.mjs deckkits
 
 在 `pptx-nova/benchmarks/visual/` 落 golden case 并登记 `index.json`：
 
-- `golden-*`：直接用 `<id>/examples/content.json`（即参考 deck 内容）。
+- `golden-*` 使用可公开的 `<id>/examples/content.json`。
 - 每个 case 需要 `index.json` 条目（`id`=`<id>.<case>`、`deckkit`、`kind`、`contentPath`、
   `buildPath`、`expectedPath`、`reviewPath`），以及 `cases/<id>/<case>/expected.json`
   （`pptx-nova-visual-case/v1`）和 `review.md`；`buildPath` 为
@@ -232,7 +238,7 @@ slot budget、validation tests 和有针对性的非视觉单测覆盖，避免�
 ```bash
 XDOC_FIELD_DATE=<YYYY-MM-DD> node pptx-nova/scripts/cli/deckkits/benchmark.mjs --deckkit <id> --all --repeat 3 --out .tmp/deckkit-<id>/benchmark/01
 node pptx-nova/scripts/cli/deckkits/readiness.mjs --deckkit <id> --target candidate --benchmark-mode required-live --out .tmp/deckkit-<id>/benchmark/01 --json
-node pptx-nova/scripts/cli/deckkits/catalog-update.mjs --deckkit <id> --readiness candidate --out .tmp/deckkit-<id>/benchmark/01 --write
+node pptx-nova/scripts/cli/deckkits/catalog-update.mjs --deckkit <id> --readiness candidate --out .tmp/deckkit-<id>/benchmark/01 --json
 ```
 
 三条命令必须使用**同一个本轮新建的 `--out`**，不要读取默认共享目录里的旧 summary。
@@ -240,12 +246,21 @@ node pptx-nova/scripts/cli/deckkits/catalog-update.mjs --deckkit <id> --readines
 `--repeat 3` 检查重复 validation/build，不代表三次独立渲染或人工审查。不要加 `--clean` 删除旧证据；
 下一轮换 `benchmark/02`。正式更新 catalog 前查看 readiness JSON 与将写入的 benchmark 结论。
 修复已有 kit 时保留既有 readiness，不因为复用示例而降为 candidate；只有新 kit 默认到 candidate。
+已有 production/default 在 readiness 命令用 `--target delivery`，catalog 更新省略
+`--readiness` 以保留等级。核对计划写入的目标等级和已验证的运行目录。
 
 从 summary 的实际路径取完整 golden PPTX，按 `rebuild-high-fidelity.md` 对它执行一次冻结日期的
 canonical Create 并逐页 review 其 PNG；benchmark 的成功或历史 low baseline 都不能替代该门禁。
 golden 及本次准备接受的构图变体、stress、mixed-language 每页都按
 [visual-acceptance.md](visual-acceptance.md) 检查，保留逐页结果和关键局部证据。
 reference 与 kit 产物若不完全相同，先用当前同一 runtime/日期重新渲染两者，再判定是否组件化回归。
+
+逐页验收关闭后再给上面的 catalog 预览命令增加 `--write`，按实际审查结果记录
+`--manual-hard-defects`。生成器可能将整个 JSON 重新缩进。先检查工作区有无他人未提交改动，
+只对本轮生成的文件按仓库配置格式化，例如 `oxfmt --write pptx-nova/assets/deckkits/catalog.json`。
+检查 `git diff HEAD -- pptx-nova/assets/deckkits/catalog.json`，确认无其他套件字段变化，
+再运行 `node tools/generate-pptx-design-projections.mjs <id> --check`。如有无关变化，先隔离定位，
+不要用整文件回滚覆盖他人的编辑。
 
 vision low 出现 `new`/`changed` 时先人工 review PNG，确认是可接受噪声才
 `--update-baseline`。本 skill 默认推进到 **candidate** 即停；`production` 需要
@@ -266,7 +281,7 @@ readiness、版本和推荐场景保持原值。全量元数据同步使用不�
 3. 用户确认。
 
 动了就必须跑全部现有 DeckKit 的 validation tests 和受影响 kit 的 benchmark。
-做不到三条，就把 helper 留在 `<id>.kit.mjs` 内部。
+不满足条件时将 helper 留在套件自己的布局或执行模块，遵循目录白名单。
 
 ## 8. 收尾清单
 

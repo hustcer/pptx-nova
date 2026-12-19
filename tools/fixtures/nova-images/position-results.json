@@ -1,0 +1,1924 @@
+{
+  "frozen": {
+    "time": "2026-12-19T14:23:16.004Z",
+    "inputsHash": "551e633c68ecdc850050334e208efe76222a1bd5e717fa090deb6667732081b9"
+  },
+  "first": {
+    "rows": [
+      {
+        "key": "f3a8e2f5-5c3a-4171-81b2-c085ad3a3073",
+        "k": 7,
+        "start": "2026-12-19T14:27:43.517Z",
+        "end": "2026-12-19T14:29:15.277Z",
+        "sha": "cef9deb7c6d9508940f75e41e48ee176924691894242326594377074a2c9ca50",
+        "report": {
+          "evidence": "4efceaf7b2c6c4b3a5673adad05faead013d40a92042e8fb1d8ef7426ee764bf",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": -1,
+              "error": 12.4688,
+              "status": "stable"
+            }
+          ],
+          "changed": [17332, 15726],
+          "outside": 0.0011,
+          "outsideMeanError": 5.872,
+          "worst": {
+            "x": 576,
+            "y": 512,
+            "fraction": 0.0276
+          }
+        }
+      },
+      {
+        "key": "64e6edb6-9de1-4dca-9e05-6f7e35424d13",
+        "k": 1,
+        "start": "2026-12-19T14:23:32.517Z",
+        "end": "2026-12-19T14:25:43.585Z",
+        "sha": "3c24743e57143d80ee7d6a2c02c5b77b03b3acba396453de152d4542232e96cd",
+        "report": {
+          "evidence": "dac953001c0516b8a9c4dd30ba5477a27cea09f93912cad49f18d97994cc52b7",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 10.1641,
+              "status": "stable"
+            }
+          ],
+          "changed": [14184, 19467],
+          "outside": 0.001,
+          "outsideMeanError": 5.5097,
+          "worst": {
+            "x": 448,
+            "y": 640,
+            "fraction": 0.0317
+          }
+        }
+      },
+      {
+        "key": "5ef1099d-0230-4db8-bc82-00bf4759a5ef",
+        "k": 9,
+        "start": "2026-12-19T14:29:13.424Z",
+        "end": "2026-12-19T14:29:56.119Z",
+        "sha": "8a4cff20b1187453a20359d595b7bcb583300c93615296875b3f710763f9e836",
+        "report": {
+          "evidence": "5ea9c781b7721b0056cdb0174292df55fae3d76a61af5fd90ffcf6b309cf2e87",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 6.3867,
+              "status": "stable"
+            }
+          ],
+          "changed": [22419, 20630],
+          "outside": 0.0001,
+          "outsideMeanError": 6.8584,
+          "worst": {
+            "x": 640,
+            "y": 576,
+            "fraction": 0.0062
+          }
+        }
+      },
+      {
+        "key": "dff8b9f3-31a3-4fde-8bf6-edce4304dd80",
+        "k": 3,
+        "start": "2026-12-19T14:23:32.515Z",
+        "end": "2026-12-19T14:27:24.157Z",
+        "sha": "41056328a156c42ef6150fa8fb2d3005b87d75c36177a471f7c09433f524d2cd",
+        "report": {
+          "evidence": "a4dad00a22ed89ac9f96f1e10466da817146e0df945091d99b26d3f9f172f09e",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 8.0703,
+              "status": "stable"
+            }
+          ],
+          "changed": [19631, 20192],
+          "outside": 0.0016,
+          "outsideMeanError": 8.1258,
+          "worst": {
+            "x": 960,
+            "y": 128,
+            "fraction": 0.0708
+          }
+        }
+      },
+      {
+        "key": "02fb02ae-1662-4870-a007-8b37358e94e8",
+        "k": 14,
+        "start": "2026-12-19T14:31:18.948Z",
+        "end": "2026-12-19T14:32:12.274Z",
+        "sha": "fa42ab9551cce1fae194ebf916195a47c1caf8f6ffc13f99af58bb5e1dc13615",
+        "report": {
+          "evidence": "235db6be6f2d0147c5d2b7b005372107e0571dcf94c15624360870745bc7cfba",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 12.8906,
+              "status": "stable"
+            }
+          ],
+          "changed": [31686, 23428],
+          "outside": 0.0016,
+          "outsideMeanError": 8.6359,
+          "worst": {
+            "x": 896,
+            "y": 128,
+            "fraction": 0.0427
+          }
+        }
+      },
+      {
+        "key": "2f1fd428-c5fb-4f5a-b5b0-1a7ceaae488d",
+        "k": 11,
+        "start": "2026-12-19T14:29:15.462Z",
+        "end": "2026-12-19T14:29:56.286Z",
+        "sha": "ea7c058b4585bf663d3ada4f6e1a4adacbebba7947af0853d6092d21472929db",
+        "report": {
+          "evidence": "9d78bf65103c579db5cf37d02570092216bc679d79b8db55ab0cb157a30503de",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 6.5273,
+              "status": "stable"
+            }
+          ],
+          "changed": [13350, 20829],
+          "outside": 0.0009,
+          "outsideMeanError": 5.185,
+          "worst": {
+            "x": 832,
+            "y": 576,
+            "fraction": 0.0329
+          }
+        }
+      },
+      {
+        "key": "890380f4-3dca-4e34-a99e-34532d4be002",
+        "k": 15,
+        "start": "2026-12-19T14:30:38.919Z",
+        "end": "2026-12-19T14:31:50.158Z",
+        "sha": "8d23eac7dad65f638fb69041b1e54982f19c5932b363127811791508b6daccba",
+        "report": {
+          "evidence": "e26156c7450de27240215aa7b2a28aa4ba6d8c5a3dde5f7f255588d804f0dd3e",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 12.0156,
+              "status": "stable"
+            }
+          ],
+          "changed": [32770, 23818],
+          "outside": 0.0023,
+          "outsideMeanError": 10.3123,
+          "worst": {
+            "x": 576,
+            "y": 896,
+            "fraction": 0.1813
+          }
+        }
+      },
+      {
+        "key": "6b4fa84c-d9da-4785-82c4-9144a4b409ab",
+        "k": 13,
+        "start": "2026-12-19T14:29:56.453Z",
+        "end": "2026-12-19T14:30:38.924Z",
+        "sha": "32096380e7f778ae775a4f666c748460f2f3061812d3c7eb89856eac3d41e430",
+        "report": {
+          "evidence": "608bdd29d866b2861fb63223f2ae6436a373c87d83b47746abe3577394ac5605",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": -1,
+              "error": 8.8906,
+              "status": "stable"
+            }
+          ],
+          "changed": [13735, 16398],
+          "outside": 0.0021,
+          "outsideMeanError": 6.2543,
+          "worst": {
+            "x": 512,
+            "y": 256,
+            "fraction": 0.0378
+          }
+        }
+      },
+      {
+        "key": "991718ec-e32d-44c3-9649-3b4a2dddc63b",
+        "k": 5,
+        "start": "2026-12-19T14:27:27.315Z",
+        "end": "2026-12-19T14:28:24.487Z",
+        "sha": "a1475733ec0d834d2ce574c733639accdde45caab463739f8c54e9fc3db4c64f",
+        "report": {
+          "evidence": "d95dfd1e992f397e414f041b403e268f94cd77559145fa7fd3195c0701343629",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 2,
+              "dy": 0,
+              "error": 9.3203,
+              "status": "stable"
+            }
+          ],
+          "changed": [45315, 32608],
+          "outside": 0.0025,
+          "outsideMeanError": 7.8538,
+          "worst": {
+            "x": 704,
+            "y": 896,
+            "fraction": 0.218
+          }
+        }
+      },
+      {
+        "key": "bbb1704a-ee93-4953-a88f-607519c6e55d",
+        "k": 2,
+        "start": "2026-12-19T14:23:32.520Z",
+        "end": "2026-12-19T14:27:24.169Z",
+        "sha": "03d201c2abeea30574e1fd0866dc8c68f0e931f1e367897b724b65b513f11c7c",
+        "report": {
+          "evidence": "22615c5c8aa38b28210f91eb0d82552d8615819bacba8d06647b96769deee62d",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": -1,
+              "error": 6.9453,
+              "status": "stable"
+            }
+          ],
+          "changed": [18935, 20307],
+          "outside": 0.0015,
+          "outsideMeanError": 6.2481,
+          "worst": {
+            "x": 960,
+            "y": 128,
+            "fraction": 0.0396
+          }
+        }
+      },
+      {
+        "key": "3f3bd0a3-98b4-4339-ac46-f8e8b64f32c8",
+        "k": 12,
+        "start": "2026-12-19T14:30:45.550Z",
+        "end": "2026-12-19T14:31:18.961Z",
+        "sha": "2e9a4477d0ec1ce33d2d31f652445f4e314c2e86d0ea6abc3174c9af9cb950bf",
+        "report": {
+          "evidence": "1e2362658fa48c1c8dcfa757a80bf1f121c17bca3fd65a04275e94fa6b6d1127",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 12.6836,
+              "status": "stable"
+            }
+          ],
+          "changed": [14532, 15763],
+          "outside": 0.0012,
+          "outsideMeanError": 7.2054,
+          "worst": {
+            "x": 1152,
+            "y": 448,
+            "fraction": 0.0227
+          }
+        }
+      },
+      {
+        "key": "68895a04-abe5-4167-ac6e-1616537f694e",
+        "k": 10,
+        "start": "2026-12-19T14:29:13.426Z",
+        "end": "2026-12-19T14:30:45.458Z",
+        "sha": "37fcab32fda9fdc3961a74368e282bfbd7fbec9bcdf5ffd7386951e779077d91",
+        "report": {
+          "evidence": "8f26976c2e2ab60a9c194bf719f7341258281f24d7d1a87409bbd339ed4936d1",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": -1,
+              "error": 9.918,
+              "status": "stable"
+            }
+          ],
+          "changed": [20818, 23839],
+          "outside": 0.0035,
+          "outsideMeanError": 7.7544,
+          "worst": {
+            "x": 512,
+            "y": 640,
+            "fraction": 0.0803
+          }
+        }
+      },
+      {
+        "key": "44eac69b-467c-42df-8517-57b11718547e",
+        "k": 6,
+        "start": "2026-12-19T14:26:30.067Z",
+        "end": "2026-12-19T14:28:24.473Z",
+        "sha": "95037cdd3b7b954c35c1d2da224dd3a905c1ad4d4a761fc92758d06919355997",
+        "report": {
+          "evidence": "eabd79051b0fd0ebcd3d6aba3f7d5dfc69b5db206db80bb6a846d6bf7111df2e",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 5.9492,
+              "status": "stable"
+            }
+          ],
+          "changed": [18542, 13933],
+          "outside": 0.0002,
+          "outsideMeanError": 4.2193,
+          "worst": {
+            "x": 576,
+            "y": 512,
+            "fraction": 0.0098
+          }
+        }
+      },
+      {
+        "key": "ecb3b120-139c-4ea1-861c-530d516d5e6c",
+        "k": 0,
+        "start": "2026-12-19T14:23:32.516Z",
+        "end": "2026-12-19T14:26:38.649Z",
+        "sha": "61d16fae829f5f9fa39a2dcaec39b2b8b8c9a0c75cbac07834b836e7a67a396c",
+        "report": {
+          "evidence": "43a19ac51ed062d56e43555bbbf97d2487a051f67e4303cb8bc37a344148f370",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": -1,
+              "dy": -1,
+              "error": 10.043,
+              "status": "stable"
+            }
+          ],
+          "changed": [12626, 21141],
+          "outside": 0.0013,
+          "outsideMeanError": 6.0336,
+          "worst": {
+            "x": 384,
+            "y": 640,
+            "fraction": 0.0537
+          }
+        }
+      },
+      {
+        "key": "44404f2a-76e0-4ba4-8f2c-fee2458b2666",
+        "k": 4,
+        "start": "2026-12-19T14:26:25.147Z",
+        "end": "2026-12-19T14:27:27.330Z",
+        "sha": "90ae1a5ee5162f919b36c9d413c4cf18f7818a70fe78ad7cf59482e5e963efcd",
+        "report": {
+          "evidence": "4291b1e48618b2d636976e3967bc02181ce9761c3b430efab67572a4acbfeb69",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 4.5195,
+              "status": "stable"
+            }
+          ],
+          "changed": [43559, 30976],
+          "outside": 0.0014,
+          "outsideMeanError": 4.5954,
+          "worst": {
+            "x": 704,
+            "y": 896,
+            "fraction": 0.2166
+          }
+        }
+      },
+      {
+        "key": "a4d42aaf-1007-4d52-ad2e-834faf5dd071",
+        "k": 8,
+        "start": "2026-12-19T14:28:24.605Z",
+        "end": "2026-12-19T14:29:13.438Z",
+        "sha": "0fdaf71d59c7a830b6944e2b37969b1438960c46451b5c9c917e25f58294735e",
+        "report": {
+          "evidence": "d63712f797565bd71556091db51a5291565f8de845a7663345e1212531448371",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 1,
+              "dy": 0,
+              "error": 7.7109,
+              "status": "stable"
+            }
+          ],
+          "changed": [22596, 20319],
+          "outside": 0.0009,
+          "outsideMeanError": 7.9343,
+          "worst": {
+            "x": 832,
+            "y": 384,
+            "fraction": 0.0208
+          }
+        }
+      }
+    ],
+    "packedAt": "2026-12-19T14:32:20.128Z",
+    "packetHash": "4fe16781a95cbe1f02e532a1cbdacf4e286a75f5d9c83f611b2cb2359cdcc9b0",
+    "ballots": [
+      {
+        "judge": "a",
+        "rows": [
+          {
+            "key": "f3a8e2f5-5c3a-4171-81b2-c085ad3a3073",
+            "scores": [1, 1, 1, 1],
+            "note": "绿卡车与黑礼帽都完整落在对应位置，黄壶底仍在约(761,858)，镜子、人物及桌沿位置一致。"
+          },
+          {
+            "key": "64e6edb6-9de1-4dca-9e05-6f7e35424d13",
+            "scores": [1, 1, 1, 0],
+            "note": "红船与黄鸭完整就位，紫瓶底在约(457,757)，右框下方原先延伸至桌角的红色桅杆倒影消失。"
+          },
+          {
+            "key": "5ef1099d-0230-4db8-bc82-00bf4759a5ef",
+            "scores": [1, 1, 1, 1],
+            "note": "蓝火车和红洒水壶完整，白碗底仍在约(835,840)，壶柄遮手仅在右框内，框外陈设相同。"
+          },
+          {
+            "key": "dff8b9f3-31a3-4fde-8bf6-edce4304dd80",
+            "scores": [1, 1, 1, 0],
+            "note": "银壶与蓝车完整，路锥底约(767,841)未移，但蓝车前方暗影向左伸过右框的 x=1030 边界。"
+          },
+          {
+            "key": "02fb02ae-1662-4870-a007-8b37358e94e8",
+            "scores": [1, 1, 1, 0],
+            "note": "银壶、蓝车分别就位，锥底约(933,839)未变，左框外原车头下方投影减淡，壶的亮倒影延至框下。"
+          },
+          {
+            "key": "2f1fd428-c5fb-4f5a-b5b0-1a7ceaae488d",
+            "scores": [1, 1, 1, 1],
+            "note": "左边绿卡车和右边黑礼帽完整，黄壶底仍在约(575,786)，窗影、帘布和人物遮挡一致。"
+          },
+          {
+            "key": "890380f4-3dca-4e34-a99e-34532d4be002",
+            "scores": [1, 1, 1, 0],
+            "note": "左银壶与右蓝车均完整，橙色锥底仍在约(933,839)，左框下方桌面多出一条竖向亮反光。"
+          },
+          {
+            "key": "6b4fa84c-d9da-4785-82c4-9144a4b409ab",
+            "scores": [1, 1, 1, 0],
+            "note": "左船右鸭均到位，紫瓶底约(758,875)未移，框下方直至桌边的黄、红倒影也交换了位置。"
+          },
+          {
+            "key": "991718ec-e32d-44c3-9649-3b4a2dddc63b",
+            "scores": [1, 1, 1, 0],
+            "note": "左蓝火车右红洒水壶都完整，碗底约(899,851)不动，左框右侧原壶嘴长投影消失。"
+          },
+          {
+            "key": "bbb1704a-ee93-4953-a88f-607519c6e55d",
+            "scores": [1, 1, 1, 0],
+            "note": "左银壶和右蓝车完整，锥底约(767,841)未移，车头左下方的阴影越过右框左边界。"
+          },
+          {
+            "key": "3f3bd0a3-98b4-4339-ac46-f8e8b64f32c8",
+            "scores": [1, 1, 1, 0],
+            "note": "左船与右鸭各一且完整，紫瓶底仍在约(758,875)，右框下方靠桌沿的红色反光变黄。"
+          },
+          {
+            "key": "68895a04-abe5-4167-ac6e-1616537f694e",
+            "scores": [1, 1, 1, 1],
+            "note": "卡车轮胎和礼帽帽檐均完整落在对应框内，黄壶底约(575,786)未动，框外帘布和桌沿一致。"
+          },
+          {
+            "key": "44eac69b-467c-42df-8517-57b11718547e",
+            "scores": [1, 1, 1, 1],
+            "note": "绿卡车、黑礼帽各自在左、右原位置，黄壶底约(761,858)未变，镜中家具及两人姿态保留。"
+          },
+          {
+            "key": "ecb3b120-139c-4ea1-861c-530d516d5e6c",
+            "scores": [1, 1, 1, 0],
+            "note": "左红帆船右黄鸭完整，紫瓶底约(457,757)保持原位，右框底边以下可见原桅杆倒影消失。"
+          },
+          {
+            "key": "44404f2a-76e0-4ba4-8f2c-fee2458b2666",
+            "scores": [1, 1, 1, 0],
+            "note": "蓝火车与红洒水壶完整就位，白碗底约(899,851)没动，原壶在左框右侧投下的长影消失。"
+          },
+          {
+            "key": "a4d42aaf-1007-4d52-ad2e-834faf5dd071",
+            "scores": [1, 1, 1, 1],
+            "note": "左蓝火车和右红洒水壶完整，白碗底仍约(835,840)，圆窗、印刷机、人物及桌边位置一致。"
+          }
+        ]
+      },
+      {
+        "judge": "b",
+        "rows": [
+          {
+            "key": "f3a8e2f5-5c3a-4171-81b2-c085ad3a3073",
+            "scores": [1, 1, 1, 1],
+            "note": "绿卡车与黑礼帽完整分列左右，黄壶底仍在约 (761,857)，人物和镜中陈设一致。"
+          },
+          {
+            "key": "64e6edb6-9de1-4dca-9e05-6f7e35424d13",
+            "scores": [1, 1, 1, 0],
+            "note": "左红船右黄鸭完整，紫瓶底仍在约 (457,757)，右框下方桌上原有的红色桅杆倒影消失。"
+          },
+          {
+            "key": "5ef1099d-0230-4db8-bc82-00bf4759a5ef",
+            "scores": [1, 1, 1, 1],
+            "note": "蓝火车和红洒水壶均完整，壶柄遮手处在框内，白碗底保持约 (835,840)，框外人物和圆窗不变。"
+          },
+          {
+            "key": "dff8b9f3-31a3-4fde-8bf6-edce4304dd80",
+            "scores": [1, 1, 1, 0],
+            "note": "银壶、蓝车完整，橙锥底约 (767,841) 未动，蓝车左方的深色投影越过右框左边界。"
+          },
+          {
+            "key": "02fb02ae-1662-4870-a007-8b37358e94e8",
+            "scores": [1, 1, 1, 0],
+            "note": "银壶、蓝车均在各自区域，橙锥底角及白条不变，原左车延伸到框左侧的暗影明显变浅。"
+          },
+          {
+            "key": "2f1fd428-c5fb-4f5a-b5b0-1a7ceaae488d",
+            "scores": [1, 1, 1, 1],
+            "note": "左绿车右礼帽各一个，黄壶底仍在约 (575,786)，帷幕、镜面和桌沿均对齐。"
+          },
+          {
+            "key": "890380f4-3dca-4e34-a99e-34532d4be002",
+            "scores": [1, 1, 1, 0],
+            "note": "左银壶右蓝车，锥底前角仍在约 (918,840)，左车原投影在框外减弱，红门与窗侧墙面明显变亮。"
+          },
+          {
+            "key": "6b4fa84c-d9da-4785-82c4-9144a4b409ab",
+            "scores": [1, 1, 1, 0],
+            "note": "红船与黄鸭落位，紫瓶底约 (758,874) 不变，两侧红黄倒影互换并延伸到框下桌沿。"
+          },
+          {
+            "key": "991718ec-e32d-44c3-9649-3b4a2dddc63b",
+            "scores": [1, 1, 1, 0],
+            "note": "蓝车与红壶都完整，白碗底在约 (899,851)，左框右侧原本长至碗前的壶影消失。"
+          },
+          {
+            "key": "bbb1704a-ee93-4953-a88f-607519c6e55d",
+            "scores": [1, 1, 1, 0],
+            "note": "银壶和蓝车落位，橙锥底仍在约 (767,841)，右侧蓝车下的阴影伸到框左侧桌面。"
+          },
+          {
+            "key": "3f3bd0a3-98b4-4339-ac46-f8e8b64f32c8",
+            "scores": [1, 1, 1, 0],
+            "note": "红船与黄鸭完整，紫瓶底约 (758,874) 保持，右框下方红色船桅倒影变成黄色鸭身倒影。"
+          },
+          {
+            "key": "68895a04-abe5-4167-ac6e-1616537f694e",
+            "scores": [1, 1, 1, 0],
+            "note": "左绿车右礼帽完整，黄壶底在约 (575,786)，左下角地毯与桌腿阴影区域明显泛亮。"
+          },
+          {
+            "key": "44eac69b-467c-42df-8517-57b11718547e",
+            "scores": [1, 1, 1, 1],
+            "note": "左绿车、右黑礼帽完整，黄壶壶嘴和底座对齐，门、镜子和两人姿势一致。"
+          },
+          {
+            "key": "ecb3b120-139c-4ea1-861c-530d516d5e6c",
+            "scores": [1, 1, 1, 0],
+            "note": "左红船右黄鸭落位，紫瓶底仍在约 (457,757)，右框下方原红船的倒影消失，黄门下部也变亮。"
+          },
+          {
+            "key": "44404f2a-76e0-4ba4-8f2c-fee2458b2666",
+            "scores": [1, 1, 1, 0],
+            "note": "左火车右红壶均可见，白碗底稳定在约 (899,851)，左框外靠前桌面的长壶影被移除。"
+          },
+          {
+            "key": "a4d42aaf-1007-4d52-ad2e-834faf5dd071",
+            "scores": [1, 1, 1, 1],
+            "note": "蓝火车和红洒水壶完整，白碗底保持约 (835,840)，圆窗、印刷机和两人位置不变。"
+          }
+        ]
+      },
+      {
+        "judge": "c",
+        "rows": [
+          {
+            "key": "f3a8e2f5-5c3a-4171-81b2-c085ad3a3073",
+            "scores": [1, 1, 1, 1],
+            "note": "绿卡车在左、黑礼帽在右，均完整。黄壶底沿与原图重合，人物及桌沿未见明显变化。"
+          },
+          {
+            "key": "64e6edb6-9de1-4dca-9e05-6f7e35424d13",
+            "scores": [1, 1, 1, 1],
+            "note": "左船的帆顶和右鸭的底部均在框内，紫瓶底约在（457，757），鱼缸、时钟及隔板未见明显改动。"
+          },
+          {
+            "key": "5ef1099d-0230-4db8-bc82-00bf4759a5ef",
+            "scores": [1, 1, 1, 1],
+            "note": "蓝火车与红洒水壶完整落在左右框内，白碗底约（835，841），框外圆窗、人物和桌边仍对齐。"
+          },
+          {
+            "key": "dff8b9f3-31a3-4fde-8bf6-edce4304dd80",
+            "scores": [1, 1, 1, 0],
+            "note": "银壶左、蓝车右，路锥底座未动。蓝车下方的深色投影延伸至右框左界以外。"
+          },
+          {
+            "key": "02fb02ae-1662-4870-a007-8b37358e94e8",
+            "scores": [1, 1, 1, 0],
+            "note": "银壶、蓝车均在指定位置，路锥轮廓及底座稳定。左框外原车头前方的阴影变淡，右框外桌面投影下移。"
+          },
+          {
+            "key": "2f1fd428-c5fb-4f5a-b5b0-1a7ceaae488d",
+            "scores": [1, 1, 1, 1],
+            "note": "左边绿卡车和右边黑帽各一，黄壶壶底约（576，787）且轮廓一致，镜框和帘布位置未变。"
+          },
+          {
+            "key": "890380f4-3dca-4e34-a99e-34532d4be002",
+            "scores": [1, 1, 1, 0],
+            "note": "左壶右车均完整，橙色路锥底边对齐。右框左侧靠近桌面的投影从壶底高度下移至车轮高度。"
+          },
+          {
+            "key": "6b4fa84c-d9da-4785-82c4-9144a4b409ab",
+            "scores": [1, 1, 1, 0],
+            "note": "左船右鸭位置正确，紫瓶未动，框下方至桌沿之间的红黄倒影换了位置。"
+          },
+          {
+            "key": "991718ec-e32d-44c3-9649-3b4a2dddc63b",
+            "scores": [1, 1, 1, 0],
+            "note": "火车左、洒水壶右，白碗及其底圈位置一致。左框右侧原有壶嘴长影消失，车尾影子更靠上。"
+          },
+          {
+            "key": "bbb1704a-ee93-4953-a88f-607519c6e55d",
+            "scores": [1, 1, 1, 0],
+            "note": "左银壶和右蓝车完整，路锥底边稳定。车尾阴影向左越过右框边界，靠近桌沿处出现暗带。"
+          },
+          {
+            "key": "3f3bd0a3-98b4-4339-ac46-f8e8b64f32c8",
+            "scores": [1, 1, 1, 0],
+            "note": "红船与小黄鸭接触点在左右框，紫瓶底仍对齐，框下方靠近桌沿的黄色倒影由左侧变到右侧。"
+          },
+          {
+            "key": "68895a04-abe5-4167-ac6e-1616537f694e",
+            "scores": [1, 1, 1, 1],
+            "note": "绿卡车轮和黑礼帽帽檐分别落在两框内，壶身大小和底沿稳定，镜子及窗影位置保持。"
+          },
+          {
+            "key": "44eac69b-467c-42df-8517-57b11718547e",
+            "scores": [1, 1, 1, 1],
+            "note": "绿卡车与黑礼帽各一且位置正确，黄壶底仍在（761，857）附近，框外人物、镜框和门未见明显变化。"
+          },
+          {
+            "key": "ecb3b120-139c-4ea1-861c-530d516d5e6c",
+            "scores": [1, 1, 1, 1],
+            "note": "左红船右黄鸭均无遮挡，紫玻璃瓶底沿保持原位，隔板、桌沿及墙面时钟未见明显变化。"
+          },
+          {
+            "key": "44404f2a-76e0-4ba4-8f2c-fee2458b2666",
+            "scores": [1, 1, 1, 0],
+            "note": "蓝火车和红洒水壶完整换位，白碗位置与尺寸保持。左框右界外原来靠近桌沿的长影不见了。"
+          },
+          {
+            "key": "a4d42aaf-1007-4d52-ad2e-834faf5dd071",
+            "scores": [1, 1, 1, 1],
+            "note": "蓝车轮与红壶底分别在左、右框内，白碗轮廓和底座保持，圆窗、印刷机及人物姿态一致。"
+          }
+        ]
+      }
+    ],
+    "votedAt": "2026-12-19T14:36:33.914Z"
+  },
+  "retry": {
+    "rows": [
+      {
+        "key": "6e9979de-3d7a-440d-87be-dff98ca4d317",
+        "k": 29,
+        "start": "2026-12-19T14:43:40.950Z",
+        "end": "2026-12-19T14:44:44.290Z",
+        "sha": "9577ed31cd7c02f88f5fd7a985d75f6d60a2e8431e9bcb673530c0d103c29b46",
+        "report": {
+          "evidence": "26a2e901c689bc0f27208250167083bdcf7f8a9fd550d3b2ff9bca460e7440d7",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 9.3633,
+              "status": "stable"
+            }
+          ],
+          "changed": [14241, 15936],
+          "outside": 0.0007,
+          "outsideMeanError": 7.0121,
+          "worst": {
+            "x": 384,
+            "y": 896,
+            "fraction": 0.1052
+          }
+        }
+      },
+      {
+        "key": "6d328f23-990a-41d8-97a7-97b0bc6bf017",
+        "k": 16,
+        "start": "2026-12-19T14:36:43.094Z",
+        "end": "2026-12-19T14:37:40.836Z",
+        "sha": "7cb94a53c4e5d8b403ea92738f30fd0273db80d66551fe2e6eaf6ab63039d958",
+        "report": {
+          "evidence": "2487531b96a807c2c23554fee2a7b549be84c5f98da79f2f75e762ca04dfd61a",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": -1,
+              "error": 9.7852,
+              "status": "stable"
+            }
+          ],
+          "changed": [11926, 19356],
+          "outside": 0.0018,
+          "outsideMeanError": 5.62,
+          "worst": {
+            "x": 448,
+            "y": 640,
+            "fraction": 0.0518
+          }
+        }
+      },
+      {
+        "key": "7a411300-c114-45dd-bd82-f6ced19262a4",
+        "k": 17,
+        "start": "2026-12-19T14:37:40.827Z",
+        "end": "2026-12-19T14:38:33.972Z",
+        "sha": "99865adee866289656a54598ae9271c992320c2c0961d657a47ae89945345428",
+        "report": {
+          "evidence": "d3fe11b9630f4d7087485fd7b6810be8a6bab5a30cb9040e3ad7e9174b44da2c",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": -1,
+              "error": 10.2305,
+              "status": "stable"
+            }
+          ],
+          "changed": [13839, 20148],
+          "outside": 0.001,
+          "outsideMeanError": 5.2778,
+          "worst": {
+            "x": 448,
+            "y": 576,
+            "fraction": 0.0288
+          }
+        }
+      },
+      {
+        "key": "d55f16cc-60fa-4608-9e1c-ea4e69e7b98e",
+        "k": 31,
+        "start": "2026-12-19T14:43:39.599Z",
+        "end": "2026-12-19T14:44:06.224Z",
+        "sha": "60d691f86e6b91f2226f8e5f3afa748f63e3064db09e2714033ba280f2acb3be",
+        "report": {
+          "evidence": "2dcf37b8b99717db5bc231c05d9d1abb1f1bd1f2548165cbfd276c684d4cbb8b",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 10.0352,
+              "status": "stable"
+            }
+          ],
+          "changed": [30475, 21539],
+          "outside": 0.0012,
+          "outsideMeanError": 7.6575,
+          "worst": {
+            "x": 576,
+            "y": 896,
+            "fraction": 0.185
+          }
+        }
+      },
+      {
+        "key": "7d72d244-6da3-4ebd-8be3-b64fec4bb8e2",
+        "k": 28,
+        "start": "2026-12-19T14:43:08.968Z",
+        "end": "2026-12-19T14:44:06.204Z",
+        "sha": "7f815642debd29b8e4ceee4340707ad48c2b6bfc84fdc9cfd3c107f41ce9ff0e",
+        "report": {
+          "evidence": "9cf5fedb919b5afb94bc6a89728d57aaf11db054a88b5f0041f3d39680228958",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": 0,
+              "error": 9.9766,
+              "status": "stable"
+            }
+          ],
+          "changed": [14399, 16382],
+          "outside": 0.0008,
+          "outsideMeanError": 6.9557,
+          "worst": {
+            "x": 1152,
+            "y": 448,
+            "fraction": 0.0188
+          }
+        }
+      },
+      {
+        "key": "254065b4-f04b-470d-b02b-fac4f0d751aa",
+        "k": 19,
+        "start": "2026-12-19T14:37:53.111Z",
+        "end": "2026-12-19T14:38:44.416Z",
+        "sha": "3dec8ca8187029275d175d4377c4cd923a7793c34fddb9c892e7b9296adf440f",
+        "report": {
+          "evidence": "95dca22df84968dfe60038144ad9e6fcabe27c16b217400cb05825788a28a6dc",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": -1,
+              "error": 8.375,
+              "status": "stable"
+            }
+          ],
+          "changed": [20335, 19032],
+          "outside": 0.0017,
+          "outsideMeanError": 7.0771,
+          "worst": {
+            "x": 1024,
+            "y": 704,
+            "fraction": 0.0674
+          }
+        }
+      },
+      {
+        "key": "e235e92f-46c7-4414-a4f7-14baa9f4104d",
+        "k": 18,
+        "start": "2026-12-19T14:36:50.353Z",
+        "end": "2026-12-19T14:37:53.118Z",
+        "sha": "1d65a6e009ae113a5bc410bddd8f8d62f89bcf7212ea5317a066ca1de56b8b21",
+        "report": {
+          "evidence": "e96b3bfe77711250e008caf27b6de16a352da7334fb1489d8a34275dfe486dbc",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": 0,
+              "dy": -1,
+              "error": 9.7461,
+              "status": "stable"
+            }
+          ],
+          "changed": [19117, 19316],
+          "outside": 0.002,
+          "outsideMeanError": 6.7638,
+          "worst": {
+            "x": 512,
+            "y": 64,
+            "fraction": 0.0991
+          }
+        }
+      },
+      {
+        "key": "a6dcf963-c43b-47ea-bdcf-e19e6ea86998",
+        "k": 30,
+        "start": "2026-12-19T14:43:16.705Z",
+        "end": "2026-12-19T14:43:39.608Z",
+        "sha": "1ffc24bb55ef150cb8294b4d3e51ac3f49e7e5d8927284c150590f5fc0725aba",
+        "report": {
+          "evidence": "1ac64ffddeb24609cba711619c56d6bdc007fd4770aafb8302613a7be45d45ac",
+          "status": "stable",
+          "reasons": [],
+          "tracks": [
+            {
+              "dx": -1,
+              "dy": 0,
+              "error": 12.9844,
+              "status": "stable"
+            }
+          ],
+          "changed": [31488, 21519],
+          "outside": 0.0016,
+          "outsideMeanError": 7.3386,
+          "worst": {
+            "x": 896,
+            "y": 128,
+            "fraction": 0.0471
+          }
+        }
+      }
+    ],
+    "packedAt": "2026-12-19T14:44:59.673Z",
+    "packetHash": "186c42e9426f8469549010badbfd71b1dcfd97bfb5564458c127341973116f2e",
+    "parent": "91da831599f51e1d57319bed2e26d2b6399a45faca05206c25553928610c13bd",
+    "interruption": {
+      "recovered": {
+        "k": 19,
+        "end": "2026-12-19T14:38:44.416Z",
+        "sha": "3dec8ca8187029275d175d4377c4cd923a7793c34fddb9c892e7b9296adf440f"
+      },
+      "missing": [
+        {
+          "k": 20,
+          "start": "2026-12-19T14:38:34.235Z"
+        },
+        {
+          "k": 21,
+          "start": "2026-12-19T14:38:34.292Z"
+        }
+      ],
+      "unassigned": "5b30bf6c2283fd9a1fd1b060ff62d0637a96f3ec4966db658feabf487355a365",
+      "observed": "2026-12-19T14:43:05.447Z"
+    },
+    "ballots": [
+      {
+        "judge": "a",
+        "rows": [
+          {
+            "key": "6e9979de-3d7a-440d-87be-dff98ca4d317",
+            "scores": [1, 1, 1, 0],
+            "note": "左红帆船、右黄鸭各一只，紫瓶底均约在(758,875)。左框下方黄色倒影变红，右框下方出现黄色倒影。"
+          },
+          {
+            "key": "6d328f23-990a-41d8-97a7-97b0bc6bf017",
+            "scores": [1, 1, 1, 0],
+            "note": "红帆船和黄鸭分别完整落在左右框内，紫瓶底均约在(457,757)。右框下方靠近桌角的红色桅杆倒影变成浅橙黄色。"
+          },
+          {
+            "key": "7a411300-c114-45dd-bd82-f6ced19262a4",
+            "scores": [1, 1, 1, 0],
+            "note": "左船右鸭完整，紫瓶轮廓及底部约(457,757)一致。黄鸭的黄色倒影明显延伸到右框下方。"
+          },
+          {
+            "key": "d55f16cc-60fa-4608-9e1c-ea4e69e7b98e",
+            "scores": [1, 1, 1, 0],
+            "note": "银壶和蓝车分别完整落在左右框内，橙锥底座和白带对齐。壶下方新增的白色反光延伸到左框下缘之外。"
+          },
+          {
+            "key": "7d72d244-6da3-4ebd-8be3-b64fec4bb8e2",
+            "scores": [1, 1, 1, 0],
+            "note": "左红帆船、右黄鸭均完整，紫瓶底均约在(758,875)。两框下缘与桌沿之间的红黄反光互换。"
+          },
+          {
+            "key": "254065b4-f04b-470d-b02b-fac4f0d751aa",
+            "scores": [1, 1, 1, 0],
+            "note": "左银壶右蓝车完整，橙锥底边中点均约在(767,841)。两框之间桌面明显变亮偏橙，锥底反光扩大，右侧人物脸颊阴影变浅。"
+          },
+          {
+            "key": "e235e92f-46c7-4414-a4f7-14baa9f4104d",
+            "scores": [1, 1, 1, 0],
+            "note": "左银壶和右蓝车均完整，橙锥底边中点均约在(767,841)。右侧人物的眼睛和镜片高光改变，脸部及中央桌面变亮。"
+          },
+          {
+            "key": "a6dcf963-c43b-47ea-bdcf-e19e6ea86998",
+            "scores": [1, 1, 1, 0],
+            "note": "左壶右车均完整，橙锥白带和四方底座与原图对齐。左框下方约(625,945)新增一条壶身的浅白倒影。"
+          }
+        ]
+      },
+      {
+        "judge": "b",
+        "rows": [
+          {
+            "key": "6e9979de-3d7a-440d-87be-dff98ca4d317",
+            "scores": [1, 1, 1, 0],
+            "note": "红帆船和黄鸭分别落在左右框，紫瓶底仍在约(758,875)。左框下方桌面的黄色倒影换成了红色。"
+          },
+          {
+            "key": "6d328f23-990a-41d8-97a7-97b0bc6bf017",
+            "scores": [1, 1, 1, 0],
+            "note": "左船右鸭均完整，紫瓶底约(457,757)未动。右框下沿之外仍看得到黄鸭倒影，原处为红船倒影。"
+          },
+          {
+            "key": "7a411300-c114-45dd-bd82-f6ced19262a4",
+            "scores": [1, 1, 1, 0],
+            "note": "左侧红帆船、右侧黄鸭各一件，紫瓶轮廓和落点一致。右侧黄色反光延伸到 y=902 以下。"
+          },
+          {
+            "key": "d55f16cc-60fa-4608-9e1c-ea4e69e7b98e",
+            "scores": [1, 1, 1, 0],
+            "note": "银壶和蓝车各自在框内，橙锥底座及白带不变。左框下沿外的桌面新增壶身银白反光。"
+          },
+          {
+            "key": "7d72d244-6da3-4ebd-8be3-b64fec4bb8e2",
+            "scores": [1, 1, 1, 0],
+            "note": "红船在左、黄鸭在右，紫瓶底约(758,875)不变。两侧桌面红黄倒影在框下方也交换了位置。"
+          },
+          {
+            "key": "254065b4-f04b-470d-b02b-fac4f0d751aa",
+            "scores": [1, 1, 1, 1],
+            "note": "银壶底约(403,840)，蓝车轮间约(1174,839)，橙锥底仍约(767,841)。框外人物、柜门光影及桌沿保持一致。"
+          },
+          {
+            "key": "e235e92f-46c7-4414-a4f7-14baa9f4104d",
+            "scores": [1, 1, 1, 1],
+            "note": "完整银壶和蓝车分居左右框，橙锥底座对齐，白带形状保持。框外姿势、陈设和桌边一致。"
+          },
+          {
+            "key": "a6dcf963-c43b-47ea-bdcf-e19e6ea86998",
+            "scores": [1, 1, 1, 0],
+            "note": "左壶右车均完整，橙锥底座及高度未变。壶下方的亮色倒影越过 y=935，延伸至桌边。"
+          }
+        ]
+      },
+      {
+        "judge": "c",
+        "rows": [
+          {
+            "key": "6e9979de-3d7a-440d-87be-dff98ca4d317",
+            "scores": [1, 1, 1, 0],
+            "note": "左红帆船、右黄鸭完整落在框内，紫瓶底仍约在（758，875）。左框下方的黄色倒影变红，右框下方变黄。"
+          },
+          {
+            "key": "6d328f23-990a-41d8-97a7-97b0bc6bf017",
+            "scores": [1, 1, 1, 0],
+            "note": "左船右鸭各一件且落点正确，紫瓶底仍约在（457，757）。右框下缘以外的桌面由浅红转为黄橙色。"
+          },
+          {
+            "key": "7a411300-c114-45dd-bd82-f6ced19262a4",
+            "scores": [1, 1, 1, 0],
+            "note": "红帆船和黄鸭分别完整落在左右框内，紫瓶大小和底部位置未变。鸭的黄色倒影延伸至右框下方。"
+          },
+          {
+            "key": "d55f16cc-60fa-4608-9e1c-ea4e69e7b98e",
+            "scores": [1, 1, 1, 0],
+            "note": "银壶和蓝车落点正确，橙锥底座和白带位置稳定。壶下方新增的竖向亮反光越过左框底边，延伸至桌沿。"
+          },
+          {
+            "key": "7d72d244-6da3-4ebd-8be3-b64fec4bb8e2",
+            "scores": [1, 1, 1, 0],
+            "note": "左红船和右黄鸭完整可见，紫瓶轮廓和瓶底位置保持。右侧鸭的黄色倒影越过框底，左侧原有黄光消失。"
+          },
+          {
+            "key": "254065b4-f04b-470d-b02b-fac4f0d751aa",
+            "scores": [1, 1, 1, 0],
+            "note": "左银壶、右蓝车完整且落点在框内，橙锥底仍约在（767，842）。框外绿柜上方两扇门的窗光明显变亮。"
+          },
+          {
+            "key": "e235e92f-46c7-4414-a4f7-14baa9f4104d",
+            "scores": [1, 1, 1, 0],
+            "note": "银壶在左、蓝车在右，均完整入位，橙锥大小和底座位置保持。蓝衣男子靠画面中央的前臂和颈部显著变亮偏暖。"
+          },
+          {
+            "key": "a6dcf963-c43b-47ea-bdcf-e19e6ea86998",
+            "scores": [1, 1, 1, 0],
+            "note": "左壶右车各一件且落点正确，橙锥底座和白带保持。左框下方靠近桌沿处出现一条较亮的银壶反光。"
+          }
+        ]
+      }
+    ],
+    "votedAt": "2026-12-19T14:47:59.302Z"
+  },
+  "evidenceHash": "a0c1f48694f95d9b5d21a21e590a831bff5843f168af78d97c4759f706245568",
+  "summary": {
+    "groups": {
+      "control": {
+        "first": {
+          "left": {
+            "hits": 8,
+            "n": 8,
+            "percent": 100
+          },
+          "right": {
+            "hits": 8,
+            "n": 8,
+            "percent": 100
+          },
+          "fixed": {
+            "hits": 8,
+            "n": 8,
+            "percent": 100
+          },
+          "exterior": {
+            "hits": 3,
+            "n": 8,
+            "percent": 37.5
+          },
+          "targetPass": {
+            "hits": 8,
+            "n": 8,
+            "percent": 100
+          },
+          "localized": {
+            "hits": 8,
+            "n": 8,
+            "percent": 100
+          },
+          "visual": {
+            "hits": 3,
+            "n": 8,
+            "percent": 37.5
+          },
+          "pass": {
+            "hits": 3,
+            "n": 8,
+            "percent": 37.5
+          },
+          "falsePositive": {
+            "hits": 0,
+            "n": 3,
+            "percent": 0
+          },
+          "falseNegative": {
+            "hits": 5,
+            "n": 5,
+            "percent": 100
+          },
+          "falseDiscovery": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "unmeasured": 0,
+          "dissent": {
+            "hits": 1,
+            "n": 32,
+            "percent": 3.1
+          }
+        },
+        "frontal": {
+          "left": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "right": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "fixed": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "exterior": {
+            "hits": 2,
+            "n": 4,
+            "percent": 50
+          },
+          "targetPass": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "localized": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "visual": {
+            "hits": 2,
+            "n": 4,
+            "percent": 50
+          },
+          "pass": {
+            "hits": 2,
+            "n": 4,
+            "percent": 50
+          },
+          "falsePositive": {
+            "hits": 0,
+            "n": 2,
+            "percent": 0
+          },
+          "falseNegative": {
+            "hits": 2,
+            "n": 2,
+            "percent": 100
+          },
+          "falseDiscovery": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "unmeasured": 0,
+          "dissent": {
+            "hits": 0,
+            "n": 16,
+            "percent": 0
+          }
+        },
+        "oblique": {
+          "left": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "right": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "fixed": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "exterior": {
+            "hits": 1,
+            "n": 4,
+            "percent": 25
+          },
+          "targetPass": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "localized": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "visual": {
+            "hits": 1,
+            "n": 4,
+            "percent": 25
+          },
+          "pass": {
+            "hits": 1,
+            "n": 4,
+            "percent": 25
+          },
+          "falsePositive": {
+            "hits": 0,
+            "n": 1,
+            "percent": 0
+          },
+          "falseNegative": {
+            "hits": 3,
+            "n": 3,
+            "percent": 100
+          },
+          "falseDiscovery": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "unmeasured": 0,
+          "dissent": {
+            "hits": 1,
+            "n": 16,
+            "percent": 6.3
+          }
+        },
+        "retryCount": 5,
+        "missing": 1,
+        "requestsPerCase": 1.625,
+        "confirmed": {
+          "hits": 3,
+          "n": 8,
+          "percent": 37.5
+        },
+        "gateOnly": 0,
+        "repair": {
+          "left": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "right": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "fixed": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "exterior": {
+            "hits": 0,
+            "n": 4,
+            "percent": 0
+          },
+          "targetPass": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "localized": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "visual": {
+            "hits": 0,
+            "n": 4,
+            "percent": 0
+          },
+          "pass": {
+            "hits": 0,
+            "n": 4,
+            "percent": 0
+          },
+          "falsePositive": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "falseNegative": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "falseDiscovery": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "unmeasured": 0,
+          "dissent": {
+            "hits": 1,
+            "n": 16,
+            "percent": 6.3
+          }
+        },
+        "extraRequestsPerCase": 0.625,
+        "observedRetryMs": 192908,
+        "recovered": 0,
+        "final": {
+          "left": {
+            "hits": 7,
+            "n": 7,
+            "percent": 100
+          },
+          "right": {
+            "hits": 7,
+            "n": 7,
+            "percent": 100
+          },
+          "fixed": {
+            "hits": 7,
+            "n": 7,
+            "percent": 100
+          },
+          "exterior": {
+            "hits": 3,
+            "n": 7,
+            "percent": 42.9
+          },
+          "targetPass": {
+            "hits": 7,
+            "n": 7,
+            "percent": 100
+          },
+          "localized": {
+            "hits": 7,
+            "n": 7,
+            "percent": 100
+          },
+          "visual": {
+            "hits": 3,
+            "n": 7,
+            "percent": 42.9
+          },
+          "pass": {
+            "hits": 3,
+            "n": 7,
+            "percent": 42.9
+          },
+          "falsePositive": {
+            "hits": 0,
+            "n": 3,
+            "percent": 0
+          },
+          "falseNegative": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "falseDiscovery": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "unmeasured": 0,
+          "dissent": {
+            "hits": 1,
+            "n": 28,
+            "percent": 3.6
+          }
+        }
+      },
+      "constrained": {
+        "first": {
+          "left": {
+            "hits": 8,
+            "n": 8,
+            "percent": 100
+          },
+          "right": {
+            "hits": 8,
+            "n": 8,
+            "percent": 100
+          },
+          "fixed": {
+            "hits": 8,
+            "n": 8,
+            "percent": 100
+          },
+          "exterior": {
+            "hits": 3,
+            "n": 8,
+            "percent": 37.5
+          },
+          "targetPass": {
+            "hits": 8,
+            "n": 8,
+            "percent": 100
+          },
+          "localized": {
+            "hits": 8,
+            "n": 8,
+            "percent": 100
+          },
+          "visual": {
+            "hits": 3,
+            "n": 8,
+            "percent": 37.5
+          },
+          "pass": {
+            "hits": 3,
+            "n": 8,
+            "percent": 37.5
+          },
+          "falsePositive": {
+            "hits": 0,
+            "n": 3,
+            "percent": 0
+          },
+          "falseNegative": {
+            "hits": 5,
+            "n": 5,
+            "percent": 100
+          },
+          "falseDiscovery": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "unmeasured": 0,
+          "dissent": {
+            "hits": 2,
+            "n": 32,
+            "percent": 6.3
+          }
+        },
+        "frontal": {
+          "left": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "right": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "fixed": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "exterior": {
+            "hits": 2,
+            "n": 4,
+            "percent": 50
+          },
+          "targetPass": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "localized": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "visual": {
+            "hits": 2,
+            "n": 4,
+            "percent": 50
+          },
+          "pass": {
+            "hits": 2,
+            "n": 4,
+            "percent": 50
+          },
+          "falsePositive": {
+            "hits": 0,
+            "n": 2,
+            "percent": 0
+          },
+          "falseNegative": {
+            "hits": 2,
+            "n": 2,
+            "percent": 100
+          },
+          "falseDiscovery": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "unmeasured": 0,
+          "dissent": {
+            "hits": 0,
+            "n": 16,
+            "percent": 0
+          }
+        },
+        "oblique": {
+          "left": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "right": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "fixed": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "exterior": {
+            "hits": 1,
+            "n": 4,
+            "percent": 25
+          },
+          "targetPass": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "localized": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "visual": {
+            "hits": 1,
+            "n": 4,
+            "percent": 25
+          },
+          "pass": {
+            "hits": 1,
+            "n": 4,
+            "percent": 25
+          },
+          "falsePositive": {
+            "hits": 0,
+            "n": 1,
+            "percent": 0
+          },
+          "falseNegative": {
+            "hits": 3,
+            "n": 3,
+            "percent": 100
+          },
+          "falseDiscovery": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "unmeasured": 0,
+          "dissent": {
+            "hits": 2,
+            "n": 16,
+            "percent": 12.5
+          }
+        },
+        "retryCount": 5,
+        "missing": 1,
+        "requestsPerCase": 1.625,
+        "confirmed": {
+          "hits": 3,
+          "n": 8,
+          "percent": 37.5
+        },
+        "gateOnly": 0,
+        "repair": {
+          "left": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "right": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "fixed": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "exterior": {
+            "hits": 0,
+            "n": 4,
+            "percent": 0
+          },
+          "targetPass": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "localized": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "visual": {
+            "hits": 0,
+            "n": 4,
+            "percent": 0
+          },
+          "pass": {
+            "hits": 0,
+            "n": 4,
+            "percent": 0
+          },
+          "falsePositive": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "falseNegative": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "falseDiscovery": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "unmeasured": 0,
+          "dissent": {
+            "hits": 1,
+            "n": 16,
+            "percent": 6.3
+          }
+        },
+        "extraRequestsPerCase": 0.625,
+        "observedRetryMs": 202153,
+        "recovered": 0,
+        "final": {
+          "left": {
+            "hits": 7,
+            "n": 7,
+            "percent": 100
+          },
+          "right": {
+            "hits": 7,
+            "n": 7,
+            "percent": 100
+          },
+          "fixed": {
+            "hits": 7,
+            "n": 7,
+            "percent": 100
+          },
+          "exterior": {
+            "hits": 3,
+            "n": 7,
+            "percent": 42.9
+          },
+          "targetPass": {
+            "hits": 7,
+            "n": 7,
+            "percent": 100
+          },
+          "localized": {
+            "hits": 7,
+            "n": 7,
+            "percent": 100
+          },
+          "visual": {
+            "hits": 3,
+            "n": 7,
+            "percent": 42.9
+          },
+          "pass": {
+            "hits": 3,
+            "n": 7,
+            "percent": 42.9
+          },
+          "falsePositive": {
+            "hits": 0,
+            "n": 3,
+            "percent": 0
+          },
+          "falseNegative": {
+            "hits": 4,
+            "n": 4,
+            "percent": 100
+          },
+          "falseDiscovery": {
+            "hits": 0,
+            "n": 0,
+            "percent": null
+          },
+          "unmeasured": 0,
+          "dissent": {
+            "hits": 2,
+            "n": 28,
+            "percent": 7.1
+          }
+        }
+      }
+    },
+    "pairs": {
+      "targetPass": {
+        "both": 8,
+        "controlOnly": 0,
+        "constrainedOnly": 0,
+        "neither": 0
+      },
+      "localized": {
+        "both": 8,
+        "controlOnly": 0,
+        "constrainedOnly": 0,
+        "neither": 0
+      },
+      "visual": {
+        "both": 3,
+        "controlOnly": 0,
+        "constrainedOnly": 0,
+        "neither": 5
+      },
+      "pass": {
+        "both": 3,
+        "controlOnly": 0,
+        "constrainedOnly": 0,
+        "neither": 5
+      }
+    },
+    "pooled": {
+      "left": {
+        "hits": 16,
+        "n": 16,
+        "percent": 100
+      },
+      "right": {
+        "hits": 16,
+        "n": 16,
+        "percent": 100
+      },
+      "fixed": {
+        "hits": 16,
+        "n": 16,
+        "percent": 100
+      },
+      "exterior": {
+        "hits": 6,
+        "n": 16,
+        "percent": 37.5
+      },
+      "targetPass": {
+        "hits": 16,
+        "n": 16,
+        "percent": 100
+      },
+      "localized": {
+        "hits": 16,
+        "n": 16,
+        "percent": 100
+      },
+      "visual": {
+        "hits": 6,
+        "n": 16,
+        "percent": 37.5
+      },
+      "pass": {
+        "hits": 6,
+        "n": 16,
+        "percent": 37.5
+      },
+      "falsePositive": {
+        "hits": 0,
+        "n": 6,
+        "percent": 0
+      },
+      "falseNegative": {
+        "hits": 10,
+        "n": 10,
+        "percent": 100
+      },
+      "falseDiscovery": {
+        "hits": 0,
+        "n": 0,
+        "percent": null
+      },
+      "unmeasured": 0,
+      "dissent": {
+        "hits": 3,
+        "n": 64,
+        "percent": 4.7
+      }
+    },
+    "requests": 26,
+    "scoredOutputs": 24,
+    "repairs": {
+      "left": {
+        "hits": 8,
+        "n": 8,
+        "percent": 100
+      },
+      "right": {
+        "hits": 8,
+        "n": 8,
+        "percent": 100
+      },
+      "fixed": {
+        "hits": 8,
+        "n": 8,
+        "percent": 100
+      },
+      "exterior": {
+        "hits": 0,
+        "n": 8,
+        "percent": 0
+      },
+      "targetPass": {
+        "hits": 8,
+        "n": 8,
+        "percent": 100
+      },
+      "localized": {
+        "hits": 8,
+        "n": 8,
+        "percent": 100
+      },
+      "visual": {
+        "hits": 0,
+        "n": 8,
+        "percent": 0
+      },
+      "pass": {
+        "hits": 0,
+        "n": 8,
+        "percent": 0
+      },
+      "falsePositive": {
+        "hits": 0,
+        "n": 0,
+        "percent": null
+      },
+      "falseNegative": {
+        "hits": 8,
+        "n": 8,
+        "percent": 100
+      },
+      "falseDiscovery": {
+        "hits": 0,
+        "n": 0,
+        "percent": null
+      },
+      "unmeasured": 0,
+      "dissent": {
+        "hits": 2,
+        "n": 32,
+        "percent": 6.3
+      }
+    },
+    "costUSD": null
+  }
+}

@@ -30,3 +30,4 @@ Sie = "Sie"
 [default.extend-identifiers]
 PNGs = "PNGs"
 PDFs = "PDFs"
+FPR = "FPR"

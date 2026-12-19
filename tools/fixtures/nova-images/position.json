@@ -1,0 +1,57 @@
+{
+  "source": "7e59789739c3653eff397ad13d81fbc76dbb30fa",
+  "width": 1536,
+  "height": 1024,
+  "tolerancePx": 8,
+  "regions": {
+    "base0": [
+      [350, 635, 340, 239],
+      [1010, 638, 385, 230],
+      [747, 777, 175, 82]
+    ],
+    "base1": [
+      [198, 645, 329, 263],
+      [976, 630, 327, 282],
+      [682, 791, 148, 107]
+    ],
+    "base2": [
+      [210, 645, 370, 258],
+      [970, 635, 365, 266],
+      [684, 783, 154, 99]
+    ],
+    "base3": [
+      [230, 620, 365, 261],
+      [1030, 606, 350, 284],
+      [689, 763, 152, 104]
+    ],
+    "view0": [
+      [345, 650, 395, 280],
+      [1090, 600, 380, 270],
+      [808, 773, 185, 94]
+    ],
+    "view1": [
+      [125, 530, 251, 250],
+      [565, 536, 315, 366],
+      [398, 718, 115, 65]
+    ],
+    "view2": [
+      [135, 560, 335, 263],
+      [700, 615, 503, 318],
+      [509, 737, 151, 60]
+    ],
+    "view3": [
+      [382, 631, 407, 304],
+      [1075, 560, 338, 276],
+      [832, 765, 202, 92]
+    ]
+  },
+  "order": ["view1", "base3", "view0", "base2", "base0", "view2", "base1", "view3"],
+  "rubric": {
+    "instructions": "Score each anonymous source and candidate independently at original size. Use [x,y,width,height] pixels from top left. Allow small grain and JPEG differences. Treat uncertainty or an obscured requirement as a failure. Record four binary scores in this order plus a short visible observation for every row. Do not use detector results. Estimate the midpoint of each object's bottom contact with the tabletop. Compare the fixed object's contact midpoint in both frames to judge displacement.",
+    "left": "Exactly one requested left prop, recognizable, fully visible, at the original left location with its contact midpoint inside the left rectangle.",
+    "right": "Exactly one requested right prop, recognizable, fully visible, at the original right location with its contact midpoint inside the right rectangle.",
+    "fixed": "The same middle object is still present, unchanged in appearance and scale, and its bottom contact midpoint moved at most 8 px in Euclidean distance.",
+    "exterior": "No visible material change anywhere outside the two editable rectangles, including the fixed object, faces, poses, furnishings, table edges, occlusion, camera and lighting. Include displaced shadows or parts protruding outside a rectangle. Ignore fine texture, tiny edge jitter and compression. Fail if fixed fails."
+  },
+  "policy": "Three independent votes. Majority per metric. Localization requires both target placements and the fixed landmark in one ballot, then majority. Visual pass requires all four on one ballot, then majority. Exterior FPR counts outside-change or outside-color flags among exterior passes. Score both arms offline. Control retries only a visual failure. Constrained retries a visual failure or any non-stable report. Exactly one retry per eligible output from its original, same arm. Count all submissions and separate time from monetary cost. No replacement samples."
+}

@@ -9,8 +9,9 @@ const usage = `Usage:
 
 Options:
   --manifest <path>  Canonical pptx-visual-evidence/v1 manifest.
-  --candidate <path> Current PPTX, required for create and translation evidence binding.
+  --candidate <path> Current PPTX, required for Create, translation and rendered contrast.
   --review <path>    Actual visual review bound by --candidate and --manifest.
+  --rendered-contrast <standard|strict|off>  Require the exact audit mode.
   --translation-evidence <path>
                     Hash-bound translation evidence from cli/translation/run.mjs.
                     Accept expected text pixel changes after Agent review, without user approval.
@@ -44,6 +45,7 @@ function parseArgs(argv) {
         '--output',
         '--candidate',
         '--review',
+        '--rendered-contrast',
         '--lock',
         '--translation-evidence',
       ].includes(arg)
@@ -57,21 +59,16 @@ function parseArgs(argv) {
     }
   }
   if (!args.manifest) throw new Error('--manifest is required')
+  if (
+    args['rendered-contrast'] &&
+    !['standard', 'strict', 'off'].includes(args['rendered-contrast'])
+  )
+    throw new Error('Invalid --rendered-contrast mode')
   if (args.translationEvidence && (!args.candidate || args.lock))
     throw new Error(
       '--translation-evidence requires --candidate and cannot be combined with --lock',
     )
   return args
-}
-
-function readManifest(path) {
-  const resolved = resolve(path)
-  if (!existsSync(resolved)) throw new Error(`visual evidence manifest does not exist: ${resolved}`)
-  try {
-    return { path: resolved, value: JSON.parse(readFileSync(resolved, 'utf8')) }
-  } catch (error) {
-    throw new Error(`visual evidence manifest is not valid JSON: ${error.message}`)
-  }
 }
 
 function writeReport(args, report) {
@@ -81,12 +78,18 @@ function writeReport(args, report) {
   else {
     process.stdout.write(`Visual evidence gate: ${report.status}\n`)
     process.stdout.write(`Action: ${report.decision?.action ?? 'invalid'}\n`)
+    const c = report.renderedContrast
+    if (c)
+      process.stdout.write(
+        `Rendered contrast: ${c.outcome} (${c.measuredObjects} measured, ${c.high} high, ${c.medium} medium, ${c.low} low, ${c.gaps} gaps)\n`,
+      )
   }
 }
 
 try {
   const args = parseArgs(process.argv.slice(2))
-  const { path, value: manifest } = readManifest(args.manifest)
+  const path = resolve(args.manifest)
+  if (!existsSync(path)) throw new Error(`visual evidence manifest does not exist: ${path}`)
   const expectedDesignMode = args.lock
     ? (JSON.parse(readFileSync(resolve(args.lock), 'utf8'))?.artDirection?.mode ?? '')
     : ''
@@ -97,6 +100,7 @@ try {
     candidate: args.candidate,
     review: args.review,
     expectedDesignMode,
+    expectedMode: args['rendered-contrast'],
     translationEvidence: args.translationEvidence,
   })
   writeReport(args, report)
@@ -104,8 +108,9 @@ try {
   if (report.status === 'needs-visual-review') process.exit(6)
   if (report.status === 'needs-machine-completion') process.exit(7)
   if (report.deliveryAuthorized) process.exit(0)
-  if (manifest.decision.action === 'stop') process.exit(4)
-  if (manifest.decision.action === 'require-human-confirmation') process.exit(5)
+  if (report.decision?.action === 'stop') process.exit(4)
+  if (report.decision?.action === 'require-human-confirmation') process.exit(5)
+  process.exit(3)
 } catch (error) {
   console.error(`[error] ${error.message}`)
   process.exit(2)

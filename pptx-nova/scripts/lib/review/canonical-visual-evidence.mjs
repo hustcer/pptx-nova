@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, resolve, relative, isAbsolute } from 'node:path'
 import { validateDesignReview } from './design-quality.mjs'
+import { inspectContrast } from './rendered-contrast.mjs'
 
 const actions = new Set(['proceed', 'stop', 'require-human-confirmation'])
 const outcomes = new Set(['pass', 'fail', 'skipped', 'inconclusive'])
@@ -32,7 +33,11 @@ const policyOutcomeByAction = {
   'require-human-confirmation': 'inconclusive',
 }
 
-export function validateManifest(manifest) {
+export function validateManifest(manifest, expectedMode) {
+  return inspectManifest(manifest, expectedMode).errors
+}
+
+function inspectManifest(manifest, expectedMode) {
   const errors = []
   if (manifest?.schemaVersion !== 'pptx-visual-evidence/v1') {
     errors.push('schemaVersion must be pptx-visual-evidence/v1')
@@ -59,21 +64,31 @@ export function validateManifest(manifest) {
   const actualRegistry = Array.isArray(manifest?.checks)
     ? manifest.checks.map((check) => check?.id ?? null)
     : []
-  if (JSON.stringify(actualRegistry) !== JSON.stringify(checkRegistry)) {
-    errors.push(
-      `check registry must exactly match pptx-visual-evidence/v1: ${checkRegistry.join(', ')}`,
-    )
+  const expected = checks.has('rendered-contrast')
+    ? [...checkRegistry.slice(0, -1), 'rendered-contrast', 'policy']
+    : checkRegistry
+  if (JSON.stringify(actualRegistry) !== JSON.stringify(expected)) {
+    errors.push(`check registry must exactly match pptx-visual-evidence/v1: ${expected.join(', ')}`)
   }
 
   const action = manifest?.decision?.action
   const assurance = manifest?.decision?.assurance
   const create = manifest?.policyId === 'pptx-visual-oracle-create/v1'
   if (
-    manifest.policyId &&
+    manifest?.policyId &&
     !['pptx-visual-oracle-default/v1', 'pptx-visual-oracle-create/v1'].includes(manifest.policyId)
   )
     errors.push('unknown visual evidence policy')
-  if (assurance === 'candidate-checks' && !create)
+  // xdoc can request review of unchanged pixels when candidate text is weak.
+  const unchangedReview =
+    action === 'require-human-confirmation' &&
+    assurance === 'candidate-checks' &&
+    manifest.policyId === 'pptx-visual-oracle-default/v1' &&
+    checks.get('pixel-diff')?.required === true &&
+    checks.get('pixel-diff')?.outcome === 'pass' &&
+    Array.isArray(manifest.subjects) &&
+    manifest.subjects.some((s) => s?.id === 'reference')
+  if (assurance === 'candidate-checks' && !create && !unchangedReview)
     errors.push('candidate-checks requires the explicit create policy')
   if (create && assurance === 'same-renderer-regression')
     errors.push('create cannot establish regression equivalence')
@@ -97,13 +112,15 @@ export function validateManifest(manifest) {
       errors.push('create proceed requires candidate-checks')
     if (
       action === 'proceed' &&
-      manifest.findings?.some((f) => f.disposition !== 'contradicted-by-rendered-layout')
+      manifest.findings !== undefined &&
+      (!Array.isArray(manifest.findings) ||
+        manifest.findings.some((f) => f?.disposition !== 'contradicted-by-rendered-layout'))
     ) {
       errors.push('create proceed cannot contain unresolved findings')
     }
   }
   if (!actions.has(action)) errors.push(`decision.action is invalid: ${String(action)}`)
-  if (!assurancesByAction[action]?.has(assurance)) {
+  else if (!unchangedReview && !assurancesByAction[action].has(assurance)) {
     errors.push(
       `decision assurance ${String(assurance)} is inconsistent with action ${String(action)}`,
     )
@@ -123,7 +140,14 @@ export function validateManifest(manifest) {
   if (action === 'proceed' && requiredEvidenceChecks.some((check) => check.outcome !== 'pass')) {
     errors.push('proceed requires every required check to pass')
   }
-  return errors
+  if (!errors.length) {
+    try {
+      return { errors, renderedContrast: inspectContrast(manifest, expectedMode) }
+    } catch (error) {
+      errors.push(error.message)
+    }
+  }
+  return { errors }
 }
 
 export const REVIEW_CHECKS = [
@@ -172,8 +196,10 @@ export function verifyVisualReview(reviewPath, binding, { mode, allowScoped = fa
 }
 
 export function fileSha256(path) {
-  return createHash('sha256').update(readFileSync(path)).digest('hex')
+  return sha256Bytes(readFileSync(path))
 }
+
+const sha256Bytes = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
 function selectedSlidesFor(subject, label) {
   const selected = subject.selectedSlides
@@ -198,17 +224,30 @@ function selectedSlidesFor(subject, label) {
 /** Bind the current candidate and exact renderer artifacts, including opaque bytes.
  * This validates provenance/completeness; it does not perform visual understanding.
  */
-export function captureVisualBinding(manifestPath, candidatePath) {
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-  const errors = validateManifest(manifest)
+export function captureVisualBinding(manifestPath, candidatePath, expectedMode) {
+  return readBoundVisualEvidence(manifestPath, candidatePath, expectedMode).binding
+}
+
+// Parse, validate and hash one snapshot. Keep diagnostic data outside the
+// existing review binding so old ten-check evidence remains replayable.
+export function readBoundVisualEvidence(manifestPath, candidatePath, expectedMode) {
+  const bytes = readFileSync(manifestPath)
+  const manifest = JSON.parse(bytes)
+  const { errors, renderedContrast } = inspectManifest(manifest, expectedMode)
   if (errors.length) throw new Error(errors.join('; '))
+  const binding = bindArtifacts(manifestPath, candidatePath, manifest, sha256Bytes(bytes))
+  return { manifest, renderedContrast, binding }
+}
+
+function bindArtifacts(manifestPath, candidatePath, manifest, manifestSha256) {
   if (!candidatePath) throw new Error('current --candidate is required for evidence binding')
   const candidate = manifest.subjects?.find((s) => s.id === 'candidate')
-  const candidateSha256 = fileSha256(candidatePath)
+  const candidateBytes = readFileSync(candidatePath)
+  const candidateSha256 = sha256Bytes(candidateBytes)
   if (
     !candidate ||
     candidate.sha256 !== candidateSha256 ||
-    candidate.byteLength !== readFileSync(candidatePath).length
+    candidate.byteLength !== candidateBytes.length
   ) {
     throw new Error('candidate bytes do not match the canonical manifest')
   }
@@ -239,7 +278,7 @@ export function captureVisualBinding(manifestPath, candidatePath) {
     if (local === '..' || local.startsWith('../') || isAbsolute(local))
       throw new Error('artifact escapes the evidence directory')
     const bytes = readFileSync(path)
-    const sha256 = fileSha256(path)
+    const sha256 = sha256Bytes(bytes)
     if (bytes.length <= 0 || bytes.length !== a.byteLength || sha256 !== a.sha256)
       throw new Error(`stale renderer artifact: ${a.path}`)
     return {
@@ -259,7 +298,7 @@ export function captureVisualBinding(manifestPath, candidatePath) {
     throw new Error('canonical candidate PDF is missing')
   return {
     candidateSha256,
-    manifestSha256: fileSha256(manifestPath),
+    manifestSha256,
     slideCount: candidate.slideCount,
     ...(!create ? { reviewedSlides: [...expected] } : {}),
     artifacts,
@@ -268,20 +307,22 @@ export function captureVisualBinding(manifestPath, candidatePath) {
 
 export function evaluateVisualEvidence(
   manifestPath,
-  { candidate = '', review = '', expectedDesignMode = '' } = {},
+  { candidate = '', review = '', expectedDesignMode = '', expectedMode } = {},
 ) {
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-  const errors = validateManifest(manifest)
-  const create = manifest.policyId === 'pptx-visual-oracle-create/v1'
+  const bytes = readFileSync(manifestPath)
+  const manifest = JSON.parse(bytes)
+  const { errors, renderedContrast } = inspectManifest(manifest, expectedMode)
+  const create = manifest?.policyId === 'pptx-visual-oracle-create/v1'
   let binding
-  if (!errors.length && (create || candidate)) {
+  if (!errors.length && (create || candidate || renderedContrast)) {
     try {
-      binding = captureVisualBinding(manifestPath, candidate)
+      binding = bindArtifacts(manifestPath, candidate, manifest, sha256Bytes(bytes))
     } catch (error) {
       errors.push(error.message)
     }
   }
   const report = gateReport(manifestPath, manifest, errors)
+  if (!errors.length && renderedContrast) report.renderedContrast = renderedContrast
   report.machineChecksPassed = report.status === 'passed'
   if (create && report.status === 'passed') {
     report.deliveryAuthorized = false

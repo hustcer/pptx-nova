@@ -6,6 +6,7 @@ import { digest, ensure, hash, json, readBounded, regular, required, save } from
 import { bytesOf } from './queue.mjs'
 import { chosen, generationHash } from './candidates.mjs'
 import { directScenes } from './layout.mjs'
+import { contrastNote } from '../review/rendered-contrast.mjs'
 
 function currentDeck(ctx, dir) {
   const { state, route } = ctx
@@ -44,12 +45,18 @@ function currentDeck(ctx, dir) {
   const summary = json(join(dir, 'create-run-summary.json'))
   const report = verifyPictures(args, artifacts)
   ensure(
-    summary.machineGatesPassed &&
-      report.binding === summary.imageBinding?.sha256 &&
+    report.binding === summary.imageBinding?.sha256 &&
       hash(report) === hash(json(join(dir, 'image-readback.json'))),
     'Stale Create image evidence',
   )
   const deck = deckEvidence(artifacts, report, binding.rows)
+  // A rejected Create can enter Studio only to diagnose and stage repairs.
+  // Finalization still requires a new passing Create and bound review.
+  ensure(
+    summary.machineGatesPassed ||
+      (summary.status === 'failed' && deck.pages.some((p) => p.contrast.length)),
+    'Stale Create image evidence',
+  )
   ensure(
     deck.manifest === summary.imageBinding.manifest &&
       deck.pages.length === ctx.inputs.content.slides.length,
@@ -219,6 +226,7 @@ function exportDeck(ctx, out, deck, prior, pending) {
       .filter((d) => d.slide === slide && d.disposition === 'repair')
       .map((d) => 'Previous ' + d.severity + ' · ' + d.code + ' · ' + d.observation)
     const title = ctx.inputs.content.slides[slide - 1].data?.title
+    notes.push(...page.contrast.map(contrastNote))
     sections.push(
       '<section id="s' +
         slide +

@@ -151,6 +151,10 @@
           },
           "additionalProperties": false
         },
+        "renderedContrast": {
+          "type": "string",
+          "enum": ["standard", "strict"]
+        },
         "repairs": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"

@@ -128,6 +128,40 @@ node <skill-root>/scripts/cli/runtime/probe.mjs \
   --require-command pptx.visual-audit --strict --json
 ```
 
+### Rendered text contrast
+
+Read `capabilities.visualAudit.renderedContrast` from the probe above. If it includes
+`standard`, add `--rendered-contrast standard` to the audit examples below and to
+`visual-evidence-gate.mjs`. Supply the exact `--candidate` to the gate. Use `strict` on
+both commands when requested and disclosed. The gate checks the requested mode and
+rejects missing evidence. Older ten-check reports remain readable without this option.
+An enabled audit adds one required check before `policy` and uses 72–288 DPI.
+
+The check grades candidate text against its local rendered background, including pictures
+and gradient masks. Read `renderedContrast.targets` in the gate report. Each target links
+the original slide, evidence, risk, weak region and, when verified, the owning shape or group.
+Use the original slide number for edits. PDF page numbers count only the selected pages.
+Regions are normalized from the top left of the candidate PNG.
+
+| Mode     | Under 18 pt | 18 pt and larger |
+| -------- | ----------- | ---------------- |
+| Standard | 4.5:1       | 3:1              |
+| Strict   | 7:1         | 4.5:1            |
+
+At least 50% of visible text pixels below the threshold blocks delivery. At least 5%
+requires medium-risk review and any smaller positive fraction requires low-risk review.
+Missing measurements or unverified sources also require review. A pixel match does not
+clear these findings. Edit and translation cannot accept them as intentional pixel changes.
+Check the PNG, fix the source text colour, its position or the local scrim within scope,
+then rebuild and audit again. For small glyphs with `unconfirmed-foreground`, a new
+matched audit at 192 DPI can provide better sampling. Keep previous evidence intact.
+
+Only independently measurable opaque text is covered. Inspect text baked into pictures,
+overlapping objects and translucent lettering directly. Passing this check does not
+establish accessibility conformance or replace the bound visual review.
+
+### Audit examples
+
 For candidate-only final-render/font diagnosis:
 
 ```bash
@@ -608,7 +642,7 @@ decorative metadata for visual objects, Office-version support for the
 decorative extension, and statically resolvable text contrast. They do not
 audit reading/tab order, table navigation, full WCAG conformance, screen-reader
 behavior, or description quality. Gradients, pictures, and pattern backgrounds
-may make contrast inconclusive.
+may make static contrast inconclusive. Use the rendered text contrast check above when available.
 
 Findings may include `patchSelector` and `patchTemplate`. The template contains
 placeholder prose, has `autoApplicable: false`, and has no executable remediation

@@ -111,3 +111,22 @@ process.exit(2)
     'xdoc schema --mode ops --ops <name> --minimal',
   )
 })
+
+test('probe resolves rendered contrast modes from the action behind a compact capability slice', () => {
+  const root = mkdtempSync(join(tmpdir(), 'pptx-nova-probe-contrast-'))
+  const fake = writeFakeXdoc(
+    root,
+    `#!/usr/bin/env node
+const args = process.argv.slice(2)
+if (args[0] !== 'schema') process.exit(2)
+const audit = args.includes('pptx.visual-audit') && args.includes('--minimal')
+  ? {options:[{name:'rendered-contrast',enum:['off','standard','strict']}]}
+  : {visualModes:{values:['regression','create'],default:'regression'},usage:'visual-audit [--rendered-contrast off|standard|strict]'}
+process.stdout.write(JSON.stringify({version:'test',commands:{pptx:{subcommands:{'visual-audit':audit}}}}))
+`,
+  )
+  const result = runNode([skillPath('scripts/cli/runtime/probe.mjs'), '--xdoc-bin', fake, '--json'])
+  const audit = JSON.parse(result.stdout).capabilities.visualAudit
+  assert.deepEqual(audit.modes, ['regression', 'create'])
+  assert.deepEqual(audit.renderedContrast, ['standard', 'strict'])
+})

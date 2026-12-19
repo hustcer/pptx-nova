@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
+import { contrastModes } from '../../lib/review/rendered-contrast.mjs'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -671,10 +672,18 @@ function createReport(args) {
   const defsAvailable = schemaSlicingFlags.some((flag) => /^--defs(?:\s|$)/.test(flag))
   const defsModes = disclosedFlagValues(schemaSlicingFlags, '--defs')
   const summaryDefsAvailable = defsModes.includes('summary')
+  let audit = pptx.subcommands?.['visual-audit']
+  if (audit?.usage?.includes('--rendered-contrast') && !contrastModes(audit).length) {
+    const detail = run(args.xdocBin, ['schema', '--command', 'pptx.visual-audit', '--minimal'])
+    if (detail.ok) audit = parseJson(detail.stdout)?.commands?.pptx?.subcommands?.['visual-audit']
+    if (!contrastModes(audit).length)
+      throw new Error('Cannot verify advertised visual-audit --rendered-contrast modes')
+  }
   const capabilities = {
     commands: objectKeys(schema?.commands).sort(),
     pptxSubcommands: objectKeys(pptx.subcommands).sort(),
     visualAudit: {
+      renderedContrast: contrastModes(audit),
       modes: pptx.subcommands?.['visual-audit']?.visualModes?.values ?? [],
       defaultMode: pptx.subcommands?.['visual-audit']?.visualModes?.default ?? null,
     },

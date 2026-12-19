@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
+import { selectContrast } from '../../lib/review/rendered-contrast.mjs'
 import { verifyInputs, verifyPictures } from '../../lib/images/binding.mjs'
 import { verifyDeckDelivery } from '../../lib/images/deck-review.mjs'
 import { ensureRenderContext } from '../../lib/review/render-context.mjs'
@@ -68,6 +69,7 @@ Options:
   --lock <path>           deck_lock.json for drift checks.
   --assets <path>         Optional assets_manifest.json.
   --image-binding <path>  Required with Nova Images inputs, including on finalize.
+  --rendered-contrast <mode>  auto (standard when disclosed), standard, strict or off.
   --choreography <path>   Optional native animation/Morph operations JSON.
   --output <path>         Final PPTX published after canonical checks and actual visual review.
   --finalize              Publish the previously generated candidate without rendering again.
@@ -140,6 +142,7 @@ const valueFlags = {
   '--lock': 'lock',
   '--assets': 'assets',
   '--image-binding': 'imageBinding',
+  '--rendered-contrast': 'renderedContrast',
   '--choreography': 'choreography',
   '--output': 'output',
   '--run-dir': 'runDir',
@@ -443,6 +446,7 @@ function buildAgentSummary(summary) {
     machineGatesPassed: Boolean(summary.machineGatesPassed),
     deliveryReady: Boolean(summary.deliveryReady),
     needsHumanReview: Boolean(summary.needsHumanReview),
+    renderedContrast: summary.renderedContrast,
     decision: summary.deliveryReady
       ? 'deliver'
       : summary.machineGatesPassed
@@ -515,6 +519,7 @@ function buildAgentSummary(summary) {
       previewReport: summary.artifacts.previewReport,
       contactSheet: summary.artifacts.contactSheet,
       canonicalManifest: summary.artifacts.canonicalManifest,
+      visualGate: summary.artifacts.visualGate,
       reviewGallery: summary.artifacts.reviewGallery,
       ...(designReadback
         ? {
@@ -562,7 +567,7 @@ function buildPerformanceSummary(summary, totalMs) {
   })
 }
 
-function runCapabilityProbe(summary, args, artifacts) {
+function runCapabilityProbe(summary, args, artifacts, repairMode) {
   const report = runJsonPhase(summary, {
     name: 'xdoc-capability-probe',
     bin: process.execPath,
@@ -587,6 +592,14 @@ function runCapabilityProbe(summary, args, artifacts) {
   }
   summary.canonicalCreateAvailable =
     report.capabilities?.visualAudit?.modes?.includes('create') === true
+  const modes = summary.canonicalCreateAvailable
+    ? report.capabilities.visualAudit.renderedContrast
+    : []
+  summary.contrastMode = selectContrast(modes ?? [], args.renderedContrast, repairMode)
+  if (summary.contrastMode === 'off')
+    summary.warnings.push(
+      'Rendered contrast is disabled or undisclosed. Inspect text over images and gradients on every PNG.',
+    )
 }
 
 function runValidation(summary, args, artifacts) {
@@ -1004,7 +1017,7 @@ function runCreate(inputArgs) {
 
   try {
     const { artDirection } = readJson(args.lock)
-    verifyInputs(args)
+    const binding = verifyInputs(args)
     if (artDirection !== undefined && !DESIGN_MODES.includes(artDirection?.mode)) {
       throw new PhaseFailure(
         'preflight',
@@ -1025,7 +1038,7 @@ function runCreate(inputArgs) {
       reason:
         'Use design-context.json and actual rendered pages to judge hierarchy, proof scale and rhythm.',
     })
-    runCapabilityProbe(summary, args, artifacts)
+    runCapabilityProbe(summary, args, artifacts, binding?.policy?.renderedContrast)
     runValidation(summary, args, artifacts)
     runBuild(summary, args, artifacts)
     runCheckLock(summary, args, artifacts)
@@ -1045,12 +1058,11 @@ function runCreate(inputArgs) {
     }
     runVision(summary, args, artifacts)
     if (summary.canonicalCreateAvailable) {
-      canonicalCreatePreview(summary, args, artifacts, runJsonPhase)
       if (imageReport)
         summary.imageBinding = {
           sha256: imageReport.binding,
-          manifest: fileSha256(artifacts.canonicalManifest),
         }
+      canonicalCreatePreview(summary, args, artifacts, runJsonPhase)
       requireGate(summary, 'canonical-create', true, {
         count: summary.slideCount,
         expectedCount: summary.slideCount,

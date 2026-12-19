@@ -270,16 +270,17 @@ function verifyTranslationEvidence(path, manifest, candidate) {
  */
 export function evaluateTranslationVisualEvidence(
   manifestPath,
-  { candidate = '', review = '', translationEvidence = '', stage = 'delivery' } = {},
+  { candidate = '', review = '', translationEvidence = '', stage = 'delivery', expectedMode } = {},
 ) {
   let report
   try {
-    report = evaluateVisualEvidence(manifestPath, { candidate })
+    report = evaluateVisualEvidence(manifestPath, { candidate, expectedMode })
     report.requiresUserApproval = report.status === 'review-required'
     if (report.status === 'invalid' || report.status === 'blocked') return report
     const manifest = readJson(manifestPath)
     if (manifest.policyId !== 'pptx-visual-oracle-default/v1')
       fail('translation requires the default regression manifest with its source reference')
+    if (report.renderedContrast?.outcome === 'inconclusive') return report
     if (
       manifest.decision.action !== 'proceed' &&
       manifest.decision.assurance !== 'same-renderer-change-detected'

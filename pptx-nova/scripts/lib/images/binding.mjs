@@ -52,8 +52,10 @@ function copyExisting(ctx, dir) {
 
 export function imagePolicy(ctx) {
   const { studio, mediaBudget } = ctx.route ?? {}
+  const repairs = ctx.state.repairs ?? []
+  const mode = repairs.findLast((r) => r.renderedContrast)?.renderedContrast
   return studio || mediaBudget
-    ? { studio, mediaBudget, repairs: hash(ctx.state.repairs ?? []) }
+    ? { studio, mediaBudget, repairs: hash(repairs), ...(mode ? { renderedContrast: mode } : {}) }
     : undefined
 }
 export function bind(ctx, out) {

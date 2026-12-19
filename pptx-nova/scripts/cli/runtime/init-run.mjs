@@ -205,6 +205,10 @@ try {
     visualEvidenceGate: `node ${shellQuote(cliPath('review/visual-evidence-gate.mjs'))} --manifest ${shellQuote(visualEvidenceManifestPath)} --candidate ${shellQuote(candidatePath)} --output ${shellQuote(visualEvidenceGatePath)} --json`,
   }
   commands.finalize = `${commands.run} --finalize --visual-review ${shellQuote(join(runDir, 'visual_review.json'))}`
+  // Manual equivalents for runtimes disclosing the standard contrast mode.
+  commands.visualVerifyContrast = commands.visualVerify + ' --rendered-contrast standard'
+  commands.visualEvidenceGateContrast =
+    commands.visualEvidenceGate + ' --rendered-contrast standard'
   writeJson(commandsPath, commands)
 
   const result = {

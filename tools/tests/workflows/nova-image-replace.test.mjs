@@ -122,6 +122,15 @@ test(
     assert.throws(() => replacePicture({ ...args, 'shape-id': '4' }), /Expected one/)
     const result = replacePicture(run)
     assert.equal(result.status, 'needs-visual-review')
+    const audit = json(result.manifest)
+    if (audit.checks.some((check) => check.id === 'rendered-contrast')) {
+      assert.equal(result.renderedContrast.mode, 'standard')
+      assert.equal(result.renderedContrast.outcome, 'pass')
+      assert.equal(
+        audit.provenance.find((p) => p.stage === 'rendered-contrast').parameters.dpi,
+        192,
+      )
+    }
     assert.equal(result.readback.status, 'pass')
     assert.equal(result.readback.beforeReferences, 3)
     assert.equal(result.readback.remainingReferences, 2)

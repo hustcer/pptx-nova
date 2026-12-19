@@ -328,8 +328,8 @@ These rules apply to all new decks, including Express and Studio:
 - If the final path pre-existed the task, ask for a fresh destination; do not replace it with `--overwrite`.
 - For creation tasks, `vision-check` `summary.bySeverity.high` and `summary.bySeverity.medium` must both be 0, and the full-package semantic evidence must be internally consistent with `semanticSummary.passed=true`, `semanticSummary.issueCount=0`, at least 82 source rules / 81 normalized rules, and `semanticIssues=[]`. Dry-run and apply must each disclose `semanticIssues=[]`; a missing semantic field is not proof of safety.
   Image and PDF reconstruction follows the same semantic gate. A high or medium layout finding requires an authorized candidate render with an explicit review of the finding against the supplied source, including any limitation the user accepts.
-- Review PNGs/contact sheets for wraps, overlap, contrast, occlusion, chrome and composition; machine
-  checks cannot replace this review.
+- Use rendered contrast when disclosed. Review every PNG for wraps, overlap, contrast, occlusion,
+  chrome and composition. Follow the canonical gate in `references/review/export-and-check.md`.
 - Peer concepts deserve semantic icons or content-specific visuals. Missing slots require maintained
   components, not blanket omission. Reserve numbering for sequence, rank or references; respect the kit contract.
 - **New tables in every DeckKit default to no row/header/cell icons.** Use icons only when explicitly

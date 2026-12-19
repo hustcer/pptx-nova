@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, realpathSync, statSync, unlinkSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { captureVisualBinding } from '../review/canonical-visual-evidence.mjs'
+import { readBoundVisualEvidence } from '../review/canonical-visual-evidence.mjs'
+import { contrastArgs, contrastModes, selectContrast } from '../review/rendered-contrast.mjs'
 import { ensureRenderContext, verifyRenderContext } from '../review/render-context.mjs'
 import { compareOpaqueRegions, measureInk, readInkPixels } from './ink.mjs'
 import {
@@ -282,6 +283,9 @@ function buildRegisteredLayer(root, xdoc, object, source, repaired, folder, inde
 const pictureSource = (file) => ({ path: file.path, mimeType: 'image/png' })
 
 export function auditCandidate(root, xdoc, candidate, dir, bound) {
+  const mode = selectContrast(
+    contrastModes({ options: xdoc.commandOptions('pptx', 'visual-audit') }),
+  )
   const args = [
     'pptx',
     'visual-audit',
@@ -289,6 +293,7 @@ export function auditCandidate(root, xdoc, candidate, dir, bound) {
     candidate,
     '--visual-mode',
     'create',
+    ...contrastArgs(mode),
     '--output-dir',
     dir,
     '--dpi',
@@ -323,12 +328,20 @@ export function auditCandidate(root, xdoc, candidate, dir, bound) {
     }
   }
   const manifest = join(dir, 'manifest.json')
-  const actual = jsonFile(manifest)
+  const {
+    manifest: actual,
+    binding,
+    renderedContrast,
+  } = readBoundVisualEvidence(manifest, candidate, mode)
   verifyRenderContext(actual, bound.render)
-  const binding = captureVisualBinding(manifest, candidate)
   if (binding.slideCount !== bound.pages.length)
     throw new Error('Render did not cover all prepared pages')
-  return { status: actual.decision.action, manifest: assetEntry(root, manifest), binding }
+  return {
+    status: actual.decision.action,
+    manifest: assetEntry(root, manifest),
+    binding,
+    ...(renderedContrast ? { renderedContrast } : {}),
+  }
 }
 
 function compareImageReport(

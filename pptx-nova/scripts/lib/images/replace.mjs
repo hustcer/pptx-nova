@@ -7,7 +7,8 @@ import { embeddedPicture } from '../reconstruction/in-place-target.mjs'
 import { checkPicturePruning } from '../reconstruction/in-place-preservation.mjs'
 import { openXdoc, limits } from '../reconstruction/io.mjs'
 import { runtimeReport, nodeCli, gateContract } from '../edit/contract-runner.mjs'
-import { fileSha256, captureVisualBinding } from '../review/canonical-visual-evidence.mjs'
+import { fileSha256, readBoundVisualEvidence } from '../review/canonical-visual-evidence.mjs'
+import { contrastArgs, contrastModes, selectContrast } from '../review/rendered-contrast.mjs'
 import { pictureAssets } from '../edit/picture-evidence.mjs'
 import { coverage } from './framing.mjs'
 import { configure } from './providers.mjs'
@@ -331,6 +332,7 @@ export function replacePicture(a) {
   ])
   const gate = gateContract(dir, candidate)
   const manifest = path('visual-evidence/manifest.json')
+  const mode = selectContrast(contrastModes(pptx.subcommands?.['visual-audit']))
   xdoc.json([
     'pptx',
     'visual-audit',
@@ -340,18 +342,32 @@ export function replacePicture(a) {
     source,
     '--slides',
     slides,
+    ...contrastArgs(mode),
+    // Small tick labels can lack a fully painted foreground sample at 144 DPI.
+    // Use the same denser grid for both sides of this single-slide comparison.
+    ...(mode === 'off' ? [] : ['--dpi', '192']),
     '--output-dir',
     path('visual-evidence'),
     '--json',
   ])
-  const binding = captureVisualBinding(manifest, candidate)
+  const {
+    binding,
+    manifest: raw,
+    renderedContrast,
+  } = readBoundVisualEvidence(manifest, candidate, mode)
   ensure(
     binding.candidateSha256 === gate.candidate.sha256 && fileSha256(source) === sourceHash,
     'Replacement evidence changed',
   )
   const readback = gate.checks.find((c) => c.name === 'picture-replacement')
   const result = {
-    status: 'needs-visual-review',
+    status:
+      raw.decision.action === 'stop'
+        ? 'blocked'
+        : renderedContrast?.outcome === 'inconclusive'
+          ? 'review-required'
+          : 'needs-visual-review',
+    renderedContrast,
     change,
     sourceHash,
     candidate,

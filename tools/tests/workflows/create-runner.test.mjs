@@ -309,6 +309,14 @@ test('create runner finalizes only the same reviewed canonical candidate without
   runNodeStatus([...args, '--finalize', '--visual-review', review], 1)
   assert.equal(existsSync(output), false)
   writeFileSync(content, original)
+  const previousGate = readFileSync(summary.artifacts.visualGate)
+  const changedMode = runNodeStatus(
+    [...args, '--finalize', '--visual-review', review, '--rendered-contrast', 'strict'],
+    1,
+  )
+  assert.match(JSON.parse(changedMode.stdout).error.message, /Cannot change rendered contrast mode/)
+  assert.deepEqual(readFileSync(summary.artifacts.visualGate), previousGate)
+  assert.equal(existsSync(output), false)
   const final = readCreateSummary(runNode([...args, '--finalize', '--visual-review', review]))
   assert.equal(final.status, 'delivered')
   assert.equal(final.deliveryReady, true)

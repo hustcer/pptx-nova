@@ -698,6 +698,16 @@ page rhythm, title contrast and captions. Inspect native-only pages too. Check t
 machine warnings and media sizes in `diagnostics.json`. Repetition may be intentional.
 Only a human or vision reviewer can judge visual drift.
 
+When a bound Create run fails with rendered contrast targets, Studio can still read that
+candidate for diagnosis. The gallery shows each target and `diagnostics.json` retains its
+source and region. Applying a review automatically adds page-level `legibility` repairs
+from canonical evidence. A clean form cannot clear them. Inspect the marked area first.
+Use the existing scoped page repair for revised slide data or fix the authoritative design
+input. Bind and render a fresh candidate before delivery. After a contrast repair,
+the image binding carries the original audit mode into the next Create run.
+A measurement gap alone is
+insufficient reason to regenerate a picture.
+
 For a specific requested change, enable Studio and add `revisionGoal` to the placement,
 for example `"Show the blue chairs from the side with a wheelchair bay visible"`.
 This is a local review requirement. Put generation instructions in the prompt separately.

@@ -117,6 +117,7 @@ function acceptReview(review, build, buildSha256, visualScope) {
 function freshVisualMatches(before, after) {
   if (before.status !== after.status) return false
   if (before.status === 'authorization-unavailable') return true
+  if (!same(before.renderedContrast, after.renderedContrast)) return false
   const checks = (visual) =>
     visual.binding.artifacts
       .filter((artifact) => artifact.mimeType === 'image/png')

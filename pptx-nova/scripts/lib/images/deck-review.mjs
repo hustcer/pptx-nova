@@ -1,6 +1,7 @@
 import { assessContinuity, continuityLinks } from './continuity.mjs'
 import { dirname, join } from 'node:path'
-import { captureVisualBinding } from '../review/canonical-visual-evidence.mjs'
+import { readBoundVisualEvidence } from '../review/canonical-visual-evidence.mjs'
+import { contrastNote } from '../review/rendered-contrast.mjs'
 import { ensure, fields, hash, json, regular, required, version } from './common.mjs'
 
 const checks = ['subject', 'style', 'composition', 'rhythm', 'legibility']
@@ -33,11 +34,12 @@ const advice = {
 
 export function deckEvidence(artifacts, report, rows) {
   const manifest = artifacts.canonicalManifest
-  ensure(
-    json(manifest).policyId === 'pptx-visual-oracle-create/v1',
-    'Expected canonical Create evidence',
-  )
-  const visual = captureVisualBinding(manifest, artifacts.candidate)
+  const {
+    manifest: raw,
+    binding: visual,
+    renderedContrast: contrast,
+  } = readBoundVisualEvidence(manifest, artifacts.candidate)
+  ensure(raw.policyId === 'pptx-visual-oracle-create/v1', 'Expected canonical Create evidence')
   const pages = visual.artifacts
     .filter((a) => a.mimeType === 'image/png' && a.subjectId === 'candidate')
     .sort((a, b) => a.slide - b.slide)
@@ -46,6 +48,7 @@ export function deckEvidence(artifacts, report, rows) {
       png: a.sha256,
       path: join(dirname(manifest), a.path),
       rows: rows.filter((r) => r.index === a.slide - 1),
+      contrast: contrast?.targets.filter((t) => t.slide === a.slide) ?? [],
     }))
   ensure(
     visual.candidateSha256 === report.candidate &&
@@ -56,6 +59,7 @@ export function deckEvidence(artifacts, report, rows) {
   return {
     evidence,
     pages,
+    ...(contrast ? { contrastMode: contrast.mode } : {}),
     media: report.media,
     binding: report.binding,
     candidate: report.candidate,
@@ -96,6 +100,19 @@ export function assessDeck(deck, review) {
   const diagnostics = assessContinuity(deck.pages, review.continuity, advice)
   for (const [index, page] of review.pages.entries()) {
     const { slide, png, rows } = deck.pages[index]
+    // Reconstruct these from the bound manifest on every review and repair
+    // replay. A blank reviewer form cannot erase a machine finding.
+    for (const target of deck.pages[index].contrast ?? []) {
+      diagnostics.push({
+        slide,
+        code: 'legibility',
+        disposition: 'repair',
+        severity: target.risk === 'unknown' ? 'review' : target.risk,
+        observation: contrastNote(target),
+        suggestion: target.suggestion,
+        renderedContrast: target,
+      })
+    }
     const goals = revisions(rows)
     fields(page, goals.length ? 'slide png checks findings revisions' : 'slide png checks findings')
     if (goals.length) {

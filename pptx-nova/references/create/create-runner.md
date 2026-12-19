@@ -119,6 +119,16 @@ capability probe
 
 The initial run never marks visual review complete and does not write the final output.
 
+Create defaults to `--rendered-contrast auto`. It uses `standard` when disclosed by the
+runtime and records a warning when unavailable. Explicit `standard` and `strict` require
+runtime support. Use `off` only for a deliberately unmeasured run. A failed check must
+be resolved in the original mode. Finalization reuses the bound mode and evidence.
+
+Read `agentSummary.renderedContrast` for counts and affected slides. For each issue,
+open `visual-evidence-gate.json` and toggle **Show contrast regions** in the gallery
+where a region is known. Use [the contrast policy](../review/export-and-check.md#rendered-text-contrast)
+to distinguish weak ink from a measurement gap.
+
 The runner fails closed on semantic evidence: dry-run and apply must each
 return an explicit empty `semanticIssues[]`; vision must return a consistent
 `semanticSummary`/`semanticIssues[]` pair with `passed=true`, zero issues, and

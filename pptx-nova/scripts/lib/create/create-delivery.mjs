@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { designHash, loadDesignContract } from '../../../assets/deckkits/shared/design-contract.mjs'
 import { join, resolve } from 'node:path'
 import { verifyRenderContext } from '../review/render-context.mjs'
+import { contrastArgs, contrastNote } from '../review/rendered-contrast.mjs'
 import {
   captureVisualBinding,
   evaluateVisualEvidence,
@@ -73,6 +74,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
       artifacts.candidate,
       '--visual-mode',
       'create',
+      ...contrastArgs(summary.contrastMode),
       '--output-dir',
       artifacts.canonicalDir,
       '--json',
@@ -83,6 +85,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
   verifyRenderContext(manifest)
   const gate = evaluateVisualEvidence(artifacts.canonicalManifest, {
     candidate: artifacts.candidate,
+    expectedMode: summary.contrastMode,
   })
   writeFileSync(artifacts.visualGate, JSON.stringify(gate, null, 2) + '\n')
   const failGate = () => {
@@ -109,21 +112,53 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
     )
   }
   if (gate.errors.length) failGate()
-  const binding = captureVisualBinding(artifacts.canonicalManifest, artifacts.candidate)
+  if (manifest.policyId !== 'pptx-visual-oracle-create/v1')
+    throw new Error('Create requires the explicit candidate policy')
+  const binding = captureVisualBinding(
+    artifacts.canonicalManifest,
+    artifacts.candidate,
+    summary.contrastMode,
+  )
   if (binding.slideCount !== summary.slideCount)
     throw new Error('canonical slide count does not match content')
+  if (summary.imageBinding) summary.imageBinding.manifest = binding.manifestSha256
+  const { targets = [], ...counts } = gate.renderedContrast ?? { mode: 'off' }
+  summary.renderedContrast = {
+    ...counts,
+    affectedSlides: [...new Set(targets.map((t) => t.slide))],
+  }
   const pages = binding.artifacts.filter(
     (a) => a.mimeType === 'image/png' && a.subjectId === 'candidate',
   )
   const escape = (s) =>
-    String(s).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+    String(s)
+      .replaceAll('&', '&amp;')
+      .replaceAll('"', '&quot;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+  // Keep the original PNG unobscured. Show locations only on request.
+  const bySlide = new Map()
+  for (const target of targets) {
+    if (!bySlide.has(target.slide)) bySlide.set(target.slide, [])
+    bySlide.get(target.slide).push(target)
+  }
+  const location = ({ region: r }) => {
+    if (!r || ![r.x, r.y, r.width, r.height].every(Number.isFinite)) return ''
+    return `<span style="left:${100 * r.x}%;top:${100 * r.y}%;width:${100 * r.width}%;height:${100 * r.height}%"></span>`
+  }
   const gallery =
-    '<!doctype html><meta charset="utf-8"><title>Candidate review</title><style>body{background:#ddd;font:16px sans-serif}figure{margin:20px auto;max-width:1200px}img{width:100%;height:auto}</style>' +
+    '<!doctype html><meta charset="utf-8"><title>Candidate review</title><style>body{background:#ddd;font:16px sans-serif}figure{margin:20px auto;max-width:1200px}img{display:block;width:100%;height:auto}div{position:relative}span{position:absolute;display:none;outline:2px solid #db2350;box-shadow:0 0 0 4px white;pointer-events:none}input:checked~div span{display:block}</style>' +
     pages
-      .map(
-        (p) =>
-          `<figure><figcaption>Slide ${p.slide}</figcaption><img src="${escape(p.path.split('/').map(encodeURIComponent).join('/'))}" alt="Slide ${p.slide}"></figure>`,
-      )
+      .map((p) => {
+        const issues = bySlide.get(p.slide) ?? []
+        const marks = issues.map(location).join('')
+        const toggle = marks
+          ? `<input type="checkbox" id="s${p.slide}"><label for="s${p.slide}">Show contrast regions</label>`
+          : ''
+        const notes = issues.map((t) => '<p>' + escape(contrastNote(t)) + '</p>').join('')
+        const path = escape(p.path.split('/').map(encodeURIComponent).join('/'))
+        return `<figure><figcaption>Slide ${p.slide}</figcaption>${toggle}<div><img src="${path}" alt="Slide ${p.slide}">${marks}</div>${notes}</figure>`
+      })
       .join('\n')
   writeFileSync(artifacts.reviewGallery, gallery)
   summary.artifacts.previews = artifacts.canonicalDir
@@ -159,12 +194,19 @@ export function validateCreateDelivery(summary, args, artifacts) {
     resolve(summary.artifacts.candidate) !== artifacts.candidate
   )
     throw new Error('candidate does not belong to this run')
+  if (
+    args.renderedContrast &&
+    args.renderedContrast !== 'auto' &&
+    args.renderedContrast !== (summary.contrastMode ?? 'off')
+  )
+    throw new Error('Cannot change rendered contrast mode on finalize')
   verifyCreateInputs(args, artifacts)
   verifyRenderContext(JSON.parse(readFileSync(artifacts.canonicalManifest, 'utf8')))
   const lock = JSON.parse(readFileSync(args.lock, 'utf8'))
   const gate = evaluateVisualEvidence(artifacts.canonicalManifest, {
     candidate: artifacts.candidate,
     review: args.visualReview,
+    expectedMode: summary.contrastMode,
     expectedDesignMode: lock.artDirection?.mode ?? '',
   })
   writeFileSync(artifacts.visualGate, JSON.stringify(gate, null, 2) + '\n')

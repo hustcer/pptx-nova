@@ -28,6 +28,8 @@ export function acceptScopedEditVisuals({ candidate, contract, manifest, review,
   const result = evaluateVisualEvidence(manifest, { candidate })
   if (['invalid', 'blocked'].includes(result.status))
     fail(result.errors.join('; ') || 'Native visual evidence is blocked')
+  if (result.renderedContrast?.outcome === 'inconclusive')
+    fail('Edit cannot waive rendered-contrast findings as intentional pixel changes')
   if (raw.policyId !== 'pptx-visual-oracle-default/v1')
     fail('Edit requires source/candidate regression evidence')
   if (

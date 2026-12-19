@@ -136,7 +136,7 @@ export function repair(ctx, a, difference, snapshot) {
       : Number.isSafeInteger(slide) && slide > 0,
     'Choose --placement or --slide',
   )
-  const { diagnostics } = repairSource(ctx)
+  const { diagnostics, deck } = repairSource(ctx)
   const issues = diagnostics.filter(
     (d) =>
       d.disposition === 'repair' &&
@@ -153,6 +153,8 @@ export function repair(ctx, a, difference, snapshot) {
   const change = hash([state, next?.snapshot, placement, slide, tasks, a.reason])
   const record = {
     action,
+    // Rebuilding after a strict finding must never fall back to standard.
+    ...(diagnostics.some((d) => d.renderedContrast) ? { renderedContrast: deck.contrastMode } : {}),
     placement,
     slide,
     oldSnapshot: state.snapshot,

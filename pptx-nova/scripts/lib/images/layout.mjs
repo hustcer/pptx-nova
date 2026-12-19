@@ -2,7 +2,7 @@ import { createDeck as cartesian } from '../../../assets/deckkits/cartesian/cart
 import { createDeck as pulse } from '../../../assets/deckkits/midnight-pulse/midnight-pulse.kit.mjs'
 import { contract, ensure, hash } from './common.mjs'
 import { measure } from './geometry.mjs'
-import { compile } from './prompt.mjs'
+import { compile, facing } from './prompt.mjs'
 import { checkDimensions } from './raster.mjs'
 import { photoOptions, validateSequence, withQuietZone } from './storyboard.mjs'
 const kits = {
@@ -127,30 +127,41 @@ export function makeTasks(plan, content, route) {
     const feasible = []
     for (const size of sizes) {
       if (api) checkDimensions(size)
-      const best = choices.map(
-        (options) =>
-          options
-            .flatMap((p) => {
-              try {
-                const m = measure(p, size)
-                return [{ p: withQuietZone(p, m.fit), loss: m.empty + m.cropped }]
-              } catch {
-                return []
-              }
-            })
-            .sort((a, b) => a.loss - b.loss)[0],
+      const ranked = choices.map((options) =>
+        options
+          .flatMap((p) => {
+            try {
+              const m = measure(p, size)
+              return [{ p: withQuietZone(p, m.fit), loss: m.empty + m.cropped }]
+            } catch {
+              return []
+            }
+          })
+          .sort((a, b) => a.loss - b.loss),
       )
-      if (best.every(Boolean))
-        feasible.push({
-          size,
-          placements: best.map((b) => b.p),
-          score:
-            best.reduce((sum, b) => sum + b.loss, 0) +
-            Math.abs(Math.log(((size.width / size.height) * h) / w)),
-        })
+      // Try both orientations before declaring a shared request impossible.
+      const directions = item.sourcePolicy === 'generate' ? [1, -1] : [0]
+      for (const direction of directions) {
+        const best = ranked.map((list) =>
+          list.find(({ p }) => !direction || !facing(p) || facing(p) === direction),
+        )
+        if (best.every(Boolean))
+          feasible.push({
+            size,
+            placements: best.map((b) => b.p),
+            score:
+              best.reduce((sum, b) => sum + b.loss, 0) +
+              Math.abs(Math.log(((size.width / size.height) * h) / w)),
+          })
+      }
     }
     const choice = feasible.sort((a, b) => a.score - b.score)[0]
-    ensure(choice, 'No feasible image dimensions for ' + item.id)
+    ensure(
+      choice,
+      'No feasible image dimensions or compatible facing for ' +
+        item.id +
+        '. Change layout or split placements.',
+    )
     const { size } = choice
     const subjects = (item.subjectIds ?? []).map((id) => profiles.get(id))
     ensure(
@@ -197,7 +208,6 @@ export function makeTasks(plan, content, route) {
       priority: item.priority,
       purpose: item.purpose,
       request,
-      requestHash: hash({ ...request, ...(mode === 'manual' ? { id: item.id } : {}) }),
       placements,
       status: 'planned',
     }
@@ -210,7 +220,23 @@ export function makeTasks(plan, content, route) {
         'Missing binding for image slide ' + (i + 1),
       )
   validateSequence(tasks, content)
-  return tasks
+  return tasks.flatMap((task, i) => {
+    const count = plan.items[i].candidateCount ?? 1
+    ensure(
+      count === 1 ||
+        (task.request.sourcePolicy === 'generate' && !task.placements.some((p) => p.crop)),
+      'Multiple candidates require generation without a pinned crop',
+    )
+    return Array.from({ length: count }, (_, offset) => {
+      const request = { ...task.request, variant: task.request.variant + offset }
+      ensure(Number.isSafeInteger(request.variant), 'Variant overflow')
+      return {
+        ...task,
+        request,
+        requestHash: hash({ ...request, ...(request.mode === 'manual' ? { id: task.id } : {}) }),
+      }
+    })
+  })
 }
 
 export function checkCandidate(task, file) {

@@ -15,6 +15,7 @@ import {
 import { createAssetContext, ASSETS_MANIFEST_SCHEMA_VERSION } from '../assets/asset-manifest.mjs'
 import { decode } from './raster.mjs'
 import { bytesOf } from './queue.mjs'
+import { generationHash } from './candidates.mjs'
 import { calloutEnd } from './geometry.mjs'
 import { checkCandidate } from './layout.mjs'
 import { readPptxPackage } from '../pptx/pptx-package.mjs'
@@ -128,7 +129,7 @@ export function bind(ctx, out) {
         ...p,
         assetId: id,
         taskId: task.id,
-        requestHash: task.requestHash,
+        requestHash: generationHash(task),
         candidateId: task.candidateId,
         contentHash: file.contentHash,
         originalHash: file.originalHash,

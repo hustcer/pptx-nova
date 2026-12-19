@@ -2,6 +2,12 @@ import { join } from 'node:path'
 import { SKILL_ROOT } from '../runtime/skill-paths.mjs'
 import { json, ensure, required, fields } from './common.mjs'
 export const presets = json(join(SKILL_ROOT, 'assets/image-renderings/presets.json'))
+export function facing({ layoutId }) {
+  if (['image-left', 'editorial-left'].includes(layoutId)) return 1
+  if (['image-right', 'editorial-right', 'hero-split', 'vertical-rail'].includes(layoutId))
+    return -1
+  return 0
+}
 export function compile(plan, item, ratio, placements) {
   const style = plan.style
   fields(style, 'preset medium palette lighting avoid')
@@ -27,11 +33,7 @@ export function compile(plan, item, ratio, placements) {
     phrases.push([style.medium, style.lighting].filter(Boolean).join(', '))
   phrases.push((en ? 'Compose for ' : '构图比例 ') + ratio)
   for (const p of placements) {
-    const direction = ['image-left', 'editorial-left'].includes(p.layoutId)
-      ? 1
-      : ['image-right', 'editorial-right', 'hero-split', 'vertical-rail'].includes(p.layoutId)
-        ? -1
-        : 0
+    const direction = facing(p)
     if (direction)
       phrases.push(
         direction === 1

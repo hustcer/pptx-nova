@@ -1,13 +1,16 @@
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import { readPptxPackage } from '../../../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { existsSync, readFileSync, writeFileSync, symlinkSync } from 'node:fs'
 import { fixture, png, rasterAvailable } from '../helpers/image-inputs.mjs'
-import { writeJson, skillPath, runNodeStatus } from '../helpers/common.mjs'
+import { repoRoot, writeJson, skillPath, runNodeStatus } from '../helpers/common.mjs'
 import { execute } from '../../../pptx-nova/scripts/lib/images/workflow.mjs'
 import { verifyInputs, verifyPictures } from '../../../pptx-nova/scripts/lib/images/binding.mjs'
-import { version, json, digest } from '../../../pptx-nova/scripts/lib/images/common.mjs'
+import { version, json, digest, hash } from '../../../pptx-nova/scripts/lib/images/common.mjs'
 import { routeFor } from '../../../pptx-nova/scripts/lib/images/providers.mjs'
 
 async function httpFixture(t, handler, type = 'openai-images') {
@@ -58,12 +61,12 @@ async function approve(f) {
   writeJson(f.file('check.json'), review)
   return execute('run', { ...f.resume, review: f.file('check.json') })
 }
-function boundArgs(f) {
+function boundArgs(f, dir = 'bound') {
   return {
-    lock: f.file('bound/deck_lock.json'),
-    content: f.file('bound/content.json'),
-    assets: f.file('bound/assets_manifest.json'),
-    imageBinding: f.file('bound/image_binding.json'),
+    lock: f.file(dir + '/deck_lock.json'),
+    content: f.file(dir + '/content.json'),
+    assets: f.file(dir + '/assets_manifest.json'),
+    imageBinding: f.file(dir + '/image_binding.json'),
   }
 }
 async function supply(f, bytes) {
@@ -180,9 +183,7 @@ test(
     assert.equal(json(f.file('run/image_state.json')).tasks[0].candidate.contentHash, digest(blue))
     f.resume.out = f.file('blue')
     assert.equal((await approve(f)).status, 'bound')
-    const blueArgs = Object.fromEntries(
-      Object.entries(boundArgs(f)).map(([k, path]) => [k, path.replace('/bound/', '/blue/')]),
-    )
+    const blueArgs = boundArgs(f, 'blue')
     assert.equal(verifyInputs(blueArgs).rows[0].contentHash, digest(blue))
     assert.equal(verifyInputs(boundArgs(f)).rows[0].contentHash, digest(red))
     assert.ok(!readFileSync(f.file('run/image_state.json'), 'utf8').includes('only-for-loopback'))
@@ -450,5 +451,404 @@ test(
       assert.throws(() => verifyPictures(args, artifacts), /Missing/)
       assert.equal(existsSync(f.file('final.pptx')), false)
     }
+  },
+)
+
+function renderShared(f, dir) {
+  const args = boundArgs(f, dir)
+  const run = f.file('render-' + dir)
+  const result = runNodeStatus(
+    [
+      skillPath('scripts/cli/create/run.mjs'),
+      '--content',
+      args.content,
+      '--lock',
+      args.lock,
+      '--assets',
+      args.assets,
+      '--image-binding',
+      args.imageBinding,
+      '--run-dir',
+      run,
+      '--output',
+      f.file(dir + '.pptx'),
+      '--json',
+    ],
+    0,
+  )
+  assert.equal(JSON.parse(result.stdout).machineGatesPassed, true)
+  const artifacts = { candidate: run + '/candidate.pptx', patch: run + '/patch.json' }
+  const pkg = readPptxPackage(artifacts.candidate)
+  return new Map(
+    verifyPictures(args, artifacts).rows.map((row) => [
+      row.placementId,
+      {
+        media: row.contentHash,
+        slide: digest(pkg.partBytes(row.part)),
+      },
+    ]),
+  )
+}
+
+function shared(f) {
+  double(f, true)
+  const item = f.plan.items[0]
+  item.placements.push(f.plan.items.pop().placements[0])
+  f.content.slides.push(structuredClone(f.content.slides[0]))
+  f.lock.slides.push(structuredClone(f.lock.slides[0]))
+  f.plan.slideMap.third = 2
+  item.placements.push({ ...item.placements[0], placementId: 'last', slideKey: 'third' })
+  f.save()
+  return item
+}
+
+test('shared generation finds a compatible layout or fails before submission', async (t) => {
+  const f = await httpFixture(t, () => assert.fail('Unexpected API call'))
+  const item = shared(f)
+  item.placements[1].layoutId = 'image-right'
+  f.save()
+  await assert.rejects(execute('run', f.args), /compatible facing/)
+  item.placements[0].layoutId = item.placements[2].layoutId = 'auto'
+  f.save()
+  const planned = await execute('plan', f.args)
+  assert.deepEqual(
+    planned.tasks[0].placements.map((p) => p.layout),
+    Array(3).fill('image-right'),
+  )
+  assert.equal(planned.submissions, 1)
+  assert.equal(f.calls.length, 0)
+})
+
+test(
+  'split the middle placement, retain the other reviews and restore without billing',
+  live,
+  async (t) => {
+    const f = await httpFixture(t, (res, _, i) => send(res, png(1200, 900, i)))
+    const item = shared(f)
+    await execute('run', f.args)
+    await approve(f)
+    const original = verifyInputs(boundArgs(f)).rows
+    const plan = f.file('split.json')
+    f.plan.items.push({
+      ...item,
+      id: 'night',
+      placements: item.placements.splice(1, 1),
+      prompt: 'night',
+    })
+    writeJson(plan, f.plan)
+    const args = { ...f.resume, plan, placement: 'boat' }
+    await execute('lock', { ...f.resume, task: 'wind' })
+    await assert.rejects(execute('diff', args), /Locked image/)
+    await execute('unlock', { ...f.resume, task: 'wind' })
+    const diff = await execute('diff', args)
+    assert.deepEqual(diff.changed, ['boat'])
+    assert.deepEqual(diff.reused, ['wind'])
+    assert.equal(diff.submissions, 1)
+    const r = await execute('resolve', { ...f.resume, only: 'boat', change: diff.change })
+    assert.equal(r.pending, 1)
+    assert.equal(r.history.length, 1)
+    f.resume.out = f.file('night')
+    await approve(f)
+    const revised = verifyInputs(boundArgs(f, 'night')).rows
+    for (const row of original) {
+      const other = revised.find((p) => p.placementId === row.placementId)
+      if (row.placementId === 'boat') assert.notEqual(row.contentHash, other.contentHash)
+      else {
+        assert.equal(other.contentHash, row.contentHash)
+        assert.equal(other.placementHash, row.placementHash)
+      }
+    }
+    const before = renderShared(f, 'bound'),
+      after = renderShared(f, 'night')
+    for (const id of ['scene', 'last']) assert.deepEqual(after.get(id), before.get(id))
+    assert.notEqual(after.get('boat').media, before.get('boat').media)
+    await execute('lock', { ...f.resume, task: 'night' })
+    const restore = { ...f.resume, placement: 'boat', history: r.history[0] }
+    await assert.rejects(execute('restore', restore), /Locked image/)
+    await execute('unlock', { ...f.resume, task: 'night' })
+    const back = await execute('restore', restore)
+    assert.equal(back.attempts, 2)
+    assert.equal(back.status, 'selected')
+    assert.equal(back.tasks[0].contentHash, original[0].contentHash)
+    assert.equal((await execute('run', { ...f.resume, out: f.file('restored') })).status, 'bound')
+    const redo = await execute('restore', { ...restore, history: back.history.at(-1) })
+    assert.equal(
+      redo.tasks.find((t) => t.id === 'night').contentHash,
+      revised.find((p) => p.placementId === 'boat').contentHash,
+    )
+    assert.equal(redo.attempts, 2)
+    assert.equal(f.calls.length, 2)
+    writeJson(f.file('run/history-' + restore.history + '.json'), {})
+    await assert.rejects(execute('restore', restore), /missing|Changed history/)
+  },
+)
+
+test(
+  'independent candidates support private comparison, explicit switching, locks and rollback',
+  live,
+  async (t) => {
+    const f = await httpFixture(t, (res, _, i) => send(res, png(1200, 900, i)))
+    f.plan.items[0].candidateCount = 2
+    f.save()
+    const r = await execute('run', f.args)
+    assert.equal(r.placements, 1)
+    assert.equal(r.pending, 2)
+    assert.equal(r.storyboard[0].placements.length, 1)
+    assert.equal(f.calls.length, 2)
+    await execute('review', { ...f.resume, export: f.file('compare') })
+    const html = readFileSync(f.file('compare/compare.html'), 'utf8')
+    assert.equal(html.match(/<figure>/g).length, 2)
+    const [a, b] = r.tasks
+    assert.notEqual(a.candidateId, b.candidateId)
+    await assert.rejects(
+      execute('select', { ...f.resume, task: 'wind', candidate: b.candidateId }),
+      /approved/,
+    )
+    assert.equal((await approve(f)).status, 'approved')
+    await assert.rejects(execute('bind', f.resume), /selected/)
+    const pick = (c) => execute('select', { ...f.resume, task: 'wind', candidate: c.candidateId })
+    await pick(a)
+    await execute('bind', f.resume)
+    assert.equal(verifyInputs(boundArgs(f)).rows[0].candidateId, a.candidateId)
+    await execute('lock', { ...f.resume, task: 'wind' })
+    await assert.rejects(pick(b), /Locked image/)
+    await execute('unlock', { ...f.resume, task: 'wind' })
+    const switched = await pick(b)
+    assert.equal(switched.status, 'selected')
+    assert.equal(switched.history.length, 1)
+    await execute('bind', { ...f.resume, out: f.file('second') })
+    assert.equal(json(f.file('second/image_binding.json')).rows[0].candidateId, b.candidateId)
+    const restored = await execute('restore', {
+      ...f.resume,
+      placement: 'scene',
+      history: switched.history[0],
+    })
+    assert.equal(restored.tasks.find((t) => t.status === 'selected').candidateId, a.candidateId)
+    assert.equal(f.calls.length, 2)
+  },
+)
+
+test(
+  'host variants have distinct handoffs and auto-select only the sole approval',
+  live,
+  async (t) => {
+    const f = fixture(t, 'host-native')
+    f.plan.items[0].candidateCount = 2
+    f.save()
+    const r = await execute('run', f.args)
+    const [a, b] = json(r.requests).items
+    assert.notEqual(a.filename, b.filename)
+    await supply(f, png())
+    await supply(f, png(1200, 900, 2))
+    const review = json(f.file('run/review.json'))
+    for (const [i, e] of review.entries.entries())
+      Object.assign(e, {
+        reviewer: 'human',
+        decision: i ? 'approved' : 'rejected',
+        observations: 'Check edge',
+        rightsBasis: 'Test',
+      })
+    writeJson(f.file('reviewed.json'), review)
+    const result = await execute('run', { ...f.resume, review: f.file('reviewed.json') })
+    assert.equal(result.status, 'bound')
+    assert.equal(result.attempts, 2)
+    assert.equal(verifyInputs(boundArgs(f)).rows[0].candidateId, review.entries[1].candidateId)
+  },
+)
+
+test('candidate limits and request budgets apply before spending', live, async (t) => {
+  const f = await httpFixture(t, (res) => send(res, png()))
+  f.plan.items[0].candidateCount = 5
+  f.save()
+  await assert.rejects(execute('run', f.args), /out of range/)
+  f.plan.items[0].candidateCount = 2
+  f.config.budget.maxImages = 1
+  f.save()
+  const result = await execute('run', f.args)
+  assert.equal(result.attempts, 1)
+  assert.equal(result.tasks[1].status, 'blocked')
+  assert.equal(f.calls.length, 1)
+})
+
+test(
+  'API probe stays offline by default and limits each explicit probe to one attempt',
+  live,
+  async (t) => {
+    for (const type of ['openai-images', 'gemini']) {
+      const f = await httpFixture(
+        t,
+        (res) => {
+          if (type === 'gemini')
+            res.end(
+              JSON.stringify({
+                steps: [
+                  {
+                    type: 'model_output',
+                    content: [{ type: 'image', data: png().toString('base64') }],
+                  },
+                ],
+              }),
+            )
+          else send(res, png())
+        },
+        type,
+      )
+      const probe = (name, ...flags) =>
+        promisify(execFile)(
+          process.execPath,
+          [
+            'tools/nova-images-probe.mjs',
+            '--config',
+            f.args.config,
+            '--out',
+            f.file(name),
+            ...flags,
+          ],
+          { cwd: repoRoot },
+        )
+      await probe('preview')
+      await assert.rejects(probe('uncapped', '--live'), /maxCostUSD/)
+      assert.equal(f.calls.length, 0)
+      f.config.budget.maxCostUSD = 0.01
+      f.config.providers.test.maxMicrosPerRequest = 10000
+      f.save()
+      const { stdout } = await probe('live', '--live')
+      assert.ok(!stdout.includes('only-for-loopback'))
+      const evidence = json(f.file('live/probe.json'))
+      assert.equal(evidence.status, 'waiting-review')
+      assert.equal(evidence.attempts, 1)
+      assert.ok(evidence.elapsedMs >= 0)
+      assert.equal(evidence.reservationMicros, 10000)
+      assert.equal(evidence.contentHash, digest(png()))
+      await assert.rejects(probe('live', '--live'), /EEXIST/)
+      assert.equal(f.calls.length, 1)
+    }
+  },
+)
+
+test(
+  'scoped execution does not submit another planned task and adding a candidate keeps the old approval',
+  live,
+  async (t) => {
+    const f = await httpFixture(t, (res, _, i) => send(res, png(1200, 900, i)))
+    double(f, false)
+    await execute('plan', f.args)
+    const change = async (name) => {
+      const plan = f.file(name + '.json')
+      writeJson(plan, f.plan)
+      const diff = await execute('diff', { ...f.resume, plan, placement: 'scene' })
+      assert.equal(diff.submissions, 1)
+      return execute('resolve', { ...f.resume, change: diff.change, only: 'scene' })
+    }
+    f.plan.items[0].prompt = 'new view'
+    const first = await change('edit')
+    f.resume.out = f.args.out
+    assert.equal(first.tasks[1].status, 'planned')
+    assert.equal(f.calls.length, 1)
+    await execute('resolve', f.resume)
+    await approve(f)
+    f.plan.items[0].candidateCount = 2
+    const added = await change('compare')
+    assert.deepEqual(
+      added.tasks.map((t) => t.status),
+      ['approved', 'validated', 'selected'],
+    )
+    assert.equal((await approve(f)).status, 'approved')
+    assert.equal(f.calls.length, 3)
+  },
+)
+
+test('a pinned probe rejects changed configuration before the first submission', async (t) => {
+  const f = await httpFixture(t, () => assert.fail('unexpected submission'))
+  const expected = hash(f.config)
+  f.config.providers.test.model = 'changed'
+  f.save()
+  await assert.rejects(execute('run', f.args, expected), /configuration changed/)
+  assert.equal(f.calls.length, 0)
+})
+
+test('restoring one placement keeps a later revision of another placement', live, async (t) => {
+  const f = await httpFixture(t, (res, _, i) => send(res, png(1200, 900, i)))
+  double(f, false)
+  await execute('run', f.args)
+  const original = await approve(f)
+  let last
+  for (const i of [0, 1]) {
+    const item = f.plan.items[i]
+    const placement = item.placements[0].placementId
+    item.prompt += ' new'
+    const plan = f.file(placement + '.json')
+    writeJson(plan, f.plan)
+    const diff = await execute('diff', { ...f.resume, plan, placement })
+    await execute('resolve', { ...f.resume, change: diff.change, only: placement })
+    f.resume.out = f.file('bound-' + i)
+    last = await approve(f)
+  }
+  const args = { ...f.resume, history: last.history[0] }
+  await assert.rejects(execute('restore', args), /placement/)
+  const back = await execute('restore', { ...args, placement: 'scene' })
+  assert.equal(back.tasks[0].versionId, original.tasks[0].versionId)
+  assert.equal(back.tasks[1].versionId, last.tasks[1].versionId)
+  assert.equal(back.attempts, 4)
+  assert.equal((await execute('bind', { ...f.resume, out: f.file('restored') })).status, 'bound')
+  assert.equal(f.calls.length, 4)
+})
+
+test(
+  'split across layouts keeps the original generation and a blocked sibling stays blocked',
+  live,
+  async (t) => {
+    const f = await httpFixture(t, (res, _, i) => {
+      if (i === 2) {
+        res.writeHead(400)
+        res.end()
+        return
+      }
+      send(res, png(1200, 900, i))
+    })
+    f.config.budget.maxConcurrency = 1
+    const item = shared(f)
+    item.candidateCount = 2
+    f.plan.deckkit = f.content.meta.deckkit = f.lock.deckkit.id = 'editorial-photo'
+    const sample = json(skillPath('assets/deckkits/editorial-photo/examples/content.json'))
+    f.content.slides = [3, 2, 3].map((i) => sample.slides[i])
+    f.content.slides.forEach((s, i) => {
+      f.lock.slides[i].type = s.type
+      Object.assign(item.placements[i], {
+        slideType: s.type,
+        layoutId: s.layoutId,
+        slotId: 'photo.1',
+        fitPolicy: i === 1 ? 'cover' : 'contain',
+      })
+    })
+    f.save()
+    const first = await execute('run', f.args)
+    assert.equal(first.tasks[1].status, 'blocked')
+    await approve(f)
+    await execute('select', { ...f.resume, task: item.id, candidate: first.tasks[0].candidateId })
+    await execute('bind', f.resume)
+    f.plan.items.push({
+      ...item,
+      id: 'night',
+      placements: item.placements.splice(1, 1),
+      candidateCount: 1,
+      prompt: 'night',
+    })
+    const plan = f.file('split.json')
+    writeJson(plan, f.plan)
+    const diff = await execute('diff', { ...f.resume, plan, placement: 'boat' })
+    assert.deepEqual(diff.changed, ['boat'])
+    const r = await execute('resolve', { ...f.resume, only: 'boat', change: diff.change })
+    assert.deepEqual(
+      r.tasks.map((t) => t.status),
+      ['selected', 'blocked', 'validated'],
+    )
+    assert.notEqual(r.tasks[0].requestHash, first.tasks[0].requestHash)
+    assert.equal(r.tasks[0].versionId, first.tasks[0].versionId)
+    f.resume.out = f.file('revised')
+    assert.equal((await approve(f)).status, 'bound')
+    const rows = verifyInputs(boundArgs(f, 'revised')).rows
+    assert.equal(rows[0].requestHash, first.tasks[0].requestHash)
+    assert.equal(f.calls.length, 3)
   },
 )

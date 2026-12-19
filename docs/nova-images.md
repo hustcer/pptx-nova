@@ -7,6 +7,8 @@
 
 **M1.5 实现状态（2026-12-19）**　`editorial-photo` 1.0.0 已按 candidate 验收。十个图文布局对应八种主构图，另有三种原生布局。分镜、独立换图、遮罩、透明分层、偏心与保护区裁剪、授权底图 L1 引线的实际输入以[使用说明](../pptx-nova/references/create/nova-images.md#editorial-photo-storyboard)为准。15 页同图对照为开发样例，未计入盲测。主体档案供本地审查，重复提醒和视觉一致性仍需逐页判断。部分缺图要重排，首版没有自动识别部件、渐变遮罩或跨主体自动重绘。
 
+**Batch 1 / 2 实现状态（2026-12-19）**　共享图按放置比较变更，支持拆出一处、复用剩余审核、预检朝向冲突。每个生成任务可显式申请 1–4 个候选，支持本地并排比较、逐项审核、选择、内容锁和同一份内容下的历史恢复。配置与操作见[候选比较](../pptx-nova/references/create/nova-images.md#candidate-comparison-and-selection)。尚未实现参考图依赖、整组改稿或自动重绘。开发题与协议探针见第 12 节。
+
 ## 1. 产品决策
 
 用户说“做一份图文并茂的海上风电汇报”，制作 Agent 应能选出值得配图的页面，按真实版式生成一组风格协调的图片，把图片作为可独立替换的 PowerPoint 对象交付。用户随后说“第 5 页换成海上检修场景”，系统应能说明哪张图会改变、预计发出几次请求，并保留其他已确认的素材。
@@ -636,8 +638,8 @@ node scripts/cli/images/resolve.mjs --run-dir run/images \
   --change "<change-hash>" --only maintenance-scene --json
 
 # 恢复该放置此前选中的版本，不重新提交生图
-node scripts/cli/images/select.mjs --run-dir run/images \
-  --placement maintenance-scene --restore "<selection-id>" --json
+node scripts/cli/images/restore.mjs --run-dir run/images \
+  --placement maintenance-scene --history "<history-hash>" --json
 ```
 
 `diff` 使用与 `plan` 相同的预检逻辑，保存待执行快照，不改当前选择，不访问付费服务。`--only` 接受放置 ID，依赖未满足时返回阻塞原因。改稿通过审核后绑定到新迭代目录，保留此前成片与证据。
@@ -765,3 +767,35 @@ M1.5 冻结以下十个图文布局。先审参考成片，再逐个验证。结
 4. 用模拟 Provider 验证改词和错误尺寸，再覆盖中断恢复、并发预算与单处改稿差异。API、宿主和手工路径使用同一份计划与图片，断言放置一致。上述离线用例通过后再开启限额真实服务测试。
 
 第一份验收证据应同时包含可编辑的图文 PPTX、改稿前后的绑定与哈希对照、错误尺寸被拦截的记录，以及完全离线时的回退结果。
+
+## 12. 开发评测与 API 探针
+
+以下工具只在仓库根目录运行。每次使用新的输出目录。开发题与正式盲测隔离，测试夹具、模拟服务和合成图片只验证工程流程。
+
+### 12.1 五题开发集
+
+```bash
+node tools/nova-images-eval.mjs --out .tmp/images-dev-01
+node tools/nova-images-eval.mjs --score .tmp/images-dev-01/scorecard.json
+```
+
+首条命令从[题库](../tools/fixtures/nova-images/development.json)生成海上风电、硬件、儿童科普、城市文旅和中英混排五题，每题五页。离线预检三份计划，输出两方的空白评分表。第二条命令在填完评分表后执行。保留双方的版本、模型、字体、实际花费、干预和失败证据，另存 A/B 身份映射。每题的 `brief.json` 供双方使用，首轮交付后再发 `edit-request.json`，正文、图片位置和可编辑内容固定。Nova 的输入为 `content.json`、`lock.json` 与对应计划，使用独立运行目录。不要向另一方提供 Nova 的提示词。
+
+| 测试线     | 输入与执行                                                                     | 记录                                                         |
+| ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| 同图排版   | `same.json`，双方用同一组授权原图，保留原图哈希，禁止生图                      | 按第 10.3 节六维评分，记录首次放置和构图问题                 |
+| 同预算生图 | `plan.json`，冷启动，同模型与相同金额上限，最多四次请求，封面两个候选          | 同上，另记首候选采用情况、请求和费用                         |
+| 局部改稿   | 在上一条的同一运行内，以 `revised.json` 对 `closing` 执行 diff，最多一次新请求 | 检查第五页目标及其他页的对象、媒体、裁剪与渲染，记录误改页数 |
+
+评分表中 `delivered` 填是否交付，`requests` 为该阶段新增请求，`costUSD` 未知时保留 null，`notes` 记录证据和失败原因。视觉分项为 0–5，输出加权百分制。局部改稿只在 `targetChanged` 为真且 `otherChanges` 为零时计 1。未交付或超过该阶段请求上限计零。脚本不核验人工提交的评审、文件或金额，必须另行检查控制变量。三条线分别比较，不能把分差合并成正式胜率。
+
+### 12.2 单次 API 验证
+
+```bash
+node tools/nova-images-probe.mjs --config "$HOME/.config/pptx-nova/images.json" --out .tmp/images-check-01
+node tools/nova-images-probe.mjs --config "$HOME/.config/pptx-nova/images.json" --out .tmp/images-live-01 --live
+```
+
+首条只做离线预检。先按[配置说明](../pptx-nova/references/create/nova-images.md#adapter-verification)指定 OpenAI Images 或 Gemini、实际型号和可用尺寸。第二条会产生费用，仅在授权后运行，要求配置有效凭据、`allowExternal`、明确次数预算、已核实的 `maxMicrosPerRequest` 和足以覆盖一次请求的 `budget.maxCostUSD`。固定提交一张虚构茶壶，禁用重试。可单独加 `--transparent` 验证已配置的透明 PNG 能力。不得使用真实客户素材。
+
+检查输出目录内的 `probe.json` 与私有 `images/`。报告包含运行时、端点来源、模型、规格、预留、用量与实际文件信息。`waiting-review` 只表示文件通过机器检查，人工仍须检查图片和实际放置。状态未知时先核实账单，禁止换目录盲目重试。工具不验证参考图或自动认证模型，不向外发布报告。

@@ -1,3 +1,16 @@
+import {
+  assertLocks,
+  groups,
+  chosen,
+  changeLock,
+  selectCandidate,
+  carryReview,
+  placementChanges,
+  generationHash,
+  retainOrigins,
+} from './candidates.mjs'
+import { checkpoint, restore } from './history.mjs'
+import { exportComparison } from './comparison.mjs'
 import { storyboard } from './storyboard.mjs'
 import { spawnSync } from 'node:child_process'
 import {
@@ -28,7 +41,7 @@ import { bind, verifyInputs } from './binding.mjs'
 import { DESIGN_MODES } from '../review/design-quality.mjs'
 
 const flags =
-  'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement change only'.split(
+  'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement change only history'.split(
     ' ',
   )
 const switches = ['init', 'json', 'help', 'resume', 'auto-select']
@@ -118,13 +131,14 @@ function prepare(root, args, config) {
     for (const k of ['id', 'requestHash', 'placements', 'request', 'priority', 'purpose'])
       ensure(hash(fresh[k]) === hash(task[k]), 'Image state changed')
   }
+  assertLocks(state, state.tasks)
   return { root, state, ...data, persist: () => save(root, 'image_state.json', state) }
 }
 // Reorder or update copy without resubmitting. A changed request needs a scoped diff instead.
 function reflow(ctx, args) {
   const { state, root } = ctx
   ensure(
-    state.tasks.every((t) => t.status === 'selected'),
+    chosen(state.tasks).every((t) => t.status === 'selected'),
     'Select all pictures before reflow',
   )
   const paths = { ...ctx.paths }
@@ -135,17 +149,25 @@ function reflow(ctx, args) {
     'Reflow changes route or tasks',
   )
   for (const t of next.tasks) {
-    const old = state.tasks.find((o) => o.id === t.id)
+    const old = state.tasks.find((o) => o.id === t.id && o.requestHash === t.requestHash)
     const identity = (p) => [p.placementId, p.slideKey, p.slotId]
     ensure(
       old?.requestHash === t.requestHash &&
         hash(t.placements.map(identity)) === hash(old.placements.map(identity)),
       'Reflow changes request or placement',
     )
+    if (old.originalRequestHash) t.originalRequestHash = old.originalRequestHash
+    if (!old.candidate && old.status === 'blocked') {
+      t.status = 'blocked'
+      t.reason = old.reason
+      continue
+    }
+    ensure(old.candidate, 'Resolve candidates before reflow')
     bytesOf(root, old.candidate.contentHash)
     accept(t, old.candidate)
   }
-  save(root, 'history-' + hash(state) + '.json', state)
+  assertLocks(state, next.tasks)
+  checkpoint(ctx)
   Object.assign(state, {
     snapshot: next.snapshot,
     paths,
@@ -173,6 +195,11 @@ function report(ctx) {
   }
   const tasks = state.tasks.map((t) => ({
     id: t.id,
+    variant: t.request.variant,
+    contentHash: t.candidate?.contentHash,
+    versionId: t.candidate ? hash([generationHash(t), t.candidate.contentHash]) : undefined,
+    originalRequestHash: t.originalRequestHash,
+    rejection: t.status === 'rejected' ? t.review?.observations : undefined,
     status: t.status,
     requestHash: t.requestHash,
     candidateId: t.candidateId,
@@ -196,21 +223,30 @@ function report(ctx) {
       .filter((t) => t.status === 'planned' && t.request.mode !== 'manual')
       .map((t) => t.requestHash),
   ).size
-  const waiting = tasks.some((t) => t.status === 'validated')
+  const active = groups(tasks).flatMap((g) => {
+    const selected = g.find((t) => t.status === 'selected')
+    if (selected) return [selected]
+    const available = g.filter((t) => !['rejected', 'blocked'].includes(t.status))
+    return available.length ? available : g
+  })
+  const waiting = active.some((t) => t.status === 'validated')
   const status = state.bound
     ? 'bound'
-    : (tasks.find((t) => ['unknown-outcome', 'blocked', 'rejected'].includes(t.status))?.status ??
+    : (active.find((t) => ['unknown-outcome', 'blocked', 'rejected'].includes(t.status))?.status ??
       (waiting
         ? 'waiting-review'
-        : (tasks.find((t) => t.status !== 'selected')?.status ?? 'selected')))
+        : (active.find((t) => !['selected', 'approved'].includes(t.status))?.status ??
+          (active.some((t) => t.status === 'approved') ? 'approved' : 'selected'))))
   return {
     status,
     tasks,
-    storyboard: storyboard(ctx.inputs.content, state.tasks),
+    storyboard: storyboard(ctx.inputs.content, chosen(state.tasks)),
     pending: tasks.filter((t) => t.status === 'validated').length,
     snapshot: state.snapshot,
     unique,
-    placements: tasks.flatMap((t) => t.placements).length,
+    locks: state.locks ?? [],
+    history: state.history ?? [],
+    placements: chosen(tasks).flatMap((t) => t.placements).length,
     submissions,
     attempts: state.ledger.length,
     budget: route.budget,
@@ -262,48 +298,50 @@ function difference(ctx, path, placement) {
     !state.tasks.some((t) => ['running', 'unknown-outcome'].includes(t.status)),
     'Reconcile outstanding submissions before editing',
   )
-  const changed = [],
-    reused = [],
-    review = []
-  for (const task of tasks) {
-    const previous = state.tasks.find((t) => t.id === task.id)
-    if (
-      ['selected', 'validated'].includes(previous?.status) &&
-      previous.requestHash === task.requestHash
-    ) {
-      bytesOf(ctx.root, previous.candidate.contentHash)
-      accept(task, previous.candidate)
-      if (
-        previous.status === 'selected' &&
-        task.candidateId === previous.candidateId &&
-        task.purpose === previous.purpose &&
-        task.priority === previous.priority
-      ) {
-        task.review = previous.review
-        task.status = 'selected'
-        reused.push(task.id)
-      }
-    }
-    if (task.status === 'validated') review.push(task.id)
-    const pendingUnchanged =
-      task.status === 'validated' &&
-      previous?.status === 'validated' &&
-      task.candidateId === previous.candidateId &&
-      task.purpose === previous.purpose &&
-      task.priority === previous.priority
-    if (task.status !== 'selected' && !pendingUnchanged)
-      changed.push(...task.placements.map((p) => p.placementId))
-  }
-  const ids = (ts) => ts.flatMap((t) => t.placements.map((p) => p.placementId)).sort()
-  ensure(hash(ids(tasks)) === hash(ids(state.tasks)), 'Edit must preserve placements')
+  retainOrigins(state, tasks, inputs.plan, plan, placement)
+  const changed = placementChanges(state.tasks, tasks)
   ensure(
     changed.every((id) => id === placement),
     'Edit exceeds placement scope',
   )
+  const reused = [],
+    review = []
+  for (const task of tasks) {
+    const previous = state.tasks.find(
+      (t) => t.id === task.id && generationHash(t) === generationHash(task),
+    )
+    if (previous?.candidate) {
+      bytesOf(ctx.root, previous.candidate.contentHash)
+      accept(task, previous.candidate)
+      carryReview(task, previous)
+      if (task.status === 'selected') reused.push(task.id)
+      if (task.status === 'validated') review.push(task.id)
+    } else if (previous) {
+      task.status = previous.status
+      task.reason = previous.reason
+      task.notBefore = previous.notBefore
+    }
+  }
+  for (const group of groups(tasks)) {
+    const selected = group.find((t) => t.status === 'selected')
+    if (selected && group.some((t) => ['planned', 'validated'].includes(t.status))) {
+      selected.status = 'approved'
+      reused.splice(reused.indexOf(selected.id), 1)
+    }
+  }
+  assertLocks(state, tasks)
   const change = hash([state, plan, placement])
   const submissions = new Set(
     tasks
-      .filter((t) => t.status === 'planned' && t.request.mode !== 'manual')
+      .filter(
+        (t) =>
+          t.status === 'planned' &&
+          t.request.mode !== 'manual' &&
+          t.placements.some((p) => p.placementId === placement) &&
+          !state.ledger.some(
+            (row) => row.requestHash === t.requestHash && row.status === 'received',
+          ),
+      )
       .map((t) => t.requestHash),
   ).size
   return {
@@ -336,7 +374,7 @@ async function dispatch(ctx, cmd, a) {
       cmd === 'resolve' && saved.change === a.change && a.change === delta.change,
       'Stale change',
     )
-    save(root, 'history-' + hash(state) + '.json', state)
+    checkpoint(ctx)
     const next = snapshot({ ...ctx.paths, plan: path }, ctx.config)
     ensure(
       hash(next.inputs.plan) === delta.newPlan &&
@@ -353,6 +391,11 @@ async function dispatch(ctx, cmd, a) {
     Object.assign(ctx, next)
     persist()
   }
+  if (cmd === 'restore') restore(ctx, a.history, a.placement, snapshot)
+  if (cmd === 'lock' || cmd === 'unlock') {
+    changeLock(state, a.task, cmd === 'lock')
+    persist()
+  }
   if (cmd === 'plan') {
     persist()
     return report(ctx)
@@ -366,33 +409,37 @@ async function dispatch(ctx, cmd, a) {
       const out = resolve(a.export)
       ensure(!existsSync(join(out, 'review.json')), 'Review export already exists')
       mkdirSync(out, { recursive: true, mode: 0o700 })
+      exportComparison(ctx, out)
       save(out, 'review.json', pendingReview(state))
     }
   }
   if (cmd === 'select') {
-    const t = state.tasks.find((t) => t.id === a.task)
-    ensure(t?.status === 'approved' && t.candidateId === a.candidate, 'Candidate not approved')
-    t.status = 'selected'
+    const t = state.tasks.find((t) => t.id === a.task && t.candidateId === a.candidate)
+    if (t?.status !== 'selected') checkpoint(ctx)
+    selectCandidate(state, t)
     persist()
   }
   if (cmd === 'run' || cmd === 'resolve') {
     if (a.review) applyReview(ctx, json(resolve(a.review)), true)
     persist()
-    await resolveQueue(ctx)
+    await resolveQueue(ctx, a.only)
   }
   if (state.tasks.some((t) => t.status === 'validated'))
     save(root, 'review.json', pendingReview(state))
-  if (cmd === 'bind' || (cmd === 'run' && state.tasks.every((t) => t.status === 'selected'))) {
+  if (
+    cmd === 'bind' ||
+    (cmd === 'run' && chosen(state.tasks).every((t) => t.status === 'selected'))
+  ) {
     if (!state.bound) {
       const out = a.out ? resolve(a.out) : required(state.out, '--out')
       ensure(!existsSync(out), 'Binding destination exists')
-      state.bound = bind(ctx, out)
+      state.bound = bind({ ...ctx, state: { ...state, tasks: chosen(state.tasks) } }, out)
       persist()
     }
   }
   return report(ctx)
 }
-export async function execute(cmd, a) {
+export async function execute(cmd, a, expectedConfigHash) {
   ensure(!a.mode || (cmd === 'run' && a.mode === 'express'), 'Only Express run is supported')
   ensure(
     !a.scope || (cmd === 'diff' && a.scope === 'placement'),
@@ -401,6 +448,8 @@ export async function execute(cmd, a) {
   ensure(!a.only || (cmd === 'resolve' && a.change), 'Use --only with a previewed change')
   ensure(!a.review || cmd === 'run', 'Use run --review or review --apply')
   const config = configure(a.config ? resolve(a.config) : undefined, cmd === 'doctor' && a.init)
+  if (expectedConfigHash)
+    ensure(hash(config) === expectedConfigHash, 'Image configuration changed during verification')
   if (cmd === 'doctor') {
     const route = routeFor(config)
     const probe = spawnSync('xdoc', ['image', 'capabilities'], { timeout: 10000, encoding: 'utf8' })

@@ -16,6 +16,7 @@ import {
 import { decode } from './raster.mjs'
 import { generate } from './providers.mjs'
 import { checkCandidate } from './layout.mjs'
+import { groups, selectCandidate, generationHash } from './candidates.mjs'
 
 export function storeBlob(root, bytes) {
   const name = digest(bytes),
@@ -51,7 +52,7 @@ export function accept(task, candidate) {
   task.candidate = candidate
   task.actual = placements
   task.candidateId = hash([
-    task.requestHash,
+    generationHash(task),
     candidate.contentHash,
     placements.map((p) => p.placementHash),
   ])
@@ -60,7 +61,7 @@ export function accept(task, candidate) {
 }
 export function importReceipt(ctx, r, path) {
   contract('receipt', r)
-  const t = ctx.state.tasks.find((t) => t.id === r.taskId)
+  const t = ctx.state.tasks.find((t) => t.id === r.taskId && t.requestHash === r.requestHash)
   ensure(
     r.schemaVersion === version('receipt') &&
       t?.status === 'waiting-input' &&
@@ -119,14 +120,18 @@ export function applyReview(ctx, review, select) {
     'Stale or empty review',
   )
   for (const r of review.entries) {
-    const t = ctx.state.tasks.find((t) => t.id === r.taskId)
-    ensure(!seen.has(r.taskId), 'Duplicate review entry')
-    seen.add(r.taskId)
-    if (t?.status === 'selected' && select && hash(t.review) === hash(r)) {
+    const matches = (t) => t.id === r.taskId && t.candidateId === r.candidateId
+    const t = ctx.state.tasks.find(matches)
+    const key = r.taskId + ':' + r.candidateId
+    ensure(!seen.has(key), 'Duplicate review entry')
+    seen.add(key)
+    if (t?.review && select && hash(t.review) === hash(r)) {
       bytesOf(ctx.root, r.contentHash)
       continue
     }
-    const current = expected.entries.find((e) => e.taskId === r.taskId)
+    const current = expected.entries.find(
+      (e) => e.taskId === r.taskId && e.candidateId === r.candidateId,
+    )
     ensure(
       current &&
         t.status === 'validated' &&
@@ -143,8 +148,14 @@ export function applyReview(ctx, review, select) {
     if (r.decision === 'approved') required(r.rightsBasis, 'Rights basis')
     bytesOf(ctx.root, r.contentHash)
     t.review = r
-    t.status = r.decision === 'approved' && select ? 'selected' : r.decision
+    t.status = r.decision
   }
+  if (select)
+    for (const group of groups(ctx.state.tasks)) {
+      const approved = group.filter((t) => t.status === 'approved')
+      if (approved.length === 1 && group.every((t) => ['approved', 'rejected'].includes(t.status)))
+        selectCandidate(ctx.state, approved[0])
+    }
   ctx.persist()
 }
 function reserve(ctx, t) {
@@ -175,10 +186,11 @@ function stop(t, reason, status = 'blocked') {
   t.status = status
   t.reason = reason
 }
-export async function resolveQueue(ctx) {
+export async function resolveQueue(ctx, only) {
   const { state, route, root, persist } = ctx
   const groups = new Map()
   for (const t of state.tasks) {
+    if (only && !t.placements.some((p) => p.placementId === only)) continue
     if (!['planned', 'running', 'retryable', 'received'].includes(t.status)) continue
     if (t.request.mode === 'manual') {
       t.status = 'waiting-input'
@@ -326,7 +338,7 @@ function exportWaiting({ root, state }) {
     requestHash: t.requestHash,
     purpose: t.purpose,
     ...t.request,
-    filename: t.id + '.' + t.request.format,
+    filename: t.id + (t.request.variant ? '.' + t.request.variant : '') + '.' + t.request.format,
   }))
   if (items.length || existsSync(join(root, 'requests.json'))) {
     save(root, 'requests.json', { items })

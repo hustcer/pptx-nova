@@ -186,6 +186,36 @@ normalized `point` pair, short `label`, verification `basis` and the matching `c
 Keep the point to the right of the label plate. Inspect the endpoint at full size.
 Never use AI output as a source of part coordinates.
 
+## Candidate comparison and selection
+
+On a generation item set `candidateCount` to 1–4 (default 1). Use two on a key page only
+when the user budget allows it. Variants start at `variant` (default 0) and increment by one.
+Each distinct request consumes its own budget. API and host routes share identical requests
+across tasks. Manual imports stay scoped to their task. For a measured crop, narrow the plan to its single matching variant
+and use the normalized content hash. Shared generated pictures need a compatible facing
+direction. Leave layouts open or split conflicting placements before generation.
+
+Status has one row per candidate. Match a handoff by task ID **and** request hash. Match
+review decisions by task ID and candidate ID. The version ID follows the request and bytes,
+while candidate ID also covers placement geometry. The storyboard shows one picture per
+logical task. Use a new private comparison directory for each review.
+
+```bash
+node scripts/cli/images/review.mjs --run-dir work/images --export work/compare-01 --json
+node scripts/cli/images/review.mjs --run-dir work/images --apply reviewed.json --auto-select --json
+node scripts/cli/images/select.mjs --run-dir work/images --task vessel --candidate <candidateId> --json
+node scripts/cli/images/lock.mjs --run-dir work/images --task vessel --json
+node scripts/cli/images/unlock.mjs --run-dir work/images --task vessel --json
+```
+
+Open `compare.html` locally and review all available variants independently. Record the
+specific defect in observations for a rejection. Prefer another approved result before
+asking for a redraw. Express and `--auto-select` select only a sole approval after the other
+variants are rejected. With multiple approvals, explicitly select one. A blocked alternative
+needs an explicit choice of an approved sibling. Resolve uncertain submissions first.
+Selecting another approved result does not submit a request. Bind to a fresh output directory.
+Lock pins the selected content hash for every placement in that task until explicitly unlocked.
+
 ## Recovery and scoped changes
 
 All operations use `node scripts/cli/images/<command>.mjs --run-dir work/images --json`.
@@ -202,8 +232,21 @@ recomputes the frames and returns the pictures for a fresh review without networ
 To change one scene, edit a copy of the plan. Run `diff --plan revised.json --scope placement
 --placement scene`, review the changed placements and cost, then `resolve --change <change-hash>
 --only scene`. For shared assets split off the changed placement into its own task first.
-Increment `variant` for an intentional reroll. Recheck the new result, bind to a new directory
-and retain prior evidence. Never replay a submission marked `unknown-outcome` without reconciliation.
+Keep the original task ID for the remaining placements. Their existing reviews can be narrowed
+to unchanged placement hashes if the request, purpose and priority still match. If the split
+only removes layout instructions from the compiled prompt, the retained image keeps its
+original generation hash. It is never cached as a result of the shorter prompt.
+For an intentional reroll use an unused variant outside the previous range. Recheck the new
+result, bind to a new directory and retain prior evidence. Never replay a submission marked
+`unknown-outcome` without reconciliation.
+
+Use `status` to list `history` hashes for fully selected snapshots saved before an edit or
+selection switch. Retain all original plans and images. Run
+`restore --history <hash> --placement scene --run-dir work/images --json` to recover one
+placement on the same content, lock, asset inputs and provider policy. Restore rechecks the
+saved plan, reviews, files and current image locks. It blocks changes outside the requested
+placement and keeps the current spending ledger. It does not undo a content reflow across
+different input files. Use `bind --out <fresh-dir>` after restore.
 
 ## Adapter verification
 

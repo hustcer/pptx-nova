@@ -71,6 +71,10 @@
             "minLength": 1,
             "pattern": "^[0-9a-f]{64}$"
           },
+          "originalRequestHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
           "placements": {
             "type": "array",
             "items": {
@@ -125,6 +129,31 @@
     },
     "bound": {
       "type": ["string", "null"]
+    },
+    "locks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "placement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contentHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": ["placement", "contentHash"],
+        "additionalProperties": false
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
     }
   },
   "required": ["schemaVersion", "snapshot", "paths", "tasks", "ledger"],

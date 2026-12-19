@@ -1,3 +1,4 @@
+import { checkLocalSource } from './local-edit.mjs'
 import { preservesContinuity } from './continuity.mjs'
 import { revise } from './revision.mjs'
 import { exportSequence } from './sequence.mjs'
@@ -381,7 +382,8 @@ function checkRevisionSources(ctx, tasks) {
         old?.t.status === 'selected' && old.t.candidate.contentHash === beforeHash,
         'Expected the selected original for revision checks',
       )
-      bytesOf(ctx.root, beforeHash)
+      const bytes = bytesOf(ctx.root, beforeHash)
+      if (p.revisionChecks.localEdit) checkLocalSource(p.revisionChecks.localEdit, bytes)
     }
 }
 function previewPlan(ctx, plan, scope, target) {

@@ -113,6 +113,23 @@ export function assessDeck(deck, review) {
         renderedContrast: target,
       })
     }
+    for (const { placementId, revisionChecks, localEditReport } of rows) {
+      if (!revisionChecks?.localEdit) continue
+      ensure(localEditReport, 'Missing local edit evidence')
+      if (localEditReport.status !== 'stable')
+        diagnostics.push({
+          slide,
+          placementId,
+          code: 'meaning',
+          severity: 'high',
+          disposition: 'repair',
+          observation:
+            'Local edit ' + localEditReport.status + ' · ' + localEditReport.reasons.join(', '),
+          suggestion:
+            'Compare the marked regions. Restore the original canvas and fixed details, then edit only the target regions.',
+          localEditReport,
+        })
+    }
     const goals = revisions(rows)
     fields(page, goals.length ? 'slide png checks findings revisions' : 'slide png checks findings')
     if (goals.length) {

@@ -61,7 +61,7 @@ export function continuityLinks(pages) {
         recurring('scene', id, 'composition', sceneTraits(row.scene), allowedChanges)
       }
       if (row.revisionChecks) {
-        const { beforeHash, change, preserve, kind, allowedChanges } = row.revisionChecks
+        const { beforeHash, change, preserve, kind, allowedChanges, localEdit } = row.revisionChecks
         if (kind)
           ensure(beforeHash !== row.contentHash, 'A semantic revision requires a different image')
         add(
@@ -73,6 +73,22 @@ export function continuityLinks(pages) {
             ...change.map((t) => 'Change: ' + t),
             ...preserve.map((t) => 'Preserve: ' + t),
             ...(kind ? protectedTraits(row) : []),
+            ...(localEdit
+              ? [
+                  ...localEdit.editable.map(
+                    (box, i) =>
+                      'Verify ' +
+                      (localEdit.targets?.[i] ?? 'edit') +
+                      ' in [' +
+                      box.join(',') +
+                      ']',
+                  ),
+                  ...localEdit.protected.map(
+                    (box) => 'Verify fixed detail in [' + box.join(',') + ']',
+                  ),
+                  'Check all non-target regions against the original',
+                ]
+              : []),
           ],
           allowedChanges,
         )
@@ -153,6 +169,11 @@ export function assessContinuity(pages, entries, advice) {
 }
 
 export function preservesContinuity(source, original, task, revised) {
+  if (
+    revised.revisionChecks?.localEdit &&
+    (original.shot !== revised.shot || original.viewpoint !== revised.viewpoint)
+  )
+    return false
   return (
     (!original.continuityGroup || original.continuityGroup === revised.continuityGroup) &&
     (!original.scene || hash([original.scene]) === hash([revised.scene])) &&

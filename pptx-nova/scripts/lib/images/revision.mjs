@@ -157,13 +157,16 @@ function revisionPlan(ctx, source, target, intent, advice) {
   // Measurements refer to the old original. Never trust them on a replacement.
   delete placement.crop
   const { goal, kind, change, preserve, allowedChanges, shot, viewpoint } = intent
+  const { localEdit } = intent
   const previous = target.revisionChecks
   let checks = { kind, change, preserve, allowedChanges, beforeHash: advice.beforeHash }
+  if (localEdit) checks.localEdit = localEdit
   if (advice.referencePlan.status === 'original')
     checks.originalReference = advice.referencePlan.original
   if (advice.pending && previous) {
     ensure(
       kind === (previous.kind ?? kind) &&
+        hash([localEdit]) === hash([previous.localEdit]) &&
         hash([change, preserve, allowedChanges]) ===
           hash([previous.change, previous.preserve, previous.allowedChanges ?? []]),
       'Keep the original revision requirements during repair',
@@ -260,6 +263,7 @@ export function revise(ctx, a, previewPlan) {
     placementId: id,
     slide: target.index + 1,
     beforeHash,
+    sourcePixels: source.candidate.sourcePixels,
     pending,
     issues,
     scene: target.scene,
@@ -275,6 +279,7 @@ export function revise(ctx, a, previewPlan) {
     ).slice(0, referenceSlots),
     alternatives,
     steps: [
+      ...(issues.some((d) => d.localEditReport) ? ['inspect-local-edit'] : []),
       ...(issues.some((d) => d.code === 'crop' || d.code === 'legibility') ? ['reframe'] : []),
       ...(issues.some((d) => d.continuity?.result === 'uncertain') ? ['inspect-originals'] : []),
       ...(issues.some((d) => d.continuity?.trait.startsWith('Change: ')) ? ['verify-change'] : []),
@@ -289,6 +294,8 @@ export function revise(ctx, a, previewPlan) {
   }
   advice.referencePlan = strategyFor(ctx, source, target, intent, advice)
   const prior = pending ? target.revisionChecks : null
+  if (prior?.localEdit)
+    advice.localEditBaseline = { contentHash: prior.beforeHash, ...prior.localEdit }
   const template = {
     schemaVersion: version('intent'),
     baseline,
@@ -298,6 +305,7 @@ export function revise(ctx, a, previewPlan) {
     change: prior?.change ?? [],
     preserve: prior?.preserve ?? [],
     allowedChanges: prior?.allowedChanges ?? [],
+    ...(prior?.localEdit ? { localEdit: prior.localEdit } : {}),
     ...(source.request.sourcePolicy === 'generate' ? { prompt: '' } : {}),
   }
   let plan, preview

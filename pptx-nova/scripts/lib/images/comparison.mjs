@@ -1,3 +1,4 @@
+import { localReport } from './local-edit.mjs'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { originalInput } from './dependencies.mjs'
@@ -301,7 +302,23 @@ export function exportComparison({ root, state, inputs }, out, framing, directio
         `<a href="${file}"><img style="height:18vh" src="${file}" alt="Original">${before.role} ← original</a>`,
       )
     }
-    writeFileSync(join(out, name), bytesOf(root, contentHash), { flag: 'wx', mode: 0o600 })
+    const bytes = bytesOf(root, contentHash)
+    const checks = t.placements[0].revisionChecks
+    if (checks?.localEdit) {
+      const report = localReport(checks, bytesOf(root, checks.beforeHash), bytes)
+      references.push(
+        '<p>Local edit · ' +
+          escape(
+            [
+              report.status,
+              ...report.reasons,
+              ...(report.tracks ?? []).map((t) => 'Δx ' + t.dx + ' Δy ' + t.dy + ' px'),
+            ].join(' · '),
+          ) +
+          '</p>',
+      )
+    }
+    writeFileSync(join(out, name), bytes, { flag: 'wx', mode: 0o600 })
     cards.push(
       '<figure>' +
         original(name, t, framing) +

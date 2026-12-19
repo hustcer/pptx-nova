@@ -33,14 +33,22 @@ export function png(w = 1200, h = 900, color = 0, alpha = 'solid') {
     faint: [0, 120],
     trace: [255, 255],
   }[alpha]
-  for (let x = 0; x < w; x++) {
-    const opacity = alpha === 'trace' && x === 0 ? 0 : x < w / 2 ? left : right
-    line.writeUInt32BE((color * 256 + opacity) >>> 0, 1 + 4 * x)
+  function row(y) {
+    for (let x = 0; x < w; x++) {
+      const opacity = alpha === 'trace' && x === 0 ? 0 : x < w / 2 ? left : right
+      const rgb = typeof color === 'function' ? color(x, y) : color
+      line.writeUInt32BE((rgb * 256 + opacity) >>> 0, 1 + 4 * x)
+    }
+    return Buffer.from(line)
   }
+  const lines =
+    typeof color === 'function'
+      ? Array.from({ length: h }, (_, y) => row(y))
+      : Array(h).fill(row(0))
   return Buffer.concat([
     Buffer.from('89504e470d0a1a0a', 'hex'),
     chunk('IHDR', Buffer.concat([word(w), word(h), Buffer.from([8, 6, 0, 0, 0])])),
-    chunk('IDAT', deflateSync(Buffer.concat(Array(h).fill(line)))),
+    chunk('IDAT', deflateSync(Buffer.concat(lines))),
     chunk('IEND', Buffer.alloc(0)),
   ])
 }

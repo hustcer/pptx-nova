@@ -13,6 +13,7 @@ import {
   required,
 } from './common.mjs'
 import { createAssetContext, ASSETS_MANIFEST_SCHEMA_VERSION } from '../assets/asset-manifest.mjs'
+import { localReport } from './local-edit.mjs'
 import { decode } from './raster.mjs'
 import { bytesOf } from './queue.mjs'
 import { chosen, generationHash } from './candidates.mjs'
@@ -139,6 +140,15 @@ export function bind(ctx, out) {
       })
       rows.push({
         ...p,
+        ...(p.revisionChecks?.localEdit
+          ? {
+              localEditReport: localReport(
+                p.revisionChecks,
+                bytesOf(root, p.revisionChecks.beforeHash),
+                bytes,
+              ),
+            }
+          : {}),
         assetId: id,
         taskId: task.id,
         requestHash: generationHash(task),
@@ -268,6 +278,14 @@ export function verifyInputs(args) {
     )
     required(review.observations, 'Visual observations')
     required(review.rightsBasis, 'Rights basis')
+    if (r.revisionChecks?.localEdit) {
+      const { localEdit, beforeHash } = r.revisionChecks
+      ensure(
+        binding.policy?.studio &&
+          r.localEditReport?.evidence === hash([localEdit, beforeHash, r.contentHash]),
+        'Stale local edit evidence',
+      )
+    } else ensure(!r.localEditReport, 'Unexpected local edit evidence')
     if (r.revisionChecks?.originalReference)
       checkDecision({ id: r.taskId, placements: [r] }, review)
     if (r.references) {
@@ -290,6 +308,7 @@ export function verifyInputs(args) {
       'review',
       'references',
       'palette',
+      'localEditReport',
     ])
       delete placement[k]
     ensure(

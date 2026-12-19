@@ -292,7 +292,7 @@ test(
   },
 )
 
-async function renderReview(f, run, name, fail) {
+async function renderReview(f, run, name, expectedFailure) {
   const base = f.file(name + '-bound') + '/'
   await run('bind', { out: base })
   const dir = f.file(name + '-create')
@@ -323,7 +323,7 @@ async function renderReview(f, run, name, fail) {
   }
   for (const link of form.continuity)
     for (const c of link.checks) {
-      const drift = fail && c.trait === 'Change: Chair side profile'
+      const drift = expectedFailure === 'reviewer' && c.trait === 'Change: Chair side profile'
       Object.assign(c, {
         result: drift ? 'drift' : 'match',
         observation: drift ? 'Still frontal' : 'Synthetic comparison',
@@ -332,7 +332,7 @@ async function renderReview(f, run, name, fail) {
   const apply = f.file(name + '-apply.json')
   writeJson(apply, form)
   const result = await run('studio', { 'create-dir': dir, apply })
-  assert.equal(result.status, fail ? 'needs-repair' : 'reviewed')
+  assert.equal(result.status, expectedFailure ? 'needs-repair' : 'reviewed')
 }
 
 test(
@@ -375,7 +375,7 @@ test(
     const plan = f.file('proposal/plan.json')
     const delta = await run('diff', { plan, placement: 'scene' })
     await submit(await run('resolve', { change: delta.change, only: 'scene' }), 2)
-    await renderReview(f, run, 'failed', true)
+    await renderReview(f, run, 'failed', 'reviewer')
     const retry = await propose('retry')
     const advice = json(f.file('retry/advice.json'))
     assert.equal(advice.issues[0].continuity.trait, 'Change: Chair side profile')
@@ -637,3 +637,116 @@ test('composition guidance requires a shared scene with compatible camera settin
   brief.referenceStrategy = 'require'
   await assert.rejects(direct('strict'), /Reference required for p9/)
 })
+
+test(
+  'local edits stay pinned through Create, a clean review, forced repair and remeasurement',
+  live,
+  async (t) => {
+    const f = fixture(t, 'host-native')
+    f.config.studio = { maxRepairs: 2, maxCascadePlacements: 1 }
+    f.config.hostPolicy = {
+      allowRevisionText: true,
+      allowReferenceUpload: true,
+      roles: ['composition'],
+      maxReferences: 1,
+    }
+    f.save()
+    const run = (cmd, args = {}) => execute(cmd, { ...f.resume, ...args })
+    const propose = async (name, intent) => {
+      const args = { placement: 'scene', export: f.file(name) }
+      if (intent) {
+        args.intent = f.file(name + '-input.json')
+        writeJson(args.intent, intent)
+      }
+      await run('revise', args)
+      return json(f.file(name + '/intent.json'))
+    }
+    const scene = (shift, edited) => (x, y) => {
+      if (edited && x >= 50 && x < 150 && y >= 50 && y < 150) return 0x80dbeb
+      x -= shift
+      if (x >= 440 && x < 500 && y >= 420 && y < 495)
+        return x < 460 && y < 455 ? 0xa28ad1 : 0xf7ca72
+      return 0x1e324b
+    }
+    const submit = async (result, pixels) => {
+      const req = json(result.requests).items[0]
+      await supply(f, req, pixels)
+      await approve(f)
+      return req
+    }
+    await submit(await execute('run', f.args), scene(0, false))
+    const localEdit = {
+      width: 1200,
+      height: 900,
+      editable: [[50, 50, 100, 100]],
+      targets: ['Cyan square'],
+      protected: [[420, 400, 100, 120]],
+      tolerancePx: 5,
+    }
+    const intent = {
+      ...(await propose('initial')),
+      kind: 'action',
+      goal: 'Repaint the tile',
+      prompt: 'Sky blue tile',
+      change: ['Blue tile'],
+      preserve: ['Gold marker'],
+      localEdit,
+    }
+    assert.deepEqual(json(f.file('initial/advice.json')).sourcePixels, { width: 1200, height: 900 })
+    await assert.rejects(
+      propose('bad', { ...intent, localEdit: { ...localEdit, width: 1199 } }),
+      /dimensions/,
+    )
+    await assert.rejects(
+      propose('flat', { ...intent, localEdit: { ...localEdit, protected: [[700, 600, 50, 50]] } }),
+      /distinctive/,
+    )
+    await assert.rejects(propose('bad-kind', { ...intent, kind: 'viewpoint' }), /detail or action/)
+    await assert.rejects(
+      propose('no-pin', { ...intent, useRevisionText: true }),
+      /original reference/,
+    )
+    await propose('private', intent)
+    assert.doesNotMatch(JSON.stringify(json(f.file('private/prompts.json'))), /420,400|Cyan square/)
+    await propose('proposal', { ...intent, useRevisionText: true, referenceStrategy: 'require' })
+    const plan = f.file('proposal/plan.json')
+    const delta = await run('diff', { plan, placement: 'scene' })
+    const req = await submit(
+      await run('resolve', { change: delta.change, only: 'scene' }),
+      scene(24, true),
+    )
+    assert.match(req.prompt, /420,400,100,120/)
+    assert.match(req.prompt, /50,50,100,100\] → Cyan square/)
+    await run('review', { export: f.file('compared') })
+    assert.match(readFileSync(f.file('compared/compare.html'), 'utf8'), /anchor-drift/)
+    await renderReview(f, run, 'shifted', 'machine')
+    const html = readFileSync(f.file('shifted-review/index.html'), 'utf8')
+    assert.match(html, /Δx 24 Δy 0/)
+    assert.match(html, /Verify Cyan square in/)
+    assert.match(html, /viewBox="0 0 1200 900"/)
+    const retry = await propose('retry')
+    const advice = json(f.file('retry/advice.json'))
+    assert.equal(advice.issues[0].localEditReport.tracks[0].dx, 24)
+    assert.equal(advice.localEditBaseline.contentHash, req.references[0].contentHash)
+    assert.notEqual(advice.beforeHash, advice.localEditBaseline.contentHash)
+    assert.ok(advice.steps.includes('inspect-local-edit'))
+    assert.deepEqual(retry.localEdit, localEdit)
+    retry.prompt = 'Paint the tile sky blue in its original position'
+    retry.useRevisionText = true
+    await assert.rejects(
+      propose('weakened', { ...retry, localEdit: { ...localEdit, tolerancePx: 30 } }),
+      /original revision/,
+    )
+    await propose('correction', retry)
+    const repair = { placement: 'scene', revision: f.file('correction/plan.json') }
+    const preview = await run('repair', repair)
+    await run('repair', { ...repair, change: preview.change })
+    const fixed = await submit(await run('resolve'), scene(0, true))
+    assert.deepEqual(fixed.references, req.references)
+    await renderReview(f, run, 'fixed', false)
+    const row = json(f.file('fixed-bound/image_binding.json')).rows[0]
+    assert.equal(row.localEditReport.status, 'stable')
+    assert.equal(row.localEditReport.outside, 0)
+    assert.equal(row.revisionChecks.beforeHash, req.references[0].contentHash)
+  },
+)

@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { localReport } from './local-edit.mjs'
 import { imagePolicy, verifyPictures } from './binding.mjs'
 import { assessDeck, deckEvidence, reviewForm } from './deck-review.mjs'
 import { digest, ensure, hash, json, readBounded, regular, required, save } from './common.mjs'
@@ -19,8 +20,6 @@ function currentDeck(ctx, dir) {
     imageBinding: file('image_binding'),
   }
   const binding = json(args.imageBinding)
-  for (const row of binding.rows)
-    if (row.revisionChecks) bytesOf(ctx.root, row.revisionChecks.beforeHash)
   ensure(
     binding.snapshot === state.snapshot &&
       binding.policy &&
@@ -49,6 +48,16 @@ function currentDeck(ctx, dir) {
       hash(report) === hash(json(join(dir, 'image-readback.json'))),
     'Stale Create image evidence',
   )
+  for (const row of binding.rows) {
+    if (!row.revisionChecks) continue
+    const before = bytesOf(ctx.root, row.revisionChecks.beforeHash)
+    if (row.revisionChecks.localEdit)
+      ensure(
+        hash(row.localEditReport) ===
+          hash(localReport(row.revisionChecks, before, bytesOf(ctx.root, row.contentHash))),
+        'Local edit measurement changed',
+      )
+  }
   const deck = deckEvidence(artifacts, report, binding.rows)
   // A rejected Create can enter Studio only to diagnose and stage repairs.
   // Finalization still requires a new passing Create and bound review.
@@ -121,6 +130,60 @@ function continuityPanels(links = [], originals, image) {
   })
 }
 
+function localPanels(row, originalFile) {
+  const { revisionChecks, contentHash, localEditReport: report } = row
+  const { width, height, editable, protected: anchors, tolerancePx } = revisionChecks.localEdit
+  const rect = ([x, y, w, h], stroke, dashed = false) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${stroke}" stroke-width="3" vector-effect="non-scaling-stroke" ${dashed ? 'stroke-dasharray="5 3"' : ''}/>`
+  const boxes =
+    editable.map((b) => rect(b, '#00caff')).join('') +
+    anchors.map((b) => rect(b, '#ffbd21')).join('')
+  const offsets = (report.tracks ?? []).map(
+    ({ dx, dy, status }, i) => `#${i + 1} Δx ${dx} Δy ${dy} px · ${status}`,
+  )
+  const moved = (report.tracks ?? [])
+    .map(({ dx, dy }, i) => {
+      const [x, y, w, h] = anchors[i]
+      return dx || dy ? rect([x + dx, y + dy, w, h], '#ff3462', true) : ''
+    })
+    .join('')
+  const worst = report.worst
+  const tile =
+    worst && report.reasons.includes('outside-change') && worst.fraction > 0
+      ? rect(
+          [worst.x, worst.y, Math.min(64, width - worst.x), Math.min(64, height - worst.y)],
+          '#cc66ff',
+          true,
+        )
+      : ''
+  function panel(digest, label, overlay) {
+    const file = originalFile(digest)
+    return `<figure><a class="local" href="${file}"><img src="${file}" alt="">${overlay ? '<svg viewBox="0 0 ' + width + ' ' + height + '">' + overlay + '</svg>' : ''}</a><figcaption>${esc(label)}</figcaption></figure>`
+  }
+  return [
+    panel(
+      revisionChecks.beforeHash,
+      row.placementId + ' · Original · Cyan edits · Gold fixed ±' + tolerancePx + ' px',
+      boxes,
+    ),
+    panel(
+      contentHash,
+      [
+        'Replacement',
+        report.status,
+        ...report.reasons,
+        ...offsets,
+        moved && 'Dashed red estimate',
+        worst && 'Outside ' + (100 * report.outside).toFixed(2) + '%',
+        tile && 'Purple marks the most changed tile',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      report.tracks ? boxes + moved + tile : '',
+    ),
+  ]
+}
+
 function exportDeck(ctx, out, deck, prior, pending) {
   mkdirSync(out, { mode: 0o700 })
   const write = (name, bytes) => writeFileSync(join(out, name), bytes, { flag: 'wx', mode: 0o600 })
@@ -169,6 +232,7 @@ function exportDeck(ctx, out, deck, prior, pending) {
     panels.push(image(file, 'Current page'))
     for (const r of rows) {
       const original = originalFile(r.contentHash)
+      if (r.revisionChecks?.localEdit) panels.push(...localPanels(r, originalFile))
       if (r.revisionChecks) originalFile(r.revisionChecks.beforeHash)
       panels.push(
         image(
@@ -248,7 +312,7 @@ function exportDeck(ctx, out, deck, prior, pending) {
   write(
     'index.html',
     `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"><meta name="viewport" content="width=device-width">
-<title>Nova · Deck review</title><style>body{font:16px/1.5 system-ui;background:#f4f5f6;color:#192839;margin:3vw}nav,div{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}nav{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}figure{margin:0}img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#e2e5e7}section{background:white;padding:1.2rem;margin:2rem 0}h2{margin-top:0}a{color:#036765}li,p,h3,figcaption{overflow-wrap:anywhere}</style>
+<title>Nova · Deck review</title><style>body{font:16px/1.5 system-ui;background:#f4f5f6;color:#192839;margin:3vw}nav,div{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}nav{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}figure{margin:0}.local{display:block;position:relative}.local img{aspect-ratio:auto}.local svg{position:absolute;inset:0;width:100%;height:100%}img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#e2e5e7}section{background:white;padding:1.2rem;margin:2rem 0}h2{margin-top:0}a{color:#036765}li,p,h3,figcaption{overflow-wrap:anywhere}</style>
 <h1>Deck review</h1><p>${deck.pages.length} slides · ${media.files.length} media parts · ${media.totalBytes} media bytes · ${media.packageBytes} PPTX bytes</p>
 <nav>${shots.join('')}</nav><p>Inspect each original and slide at full size. For every picture, describe how the visible action supports the title, claim and caption. Recheck after edits. Compare recurring subjects, lighting, palette, framing, rhythm and text legibility.</p>
 <ul>${notices.join('')}</ul>${comparisons.length ? '<h2>Cross-page continuity</h2><p>Compare originals above their rendered slides. For each trait record match, drift, obscured or uncertain and explain the visible evidence.</p>' + comparisons.join('') : ''}${sections.join('')}`,

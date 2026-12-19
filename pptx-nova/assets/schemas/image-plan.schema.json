@@ -9,35 +9,52 @@
     "deckkit": {
       "enum": ["cartesian", "midnight-pulse", "editorial-photo"]
     },
-    "paletteSource": { "const": "images" },
+    "paletteSource": {
+      "const": "images"
+    },
     "scenes": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "properties": {
-          "id": { "type": "string", "minLength": 1 },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
           "lighting": {
             "type": "array",
-            "items": { "type": "string", "minLength": 1 },
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
             "minItems": 1,
             "maxItems": 12
           },
           "landmarks": {
             "type": "array",
-            "items": { "type": "string", "minLength": 1 },
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
             "minItems": 1,
             "maxItems": 12
           },
           "relations": {
             "type": "array",
-            "items": { "type": "string", "minLength": 1 },
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
             "minItems": 1,
             "maxItems": 12
           },
           "allowedChanges": {
             "type": "array",
-            "items": { "type": "string", "minLength": 1 },
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
             "maxItems": 12
           }
         },
@@ -87,10 +104,22 @@
                   "concept"
                 ]
               },
-              "subjectCount": { "type": "integer", "minimum": 1, "maximum": 20 },
-              "depth": { "enum": ["layered", "isolated", "flat"] },
-              "position": { "enum": ["left", "center", "right"] },
-              "widthPercent": { "type": "integer", "minimum": 1, "maximum": 100 }
+              "subjectCount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              "depth": {
+                "enum": ["layered", "isolated", "flat"]
+              },
+              "position": {
+                "enum": ["left", "center", "right"]
+              },
+              "widthPercent": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
             },
             "required": ["kind"],
             "additionalProperties": false
@@ -215,7 +244,10 @@
                   "type": "string",
                   "minLength": 1
                 },
-                "revisionGoal": { "type": "string", "minLength": 1 },
+                "revisionGoal": {
+                  "type": "string",
+                  "minLength": 1
+                },
                 "revisionChecks": {
                   "type": "object",
                   "properties": {
@@ -224,31 +256,111 @@
                     },
                     "allowedChanges": {
                       "type": "array",
-                      "items": { "type": "string", "minLength": 1 },
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
                       "maxItems": 12
                     },
                     "originalReference": {
                       "type": "object",
                       "properties": {
-                        "role": { "enum": ["subject", "composition"] },
-                        "format": { "enum": ["png", "jpeg"] },
-                        "history": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+                        "role": {
+                          "enum": ["subject", "composition"]
+                        },
+                        "format": {
+                          "enum": ["png", "jpeg"]
+                        },
+                        "history": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
                       },
                       "required": ["role", "format", "history"],
                       "additionalProperties": false
                     },
-                    "beforeHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                    "beforeHash": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
                     "change": {
                       "type": "array",
-                      "items": { "type": "string", "minLength": 1 },
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
                       "minItems": 1,
                       "maxItems": 12
                     },
                     "preserve": {
                       "type": "array",
-                      "items": { "type": "string", "minLength": 1 },
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
                       "minItems": 1,
                       "maxItems": 12
+                    },
+                    "localEdit": {
+                      "type": "object",
+                      "properties": {
+                        "width": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 8192
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 8192
+                        },
+                        "editable": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 8,
+                          "items": {
+                            "type": "array",
+                            "minItems": 4,
+                            "maxItems": 4,
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 8192
+                            }
+                          }
+                        },
+                        "protected": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 8,
+                          "items": {
+                            "type": "array",
+                            "minItems": 4,
+                            "maxItems": 4,
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 8192
+                            }
+                          }
+                        },
+                        "tolerancePx": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 32
+                        },
+                        "targets": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 8,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": ["width", "height", "editable", "protected", "tolerancePx"],
+                      "additionalProperties": false
                     }
                   },
                   "required": ["beforeHash", "change", "preserve"],
@@ -328,7 +440,11 @@
                     "mode": {
                       "enum": ["focal", "subject-safe"]
                     },
-                    "zoom": { "type": "number", "minimum": 1, "maximum": 8 },
+                    "zoom": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 8
+                    },
                     "focalPoint": {
                       "type": "array",
                       "minItems": 2,
@@ -411,8 +527,12 @@
             "minimum": 1,
             "maximum": 4
           },
-          "useSceneText": { "type": "boolean" },
-          "useRevisionText": { "type": "boolean" },
+          "useSceneText": {
+            "type": "boolean"
+          },
+          "useRevisionText": {
+            "type": "boolean"
+          },
           "useSubjectText": {
             "type": "boolean"
           }

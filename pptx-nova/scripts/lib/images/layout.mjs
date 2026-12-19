@@ -1,6 +1,7 @@
 import { createDeck as cartesian } from '../../../assets/deckkits/cartesian/cartesian.kit.mjs'
 import { createDeck as pulse } from '../../../assets/deckkits/midnight-pulse/midnight-pulse.kit.mjs'
 import { contract, ensure, hash } from './common.mjs'
+import { checkLocalEdit } from './local-edit.mjs'
 import { measure } from './geometry.mjs'
 import { compile, facing } from './prompt.mjs'
 import { subjectWindow } from './guidance.mjs'
@@ -168,6 +169,15 @@ export function makeTasks(plan, content, route, sequence, expectedPixels) {
     const api = route.mode === 'api' && item.sourcePolicy === 'generate'
     // Direct can screen out layouts that exceed the known host resolution.
     // Keep the hint local to planning. Import always measures the actual file.
+    const local = item.placements[0].revisionChecks?.localEdit
+    if (local) {
+      ensure(item.background !== 'transparent', 'Local edits require opaque output')
+      if (item.sourcePolicy === 'generate' && !api)
+        ensure(
+          Math.abs((local.width * h) / (local.height * w) - 1) <= 0.02,
+          'Local edit dimensions conflict with request ratio',
+        )
+    }
     const pixels = expectedPixels?.get(item.id)
     if (pixels) {
       checkDimensions(pixels)
@@ -182,11 +192,12 @@ export function makeTasks(plan, content, route, sequence, expectedPixels) {
     const feasible = []
     for (const size of sizes) {
       if (api) checkDimensions(size)
+      if (api && local && (size.width !== local.width || size.height !== local.height)) continue
       const ranked = choices.map((options) =>
         options
           .flatMap((p) => {
             try {
-              const m = measure(p, pixels ?? size)
+              const m = measure(p, local ?? pixels ?? size)
               const placement = withQuietZone(p, m.fit)
               if (item.guidance?.widthPercent) {
                 const [left, , right] = subjectWindow([placement], size)
@@ -261,6 +272,17 @@ export function makeTasks(plan, content, route, sequence, expectedPixels) {
     }))
     for (const p of placements) {
       const checks = p.revisionChecks
+      if (checks?.localEdit) {
+        ensure(
+          placements.length === 1 && ['detail', 'action'].includes(checks.kind),
+          'Local edits require one detail or action revision',
+        )
+        ensure(
+          !item.useRevisionText || checks.originalReference,
+          'Local edit instructions require the original reference',
+        )
+        checkLocalEdit(checks.localEdit)
+      }
       if (!checks?.kind) continue
       const immutable = new Set(
         [
@@ -271,9 +293,11 @@ export function makeTasks(plan, content, route, sequence, expectedPixels) {
         ].map(normalizeTrait),
       )
       ensure(
-        [...checks.change, ...(checks.allowedChanges ?? [])].every(
-          (t) => !immutable.has(normalizeTrait(t)),
-        ),
+        [
+          ...checks.change,
+          ...(checks.allowedChanges ?? []),
+          ...(checks.localEdit?.targets ?? []),
+        ].every((t) => !immutable.has(normalizeTrait(t))),
         'Revision conflicts with a protected trait',
       )
     }

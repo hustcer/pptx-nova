@@ -1,3 +1,4 @@
+import { localInstructions } from './local-edit.mjs'
 import { guide } from './guidance.mjs'
 import { join } from 'node:path'
 import { SKILL_ROOT } from '../runtime/skill-paths.mjs'
@@ -79,6 +80,7 @@ export function compile(plan, item, ratio, placements, instructions, size) {
   if (item.useRevisionText) {
     const checks = placements[0].revisionChecks
     phrases.push(revisions[checks.kind][Number(!en)])
+    if (checks.localEdit) phrases.push(localInstructions(checks.localEdit, en))
     append('Required changes: ', '必须改变：', checks.change)
     append('Preserve: ', '必须保留：', checks.preserve)
     append('May vary: ', '允许变化：', checks.allowedChanges)

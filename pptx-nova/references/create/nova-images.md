@@ -1035,6 +1035,54 @@ node scripts/cli/images/revise.mjs --run-dir work/images --placement hall --inte
    trait against the previous original even on the first appearance. A new file
    hash alone cannot prove that an edit succeeded.
 
+### Local edits on a fixed canvas
+
+For an `action` or `detail` revision, keep the shot and viewpoint. Inspect the selected
+original at full resolution and copy its oriented `sourcePixels` from `advice.json`.
+Add this optional field to the intent alongside the semantic change and preservation
+checks. In this example the two end objects may change and the middle vase must stay put.
+
+```json
+{
+  "localEdit": {
+    "width": 1536,
+    "height": 1024,
+    "editable": [
+      [125, 530, 251, 250],
+      [565, 536, 315, 366]
+    ],
+    "targets": ["red toy sailboat", "yellow rubber duck"],
+    "protected": [[398, 718, 115, 65]],
+    "tolerancePx": 8
+  }
+}
+```
+
+- Rectangles use integer `[x,y,width,height]` in the original, measured right and down
+  from the top left. Right and bottom edges are exclusive. Provide 1–8 rectangles of
+  each kind. Keep them in bounds and disjoint. Include both the old and new footprints
+  and any intentional shadow changes. Each editable box must show a visible change.
+  Optional `targets` name the intended result in each editable box in the same order.
+- Mark a distinctive fixed detail at least 16×16 px in each protected box. Use an opaque
+  original up to 8 million pixels. The replacement needs the same canvas. For API
+  generation, include that exact size in the configured provider sizes. Set the
+  maximum Euclidean displacement from 0 through 32 px. Flat or repetitive anchors can
+  be impossible to track. Choose better landmarks before submitting.
+- The checks run locally by default. To send coordinates and targets in a prompt, request
+  `referenceStrategy: "require"` and `useRevisionText: true` with the permissions above.
+  Check the preview for the original as the last reference. The provider receives
+  instructions in text. Keep private details out of the free-form prompt.
+- Inspect `review --export` before selection. In Studio compare cyan edit boxes, gold
+  anchors and dashed red displacement estimates. Purple marks the worst outside tile
+  when the changed pixel count triggers repair. Read `localEditReport` in the binding
+  or Studio diagnostics. Signed offsets are in pixels. The detector compares translated
+  patches within ±64 px per axis and screens the whole exterior and local tiles for
+  large color changes. Noise, shadows, scaling and occlusion can affect the result.
+  Verify each region and the semantic result visually even when the report is `stable`.
+- Studio blocks `drift` and `uncertain`, including unconfirmed target changes. Inspect
+  `advice.json` for `issues` and `localEditBaseline`. Use the retry template with the same original, boxes and tolerance.
+  Reconfirm text sharing if needed. Run the normal repair, bind and Create cycle.
+
 ### Repair one failed placement
 
 Preview an approved alternative first (optionally specify `--candidate <id>`).

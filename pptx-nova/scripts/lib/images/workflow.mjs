@@ -10,7 +10,9 @@ import {
   retainOrigins,
 } from './candidates.mjs'
 import { synchronize, inputHash, guardCascade, checkDecision } from './dependencies.mjs'
-import { checkpoint, restore } from './history.mjs'
+import { scopes, editScope, impact } from './scope.mjs'
+import { migrate } from './migrate.mjs'
+import { adoptSnapshot, checkpoint, restore } from './history.mjs'
 import { exportComparison } from './comparison.mjs'
 import { storyboard } from './storyboard.mjs'
 import { spawnSync } from 'node:child_process'
@@ -48,7 +50,7 @@ import { repair } from './repair.mjs'
 import { DESIGN_MODES } from '../review/design-quality.mjs'
 
 const flags =
-  'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject change only history create-dir revision reason slide revised-content'.split(
+  'run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject asset continuity-group change only history create-dir revision reason slide revised-content'.split(
     ' ',
   )
 const switches = ['init', 'json', 'help', 'resume', 'auto-select', 'cascade']
@@ -215,18 +217,9 @@ function reflow(ctx, args) {
     if (t.anchor && old.status === 'selected' && t.status !== 'selected')
       t.previousSelection = old.candidate.contentHash
   }
-  assertLocks(state, next.tasks)
-  checkpoint(ctx)
-  Object.assign(state, {
-    snapshot: next.snapshot,
-    paths,
-    tasks: next.tasks,
-    bound: null,
-    out: args.out ? resolve(args.out) : null,
-  })
-  ctx.persist()
+  adoptSnapshot(ctx, next, args.out ? resolve(args.out) : null)
   save(root, 'review.json', pendingReview(state))
-  return report({ ...ctx, ...next })
+  return report(ctx)
 }
 function report(ctx) {
   const { state, root, route } = ctx
@@ -327,24 +320,7 @@ function report(ctx) {
     out: state.bound,
   }
 }
-function editScope(before, after, scope, target) {
-  if (scope === 'subject') {
-    const replacement = after.subjects?.find((s) => s.id === target)
-    const subjects = before.subjects?.map((s) => (s.id === target ? replacement : s))
-    const linked = before.items.filter((i) => i.subjectIds?.includes(target))
-    ensure(
-      target && replacement && linked.length && hash({ ...before, subjects }) === hash(after),
-      'Subject edit must change only one existing profile',
-    )
-    return linked.flatMap((item) => item.placements.map((p) => p.placementId))
-  }
-  ensure(
-    target && before.items.some((i) => i.placements.some((p) => p.placementId === target)),
-    'Expected an existing --placement or --only',
-  )
-  return [target]
-}
-function difference(ctx, path, scope, target, reposition = false) {
+function difference(ctx, path, scope, target) {
   const { inputs, state } = ctx
   const plan = json(regular(path))
   const route = routeFor(ctx.config, plan)
@@ -361,7 +337,7 @@ function difference(ctx, path, scope, target, reposition = false) {
     inputs.plan,
     plan,
     scope === 'placement' ? target : undefined,
-    reposition,
+    allowed,
   )
   const changed = placementChanges(state.tasks, tasks)
   ensure(
@@ -400,10 +376,11 @@ function difference(ctx, path, scope, target, reposition = false) {
   const affected = tasks.filter((t) => t.waitingFor).map((t) => t.id)
   // A placement-only review can temporarily hide dependents without changing any reference bytes.
   const original =
-    reposition &&
+    scope === 'placement' &&
     chosen(state.tasks).find((t) => t.placements.some((p) => p.placementId === target))
   const unchangedAnchor =
     original?.anchor &&
+    original.candidate &&
     tasks
       .filter((t) => t.id === original.id)
       .every((t) => t.candidate?.contentHash === original.candidate.contentHash)
@@ -420,8 +397,13 @@ function difference(ctx, path, scope, target, reposition = false) {
       scope,
       [scope]: target,
       changed,
+      impact: impact(state.tasks, tasks, state.ledger),
       reused: reused.filter((id) => !affected.includes(id)),
       cascade,
+      externalCascade: chosen(tasks)
+        .filter((t) => cascade.includes(t.id))
+        .flatMap((t) => t.placements.map((p) => p.placementId))
+        .filter((id) => !allowed.includes(id)),
       review,
       oldPlan: hash(inputs.plan),
       newPlan: hash(plan),
@@ -451,7 +433,7 @@ async function dispatch(ctx, cmd, a) {
     const saved = cmd === 'diff' ? null : json(regular(join(root, 'change.json')))
     const path = saved?.path ?? fileArg(a, 'plan')
     const scope = (saved ?? a).scope ?? 'placement'
-    ensure(['placement', 'subject'].includes(scope), 'Invalid edit scope')
+    ensure(scopes.includes(scope), 'Invalid edit scope')
     const { tasks, report: delta } = difference(
       ctx,
       path,
@@ -468,25 +450,16 @@ async function dispatch(ctx, cmd, a) {
     )
     guardCascade(state, delta.cascade, !!a.cascade)
     only = new Set(delta.changed)
-    checkpoint(ctx)
     const next = snapshot({ ...ctx.paths, plan: path }, ctx.config)
     ensure(
       hash(next.inputs.plan) === delta.newPlan &&
         hash(next.tasks.map((t) => t.requestHash)) === hash(tasks.map((t) => t.requestHash)),
       'Changed plan',
     )
-    Object.assign(state, {
-      snapshot: next.snapshot,
-      paths: next.paths,
-      tasks,
-      bound: null,
-      out: null,
-    })
-    Object.assign(ctx, next)
-    persist()
+    adoptSnapshot(ctx, { ...next, tasks })
     exportWaiting(ctx)
   }
-  if (cmd === 'restore') restore(ctx, a.history, a.placement, snapshot)
+  if (cmd === 'restore') restore(ctx, a.history, a[a.scope ?? 'placement'], snapshot, a.scope)
   if (cmd === 'lock' || cmd === 'unlock') {
     changeLock(state, a.task, cmd === 'lock')
     persist()
@@ -542,8 +515,8 @@ async function dispatch(ctx, cmd, a) {
 export async function execute(cmd, a, expectedConfigHash) {
   ensure(!a.mode || (cmd === 'run' && a.mode === 'express'), 'Only Express run is supported')
   ensure(
-    !a.scope || (cmd === 'diff' && ['placement', 'subject'].includes(a.scope)),
-    'Choose placement or subject scope',
+    !a.scope || (['diff', 'restore'].includes(cmd) && scopes.includes(a.scope)),
+    'Choose placement, asset, continuity-group or subject scope',
   )
   ensure(!a.only || (cmd === 'resolve' && a.change), 'Use --only with a previewed change')
   ensure(!a.review || cmd === 'run', 'Use run --review or review --apply')
@@ -597,6 +570,10 @@ export async function execute(cmd, a, expectedConfigHash) {
   try {
     const existing = existsSync(join(root, 'image_state.json'))
     ensure(existing || cmd === 'plan' || (cmd === 'run' && !a.resume), 'Plan first')
+    if (cmd === 'migrate') {
+      const ctx = { ...prepare(root, {}, config), config }
+      return migrate(ctx, a, snapshot) ?? report(ctx)
+    }
     if (cmd === 'plan' && a.resume) {
       ensure(existing, 'Plan first')
       return reflow({ ...prepare(root, {}, config), config }, a)

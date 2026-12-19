@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { pictureEvidence } from '../../lib/edit/picture-evidence.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -347,8 +348,14 @@ function normalizeContract(draft, args) {
   const sourceDraft = draft.source && typeof draft.source === 'object' ? draft.source : {}
   const requiredEvidence = uniqueStrings(draft.requiredEvidence, 'requiredEvidence', {
     required: true,
-    allowed: EVIDENCE_KINDS,
+    allowed:
+      operationKind === 'picture-replacement'
+        ? new Set([...EVIDENCE_KINDS, ...pictureEvidence])
+        : EVIDENCE_KINDS,
   })
+  if (operationKind === 'picture-replacement')
+    for (const kind of pictureEvidence)
+      if (!requiredEvidence.includes(kind)) requiredEvidence.push(kind)
   if (operationKind === 'slide-copy' && !requiredEvidence.includes('copy-size-gate')) {
     requiredEvidence.push('copy-size-gate')
   }

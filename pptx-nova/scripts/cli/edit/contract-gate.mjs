@@ -4,6 +4,9 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix, resolve } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
 import { readResolvedSelectors } from '../../lib/pptx/resolved-selector.mjs'
+import { readPptxPackage } from '../../lib/pptx/pptx-package.mjs'
+import { verifyPictureEvidence } from '../../lib/edit/picture-evidence.mjs'
+import { verifyPictureReplacement } from '../../lib/reconstruction/in-place-preservation.mjs'
 import {
   documentFontTarget,
   fontAnalysisCoverage,
@@ -1420,6 +1423,8 @@ function evidenceBindings(kind, evidence) {
 function evidencePath(args, kind) {
   return {
     'dry-run': args.dryRun,
+    apply: join(dirname(args.contract), 'apply.json'),
+    'assets-manifest': join(dirname(args.contract), 'assets_manifest.json'),
     'copy-size-gate': args.copySizeGate,
     'semantic-diff': args.diff,
     'style-diff': args.styleDiff,
@@ -1984,6 +1989,21 @@ function buildReport(args) {
     )
   }
 
+  if (contract.operationKind === 'picture-replacement') {
+    try {
+      const candidate = readPptxPackage(args.candidate)
+      const facts = verifyPictureReplacement(
+        readPptxPackage(contract.source.pptx),
+        candidate,
+        contract,
+      )
+      verifyPictureEvidence(contract, evidence, candidate.partBytes(facts.after), args.candidate)
+      addCheck(report, 'picture-replacement', 'pass', facts)
+    } catch (error) {
+      addCheck(report, 'picture-replacement', 'fail')
+      addIssue(report, 'blockers', 'picture-replacement-invalid', error.message)
+    }
+  }
   report.summary.coveredTargetCount = coverageResult.coveredCount
   report.summary.blockerCount = report.blockers.length
   report.summary.attentionCount = report.attention.length

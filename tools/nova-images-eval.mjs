@@ -125,7 +125,29 @@ function inputs(c) {
   ]
   const repair = structuredClone(anchored)
   repair.items[2].prompt = c.edit
-  return { content, plan, lock, revised, same, text, anchored, repair }
+  // These isolated development runs need four cold images plus up to four
+  // replacements. Leave the scored local-edit and repair budgets untouched.
+  const editBudget = { ...budget, maxImages: 8, maxRequests: 8 }
+  const batch = { ...plan, budget: editBudget }
+  const linked = { ...anchored, budget: editBudget }
+  const group = structuredClone({ ...revised, budget: editBudget })
+  group.items[1].prompt += ' Use a wider view of the same subject.'
+  const subject = structuredClone(linked)
+  subject.subjects[0].invariants.push('Keep one distinctive cobalt marking.')
+  return {
+    content,
+    plan,
+    lock,
+    revised,
+    same,
+    text,
+    anchored,
+    repair,
+    batch,
+    linked,
+    group,
+    subject,
+  }
 }
 
 async function prepare(dir) {
@@ -137,7 +159,7 @@ async function prepare(dir) {
     mkdirSync(root, { mode: 0o700 })
     const files = inputs(c)
     // Validate the paired plans without creating a trusted upload configuration.
-    for (const key of ['text', 'anchored', 'repair']) {
+    for (const key of ['text', 'anchored', 'repair', 'linked', 'subject']) {
       const tasks = makeTasks(files[key], files.content, {
         mode: 'host-native',
         referencePolicy: {
@@ -193,7 +215,7 @@ async function prepare(dir) {
     })
     const file = (key) => join(root, key + '.json')
     const args = { config: join(dir, 'offline.json'), content: file('content'), lock: file('lock') }
-    for (const key of ['same', 'plan', 'revised']) {
+    for (const key of ['same', 'plan', 'revised', 'batch']) {
       const r = await execute('plan', {
         ...args,
         plan: file(key),
@@ -206,6 +228,46 @@ async function prepare(dir) {
         'Unexpected evaluation shape',
       )
     }
+    save(root, 'edits.json', {
+      developmentOnly: true,
+      cases: [
+        {
+          scope: 'placement',
+          id: 'closing',
+          source: 'plan',
+          revision: 'revised',
+          changed: ['closing'],
+          preserve: ['cover', 'detail'],
+        },
+        {
+          scope: 'asset',
+          id: 'cover',
+          source: 'linked',
+          revision: null,
+          selectAlternate: true,
+          cascade: ['detail', 'closing'],
+          preserve: [],
+        },
+        {
+          scope: 'continuity-group',
+          id: c.id,
+          source: 'batch',
+          revision: 'group',
+          changed: ['detail', 'closing'],
+          preserve: ['cover'],
+        },
+        {
+          scope: 'subject',
+          id: c.id,
+          source: 'linked',
+          revision: 'subject',
+          changed: ['cover', 'detail', 'closing'],
+          preserve: [],
+        },
+      ],
+      unrelatedSlides: [2, 4],
+      restore: { additionalRequests: 0, preserveNewCopy: true },
+    })
     save(root, 'edit-request.json', { page: 5, change: c.editRequest })
     save(root, 'brief.json', {
       focus: c.focus,

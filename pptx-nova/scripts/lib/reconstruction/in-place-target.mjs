@@ -183,3 +183,35 @@ export function inPlaceRasterRect(crop, { width, height }) {
   const [left, top, right, bottom] = scaled.map((offset) => offset / 100000)
   return [left, top, width - left - right, height - top - bottom]
 }
+
+// Byte replacement leaves transforms, masks, effects and animation references intact.
+// Only a direct, uniquely identified, single embedded raster is addressable here.
+export function embeddedPicture(pkg, index, id) {
+  const slide = pkg.slides()[index]
+  if (!slide || !Number.isSafeInteger(id)) throw Error('Invalid picture selector')
+  const root = pkg.partTree(slide.part)
+  const shapes = directShapes(slideTree(root))
+  const node = shapes.find((s) => shapeIdentity(s).id === id)
+  const matching = (n) =>
+    Number(n.local === 'cNvPr' && Number(attr(n, 'id')) === id) +
+    n.children.reduce((sum, c) => sum + matching(c), 0)
+  if (node?.local !== 'pic' || matching(root) !== 1)
+    throw Error('Expected one direct picture with a unique shape ID')
+  const props = child(node, P, 'nvPicPr')
+  const fill = child(node, P, 'blipFill'),
+    blip = child(fill, A, 'blip')
+  const embed = blip.attrs.filter((a) => R.has(a.uri) && a.local === 'embed')
+  if (
+    embed.length !== 1 ||
+    attr(blip, 'link', R) ||
+    children(child(props, P, 'nvPr'), P, 'ph').length ||
+    children(blip, A, 'extLst').length ||
+    !child(child(node, P, 'spPr'), A, 'xfrm', true)
+  )
+    throw Error('Linked, placeholder, alternate or inherited picture is not supported')
+  const rid = embed[0].value
+  const part = pkg.relatedPart(slide.part, rid, { kind: 'image' })
+  if (!/^ppt\/media\/[^/]+\.(?:png|jpe?g)$/i.test(part))
+    throw Error('Expected embedded PNG or JPEG')
+  return { root, node, slide, embed: embed[0], media: { rid, part }, order: shapes.indexOf(node) }
+}

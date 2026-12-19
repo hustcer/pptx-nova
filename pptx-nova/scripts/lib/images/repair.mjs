@@ -56,7 +56,7 @@ function imageChange(ctx, a, difference, snapshot) {
   let tasks, cascadeIds, next, action
   if (a.revision) {
     const path = regular(resolve(a.revision))
-    const delta = difference(ctx, path, 'placement', placement, true)
+    const delta = difference(ctx, path, 'placement', placement)
     ensure(delta.report.changed.length === 1, 'Expected one placement change')
     next = snapshot({ ...ctx.paths, plan: path }, ctx.config)
     ensure(hash(next.inputs.plan) === delta.report.newPlan, 'Repair plan changed')

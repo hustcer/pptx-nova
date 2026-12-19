@@ -103,7 +103,7 @@ export function carryReview(task, previous) {
 // A narrower placement list can remove derived prompt clauses. The retained
 // bytes still belong to the original request, never to a new cache entry.
 
-export function retainOrigins(state, tasks, original, revised, placement, reposition = false) {
+export function retainOrigins(state, tasks, original, revised, placement, allowed) {
   const source = original.items.find((i) => i.placements.some((p) => p.placementId === placement))
   const remaining = revised.items.find((i) => i.id === source?.id)
   const style = (plan) => ({ ...plan, items: undefined })
@@ -112,7 +112,7 @@ export function retainOrigins(state, tasks, original, revised, placement, reposi
   const withoutFraming = (item) => ({
     ...item,
     placements: item.placements.map((p) =>
-      p.placementId === placement
+      allowed.includes(p.placementId)
         ? {
             ...p,
             layoutId: undefined,
@@ -123,16 +123,19 @@ export function retainOrigins(state, tasks, original, revised, placement, reposi
         : p,
     ),
   })
-  const reframe =
-    reposition &&
-    source &&
-    remaining &&
-    hash(style(original)) === hash(style(revised)) &&
-    hash(withoutFraming(source)) === hash(withoutFraming(remaining))
+  const sameStyle = hash(style(original)) === hash(style(revised))
+  const reframe = new Set(
+    original.items
+      .filter((item) => {
+        const next = revised.items.find((i) => i.id === item.id)
+        return sameStyle && next && hash(withoutFraming(item)) === hash(withoutFraming(next))
+      })
+      .map((item) => item.id),
+  )
   const split =
     source?.placements.length > 1 &&
     remaining &&
-    hash(style(original)) === hash(style(revised)) &&
+    sameStyle &&
     hash(remaining) ===
       hash({ ...source, placements: source.placements.filter((p) => p.placementId !== placement) })
   for (const t of tasks) {
@@ -144,8 +147,7 @@ export function retainOrigins(state, tasks, original, revised, placement, reposi
       if (previous.originalRequestHash) t.originalRequestHash = previous.originalRequestHash
       if (previous.referenceInputs) t.referenceInputs = previous.referenceInputs
     } else if (
-      (split || reframe) &&
-      t.id === source.id &&
+      ((split && t.id === source.id) || reframe.has(t.id)) &&
       hash(t.references ?? []) === hash(previous.references ?? []) &&
       (previous.candidate || previous.status === 'blocked') &&
       hash({ ...previous.request, prompt: t.request.prompt }) === hash(t.request)
@@ -162,7 +164,7 @@ export function placementChanges(before, after) {
     for (const t of tasks)
       for (const p of t.placements) {
         if (!map.has(p.placementId)) map.set(p.placementId, [])
-        map.get(p.placementId).push([t.id, generationHash(t), t.purpose, t.priority, p])
+        map.get(p.placementId).push([t.id, generationHash(t), t.purpose, t.priority, t.anchor, p])
       }
     return map
   }

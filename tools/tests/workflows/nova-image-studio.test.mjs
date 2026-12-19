@@ -1,10 +1,11 @@
+import { supply, approve } from '../helpers/image-review.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { writeFileSync, readFileSync, existsSync } from 'node:fs'
-import { fixture, png, rasterAvailable } from '../helpers/image-inputs.mjs'
+import { readFileSync, existsSync } from 'node:fs'
+import { fixture, rasterAvailable } from '../helpers/image-inputs.mjs'
 import { writeJson, skillPath, runNode, runNodeStatus } from '../helpers/common.mjs'
 import { execute } from '../../../pptx-nova/scripts/lib/images/workflow.mjs'
-import { json, version, digest } from '../../../pptx-nova/scripts/lib/images/common.mjs'
+import { json } from '../../../pptx-nova/scripts/lib/images/common.mjs'
 import { mediaReport } from '../../../pptx-nova/scripts/lib/images/media.mjs'
 import { assessDeck, reviewForm } from '../../../pptx-nova/scripts/lib/images/deck-review.mjs'
 import { captureVisualBinding } from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
@@ -76,35 +77,6 @@ function formalFixture(f, run) {
     ...checks.flatMap((k) => ['--check', k + '=pass']),
   ])
   return [...run.args, '--finalize', '--visual-review', visual]
-}
-async function supply(f, r, n) {
-  const file = f.file('import.png'),
-    receipt = f.file('receipt.json'),
-    bytes = r.taskId === 'cover' ? png(2048, 1152, n) : png(1200, 900, n)
-  writeFileSync(file, bytes)
-  writeJson(receipt, {
-    schemaVersion: version('receipt'),
-    taskId: r.taskId,
-    requestHash: r.requestHash,
-    contentHash: digest(bytes),
-    source: { kind: 'ai', licenseRisk: 'none', licenseNote: 'Test only' },
-  })
-  await execute('import', { ...f.resume, file, receipt })
-}
-async function approve(f) {
-  const form = json(f.file('run/review.json'))
-  for (const e of form.entries)
-    Object.assign(e, {
-      decision: 'approved',
-      reviewer: 'human',
-      observations: 'Synthetic',
-      rightsBasis: 'Test',
-      allowReference: true,
-      continuity: { subject: 'Test', action: 'Test', style: 'Test' },
-    })
-  const apply = f.file('checked.json')
-  writeJson(apply, form)
-  return execute('review', { ...f.resume, apply, 'auto-select': true })
 }
 async function setup(
   t,

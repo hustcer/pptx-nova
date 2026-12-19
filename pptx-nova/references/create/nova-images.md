@@ -317,13 +317,74 @@ For an intentional reroll use an unused variant outside the previous range. Rech
 result, bind to a new directory and retain prior evidence. Never replay a submission marked
 `unknown-outcome` without reconciliation.
 
-Use `status` to list `history` hashes for fully selected snapshots saved before an edit or
-selection switch. Retain all original plans and images. Run
-`restore --history <hash> --placement scene --run-dir work/images --json` to recover one
-placement on the same content, lock, asset inputs and provider policy. Restore rechecks the
-saved plan, reviews, files and current image locks. It blocks changes outside the requested
-placement and keeps the current spending ledger. It does not undo a content reflow across
-different input files. Use `bind --out <fresh-dir>` after restore.
+### Batch edits and history
+
+Use one scope per `diff` or `restore`. Keep stable placement IDs and keep each input revision
+in a separate file. On `resolve --change <hash> --only <id>`, the ID must match the preview.
+
+| Scope and selector                                 | Allowed change                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `--scope placement --placement scene`              | One use of a picture, splitting a shared task when necessary                                |
+| `--scope asset --asset wind`                       | All placements of the logical task named wind. Equal bytes in other tasks stay independent. |
+| `--scope continuity-group --continuity-group port` | Placements with this explicit group. Retain group membership.                               |
+| `--scope subject --subject boat`                   | One existing subject profile and its linked uses                                            |
+
+Read `impact` for each placement's slide, layout and proposed action. A framing change can reuse
+the original generation and still require approval. Check `review`, `submissions` and the cost
+range across **all** variants. `cascade` lists dependent tasks and `externalCascade` lists
+affected placements outside the chosen scope. Only authorize `--cascade` after checking those
+uses. Locked bytes must remain available. Re-preview after any plan, selection or lock change.
+
+Use `status` to list fully selected snapshots. For instance, run
+`restore --history <hash> --scope continuity-group --continuity-group port` with the same run
+directory and configuration. Keep the original plan, content, lock, assets and image files.
+Restore rechecks the inputs, generation identity, dependencies and current locks. It keeps current
+copy, outside selections and spending. Revised copy or lock inputs require fresh image review.
+Incompatible requests, changed scope membership and changes to unrelated placements block
+restoration. Stay within one DeckKit and asset manifest. Bind into a fresh directory.
+
+### Reuse across DeckKits
+
+Start with a fully selected run. Prepare destination content, an unbound lock and a plan mapping
+the existing task and placement IDs to supported slots. Keep the same generation intent, policy,
+variants and references. Supply the destination `--assets` when applicable.
+
+```bash
+node scripts/cli/images/migrate.mjs --run-dir work/images --config config.json \
+  --plan destination.json --content new-content.json --lock new-lock.json --json
+```
+
+Inspect the preview, including each selected picture's crop loss and effective PPI. The command
+stops on an incompatible selection. Repeat with `--change <hash>` to checkpoint the selected
+run and adopt the new inputs. Migration submits zero requests. Review again in dependency order,
+select candidates and bind into a fresh directory before Create. Keep the original run inputs
+if you later need to map the pictures back.
+
+### Replace a picture in an existing PPTX
+
+Use only for an explicitly requested picture replacement with a reviewed local PNG or JPEG.
+Never automatically replace protected source pictures during refurbishment. Inspect first.
+
+```bash
+node scripts/cli/images/replace.mjs --source source.pptx --json
+node scripts/cli/images/replace.mjs --source source.pptx --slide 1 --shape-id 2 \
+  --file approved.png --source-kind user --license-risk none --reviewer human --observations "<actual review>" \
+  --rights-basis "<verified permission>" --json
+```
+
+Use the inspected 1-based slide and shape ID. Check the name, bounds, crop, mask and other
+listed uses of that media. Only unique direct embedded pictures are supported. Stop for grouped,
+linked, inherited, placeholder or ambiguous pictures. Keep the source aspect ratio within 2%
+and at least 150 effective PPI after the existing crop. Use `--reviewer vision` for an actual
+vision review. Declare the actual source kind (`user`, `licensed` or `ai`) and proceed only after verifying no licensing risk. The preview binds the runtime, source, file, target and authorization.
+
+Repeat the second command with `--change <hash> --run-dir work/swap-01` using a fresh directory.
+The [Edit Contract](../edit/edit-contract.md#picture-replacement) and native `set-image` produce
+a candidate for review. Compare the canonical source and candidate PNGs, including all other
+objects and the intended crop. Complete a bound Edit review and use `scripts/cli/edit/finalize.mjs`
+with the returned contract, candidate and manifest plus `--review`, `--output` and `--report`.
+The source stays intact. Original media can remain in the package even when no longer visible.
+This operation cannot erase confidential material.
 
 ## Studio deck review and repair
 
@@ -410,7 +471,7 @@ For planned work run `resolve` explicitly. Review pending placements, select, bi
 fresh directory, rebuild and export Studio again to compare before and after. Retain the
 previous Create directory for the comparison. Review the **entire** new candidate.
 Use `status` for repair history. Scoped `restore` retains spent budgets. It is available
-for unchanged deck inputs outside a pending deck repair. Rebuilding after a restore
+outside a pending deck repair. Rebuilding after a restore
 also requires a fresh deck review.
 
 ### Media accounting

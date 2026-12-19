@@ -1,9 +1,8 @@
-import { execFileSync } from 'node:child_process'
+import { runtimeReport, nodeCli, gateContract } from '../edit/contract-runner.mjs'
 import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { readPptxPackage, verifyZipArchive } from '../pptx/pptx-package.mjs'
-import { cliPath } from '../runtime/skill-paths.mjs'
 import { prepareEvidenceOutputs } from '../runtime/evidence-output.mjs'
 import { prepareReconstruction } from './prepare.mjs'
 import { bindInputs, buildReconstruction } from './build.mjs'
@@ -55,39 +54,6 @@ const pictureSource = (entry) => ({ path: entry.path, mimeType: 'image/png' })
 function packageView(bytes) {
   verifyZipArchive(bytes, { requireCrc: true, maxUncompressedBytes: 256 * 1024 * 1024 })
   return readPptxPackage(bytes)
-}
-
-function runtimeReport(xdoc, args, schema, { allowIssues = false } = {}) {
-  let value
-  try {
-    value = xdoc.json([...args, '--json'])
-  } catch (error) {
-    let diagnostic
-    try {
-      diagnostic = JSON.parse(error.stdout)?.error
-    } catch {
-      throw error
-    }
-    if (!diagnostic?.message) throw error
-    throw new Error(`Native ${args[1]} failed: ${diagnostic.message}`, { cause: error })
-  }
-  if (
-    value.schemaVersion !== schema ||
-    value.status !== 'success' ||
-    (!allowIssues && value.semanticIssues?.length)
-  )
-    throw new Error(`Native ${args[1]} did not return a passing ${schema} report`)
-  return value
-}
-
-function nodeCli(action, args) {
-  return JSON.parse(
-    execFileSync(process.execPath, [cliPath(action), ...args, '--json'], {
-      encoding: 'utf8',
-      timeout: limits.timeoutMs,
-      maxBuffer: limits.jsonBytes,
-    }),
-  )
 }
 
 function checkOpaque(xdoc, frame, dir) {
@@ -495,22 +461,6 @@ function compareScope(bound, before, after) {
   )
     throw new Error('Candidate changes pixels outside the selected picture')
   return { rect, difference: observed.difference }
-}
-
-function gateContract(out, candidate, name = 'edit-contract-gate.json') {
-  const report = nodeCli('edit/contract-gate.mjs', [
-    '--contract',
-    join(out, 'edit-contract.json'),
-    '--candidate',
-    candidate,
-    '--output',
-    join(out, name),
-  ])
-  if (!report.agentGate?.passed)
-    throw new Error(
-      `Edit Contract did not pass: ${report.blockers.map(({ code }) => code).join(', ')} (${join(out, name)})`,
-    )
-  return report
 }
 
 function readBackRelocated(bound, donor, planPath, patch, deck, inspect) {

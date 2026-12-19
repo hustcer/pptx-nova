@@ -294,6 +294,18 @@ The ordinary scoped Edit profile still rejects object additions/removals. This p
 authorize arbitrary structural edits, replace source pictures, change themes or add generated bitmap
 assets. See [native visuals](../create/native-visuals.md) for the shared generator and composition review.
 
+## Picture replacement
+
+The [picture replacement workflow](../create/nova-images.md#replace-a-picture-in-an-existing-pptx)
+normalizes a single-object `picture-replacement` contract with one inspected target, before
+and after media digests, review and rights evidence. The evidence manifest also binds the apply report and `assets_manifest.json` for final replay. The gate requires one resolved
+`set-image` operation. Full semantic diff alone can miss a binary change. The gate and
+scoped visual acceptance independently compare the slide tree, package relationships,
+content types and original parts. Only the target image reference and necessary new media
+are authorized. Shape order, transforms, crop, mask, effects, timing and all unrelated objects
+must survive. Failure to prove preservation blocks delivery. Require the usual visual evidence,
+actual scoped PNG review and finalization before publishing.
+
 ## Evidence Policy
 
 Choose the smallest policy that can prove the requested edit:

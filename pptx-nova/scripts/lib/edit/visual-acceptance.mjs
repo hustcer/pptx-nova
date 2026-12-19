@@ -9,6 +9,7 @@ import {
 import { verifyDiffEvidence } from '../review/diff-evidence.mjs'
 import { readPptxPackage } from '../pptx/pptx-package.mjs'
 import { verifyNativeArtworkAdditions } from './native-artwork-preservation.mjs'
+import { verifyPictureReplacement } from '../reconstruction/in-place-preservation.mjs'
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const fail = (message) => {
@@ -124,17 +125,24 @@ export function acceptScopedEditVisuals({ candidate, contract, manifest, review,
     after = readPptxPackage(candidate)
   const sourceSlides = before.slides(),
     candidateSlides = after.slides()
+  // The picture verifier compares chart and notes parts byte for byte and checks both media digests.
+  const coveredInternals = new Set(['media-binary-internals', 'notes-internals', 'chart-internals'])
+  const replacement =
+    edit.operationKind === 'picture-replacement'
+      ? verifyPictureReplacement(before, after, edit)
+      : null
   if (
     !isDeepStrictEqual(sourceSlides, candidateSlides) ||
-    !isDeepStrictEqual(before.partNames(), after.partNames())
+    (!replacement && !isDeepStrictEqual(before.partNames(), after.partNames()))
   )
     fail('Scoped Edit must preserve the OPC part inventory and slide registration')
   const allowedParts = new Set(
     sourceSlides.filter((s) => slides.includes(s.slide)).map((s) => s.part),
   )
-  for (const part of before.partNames())
-    if (!allowedParts.has(part) && !before.partBytes(part).equals(after.partBytes(part)))
-      fail(`Unreviewed OPC part changed: ${part}`)
+  if (!replacement)
+    for (const part of before.partNames())
+      if (!allowedParts.has(part) && !before.partBytes(part).equals(after.partBytes(part)))
+        fail(`Unreviewed OPC part changed: ${part}`)
   const artworkPreservation = nativeArtwork
     ? verifyNativeArtworkAdditions({ before, after, edit, slides, diff })
     : null
@@ -148,7 +156,8 @@ export function acceptScopedEditVisuals({ candidate, contract, manifest, review,
   for (const slide of diff.slides.filter((s) => slides.includes(s.slide)))
     if (
       !Array.isArray(slide.unsupported) ||
-      (!nativeArtwork && slide.unsupported.length) ||
+      (!nativeArtwork &&
+        slide.unsupported.some((item) => !replacement || !coveredInternals.has(item.reason))) ||
       !Array.isArray(slide.shapeChanges) ||
       slide.shapeChanges.some((change) => change.reliability !== 'reliable')
     )
@@ -210,12 +219,14 @@ export function acceptScopedEditVisuals({ candidate, contract, manifest, review,
       manifestSha256: binding.manifestSha256,
       reviewer: reviewed.reviewer,
       slides,
-      preservation: {
-        policy: 'only-reviewed-slide-xml-may-change',
-        reviewedParts: [...allowedParts],
-        unchangedParts: before.partNames().length - allowedParts.size,
-        ...(artworkPreservation ? { nativeArtwork: artworkPreservation } : {}),
-      },
+      preservation: replacement
+        ? { policy: 'only-reviewed-picture-media-may-change', replacement }
+        : {
+            policy: 'only-reviewed-slide-xml-may-change',
+            reviewedParts: [...allowedParts],
+            unchangedParts: before.partNames().length - allowedParts.size,
+            ...(artworkPreservation ? { nativeArtwork: artworkPreservation } : {}),
+          },
       assurance:
         'Scoped contract and actual visual review; independent PowerPoint parity is not established',
     },

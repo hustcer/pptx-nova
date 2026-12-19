@@ -370,6 +370,8 @@ test(
     writeJson(plan, f.plan)
     const delta = await execute('diff', { ...f.resume, plan, placement: 's0' })
     assert.deepEqual(delta.cascade, ['s1'])
+    assert.deepEqual(delta.externalCascade, ['s1'])
+    assert.equal(delta.impact[1].action, 'waiting-reference')
     assert.deepEqual(delta.submissionRange, [1, 2])
     const args = { ...f.resume, only: 's0', change: delta.change }
     await assert.rejects(execute('resolve', args), /cascade/)
@@ -388,6 +390,19 @@ test(
       /reference inputs/,
     )
     assert.equal((await execute('status', f.resume)).status, 'bound')
+    const content = f.file('reflow.json')
+    f.content.slides[0].data.title = 'Updated copy'
+    writeJson(content, f.content)
+    await execute('plan', { ...f.resume, content })
+    await approve(f)
+    f.resume.out = f.file('post-reflow')
+    await approve(f)
+    await assert.rejects(
+      execute('restore', { ...f.resume, placement: 's0', history: bound.history[0] }),
+      /reference inputs/,
+    )
+    assert.equal((await execute('status', f.resume)).tasks[1].versionId, bound.tasks[1].versionId)
+    assert.equal(f.calls.length, 4)
   },
 )
 
@@ -610,6 +625,17 @@ test(
     for (const c of f.calls.slice(4)) assert.match(c.prompt, /Blue hull/)
     f.resume.out = f.file('blue')
     assert.equal((await approve(f)).status, 'bound')
+    const restored = await execute('restore', {
+      ...f.resume,
+      scope: 'subject',
+      subject: 'boat',
+      history: result.history[0],
+    })
+    assert.deepEqual(
+      restored.tasks.map((t) => t.versionId),
+      original.tasks.map((t) => t.versionId),
+    )
+    assert.equal(restored.attempts, 7)
     f.plan.items[3].prompt = 'unrelated edit'
     const rogue = f.file('rogue.json')
     writeJson(rogue, f.plan)
@@ -659,3 +685,14 @@ test(
     assert.equal(f.calls.length, 3)
   },
 )
+
+test('new references cannot invalidate the approval of an out-of-scope image', live, async (t) => {
+  const f = scenes(t)
+  delete f.plan.items[1].references
+  f.save()
+  await execute('plan', f.args)
+  f.plan.items[1].references = [{ taskId: 's0', role: 'style' }]
+  const plan = f.file('link.json')
+  writeJson(plan, f.plan)
+  await assert.rejects(execute('diff', { ...f.resume, plan, placement: 's1' }), /exceeds placement/)
+})

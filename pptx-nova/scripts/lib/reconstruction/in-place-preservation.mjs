@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util'
 import {
   attr,
   directShapes,
+  embeddedPicture,
   resolveInPlaceTarget,
   shapeIdentity,
   slideTree,
@@ -189,5 +190,57 @@ function preservedSourceTree(node, omit) {
     children: node.children
       .filter((child) => child !== omit)
       .map((child) => preservedSourceTree(child, omit)),
+  }
+}
+
+// The native semantic diff can report unchanged when only the media bytes change.
+// Prove the exact authorized delta independently of the renderer and ZIP metadata.
+export function verifyPictureReplacement(source, candidate, contract) {
+  const [entry] = contract.targets
+  const expected = entry.expected
+  const id = entry.resolvedIdentity.id
+  if (
+    contract.scope !== 'single-object' ||
+    contract.targets.length !== 1 ||
+    entry.selector?.shape?.id !== id ||
+    entry.slide !== entry.resolvedIdentity.slide ||
+    !Number.isSafeInteger(entry.slide) ||
+    !expected.rightsBasis?.trim() ||
+    !expected.observations?.trim() ||
+    !['human', 'vision'].includes(expected.reviewer)
+  )
+    throw Error('Invalid picture replacement authorization')
+  requireSame(source.slides(), candidate.slides(), 'slide registration')
+  const before = embeddedPicture(source, entry.slide, id)
+  const after = embeddedPicture(candidate, entry.slide, id)
+  const original = digest(source.partBytes(before.media.part))
+  const replacement = digest(candidate.partBytes(after.media.part))
+  requireSame(original, expected.beforeHash, 'source media')
+  requireSame(replacement, expected.afterHash, 'replacement media')
+  if (original === replacement) throw Error('Picture bytes did not change')
+  const rid = after.embed.value
+  try {
+    after.embed.value = before.embed.value
+    requireSame(
+      project(before.root),
+      project(after.root),
+      'picture properties or non-target content changed',
+    )
+  } finally {
+    after.embed.value = rid
+  }
+  const added = verifyParts(source, candidate, before, [after.node], null, after.root)
+  if (added.some((name) => name !== after.media.part))
+    throw Error('Replacement introduced unrelated parts')
+  return {
+    slide: entry.slide + 1,
+    shapeId: id,
+    order: before.order,
+    slidePart: before.slide.part,
+    before: before.media.part,
+    after: after.media.part,
+    original,
+    replacement,
+    added,
   }
 }

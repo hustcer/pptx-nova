@@ -348,7 +348,7 @@ These rules apply to all new decks, including Express and Studio:
 
 ## Common Edit Hard Rules
 
-These rules apply to modifying existing PPTX files:
+For an authorized in-place picture swap, follow [Nova Images](references/create/nova-images.md#replace-a-picture-in-an-existing-pptx) and these Edit rules.
 
 - For new illustrations in an existing image region, follow [native visuals](references/create/native-visuals.md)
   and its source-preserving Edit Contract route; retain the deck's actual visual identity.

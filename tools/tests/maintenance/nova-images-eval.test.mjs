@@ -22,6 +22,38 @@ test('development evaluation prepares five offline cases, isolates edits and sco
       const edit = json(f.file(root + 'edit-request.json'))
       assert.equal(brief.edit, undefined)
       const anchored = json(f.file(root + 'anchored.json'))
+      const edits = json(f.file(root + 'edits.json'))
+      assert.equal(edits.cases.length, 4)
+      for (const scenario of edits.cases) {
+        if (scenario.selectAlternate) {
+          assert.deepEqual(descendants(anchored.items, scenario.id), scenario.cascade)
+          continue
+        }
+        if (scenario.scope === 'subject') {
+          const revision = json(f.file(root + scenario.revision + '.json'))
+          assert.deepEqual(revision.items, anchored.items)
+          assert.notDeepEqual(revision.subjects, anchored.subjects)
+          assert.deepEqual(
+            revision.items.filter((i) => i.subjectIds.includes(scenario.id)).map((i) => i.id),
+            scenario.changed,
+          )
+          continue
+        }
+        const diff = await execute('diff', {
+          'run-dir': f.file(root + 'check-' + scenario.source),
+          config: f.file('dev/offline.json'),
+          scope: scenario.scope,
+          [scenario.scope]: scenario.id,
+          plan: f.file(root + scenario.revision + '.json'),
+        })
+        assert.deepEqual(diff.changed, scenario.changed)
+        assert.deepEqual(
+          diff.impact
+            .filter((p) => !diff.changed.includes(p.placementId))
+            .map((p) => p.placementId),
+          scenario.preserve,
+        )
+      }
       const faults = json(f.file(root + 'faults.json'))
       const repair = json(f.file(root + faults.isolatedRepair.revision))
       assert.notEqual(repair.items[2].prompt, anchored.items[2].prompt)

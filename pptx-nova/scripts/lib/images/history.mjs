@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { assertLocks, chosen, carryReview, generationHash } from './candidates.mjs'
 import { ensure, hash, contract, json, regular, save } from './common.mjs'
 import { accept, bytesOf } from './queue.mjs'
+import { scopeIds } from './scope.mjs'
 import { synchronize } from './dependencies.mjs'
 
 export function checkpoint({ root, state }) {
@@ -12,20 +13,30 @@ export function checkpoint({ root, state }) {
   state.history = [...new Set([...(history ?? []), key])]
 }
 
-function outside(tasks, placement) {
+// A snapshot changes the plan and selected tasks, never spending or locks.
+export function adoptSnapshot(ctx, next, out = null) {
+  const { tasks, paths, snapshot } = next
+  assertLocks(ctx.state, tasks)
+  checkpoint(ctx)
+  Object.assign(ctx.state, { tasks, paths, snapshot, bound: null, out })
+  Object.assign(ctx, next)
+  ctx.persist()
+}
+
+function outside(tasks, ids) {
   return chosen(tasks)
     .flatMap((t) =>
       (t.actual ?? t.placements)
-        .filter((p) => p.placementId !== placement)
+        .filter((p) => !ids.has(p.placementId))
         .map((p) => [
           p.placementId,
-          hash([t.id, t.status, t.priority, t.purpose, generationHash(t), p]),
+          hash([t.id, t.status, t.anchor, t.priority, t.purpose, generationHash(t), p]),
         ]),
     )
     .sort(([a], [b]) => a.localeCompare(b))
 }
 
-export function restore(ctx, key, placement, snapshot) {
+export function restore(ctx, key, target, snapshot, scope = 'placement') {
   const { state, root } = ctx
   ensure(state.history?.includes(key), 'Unknown image history')
   ensure(
@@ -34,48 +45,90 @@ export function restore(ctx, key, placement, snapshot) {
   )
   const old = contract('state', json(regular(join(root, 'history-' + key + '.json'))))
   ensure(hash(old) === key, 'Changed history')
-  for (const name of ['content', 'assets', 'lock'])
-    ensure(old.paths[name] === ctx.paths[name], 'Restore requires the same deck inputs')
+  ensure(old.paths.assets === ctx.paths.assets, 'Restore requires the same deck assets')
   const saved = snapshot(old.paths, ctx.config)
   ensure(
     saved.snapshot === old.snapshot && hash(saved.route) === hash(ctx.route),
     'Stale history inputs or policy',
   )
-  const contains = (item) => item.placements.some((p) => p.placementId === placement)
-  const target = saved.inputs.plan.items.find(contains)
-  ensure(target && ctx.inputs.plan.items.some(contains), 'Expected an existing --placement')
-  // Change just the target item. A previous split can rejoin its original task
-  // only if every other placement still has the same reviewed media and geometry.
   const plan = structuredClone(ctx.inputs.plan)
-  const items = []
-  const historical = new Set([target.id])
-  for (const item of plan.items) {
-    if (item.id === target.id) items.push(target)
-    else if (!contains(item)) items.push(item)
-    else if (item.placements.length > 1) {
-      // Redo a split after an undo. Require an exact historical counterpart
-      // for the remaining group, including any pinned generation identity.
-      const remainder = saved.inputs.plan.items.find((i) => i.id === item.id)
-      const placements = item.placements.filter((p) => p.placementId !== placement)
-      ensure(
-        remainder && hash(remainder) === hash({ ...item, placements }),
-        'Restore would change other placements',
+  const original = saved.inputs.plan
+  ensure(original.deckkit === plan.deckkit, 'Restore within the current DeckKit')
+  const ids = new Set(scopeIds(plan, scope, target))
+  ensure(
+    hash([...ids].sort()) === hash(scopeIds(original, scope, target).sort()),
+    'Changed history scope',
+  )
+  const contains = (item) => item.placements.some((p) => ids.has(p.placementId))
+  const newCopy =
+    hash(ctx.inputs.content) !== hash(saved.inputs.content) ||
+    hash(ctx.inputs.lock) !== hash(saved.inputs.lock)
+  const historical = new Set(original.items.filter(contains).map((item) => item.id))
+  // A detached use needs its own fresh review after a copy change. Rejoining
+  // it would also revoke the current approval of every untouched sibling.
+  const detached = new Map()
+  const replacements = original.items
+    .filter((i) => historical.has(i.id))
+    .map((item) => {
+      if (!newCopy || !contains(item) || item.placements.every((p) => ids.has(p.placementId)))
+        return item
+      const placements = item.placements.filter((p) => ids.has(p.placementId))
+      const split = plan.items.find(
+        (i) =>
+          hash(i.placements.map((p) => p.placementId).sort()) ===
+          hash(placements.map((p) => p.placementId).sort()),
       )
-      historical.add(item.id)
-      items.push(remainder)
-    }
-  }
-  if (!items.includes(target)) items.push(target)
-  plan.items = items
+      ensure(
+        split && split.id !== item.id && !historical.has(split.id),
+        'Restoring would change shared placements',
+      )
+      historical.delete(item.id)
+      historical.add(split.id)
+      detached.set(split.id, item.id)
+      return { ...item, id: split.id, placements }
+    })
+  // On redo, narrow the current approval to the retained placements. The
+  // historical task may predate a newer selection or copy review.
+  const current = plan.items.flatMap((item) => {
+    if (historical.has(item.id)) return []
+    if (!contains(item)) return [item]
+    const placements = item.placements.filter((p) => !ids.has(p.placementId))
+    if (!placements.length) return []
+    detached.set(item.id, item.id)
+    return [{ ...item, placements }]
+  })
+  const order = new Map(plan.items.map((item, index) => [item.id, index]))
+  plan.items = [...current, ...replacements].sort(
+    (a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity),
+  )
+  if (scope === 'subject')
+    plan.subjects = plan.subjects.map((s) =>
+      s.id === target ? original.subjects.find((o) => o.id === target) : s,
+    )
   const name = 'restored-' + hash(plan) + '.json'
   save(root, name, plan)
   const next = snapshot({ ...ctx.paths, plan: join(root, name) }, ctx.config)
+  const selected = new Map()
   for (const t of next.tasks) {
     const source = historical.has(t.id) ? old : state
-    const previous = source.tasks.find((o) => o.id === t.id && o.requestHash === t.requestHash)
+    const from = detached.get(t.id)
+    const previous = source.tasks.find((o) =>
+      from
+        ? o.id === from &&
+          o.request.variant === t.request.variant &&
+          hash([{ ...o.request, prompt: t.request.prompt }, o.references]) ===
+            hash([t.request, t.references])
+        : o.id === t.id && o.requestHash === t.requestHash,
+    )
     ensure(previous, 'Stale history request')
     if (previous.referenceInputs) t.referenceInputs = previous.referenceInputs
+    if (from) t.originalRequestHash = generationHash(previous)
     if (previous.originalRequestHash) t.originalRequestHash = previous.originalRequestHash
+    if (source === old && newCopy && previous.status === 'rejected') {
+      t.status = 'blocked'
+      t.reason = 'Previously rejected candidate'
+      continue
+    }
     if (!previous.candidate) {
       ensure(['blocked', 'rejected'].includes(previous.status), 'Unfinished history candidate')
       t.status = previous.status
@@ -85,27 +138,37 @@ export function restore(ctx, key, placement, snapshot) {
     bytesOf(root, previous.candidate.originalHash)
     bytesOf(root, previous.candidate.contentHash)
     accept(t, previous.candidate)
-    carryReview(t, previous)
+    if (previous.status === 'selected') selected.set(t.id, t)
+    if (source === state || !newCopy) carryReview(t, previous)
+    if (t.anchor && previous.status === 'selected' && t.status !== 'selected')
+      t.previousSelection = previous.candidate.contentHash
   }
   ensure(
-    hash(outside(state.tasks, placement)) === hash(outside(next.tasks, placement)),
+    hash(outside(state.tasks, ids)) === hash(outside(next.tasks, ids)),
     'Restore would change other placements',
   )
-  ensure(
-    chosen(next.tasks).every((t) => t.status === 'selected'),
-    'Stale history review',
-  )
+  // Check the actual proposed selections before synchronize can pause a
+  // dependent for re-review and defer the reference comparison.
+  for (const t of next.tasks) {
+    const pick = selected.get(t.id)
+    ensure(
+      pick &&
+        (pick.status === 'selected' ||
+          (newCopy && historical.has(t.id) && pick.status === 'validated')),
+      'Stale history review',
+    )
+    if (t.references)
+      ensure(
+        hash(t.referenceInputs ?? []) ===
+          hash(
+            t.references.map(({ role, taskId }) => {
+              const candidate = selected.get(taskId)?.candidate
+              return { role, contentHash: candidate?.contentHash, format: candidate?.format }
+            }),
+          ),
+        'Changed reference inputs',
+      )
+  }
   synchronize({ ...state, tasks: next.tasks }, true)
-  assertLocks(state, next.tasks)
-  checkpoint(ctx)
-  // History owns plan and selections only. Never rewind spending or remove current locks.
-  Object.assign(state, {
-    tasks: next.tasks,
-    paths: next.paths,
-    snapshot: next.snapshot,
-    bound: null,
-    out: null,
-  })
-  Object.assign(ctx, next)
-  ctx.persist()
+  adoptSnapshot(ctx, next)
 }

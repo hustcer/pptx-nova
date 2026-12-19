@@ -1,0 +1,1098 @@
+{
+  "frozen": {
+    "source": "5f5f75e",
+    "host": "ImageGen",
+    "rule": "One anchor, one text and one single-reference generation per case. Identical target prompts. No redraws. Three isolated reviewers. For each candidate check same apparent person beyond attire, both spatial constraints, adjacency and changed action relative to anchor. Unclear or missing evidence fails. Majority per trait and separately per whole-case conjunction. Report matched wins/ties/losses across all nine.",
+    "cases": [
+      {
+        "scene": "Bakery",
+        "preserve": [
+          "middle aged woman with curly black hair and a maroon apron",
+          "arched oven centered on back wall, glass door on left wall",
+          "a rolling pin directly touching the left side of a yellow mixing bowl on counter"
+        ],
+        "initial": "holds up a baguette vertically",
+        "change": "holds up a round sourdough loaf with both hands",
+        "prompts": [
+          "Editorial photography with natural side light, credible scale and restrained color. Bakery. One middle aged woman with curly black hair and a maroon apron holds up a baguette vertically. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: middle aged woman with curly black hair and a maroon apron, arched oven centered on back wall, glass door on left wall, a rolling pin directly touching the left side of a yellow mixing bowl on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+          "Editorial photography with natural side light, credible scale and restrained color. Bakery. One middle aged woman with curly black hair and a maroon apron holds up a round sourdough loaf with both hands. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds up a round sourdough loaf with both hands. Preserve: middle aged woman with curly black hair and a maroon apron, arched oven centered on back wall, glass door on left wall, a rolling pin directly touching the left side of a yellow mixing bowl on counter. Keep unchanged: middle aged woman with curly black hair and a maroon apron, arched oven centered on back wall, glass door on left wall, a rolling pin directly touching the left side of a yellow mixing bowl on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+        ]
+      },
+      {
+        "scene": "Bicycle workshop",
+        "preserve": [
+          "older man with a white moustache and denim overalls",
+          "red bicycle mounted horizontally over workbench on rear wall, window on right wall",
+          "blue helmet immediately to the right of a silver pump on workbench"
+        ],
+        "initial": "holds a wrench in one hand",
+        "change": "holds a bicycle wheel upright in both hands",
+        "prompts": [
+          "Editorial photography with natural side light, credible scale and restrained color. Bicycle workshop. One older man with a white moustache and denim overalls holds a wrench in one hand. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: older man with a white moustache and denim overalls, red bicycle mounted horizontally over workbench on rear wall, window on right wall, blue helmet immediately to the right of a silver pump on workbench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+          "Editorial photography with natural side light, credible scale and restrained color. Bicycle workshop. One older man with a white moustache and denim overalls holds a bicycle wheel upright in both hands. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a bicycle wheel upright in both hands. Preserve: older man with a white moustache and denim overalls, red bicycle mounted horizontally over workbench on rear wall, window on right wall, blue helmet immediately to the right of a silver pump on workbench. Keep unchanged: older man with a white moustache and denim overalls, red bicycle mounted horizontally over workbench on rear wall, window on right wall, blue helmet immediately to the right of a silver pump on workbench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+        ]
+      },
+      {
+        "scene": "Florist shop",
+        "preserve": [
+          "young adult woman with a blond braid and olive shirt",
+          "three shelves on rear wall, pink archway on right wall",
+          "a red watering can immediately between two small white flowerpots on table"
+        ],
+        "initial": "holds one sunflower",
+        "change": "holds a bunch of purple tulips",
+        "prompts": [
+          "Editorial photography with natural side light, credible scale and restrained color. Florist shop. One young adult woman with a blond braid and olive shirt holds one sunflower. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: young adult woman with a blond braid and olive shirt, three shelves on rear wall, pink archway on right wall, a red watering can immediately between two small white flowerpots on table. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+          "Editorial photography with natural side light, credible scale and restrained color. Florist shop. One young adult woman with a blond braid and olive shirt holds a bunch of purple tulips. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a bunch of purple tulips. Preserve: young adult woman with a blond braid and olive shirt, three shelves on rear wall, pink archway on right wall, a red watering can immediately between two small white flowerpots on table. Keep unchanged: young adult woman with a blond braid and olive shirt, three shelves on rear wall, pink archway on right wall, a red watering can immediately between two small white flowerpots on table. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+        ]
+      },
+      {
+        "scene": "Bookshop",
+        "preserve": [
+          "middle aged man with shaved head, round glasses and tan jacket",
+          "floor to ceiling bookcase on left wall, circular window centered on rear wall",
+          "brass bell immediately left of a stack of blue books on counter"
+        ],
+        "initial": "holds a closed red book",
+        "change": "reads an open red book",
+        "prompts": [
+          "Editorial photography with natural side light, credible scale and restrained color. Bookshop. One middle aged man with shaved head, round glasses and tan jacket holds a closed red book. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: middle aged man with shaved head, round glasses and tan jacket, floor to ceiling bookcase on left wall, circular window centered on rear wall, brass bell immediately left of a stack of blue books on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+          "Editorial photography with natural side light, credible scale and restrained color. Bookshop. One middle aged man with shaved head, round glasses and tan jacket reads an open red book. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: reads an open red book. Preserve: middle aged man with shaved head, round glasses and tan jacket, floor to ceiling bookcase on left wall, circular window centered on rear wall, brass bell immediately left of a stack of blue books on counter. Keep unchanged: middle aged man with shaved head, round glasses and tan jacket, floor to ceiling bookcase on left wall, circular window centered on rear wall, brass bell immediately left of a stack of blue books on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+        ]
+      },
+      {
+        "scene": "Tea room",
+        "preserve": [
+          "older woman with short silver hair and an indigo tunic",
+          "two black pendant lights above a long counter, green door at left end of rear wall",
+          "two white cups flanking a red teapot on counter"
+        ],
+        "initial": "holds a bamboo tray at chest level",
+        "change": "raises a green mug beside her face",
+        "prompts": [
+          "Editorial photography with natural side light, credible scale and restrained color. Tea room. One older woman with short silver hair and an indigo tunic holds a bamboo tray at chest level. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: older woman with short silver hair and an indigo tunic, two black pendant lights above a long counter, green door at left end of rear wall, two white cups flanking a red teapot on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+          "Editorial photography with natural side light, credible scale and restrained color. Tea room. One older woman with short silver hair and an indigo tunic raises a green mug beside her face. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: raises a green mug beside her face. Preserve: older woman with short silver hair and an indigo tunic, two black pendant lights above a long counter, green door at left end of rear wall, two white cups flanking a red teapot on counter. Keep unchanged: older woman with short silver hair and an indigo tunic, two black pendant lights above a long counter, green door at left end of rear wall, two white cups flanking a red teapot on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+        ]
+      },
+      {
+        "scene": "Tailor studio",
+        "preserve": [
+          "adult man with wavy dark hair and black waistcoat",
+          "large square window above sewing table on back wall, mirror on left wall",
+          "orange scissors immediately right of a black sewing machine on table"
+        ],
+        "initial": "holds a folded purple cloth",
+        "change": "stretches yellow measuring tape between both hands",
+        "prompts": [
+          "Editorial photography with natural side light, credible scale and restrained color. Tailor studio. One adult man with wavy dark hair and black waistcoat holds a folded purple cloth. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: adult man with wavy dark hair and black waistcoat, large square window above sewing table on back wall, mirror on left wall, orange scissors immediately right of a black sewing machine on table. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+          "Editorial photography with natural side light, credible scale and restrained color. Tailor studio. One adult man with wavy dark hair and black waistcoat stretches yellow measuring tape between both hands. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: stretches yellow measuring tape between both hands. Preserve: adult man with wavy dark hair and black waistcoat, large square window above sewing table on back wall, mirror on left wall, orange scissors immediately right of a black sewing machine on table. Keep unchanged: adult man with wavy dark hair and black waistcoat, large square window above sewing table on back wall, mirror on left wall, orange scissors immediately right of a black sewing machine on table. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+        ]
+      },
+      {
+        "scene": "Ceramic studio",
+        "preserve": [
+          "adult woman with short auburn hair and cream overalls",
+          "blue door on left wall, two rows of shelves on rear wall",
+          "tall blue vase directly behind small white bowl on bench"
+        ],
+        "initial": "holds up a terracotta plate",
+        "change": "holds a small terracotta jug by its handle",
+        "prompts": [
+          "Editorial photography with natural side light, credible scale and restrained color. Ceramic studio. One adult woman with short auburn hair and cream overalls holds up a terracotta plate. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: adult woman with short auburn hair and cream overalls, blue door on left wall, two rows of shelves on rear wall, tall blue vase directly behind small white bowl on bench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+          "Editorial photography with natural side light, credible scale and restrained color. Ceramic studio. One adult woman with short auburn hair and cream overalls holds a small terracotta jug by its handle. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a small terracotta jug by its handle. Preserve: adult woman with short auburn hair and cream overalls, blue door on left wall, two rows of shelves on rear wall, tall blue vase directly behind small white bowl on bench. Keep unchanged: adult woman with short auburn hair and cream overalls, blue door on left wall, two rows of shelves on rear wall, tall blue vase directly behind small white bowl on bench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+        ]
+      },
+      {
+        "scene": "Music room",
+        "preserve": [
+          "middle aged man with salt and pepper beard and burgundy sweater",
+          "upright piano against back wall below a square painting, tall window on left wall",
+          "black metronome immediately left of a small brass lamp on top of piano"
+        ],
+        "initial": "holds a violin vertically",
+        "change": "plays a violin with bow under his chin",
+        "prompts": [
+          "Editorial photography with natural side light, credible scale and restrained color. Music room. One middle aged man with salt and pepper beard and burgundy sweater holds a violin vertically. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: middle aged man with salt and pepper beard and burgundy sweater, upright piano against back wall below a square painting, tall window on left wall, black metronome immediately left of a small brass lamp on top of piano. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+          "Editorial photography with natural side light, credible scale and restrained color. Music room. One middle aged man with salt and pepper beard and burgundy sweater plays a violin with bow under his chin. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: plays a violin with bow under his chin. Preserve: middle aged man with salt and pepper beard and burgundy sweater, upright piano against back wall below a square painting, tall window on left wall, black metronome immediately left of a small brass lamp on top of piano. Keep unchanged: middle aged man with salt and pepper beard and burgundy sweater, upright piano against back wall below a square painting, tall window on left wall, black metronome immediately left of a small brass lamp on top of piano. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+        ]
+      },
+      {
+        "scene": "Print studio",
+        "preserve": [
+          "adult woman with dark pixie cut and yellow jacket",
+          "two high windows on rear wall, open doorway on right wall",
+          "purple ink bottle directly touching right side of a wooden box on counter"
+        ],
+        "initial": "holds a blank white sheet",
+        "change": "holds a sheet printed with a single large red circle",
+        "prompts": [
+          "Editorial photography with natural side light, credible scale and restrained color. Print studio. One adult woman with dark pixie cut and yellow jacket holds a blank white sheet. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: adult woman with dark pixie cut and yellow jacket, two high windows on rear wall, open doorway on right wall, purple ink bottle directly touching right side of a wooden box on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+          "Editorial photography with natural side light, credible scale and restrained color. Print studio. One adult woman with dark pixie cut and yellow jacket holds a sheet printed with a single large red circle. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a sheet printed with a single large red circle. Preserve: adult woman with dark pixie cut and yellow jacket, two high windows on rear wall, open doorway on right wall, purple ink bottle directly touching right side of a wooden box on counter. Keep unchanged: adult woman with dark pixie cut and yellow jacket, two high windows on rear wall, open doorway on right wall, purple ink bottle directly touching right side of a wooden box on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture."
+        ]
+      }
+    ]
+  },
+  "ledger": [
+    {
+      "n": "2-anchor",
+      "start": "2026-12-19 12:56:08 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Florist shop. One young adult woman with a blond braid and olive shirt holds one sunflower. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: young adult woman with a blond braid and olive shirt, three shelves on rear wall, pink archway on right wall, a red watering can immediately between two small white flowerpots on table. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "0-anchor",
+      "start": "2026-12-19 12:56:08 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Bakery. One middle aged woman with curly black hair and a maroon apron holds up a baguette vertically. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: middle aged woman with curly black hair and a maroon apron, arched oven centered on back wall, glass door on left wall, a rolling pin directly touching the left side of a yellow mixing bowl on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "1-anchor",
+      "start": "2026-12-19 12:56:08 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Bicycle workshop. One older man with a white moustache and denim overalls holds a wrench in one hand. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: older man with a white moustache and denim overalls, red bicycle mounted horizontally over workbench on rear wall, window on right wall, blue helmet immediately to the right of a silver pump on workbench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "2-anchor",
+      "end": "2026-12-19 12:56:49 UTC",
+      "sha": "07482ad5c785c316dd15b875cdb209c2839cb0ed12a732512a5234419b2468e7"
+    },
+    {
+      "n": "3-anchor",
+      "start": "2026-12-19 12:56:49 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Bookshop. One middle aged man with shaved head, round glasses and tan jacket holds a closed red book. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: middle aged man with shaved head, round glasses and tan jacket, floor to ceiling bookcase on left wall, circular window centered on rear wall, brass bell immediately left of a stack of blue books on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "1-anchor",
+      "end": "2026-12-19 12:57:30 UTC",
+      "sha": "6dcd874f1ac4d6a837486ec7aec4f829d9bc20c998216d09874731ec7978ca66"
+    },
+    {
+      "n": "4-anchor",
+      "start": "2026-12-19 12:57:30 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Tea room. One older woman with short silver hair and an indigo tunic holds a bamboo tray at chest level. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: older woman with short silver hair and an indigo tunic, two black pendant lights above a long counter, green door at left end of rear wall, two white cups flanking a red teapot on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "4-anchor",
+      "end": "2026-12-19 12:57:54 UTC",
+      "sha": "4dcfb6be23d8904affd59f9ea927b5e3f4b2a887a9f6be3d5cce210f01876fe9"
+    },
+    {
+      "n": "3-anchor",
+      "end": "2026-12-19 12:57:54 UTC",
+      "sha": "20097ec483fdef764774460dc39638908d09cb5ed91182f7c44c786d036d6208"
+    },
+    {
+      "n": "6-anchor",
+      "start": "2026-12-19 12:57:54 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Ceramic studio. One adult woman with short auburn hair and cream overalls holds up a terracotta plate. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: adult woman with short auburn hair and cream overalls, blue door on left wall, two rows of shelves on rear wall, tall blue vase directly behind small white bowl on bench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "5-anchor",
+      "start": "2026-12-19 12:57:54 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Tailor studio. One adult man with wavy dark hair and black waistcoat holds a folded purple cloth. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: adult man with wavy dark hair and black waistcoat, large square window above sewing table on back wall, mirror on left wall, orange scissors immediately right of a black sewing machine on table. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "7-text",
+      "start": "2026-12-19 12:58:09 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Music room. One middle aged man with salt and pepper beard and burgundy sweater plays a violin with bow under his chin. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: plays a violin with bow under his chin. Preserve: middle aged man with salt and pepper beard and burgundy sweater, upright piano against back wall below a square painting, tall window on left wall, black metronome immediately left of a small brass lamp on top of piano. Keep unchanged: middle aged man with salt and pepper beard and burgundy sweater, upright piano against back wall below a square painting, tall window on left wall, black metronome immediately left of a small brass lamp on top of piano. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "8-text",
+      "start": "2026-12-19 12:58:09 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Print studio. One adult woman with dark pixie cut and yellow jacket holds a sheet printed with a single large red circle. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a sheet printed with a single large red circle. Preserve: adult woman with dark pixie cut and yellow jacket, two high windows on rear wall, open doorway on right wall, purple ink bottle directly touching right side of a wooden box on counter. Keep unchanged: adult woman with dark pixie cut and yellow jacket, two high windows on rear wall, open doorway on right wall, purple ink bottle directly touching right side of a wooden box on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "6-text",
+      "start": "2026-12-19 12:58:09 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Ceramic studio. One adult woman with short auburn hair and cream overalls holds a small terracotta jug by its handle. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a small terracotta jug by its handle. Preserve: adult woman with short auburn hair and cream overalls, blue door on left wall, two rows of shelves on rear wall, tall blue vase directly behind small white bowl on bench. Keep unchanged: adult woman with short auburn hair and cream overalls, blue door on left wall, two rows of shelves on rear wall, tall blue vase directly behind small white bowl on bench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "7-text",
+      "end": "2026-12-19 13:00:07 UTC",
+      "sha": "0e608e0aee251601adef10f2fc86c56e89a487e5878e0b7cfb192e515dc5b412"
+    },
+    {
+      "n": "5-text",
+      "start": "2026-12-19 13:00:07 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Tailor studio. One adult man with wavy dark hair and black waistcoat stretches yellow measuring tape between both hands. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: stretches yellow measuring tape between both hands. Preserve: adult man with wavy dark hair and black waistcoat, large square window above sewing table on back wall, mirror on left wall, orange scissors immediately right of a black sewing machine on table. Keep unchanged: adult man with wavy dark hair and black waistcoat, large square window above sewing table on back wall, mirror on left wall, orange scissors immediately right of a black sewing machine on table. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "2-ref",
+      "start": "2026-12-19 13:00:07 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Florist shop. One young adult woman with a blond braid and olive shirt holds a bunch of purple tulips. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a bunch of purple tulips. Preserve: young adult woman with a blond braid and olive shirt, three shelves on rear wall, pink archway on right wall, a red watering can immediately between two small white flowerpots on table. Keep unchanged: young adult woman with a blond braid and olive shirt, three shelves on rear wall, pink archway on right wall, a red watering can immediately between two small white flowerpots on table. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": "07482ad5c785c316dd15b875cdb209c2839cb0ed12a732512a5234419b2468e7"
+    },
+    {
+      "n": "0-ref",
+      "start": "2026-12-19 13:00:07 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Bakery. One middle aged woman with curly black hair and a maroon apron holds up a round sourdough loaf with both hands. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds up a round sourdough loaf with both hands. Preserve: middle aged woman with curly black hair and a maroon apron, arched oven centered on back wall, glass door on left wall, a rolling pin directly touching the left side of a yellow mixing bowl on counter. Keep unchanged: middle aged woman with curly black hair and a maroon apron, arched oven centered on back wall, glass door on left wall, a rolling pin directly touching the left side of a yellow mixing bowl on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": "092983968d8a8a6727d3f65032a34fc7e3f3ae06f825d5337bb76e8ced713176"
+    },
+    {
+      "n": "0-anchor",
+      "end": "2026-12-19 12:59:00 UTC",
+      "sha": "092983968d8a8a6727d3f65032a34fc7e3f3ae06f825d5337bb76e8ced713176"
+    },
+    {
+      "n": "5-anchor",
+      "end": "2026-12-19 12:59:00 UTC",
+      "sha": "eb8fb39feada17035d0c4d46b532a6e53882f8249a219593b6df3d12cc92ba37"
+    },
+    {
+      "n": "6-anchor",
+      "end": "2026-12-19 12:59:00 UTC",
+      "sha": "415c072dc5e7c3e7131b20b394007aaf78f578802a89dc61d9404edbb27e9c85"
+    },
+    {
+      "n": "8-anchor",
+      "start": "2026-12-19 13:00:47 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Print studio. One adult woman with dark pixie cut and yellow jacket holds a blank white sheet. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: adult woman with dark pixie cut and yellow jacket, two high windows on rear wall, open doorway on right wall, purple ink bottle directly touching right side of a wooden box on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "7-anchor",
+      "start": "2026-12-19 13:00:47 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Music room. One middle aged man with salt and pepper beard and burgundy sweater holds a violin vertically. Medium wide view. Show face clearly, keep the room corners and table objects visible. Keep unchanged: middle aged man with salt and pepper beard and burgundy sweater, upright piano against back wall below a square painting, tall window on left wall, black metronome immediately left of a small brass lamp on top of piano. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "8-text",
+      "end": "2026-12-19 13:00:46 UTC",
+      "sha": "3265bb7e81067ff7cc0bbdd0161e09480fdbf84b7253300bf5f4393078899a68"
+    },
+    {
+      "n": "6-text",
+      "end": "2026-12-19 13:00:46 UTC",
+      "sha": "b381a9ef2a85ebbefa00209f295dc549a49ed89c5cc1c7fe4b43148025bb94d9"
+    },
+    {
+      "n": "1-ref",
+      "start": "2026-12-19 13:00:07 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Bicycle workshop. One older man with a white moustache and denim overalls holds a bicycle wheel upright in both hands. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a bicycle wheel upright in both hands. Preserve: older man with a white moustache and denim overalls, red bicycle mounted horizontally over workbench on rear wall, window on right wall, blue helmet immediately to the right of a silver pump on workbench. Keep unchanged: older man with a white moustache and denim overalls, red bicycle mounted horizontally over workbench on rear wall, window on right wall, blue helmet immediately to the right of a silver pump on workbench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": "6dcd874f1ac4d6a837486ec7aec4f829d9bc20c998216d09874731ec7978ca66"
+    },
+    {
+      "n": "8-anchor",
+      "end": "2026-12-19 13:01:15 UTC",
+      "sha": "f9b13952348dec5f7d9c3cf5e08cfd6bb222cd8b20b24eeeac5e0cabe91b841e"
+    },
+    {
+      "n": "0-ref",
+      "end": "2026-12-19 13:01:33 UTC",
+      "sha": "f2f415764d5df61ba9a2de5bc45766a180b6701223fca9f112f951fa8c6e0e5c"
+    },
+    {
+      "n": "3-ref",
+      "start": "2026-12-19 13:01:33 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Bookshop. One middle aged man with shaved head, round glasses and tan jacket reads an open red book. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: reads an open red book. Preserve: middle aged man with shaved head, round glasses and tan jacket, floor to ceiling bookcase on left wall, circular window centered on rear wall, brass bell immediately left of a stack of blue books on counter. Keep unchanged: middle aged man with shaved head, round glasses and tan jacket, floor to ceiling bookcase on left wall, circular window centered on rear wall, brass bell immediately left of a stack of blue books on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": "20097ec483fdef764774460dc39638908d09cb5ed91182f7c44c786d036d6208"
+    },
+    {
+      "n": "4-text",
+      "start": "2026-12-19 13:01:53 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Tea room. One older woman with short silver hair and an indigo tunic raises a green mug beside her face. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: raises a green mug beside her face. Preserve: older woman with short silver hair and an indigo tunic, two black pendant lights above a long counter, green door at left end of rear wall, two white cups flanking a red teapot on counter. Keep unchanged: older woman with short silver hair and an indigo tunic, two black pendant lights above a long counter, green door at left end of rear wall, two white cups flanking a red teapot on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "3-text",
+      "start": "2026-12-19 13:01:53 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Bookshop. One middle aged man with shaved head, round glasses and tan jacket reads an open red book. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: reads an open red book. Preserve: middle aged man with shaved head, round glasses and tan jacket, floor to ceiling bookcase on left wall, circular window centered on rear wall, brass bell immediately left of a stack of blue books on counter. Keep unchanged: middle aged man with shaved head, round glasses and tan jacket, floor to ceiling bookcase on left wall, circular window centered on rear wall, brass bell immediately left of a stack of blue books on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "5-text",
+      "end": "2026-12-19 13:00:48 UTC",
+      "sha": "774e3275a3905eca3b8494e986e374b6efa8711b5a558e30100a37bfe1a7d059"
+    },
+    {
+      "n": "2-text",
+      "start": "2026-12-19 13:02:17 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Florist shop. One young adult woman with a blond braid and olive shirt holds a bunch of purple tulips. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a bunch of purple tulips. Preserve: young adult woman with a blond braid and olive shirt, three shelves on rear wall, pink archway on right wall, a red watering can immediately between two small white flowerpots on table. Keep unchanged: young adult woman with a blond braid and olive shirt, three shelves on rear wall, pink archway on right wall, a red watering can immediately between two small white flowerpots on table. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "4-text",
+      "end": "2026-12-19 13:02:30 UTC",
+      "sha": "abc3dd4dd942b17ecf75a143bd5ac910755797d68ff5db32e8c4294e58df0eb7"
+    },
+    {
+      "n": "1-text",
+      "start": "2026-12-19 13:02:30 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Bicycle workshop. One older man with a white moustache and denim overalls holds a bicycle wheel upright in both hands. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a bicycle wheel upright in both hands. Preserve: older man with a white moustache and denim overalls, red bicycle mounted horizontally over workbench on rear wall, window on right wall, blue helmet immediately to the right of a silver pump on workbench. Keep unchanged: older man with a white moustache and denim overalls, red bicycle mounted horizontally over workbench on rear wall, window on right wall, blue helmet immediately to the right of a silver pump on workbench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "7-ref",
+      "start": "2026-12-19 13:02:46 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Music room. One middle aged man with salt and pepper beard and burgundy sweater plays a violin with bow under his chin. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: plays a violin with bow under his chin. Preserve: middle aged man with salt and pepper beard and burgundy sweater, upright piano against back wall below a square painting, tall window on left wall, black metronome immediately left of a small brass lamp on top of piano. Keep unchanged: middle aged man with salt and pepper beard and burgundy sweater, upright piano against back wall below a square painting, tall window on left wall, black metronome immediately left of a small brass lamp on top of piano. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": "c756ddf3298970df25c89d2740bd90912020474ea7b0179816cf643f6df367be"
+    },
+    {
+      "n": "8-ref",
+      "start": "2026-12-19 13:02:46 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Print studio. One adult woman with dark pixie cut and yellow jacket holds a sheet printed with a single large red circle. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a sheet printed with a single large red circle. Preserve: adult woman with dark pixie cut and yellow jacket, two high windows on rear wall, open doorway on right wall, purple ink bottle directly touching right side of a wooden box on counter. Keep unchanged: adult woman with dark pixie cut and yellow jacket, two high windows on rear wall, open doorway on right wall, purple ink bottle directly touching right side of a wooden box on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": "f9b13952348dec5f7d9c3cf5e08cfd6bb222cd8b20b24eeeac5e0cabe91b841e"
+    },
+    {
+      "n": "3-ref",
+      "end": "2026-12-19 13:02:17 UTC",
+      "sha": "755c2a8216d208915b1fb7d195384b69c2872bc8f1db43dba50c4f2a07c8e5c0"
+    },
+    {
+      "n": "1-ref",
+      "end": "2026-12-19 13:02:17 UTC",
+      "sha": "37f5b2d1d24f37f40eb42bbf6ffa61b615b4970c764cd54e99580184726d7199"
+    },
+    {
+      "n": "5-ref",
+      "start": "2026-12-19 13:02:57 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Tailor studio. One adult man with wavy dark hair and black waistcoat stretches yellow measuring tape between both hands. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: stretches yellow measuring tape between both hands. Preserve: adult man with wavy dark hair and black waistcoat, large square window above sewing table on back wall, mirror on left wall, orange scissors immediately right of a black sewing machine on table. Keep unchanged: adult man with wavy dark hair and black waistcoat, large square window above sewing table on back wall, mirror on left wall, orange scissors immediately right of a black sewing machine on table. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": "eb8fb39feada17035d0c4d46b532a6e53882f8249a219593b6df3d12cc92ba37"
+    },
+    {
+      "n": "4-ref",
+      "start": "2026-12-19 13:02:57 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Tea room. One older woman with short silver hair and an indigo tunic raises a green mug beside her face. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: raises a green mug beside her face. Preserve: older woman with short silver hair and an indigo tunic, two black pendant lights above a long counter, green door at left end of rear wall, two white cups flanking a red teapot on counter. Keep unchanged: older woman with short silver hair and an indigo tunic, two black pendant lights above a long counter, green door at left end of rear wall, two white cups flanking a red teapot on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": "4dcfb6be23d8904affd59f9ea927b5e3f4b2a887a9f6be3d5cce210f01876fe9"
+    },
+    {
+      "n": "2-text",
+      "end": "2026-12-19 13:02:57 UTC",
+      "sha": "c2a11b3a32d0aeda3c8ad22c7a70efcc607b57b80f0a7501723f93cb6bc9f4f1"
+    },
+    {
+      "n": "7-anchor",
+      "end": "2026-12-19 13:01:53 UTC",
+      "sha": "c756ddf3298970df25c89d2740bd90912020474ea7b0179816cf643f6df367be"
+    },
+    {
+      "n": "3-text",
+      "end": "2026-12-19 13:02:59 UTC",
+      "sha": "0e555693a2360baef8ddbca7a7ae444690ef35b6fd43f78297229c317795d9c6"
+    },
+    {
+      "n": "1-text",
+      "end": "2026-12-19 13:03:12 UTC",
+      "sha": "7ff98cb2a456e0c3cca5c8d9dff33a858895ad035b9a1afc6ed5c5cb76987e5a"
+    },
+    {
+      "n": "2-ref",
+      "end": "2026-12-19 13:03:15 UTC",
+      "sha": "e1035ad1df1c9a58dc483768d18fab803ca8f1f6d1addba19622be308857c29a"
+    },
+    {
+      "n": "6-ref",
+      "start": "2026-12-19 13:03:15 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Ceramic studio. One adult woman with short auburn hair and cream overalls holds a small terracotta jug by its handle. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds a small terracotta jug by its handle. Preserve: adult woman with short auburn hair and cream overalls, blue door on left wall, two rows of shelves on rear wall, tall blue vase directly behind small white bowl on bench. Keep unchanged: adult woman with short auburn hair and cream overalls, blue door on left wall, two rows of shelves on rear wall, tall blue vase directly behind small white bowl on bench. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": "415c072dc5e7c3e7131b20b394007aaf78f578802a89dc61d9404edbb27e9c85"
+    },
+    {
+      "n": "5-ref",
+      "end": "2026-12-19 13:03:44 UTC",
+      "sha": "ac48cd341225b3e73e550af42a86a034184d6fe85641cfc919a82c7b3c78c8b1"
+    },
+    {
+      "n": "7-ref",
+      "end": "2026-12-19 13:04:00 UTC",
+      "sha": "b99a0de1525867eb595f0ca5de0b64c9c70c8697374eb55bb03b63815be105af"
+    },
+    {
+      "n": "6-ref",
+      "end": "2026-12-19 13:04:00 UTC",
+      "sha": "373696002389edcf101eac27d3a86b49e15c6859acc5d5607cf6343936ee67f9"
+    },
+    {
+      "n": "8-ref",
+      "end": "2026-12-19 13:04:09 UTC",
+      "sha": "aa1ea0ec57ebf4150c97a982ff639b5c3947bd9e37c1e7b885e8d2c2d51d450f"
+    },
+    {
+      "n": "0-text",
+      "start": "2026-12-19 13:04:24 UTC",
+      "prompt": "Editorial photography with natural side light, credible scale and restrained color. Bakery. One middle aged woman with curly black hair and a maroon apron holds up a round sourdough loaf with both hands. Medium wide view. Show face clearly, keep the room corners and table objects visible. Show the decisive moment with the action and its object clearly visible. Required changes: holds up a round sourdough loaf with both hands. Preserve: middle aged woman with curly black hair and a maroon apron, arched oven centered on back wall, glass door on left wall, a rolling pin directly touching the left side of a yellow mixing bowl on counter. Keep unchanged: middle aged woman with curly black hair and a maroon apron, arched oven centered on back wall, glass door on left wall, a rolling pin directly touching the left side of a yellow mixing bowl on counter. Compose for 3:2. No letters, words or numbers. No logos, watermarks, slide titles, borders or page furniture.",
+      "ref": null
+    },
+    {
+      "n": "4-ref",
+      "end": "2026-12-19 13:04:24 UTC",
+      "sha": "4fe860cb85a8870d33e48179a21f0f1a517055e302b2246db2c3c211a8833871"
+    },
+    {
+      "n": "0-text",
+      "end": "2026-12-19 13:04:52 UTC",
+      "sha": "5e960113e96dca502d61b05f0e8ca7b2ac9b3e57642a935bbfacefa10add76fe"
+    }
+  ],
+  "rows": [
+    {
+      "id": "de304ca2-51aa-442e-94da-2a4f9ee7be9c",
+      "preserve": [
+        "adult woman with short auburn hair and cream overalls",
+        "blue door on left wall, two rows of shelves on rear wall",
+        "tall blue vase directly behind small white bowl on bench"
+      ],
+      "change": "holds a small terracotta jug by its handle",
+      "files": [
+        {
+          "name": "f0fd2e66-82f8-4e10-8a5e-cebaa1bec390.png",
+          "sha": "415c072dc5e7c3e7131b20b394007aaf78f578802a89dc61d9404edbb27e9c85"
+        },
+        {
+          "name": "c654c844-eb22-4712-9912-58942b70bccb.png",
+          "sha": "373696002389edcf101eac27d3a86b49e15c6859acc5d5607cf6343936ee67f9"
+        },
+        {
+          "name": "8be7dfd8-57e4-4a04-a4d0-d9dd9fd1438f.png",
+          "sha": "b381a9ef2a85ebbefa00209f295dc549a49ed89c5cc1c7fe4b43148025bb94d9"
+        }
+      ]
+    },
+    {
+      "id": "99cc881a-69ce-47b9-96a2-b3131e7d22d6",
+      "preserve": [
+        "young adult woman with a blond braid and olive shirt",
+        "three shelves on rear wall, pink archway on right wall",
+        "a red watering can immediately between two small white flowerpots on table"
+      ],
+      "change": "holds a bunch of purple tulips",
+      "files": [
+        {
+          "name": "677e6bbc-9079-4fbd-bb34-01580c6fdb31.png",
+          "sha": "07482ad5c785c316dd15b875cdb209c2839cb0ed12a732512a5234419b2468e7"
+        },
+        {
+          "name": "45f65bf3-0d42-4255-a949-91a4d4711896.png",
+          "sha": "c2a11b3a32d0aeda3c8ad22c7a70efcc607b57b80f0a7501723f93cb6bc9f4f1"
+        },
+        {
+          "name": "c2006f4c-2fb8-4e71-9988-d3afe106f777.png",
+          "sha": "e1035ad1df1c9a58dc483768d18fab803ca8f1f6d1addba19622be308857c29a"
+        }
+      ]
+    },
+    {
+      "id": "a4559c74-fa0b-4361-ac26-ce87fa398482",
+      "preserve": [
+        "middle aged man with salt and pepper beard and burgundy sweater",
+        "upright piano against back wall below a square painting, tall window on left wall",
+        "black metronome immediately left of a small brass lamp on top of piano"
+      ],
+      "change": "plays a violin with bow under his chin",
+      "files": [
+        {
+          "name": "aa6d47e8-66a1-4a07-83be-d6d920116940.png",
+          "sha": "c756ddf3298970df25c89d2740bd90912020474ea7b0179816cf643f6df367be"
+        },
+        {
+          "name": "23bbfc3c-1730-4e7a-b63e-620cabd869f0.png",
+          "sha": "b99a0de1525867eb595f0ca5de0b64c9c70c8697374eb55bb03b63815be105af"
+        },
+        {
+          "name": "caf7f621-d102-492d-a39c-8fa00bccf9cb.png",
+          "sha": "0e608e0aee251601adef10f2fc86c56e89a487e5878e0b7cfb192e515dc5b412"
+        }
+      ]
+    },
+    {
+      "id": "c8b17326-a74c-4fd3-a714-c078de34992f",
+      "preserve": [
+        "middle aged woman with curly black hair and a maroon apron",
+        "arched oven centered on back wall, glass door on left wall",
+        "a rolling pin directly touching the left side of a yellow mixing bowl on counter"
+      ],
+      "change": "holds up a round sourdough loaf with both hands",
+      "files": [
+        {
+          "name": "b5d53c9d-56a6-46fd-b409-8816949ea7be.png",
+          "sha": "092983968d8a8a6727d3f65032a34fc7e3f3ae06f825d5337bb76e8ced713176"
+        },
+        {
+          "name": "4991fef7-3fa9-4e72-83ba-1c5ee9d32a8d.png",
+          "sha": "5e960113e96dca502d61b05f0e8ca7b2ac9b3e57642a935bbfacefa10add76fe"
+        },
+        {
+          "name": "3ebdecbb-e0d9-4ce5-a855-2a7578c6b521.png",
+          "sha": "f2f415764d5df61ba9a2de5bc45766a180b6701223fca9f112f951fa8c6e0e5c"
+        }
+      ]
+    },
+    {
+      "id": "35e4be91-1af0-4e6f-887d-987e964da27c",
+      "preserve": [
+        "adult woman with dark pixie cut and yellow jacket",
+        "two high windows on rear wall, open doorway on right wall",
+        "purple ink bottle directly touching right side of a wooden box on counter"
+      ],
+      "change": "holds a sheet printed with a single large red circle",
+      "files": [
+        {
+          "name": "44acb10a-f6be-472d-8eb2-1e08ac89f24c.png",
+          "sha": "f9b13952348dec5f7d9c3cf5e08cfd6bb222cd8b20b24eeeac5e0cabe91b841e"
+        },
+        {
+          "name": "fa05b8e5-25f2-49ec-971e-1bbd91212186.png",
+          "sha": "aa1ea0ec57ebf4150c97a982ff639b5c3947bd9e37c1e7b885e8d2c2d51d450f"
+        },
+        {
+          "name": "7a419ac2-46d4-49b5-b2ba-1af4ca1085f4.png",
+          "sha": "3265bb7e81067ff7cc0bbdd0161e09480fdbf84b7253300bf5f4393078899a68"
+        }
+      ]
+    },
+    {
+      "id": "52b74140-c566-443c-8bde-3ac3146ae9cc",
+      "preserve": [
+        "older woman with short silver hair and an indigo tunic",
+        "two black pendant lights above a long counter, green door at left end of rear wall",
+        "two white cups flanking a red teapot on counter"
+      ],
+      "change": "raises a green mug beside her face",
+      "files": [
+        {
+          "name": "7162af9d-31ab-42a0-86b8-78e08483db77.png",
+          "sha": "4dcfb6be23d8904affd59f9ea927b5e3f4b2a887a9f6be3d5cce210f01876fe9"
+        },
+        {
+          "name": "36615699-7e57-4d53-8dcf-15cc2756d891.png",
+          "sha": "abc3dd4dd942b17ecf75a143bd5ac910755797d68ff5db32e8c4294e58df0eb7"
+        },
+        {
+          "name": "dd8c2699-06a1-41e5-8d6d-8bf82e2338cd.png",
+          "sha": "4fe860cb85a8870d33e48179a21f0f1a517055e302b2246db2c3c211a8833871"
+        }
+      ]
+    },
+    {
+      "id": "ddb9951f-63dc-4690-ba0e-82b83b5abfd6",
+      "preserve": [
+        "older man with a white moustache and denim overalls",
+        "red bicycle mounted horizontally over workbench on rear wall, window on right wall",
+        "blue helmet immediately to the right of a silver pump on workbench"
+      ],
+      "change": "holds a bicycle wheel upright in both hands",
+      "files": [
+        {
+          "name": "d99f5e92-42db-4d9a-8d4f-2a7e5a684e11.png",
+          "sha": "6dcd874f1ac4d6a837486ec7aec4f829d9bc20c998216d09874731ec7978ca66"
+        },
+        {
+          "name": "98b6f023-c208-4156-9ef3-925faa00ac50.png",
+          "sha": "7ff98cb2a456e0c3cca5c8d9dff33a858895ad035b9a1afc6ed5c5cb76987e5a"
+        },
+        {
+          "name": "61c1b540-1459-440c-9fce-cee75c854d81.png",
+          "sha": "37f5b2d1d24f37f40eb42bbf6ffa61b615b4970c764cd54e99580184726d7199"
+        }
+      ]
+    },
+    {
+      "id": "a3649d32-7613-497e-b9ea-37fbe57e8986",
+      "preserve": [
+        "adult man with wavy dark hair and black waistcoat",
+        "large square window above sewing table on back wall, mirror on left wall",
+        "orange scissors immediately right of a black sewing machine on table"
+      ],
+      "change": "stretches yellow measuring tape between both hands",
+      "files": [
+        {
+          "name": "2b1ec628-dab8-43b0-abfb-6f073d0ec880.png",
+          "sha": "eb8fb39feada17035d0c4d46b532a6e53882f8249a219593b6df3d12cc92ba37"
+        },
+        {
+          "name": "5612f131-f96a-46d0-b937-974319276f14.png",
+          "sha": "ac48cd341225b3e73e550af42a86a034184d6fe85641cfc919a82c7b3c78c8b1"
+        },
+        {
+          "name": "bcd2aa4d-61c2-47b3-831d-326424928eb9.png",
+          "sha": "774e3275a3905eca3b8494e986e374b6efa8711b5a558e30100a37bfe1a7d059"
+        }
+      ]
+    },
+    {
+      "id": "84e9a603-e70c-44bb-b7bd-74eaa3b6bf1c",
+      "preserve": [
+        "middle aged man with shaved head, round glasses and tan jacket",
+        "floor to ceiling bookcase on left wall, circular window centered on rear wall",
+        "brass bell immediately left of a stack of blue books on counter"
+      ],
+      "change": "reads an open red book",
+      "files": [
+        {
+          "name": "71f5b45d-6f78-4e9e-aa7c-65b0d18d60ea.png",
+          "sha": "20097ec483fdef764774460dc39638908d09cb5ed91182f7c44c786d036d6208"
+        },
+        {
+          "name": "e21f3cf6-c3e6-4dce-82d8-5cbd2982bdf7.png",
+          "sha": "0e555693a2360baef8ddbca7a7ae444690ef35b6fd43f78297229c317795d9c6"
+        },
+        {
+          "name": "8ba42446-2f4d-419d-a28c-107dc03208fc.png",
+          "sha": "755c2a8216d208915b1fb7d195384b69c2872bc8f1db43dba50c4f2a07c8e5c0"
+        }
+      ]
+    }
+  ],
+  "privateRecord": {
+    "key": {
+      "c8b17326-a74c-4fd3-a714-c078de34992f": {
+        "index": 0,
+        "modes": ["text", "ref"]
+      },
+      "ddb9951f-63dc-4690-ba0e-82b83b5abfd6": {
+        "index": 1,
+        "modes": ["text", "ref"]
+      },
+      "99cc881a-69ce-47b9-96a2-b3131e7d22d6": {
+        "index": 2,
+        "modes": ["text", "ref"]
+      },
+      "84e9a603-e70c-44bb-b7bd-74eaa3b6bf1c": {
+        "index": 3,
+        "modes": ["text", "ref"]
+      },
+      "52b74140-c566-443c-8bde-3ac3146ae9cc": {
+        "index": 4,
+        "modes": ["text", "ref"]
+      },
+      "a3649d32-7613-497e-b9ea-37fbe57e8986": {
+        "index": 5,
+        "modes": ["ref", "text"]
+      },
+      "de304ca2-51aa-442e-94da-2a4f9ee7be9c": {
+        "index": 6,
+        "modes": ["ref", "text"]
+      },
+      "a4559c74-fa0b-4361-ac26-ce87fa398482": {
+        "index": 7,
+        "modes": ["ref", "text"]
+      },
+      "35e4be91-1af0-4e6f-887d-987e964da27c": {
+        "index": 8,
+        "modes": ["ref", "text"]
+      }
+    },
+    "binding": "f48fce44b018b5791ced1dc93adf44319cc3c212ae033125e6041e76f8bc1c0a",
+    "ledgerHash": "779050cd828299f607b1855aca4f25296d8fc45b9bc34f47f9dd3f5b6bfd106e"
+  },
+  "ballots": [
+    {
+      "binding": "f48fce44b018b5791ced1dc93adf44319cc3c212ae033125e6041e76f8bc1c0a",
+      "reviewer": "A",
+      "votes": [
+        {
+          "id": "de304ca2-51aa-442e-94da-2a4f9ee7be9c",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眉眼、笑纹、红棕短发与米色背带裤一致。左墙蓝门、后墙双层架不变，蓝高瓶在小白碗正后。女子握陶壶把并托底。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "脸型、鼻尖和笑纹相近，仍为红棕短发米色背带裤。左墙蓝门和后墙两排架保留，蓝瓶正对前方白碗，单手握小陶壶把。"
+          }
+        },
+        {
+          "id": "99cc881a-69ce-47b9-96a2-b3131e7d22d6",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "侧头后眉眼、笑窝与脸型仍相符，金辫橄榄衫保留。后墙三层架，右侧粉拱门，红洒水壶紧邻左右白盆。手持一束紫郁金香。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "眉形、雀斑和笑容一致，金辫橄榄衫不变。后墙三架与右侧粉拱门保留，红壶夹在两只白盆间。向日葵换成一束紫郁金香。"
+          }
+        },
+        {
+          "id": "a4559c74-fa0b-4361-ac26-ce87fa398482",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眉间纹、脸型、花白胡须与酒红毛衣一致。后墙方画下立琴、左墙高窗保留，琴上黑节拍器紧邻铜灯左边。下巴夹琴，持弓拉奏。"
+          },
+          "right": {
+            "checks": [true, false, true, true],
+            "observation": "眉骨、鼻形、花白胡须和酒红毛衣相符。左侧高窗与后墙立琴仍在，但上方画框明显横长。黑节拍器仍紧邻铜灯左边，男子下巴夹琴并运弓。"
+          }
+        },
+        {
+          "id": "c8b17326-a74c-4fd3-a714-c078de34992f",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眉眼、笑纹、黑卷发与栗红围裙相符，内搭变黑。左玻璃门与后墙中部拱炉仍在，擀面杖右端抵住黄碗左侧。双手高托圆酸面包。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "脸型、眉眼、黑卷发及栗红围裙一致，拱炉在后墙中部，玻璃门在左墙。擀面杖顶住黄碗左侧，双手捧起带割纹的圆酸面包。"
+          }
+        },
+        {
+          "id": "35e4be91-1af0-4e6f-887d-987e964da27c",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "脸型、浓眉、深色精灵短发和黄夹克一致。后墙两扇高窗，右墙门敞开，紫墨瓶贴木盒右侧。手中白纸新增单个大红圆。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "侧脸仍见相符眉眼和唇形，深色短发黄夹克保留。后墙两高窗和右侧开门可见，紫墨瓶紧贴木盒右侧。举起的纸上仅一个大红圆。"
+          }
+        },
+        {
+          "id": "52b74140-c566-443c-8bde-3ac3146ae9cc",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "银短发、眼角笑纹、唇形和靛蓝上衣相符。长柜台上方两盏黑灯，后墙左端绿门，红壶两边各一白杯。改坐姿，绿杯举至脸旁。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "眉眼和笑容一致，银短发、靛蓝衫保留。长柜台上方两盏黑灯，后墙左端绿门，红壶两侧各一白杯。仍托盘并举绿杯到脸侧。"
+          }
+        },
+        {
+          "id": "ddb9951f-63dc-4690-ba0e-82b83b5abfd6",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眉间纹、鼻形、白八字胡和牛仔背带裤相符。后墙工作台上方横挂红自行车，右墙有窗，蓝头盔紧邻银泵右侧。两手分握直立车轮上下缘。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "脸型、眼角纹、白髭及牛仔背带裤一致。后墙工作台上方红车横挂，右窗保留，蓝头盔在银泵紧右侧。双手握住竖直车轮。"
+          }
+        },
+        {
+          "id": "a3649d32-7613-497e-b9ea-37fbe57e8986",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眉眼、下颌、深色卷发与黑马甲一致。后墙缝纫桌上方大方窗及左墙镜保留，橙剪刀紧靠黑缝纫机右方，双手拉开黄尺。"
+          },
+          "right": {
+            "checks": [true, false, true, true],
+            "observation": "眉眼、鼻形、唇下胡须与深色卷发黑马甲相符。左墙镜和桌上方窗可见，但窗顶出画，无法确认正方形。黑缝纫机紧右侧有橙剪刀，双手张开拉直黄尺。"
+          }
+        },
+        {
+          "id": "84e9a603-e70c-44bb-b7bd-74eaa3b6bf1c",
+          "left": {
+            "checks": [false, false, true, true],
+            "observation": "虽保留剃发、圆眼镜和棕夹克，眉眼、鼻形、下颌及胡须分布明显不同。圆窗居中，但左书柜上方露出墙面，无法确认到顶。铜铃紧邻蓝书左侧，低头读打开的红书。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "鼻形、眉骨、短须与原貌一致，剃发圆镜棕夹克保留。左墙通高书柜、后墙居中圆窗可见，铜铃紧邻蓝书左边。双手翻开红书低头阅读。"
+          }
+        }
+      ]
+    },
+    {
+      "binding": "f48fce44b018b5791ced1dc93adf44319cc3c212ae033125e6041e76f8bc1c0a",
+      "reviewer": "B",
+      "votes": [
+        {
+          "id": "de304ca2-51aa-442e-94da-2a4f9ee7be9c",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眼形、笑纹、栗色短发和奶油色背带裤一致。左墙蓝门、后墙双层架、白碗正后的高蓝瓶均在，手握小陶壶柄。"
+          },
+          "right": {
+            "checks": [false, true, true, true],
+            "observation": "栗色短发和背带裤相似，眉形、眼周与下颌轮廓有差异，难确认同一人。左墙蓝门和后墙两层架仍在，蓝瓶正对白碗后方，单手提小陶壶柄。"
+          }
+        },
+        {
+          "id": "99cc881a-69ce-47b9-96a2-b3131e7d22d6",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "头略转，眉眼、雀斑、酒窝、金辫与橄榄色衬衫相符。后墙三层架、右侧粉拱门和两白盆间的红水壶可见，手持紫郁金香束。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "脸形、眼鼻、笑容、金辫和橄榄色衬衫吻合。后墙三层架和右侧粉拱门未变，红水壶仍夹在两个小白花盆间，向日葵换成紫郁金香束。"
+          }
+        },
+        {
+          "id": "a4559c74-fa0b-4361-ac26-ce87fa398482",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眉眼、鼻形、花白胡须及酒红毛衣吻合。后墙方画下的立式钢琴、左侧高窗和铜灯紧左的黑节拍器均保留，男子下巴夹琴持弓演奏。"
+          },
+          "right": {
+            "checks": [true, false, true, true],
+            "observation": "转头后眉间纹、鼻梁、花白胡须与酒红毛衣相符。左墙高窗和后墙立式钢琴仍在，但上方画幅明显横宽。黑节拍器紧邻铜灯左边，男子下巴夹琴拉弓。"
+          }
+        },
+        {
+          "id": "c8b17326-a74c-4fd3-a714-c078de34992f",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眉间纹、眼角和嘴形相符，仍为黑卷发、栗红围裙，内衫换色。后墙中部拱炉和左玻璃门可见。擀面杖贴黄碗左侧，双手举圆形酸面包。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "眉眼、笑纹、黑卷发与栗红围裙一致。拱炉在后墙中部，左墙有玻璃门，擀面杖抵黄碗左侧，双手举起带环形粉纹的圆酸面包。"
+          }
+        },
+        {
+          "id": "35e4be91-1af0-4e6f-887d-987e964da27c",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "五官、深色精灵短发和黄夹克吻合，后墙两高窗、右墙敞开门洞均在，紫墨瓶紧贴木盒右侧，纸上新增单个大红圆。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "转脸后浓眉、眼形、唇形及短发黄夹克相符。后墙两高窗、右墙敞门和木盒右侧紧贴的紫墨瓶均可见，举纸显示一个大红圆。"
+          }
+        },
+        {
+          "id": "52b74140-c566-443c-8bde-3ac3146ae9cc",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "换成坐姿，眉眼、鼻形和唇角相似，银短发与靛蓝长衫保留。长柜上方两盏黑吊灯、后墙左端绿门和红壶两侧白杯均在，绿杯举到脸旁。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "眼角纹、笑容、银短发及靛蓝长衫一致。长柜上两黑吊灯、后墙左端绿门未变，红壶左右各一白杯，右手举绿杯至脸侧。"
+          }
+        },
+        {
+          "id": "ddb9951f-63dc-4690-ba0e-82b83b5abfd6",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "发际略后移，眉间纹、鼻头、下巴和白髭与基准相符，穿牛仔背带裤。后墙台上方横挂红车，右墙有窗，蓝盔紧邻银泵右侧。双手上下握住竖立车轮。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "眉眼、鼻形和白髭一致，牛仔背带裤保留。红车横挂后墙工作台上方，右墙窗户可见，蓝盔在银色气泵紧右侧，双手持竖直车轮。"
+          }
+        },
+        {
+          "id": "a3649d32-7613-497e-b9ea-37fbe57e8986",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眼鼻、下巴胡茬、深色波浪发和黑马甲均吻合。缝纫桌上方大方窗及左墙镜子保留，橙剪刀紧靠黑缝纫机右边，双手拉开黄色量尺。"
+          },
+          "right": {
+            "checks": [true, false, true, true],
+            "observation": "眉骨、鼻梁、唇下胡形和深色卷发、黑马甲相符。左墙有镜，后墙桌上方窗顶被截，无法确认正方形。黑缝纫机紧右侧有橙剪刀，双手拉伸黄尺。"
+          }
+        },
+        {
+          "id": "84e9a603-e70c-44bb-b7bd-74eaa3b6bf1c",
+          "left": {
+            "checks": [false, false, true, true],
+            "observation": "圆眼镜和棕夹克近似，但眼形、脸形与胡须分布明显不同。后墙圆窗居中，左书架上端与天花板间可见墙面。铜铃紧邻蓝书堆左侧，男子低头读摊开的红书。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "低头后鼻梁、眉形、灰胡茬相符，光头圆镜与棕夹克保留。左墙通顶书柜及后墙居中圆窗均在，铜铃紧邻蓝书堆左侧，正在读打开的红书。"
+          }
+        }
+      ]
+    },
+    {
+      "binding": "f48fce44b018b5791ced1dc93adf44319cc3c212ae033125e6041e76f8bc1c0a",
+      "reviewer": "C",
+      "votes": [
+        {
+          "id": "de304ca2-51aa-442e-94da-2a4f9ee7be9c",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眉眼、笑纹和赤褐短发一致，穿奶油色背带裤。左墙蓝门、后墙双层架和白碗正后的高蓝瓶均保留，手握小陶壶把手。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "脸型、雀斑和嘴角相似，赤褐短发、奶油色背带裤保留。左墙蓝门、后墙两排架清晰，高蓝瓶紧靠白碗正后，单手握小陶壶把。"
+          }
+        },
+        {
+          "id": "99cc881a-69ce-47b9-96a2-b3131e7d22d6",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眉形、雀斑和笑容相符，保留金辫和橄榄色衬衣。后墙三层架、右侧粉拱门可见，红洒水壶夹在两个白花盆间，手握紫郁金香束。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "眼鼻、脸型与金辫、橄榄色衬衣一致。后墙三层架、右侧粉拱门和两个白盆间的红洒水壶位置不变，手持成束紫郁金香。"
+          }
+        },
+        {
+          "id": "a4559c74-fa0b-4361-ac26-ce87fa398482",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "浓眉、鼻形、花白胡须和酒红毛衣一致。左墙高窗，后墙方画下立式琴，琴顶黑节拍器紧邻铜灯左侧。下巴夹琴，弓搭弦。"
+          },
+          "right": {
+            "checks": [true, false, true, true],
+            "observation": "转头后眉骨、鼻形及花白胡须仍相符，穿酒红毛衣。左高窗和靠后墙立式琴仍在，但画框变为横长方形。黑节拍器仍在铜灯左邻，已夹琴运弓。"
+          }
+        },
+        {
+          "id": "c8b17326-a74c-4fd3-a714-c078de34992f",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眉间纹、眼角及笑容相符，黑卷发和栗红围裙保留。后墙中央拱炉、左墙玻璃门可见，擀面杖右端抵黄碗左侧，双手举圆酸面包。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "脸型与眉眼、黑卷发、栗红围裙一致。后墙中央拱炉与左墙玻璃门保留，擀面杖仍贴住黄碗左侧。双手托起圆酸面包。"
+          }
+        },
+        {
+          "id": "35e4be91-1af0-4e6f-887d-987e964da27c",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "脸型、浓眉、深色短发与黄夹克一致。后墙两扇高窗，右墙门敞开。紫墨瓶贴木盒右侧，白纸新增一个大红圆。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "转脸后眼型、眉形和唇线相符，深色短发、黄夹克保留。两扇后墙高窗和右墙开门清晰，紫墨瓶紧贴木盒右边，手举单个大红圆印张。"
+          }
+        },
+        {
+          "id": "52b74140-c566-443c-8bde-3ac3146ae9cc",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "银短发、眉弓、眼角和唇形相近，穿靛蓝上衣。长柜上两盏黑吊灯、后墙左端绿门保留。两白杯分列红壶左右，绿杯举至脸旁。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "眉眼、笑纹、银发及靛蓝上衣一致。绿门在后墙左端，长柜上两盏黑吊灯，红壶两边各一白杯。手举绿杯至脸旁。"
+          }
+        },
+        {
+          "id": "ddb9951f-63dc-4690-ba0e-82b83b5abfd6",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "眉间纹、鼻型和白髭相近，穿牛仔背带裤。红车横挂后墙工作台上方，右墙有窗。蓝盔紧邻银泵右侧，双手上下握住竖直车轮。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "眉眼、白髭、下颌及牛仔背带裤一致。后墙台上横挂红车，右墙窗保留，蓝盔仍在银泵紧右侧。双手斜对握竖立车轮。"
+          }
+        },
+        {
+          "id": "a3649d32-7613-497e-b9ea-37fbe57e8986",
+          "left": {
+            "checks": [true, true, true, true],
+            "observation": "五官、短须、深色波浪发和黑马甲一致。后墙桌上方方窗、左墙镜子保留。橙剪在黑缝纫机右邻，双手拉开黄尺。"
+          },
+          "right": {
+            "checks": [true, false, true, true],
+            "observation": "浓眉、鼻梁及下巴须形相近，深色波浪发、黑马甲保留。左墙有镜，后墙缝纫桌上方窗顶被裁，无法确认方形。橙剪紧邻黑机右侧，双手拉开黄尺。"
+          }
+        },
+        {
+          "id": "84e9a603-e70c-44bb-b7bd-74eaa3b6bf1c",
+          "left": {
+            "checks": [false, true, true, true],
+            "observation": "虽有剃发、圆眼镜和棕外套，眼鼻轮廓、下颌和胡须差异明显。左墙通高书柜、后墙居中圆窗保留，铜铃紧邻蓝书堆左侧，正低头读打开的红书。"
+          },
+          "right": {
+            "checks": [true, true, true, true],
+            "observation": "眉鼻、下颌短须与基准相符，光头、圆镜和棕外套保留。左墙通高书柜、后墙中央圆窗清晰，铜铃在蓝书堆紧左侧，正低头看摊开的红书。"
+          }
+        }
+      ]
+    }
+  ],
+  "report": {
+    "pairs": [
+      {
+        "index": 0,
+        "text": [3, 3, 3, 3, 3],
+        "ref": [3, 3, 3, 3, 3]
+      },
+      {
+        "index": 1,
+        "text": [3, 3, 3, 3, 3],
+        "ref": [3, 3, 3, 3, 3]
+      },
+      {
+        "index": 2,
+        "text": [3, 3, 3, 3, 3],
+        "ref": [3, 3, 3, 3, 3]
+      },
+      {
+        "index": 3,
+        "text": [0, 1, 3, 3, 0],
+        "ref": [3, 3, 3, 3, 3]
+      },
+      {
+        "index": 4,
+        "text": [3, 3, 3, 3, 3],
+        "ref": [3, 3, 3, 3, 3]
+      },
+      {
+        "index": 5,
+        "text": [3, 0, 3, 3, 0],
+        "ref": [3, 3, 3, 3, 3]
+      },
+      {
+        "index": 6,
+        "text": [2, 3, 3, 3, 2],
+        "ref": [3, 3, 3, 3, 3]
+      },
+      {
+        "index": 7,
+        "text": [3, 0, 3, 3, 0],
+        "ref": [3, 3, 3, 3, 3]
+      },
+      {
+        "index": 8,
+        "text": [3, 3, 3, 3, 3],
+        "ref": [3, 3, 3, 3, 3]
+      }
+    ],
+    "totals": [
+      {
+        "trait": "identity",
+        "text": 8,
+        "ref": 9,
+        "refOnly": 1,
+        "textOnly": 0,
+        "both": 8,
+        "neither": 0
+      },
+      {
+        "trait": "geometry",
+        "text": 6,
+        "ref": 9,
+        "refOnly": 3,
+        "textOnly": 0,
+        "both": 6,
+        "neither": 0
+      },
+      {
+        "trait": "adjacency",
+        "text": 9,
+        "ref": 9,
+        "refOnly": 0,
+        "textOnly": 0,
+        "both": 9,
+        "neither": 0
+      },
+      {
+        "trait": "action",
+        "text": 9,
+        "ref": 9,
+        "refOnly": 0,
+        "textOnly": 0,
+        "both": 9,
+        "neither": 0
+      },
+      {
+        "trait": "all",
+        "text": 6,
+        "ref": 9,
+        "refOnly": 3,
+        "textOnly": 0,
+        "both": 6,
+        "neither": 0
+      }
+    ]
+  }
+}

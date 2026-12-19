@@ -17,6 +17,12 @@
         "type": "object",
         "properties": {
           "id": { "type": "string", "minLength": 1 },
+          "lighting": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "minItems": 1,
+            "maxItems": 12
+          },
           "landmarks": {
             "type": "array",
             "items": { "type": "string", "minLength": 1 },
@@ -213,6 +219,14 @@
                 "revisionChecks": {
                   "type": "object",
                   "properties": {
+                    "kind": {
+                      "enum": ["viewpoint", "action", "lighting", "detail", "composition"]
+                    },
+                    "allowedChanges": {
+                      "type": "array",
+                      "items": { "type": "string", "minLength": 1 },
+                      "maxItems": 12
+                    },
                     "beforeHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
                     "change": {
                       "type": "array",
@@ -387,6 +401,8 @@
             "minimum": 1,
             "maximum": 4
           },
+          "useSceneText": { "type": "boolean" },
+          "useRevisionText": { "type": "boolean" },
           "useSubjectText": {
             "type": "boolean"
           }

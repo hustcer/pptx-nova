@@ -5,7 +5,7 @@ It produces independent PowerPoint pictures. Keep text, charts and annotations n
 Only plan concept scenes and illustrations. Use existing trusted assets for logos, UI,
 identity, case evidence and real events. Never upload a deck, customer photo or confidential brief.
 By default only the compiled scene description goes to the configured remote model.
-Subject text and approved generated reference images require separate permissions below.
+Subject, location and revision notes and approved generated reference images each require separate permission.
 
 ## Scope and setup
 
@@ -108,6 +108,11 @@ node scripts/cli/images/direct.mjs --brief brief.json --export work/proposal --j
   Inspect `sequence.json`, `decisions.json` and `prompts.json`. Use `plan.json`,
   `content.json` and `deck_lock.json` together with the normal run command below.
   For native-only output there is no image plan. Use the content and lock in Create.
+- For recurring people, objects and locations, define `subjects` and `scenes` in the
+  brief as in the [plan](#cross-page-continuity). Give each relevant `visual` its
+  `subjectIds` and `continuityGroup`. Enable Studio before planning scenes and keep
+  at least two pictured slides for each location after ranking. Mark essential views
+  required. Check the selection before authorizing `useSubjectText` or `useSceneText`.
   Keep an existing deck, lock, shared picture, anchor or multi-slot plan on the
   regular planning path.
 
@@ -436,6 +441,12 @@ Merge these fields into the closing task.
 - `useSubjectText` includes the listed invariants and allowed changes in the prompt only
   with `allowSubjectText`. Supply them in the intended prompt language. Fallback text is
   part of the scene prompt. It must be safe to send. Never paste confidential details.
+- `useSceneText` requires `allowSceneText` and a single shared scene for the task.
+  It adds landmarks, relations and lighting. `useRevisionText` requires
+  `allowRevisionText` and one placement with a typed revision. It adds directions
+  for the edit type plus the required changes, protected details and permitted
+  variations. Supply these lists in the prompt language. Neither option grants
+  reference upload rights. The goal and reviewer observations stay local.
 - References are required by default. Up to four are supported, subject to the configured
   limit. Required roles take priority. An optional reference must provide a fallback.
   Unsupported optional roles use that text and appear in `fallbackRoles`. A rejected anchor
@@ -885,12 +896,11 @@ Open the pictures at full size to distinguish a missing detail from a clipped on
 - For each recurring group compare palette, lighting and visual treatment. Explain
   deliberate changes. A group alone does not identify a character or a generation input.
 - For a recurring location add a plan-level `scenes` array, for example
-  `[{"id":"lab","landmarks":["Ring light"],"relations":["Bench below the ring"],"allowedChanges":["Camera distance"]}]`.
+  `[{"id":"lab","landmarks":["Ring light"],"relations":["Bench below the ring"],"lighting":["Cool overhead light"],"allowedChanges":["Camera distance"]}]`.
   Use the same `continuityGroup` value (`lab`) on at least two slides. Compare fixed
-  landmarks and spatial relations with the first and preceding views. Each list
-  accepts up to twelve distinct observations. Only `allowedChanges` is optional.
-  Scene and revision checks stay local. Describe intended generation changes in
-  the approved prompt and use authorized picture references separately.
+  landmarks, spatial relations and lighting with the first and preceding views.
+  Each list accepts up to twelve distinct observations. Both `lighting` and
+  `allowedChanges` are optional. Scene and revision checks stay local by default.
 - For each actual reference compare the selected original by role. Check shared
   subjects, style or composition as indicated. The first placement shows the source
   in context. An optional text fallback has no picture edge.
@@ -911,6 +921,64 @@ group and active anchors during a scoped repair. Bind, render and review again.
 Old Studio forms with missing comparisons require a fresh export. For pending repairs
 on the same evidence, complete the added comparisons without changing previous answers.
 Express without Studio keeps its existing review flow.
+
+### Plan a semantic revision
+
+Enable Studio and select the original first. Keep using the same trusted configuration.
+Export to fresh private directories. These two commands preview the edit without
+submitting a request or changing the selection.
+
+```bash
+node scripts/cli/images/revise.mjs --run-dir work/images --placement hall --export work/before --json
+node scripts/cli/images/revise.mjs --run-dir work/images --placement hall --intent work/intent.json --export work/proposed --json
+```
+
+1. Inspect `before/advice.json`. Compare the current original with the related slides in
+   `context`. Check each person separately, including people who appear together only
+   later. Check the scene against both the establishing shot and the most recent view.
+   Inspect full originals for uncertainty. Try reframing for obscured details and
+   compare approved alternatives before spending another request.
+2. Copy `before/intent.json` to `work/intent.json`. Keep its `schemaVersion`, `baseline`
+   and `placementId`. Refresh it if the run changes. For example, fill in these fields
+   for a generated picture.
+
+   ```json
+   {
+     "kind": "viewpoint",
+     "goal": "Show the same waiting room from the side",
+     "change": ["Chair side profiles", "Visible wheelchair bay"],
+     "preserve": ["Blue seats", "Pale wood partitions"],
+     "allowedChanges": ["Camera distance"],
+     "prompt": "View along the row from its end. Blue chairs in profile beside a wheelchair bay. Pale wood partitions behind them."
+   }
+   ```
+
+3. Choose `viewpoint`, `action`, `lighting`, `detail` or `composition`. Specify at
+   least one observable change and one detail to preserve. Use an empty array if
+   no other variation is allowed. Check for semantic conflicts yourself. The tool
+   detects repeated normalized phrases. For generation, provide a new approved
+   prompt in the target language. Previous translations are discarded. With
+   guidance, optional `shot` and `viewpoint` adjust the camera. For local replacements
+   omit the prompt and generation options.
+4. Inspect `proposed/prompts.json` and the impact in `proposed/advice.json`.
+   To add references, copy eligible `{ "role": "subject", "taskId": "cover" }`
+   entries from the typed suggestions into an optional `references` array and preview
+   again. Only previously authorized generated anchors qualify. Changing viewpoint
+   or composition excludes new composition references. Lighting edits exclude new
+   style references. Suggestions favor shared subjects and use each original once.
+   Check existing references for conflicts. They remain in force. With authorized
+   revision text, a lighting edit overrides the global lighting cue and a style
+   reference keeps its medium and palette. A camera or composition edit keeps the
+   spatial relationships in a composition reference while changing the framing.
+   Scene invariants still apply. Only list lighting that must stay fixed in a scene.
+5. Review `proposed/plan.json`. A shared image splits at the target. Remeasure
+   protected regions on the replacement. Handle callouts in a separate measured plan.
+   Run [a scoped diff](#recovery-and-scoped-changes) with the proposed plan and
+   resolve its change hash. For pending findings use `repair --revision` instead.
+   The original goal and checks stay fixed during repair. Rebind, run Create and
+   inspect the new Studio comparisons. Verify every required change and protected
+   trait against the previous original even on the first appearance. A new file
+   hash alone cannot prove that an edit succeeded.
 
 ### Repair one failed placement
 

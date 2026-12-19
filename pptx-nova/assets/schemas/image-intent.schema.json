@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pptx-nova-image-intent/v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "pptx-nova-image-intent/v1"
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "placementId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": ["viewpoint", "action", "lighting", "detail", "composition"]
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "change": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 12
+    },
+    "preserve": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 12
+    },
+    "allowedChanges": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 12
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "viewpoint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "shot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "useRevisionText": {
+      "type": "boolean"
+    },
+    "references": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": ["subject", "composition", "style"]
+          }
+        },
+        "required": ["taskId", "role"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "baseline",
+    "placementId",
+    "kind",
+    "goal",
+    "change",
+    "preserve",
+    "allowedChanges"
+  ],
+  "additionalProperties": false
+}

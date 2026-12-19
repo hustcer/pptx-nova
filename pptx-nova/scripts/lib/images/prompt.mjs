@@ -23,6 +23,28 @@ export function facing({ layoutId }) {
     return -1
   return 0
 }
+const revisions = {
+  viewpoint: [
+    'Move the camera position while keeping fixed objects in place',
+    '移动相机位置，保持固定物体的位置不变',
+  ],
+  action: [
+    'Show the decisive moment with the action and its object clearly visible',
+    '让动作和作用对象在关键瞬间清晰可见',
+  ],
+  lighting: [
+    'Show the lighting change through consistent shadows and highlights',
+    '用一致的阴影和高光表现光照变化',
+  ],
+  detail: [
+    'Keep the requested detail visible at presentation size',
+    '确保指定细节在幻灯片尺寸下清晰可见',
+  ],
+  composition: [
+    'Keep the requested arrangement visible inside the final crop',
+    '在最终裁切范围内清晰呈现指定构图',
+  ],
+}
 export function compile(plan, item, ratio, placements, instructions, size) {
   const style = plan.style
   fields(style, 'preset medium palette lighting avoid')
@@ -45,6 +67,22 @@ export function compile(plan, item, ratio, placements, instructions, size) {
     ensure(subject.includes(term), 'Translation lost a preserved term')
   const phrases = [presets[style.preset][Number(en)], subject]
   if (item.guidance) phrases.push(...guide(item, placements, size, en))
+  const append = (english, chinese, values) => {
+    if (values?.length) phrases.push((en ? english : chinese) + values.join(en ? ', ' : '、'))
+  }
+  if (item.useSceneText) {
+    const scene = placements[0].scene
+    append('Retain the landmarks: ', '保留场景地标：', scene.landmarks)
+    append('Maintain these spatial relations: ', '保持空间关系：', scene.relations)
+    append('Maintain the lighting: ', '保持光照：', scene.lighting)
+  }
+  if (item.useRevisionText) {
+    const checks = placements[0].revisionChecks
+    phrases.push(revisions[checks.kind][Number(!en)])
+    append('Required changes: ', '必须改变：', checks.change)
+    append('Preserve: ', '必须保留：', checks.preserve)
+    append('May vary: ', '允许变化：', checks.allowedChanges)
+  }
   if (item.useSubjectText)
     for (const profile of placements[0].subjects) {
       phrases.push(
@@ -62,11 +100,22 @@ export function compile(plan, item, ratio, placements, instructions, size) {
       : '保持主体身份与外观特征一致',
     composition: en ? 'follow the framing and spatial balance' : '沿用取景和空间布局',
   }
+  // Keep the selected references, but avoid asking the model to reproduce
+  // the very aspect being changed. Private revision notes never affect this.
+  const edit = item.useRevisionText && placements[0].revisionChecks.kind
+  if (edit === 'lighting')
+    roles.style = en
+      ? 'match the medium and palette, use the requested lighting'
+      : '沿用媒介和配色，按要求调整光照'
+  if (edit === 'viewpoint' || edit === 'composition')
+    roles.composition = en
+      ? 'keep spatial relationships, use the new framing'
+      : '保持空间关系，采用新取景'
   for (const [i, r] of (instructions?.references ?? []).entries())
     phrases.push((en ? 'Reference ' : '参考图 ') + (i + 1) + (en ? ': ' : '：') + roles[r.role])
   for (const r of instructions?.fallbacks ?? []) phrases.push(r.fallback)
-  if (style.lighting || style.medium)
-    phrases.push([style.medium, style.lighting].filter(Boolean).join(', '))
+  const lighting = edit === 'lighting' ? undefined : style.lighting
+  if (lighting || style.medium) phrases.push([style.medium, lighting].filter(Boolean).join(', '))
   phrases.push((en ? 'Compose for ' : '构图比例 ') + ratio)
   for (const p of placements) {
     const direction = facing(p)

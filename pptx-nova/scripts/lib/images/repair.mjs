@@ -1,3 +1,4 @@
+import { preservesContinuity } from './continuity.mjs'
 import { resolve } from 'node:path'
 import { chosen, selectCandidate } from './candidates.mjs'
 import { ensure, hash, regular, required } from './common.mjs'
@@ -68,18 +69,11 @@ function imageChange(ctx, a, difference, snapshot) {
     const original = source.placements.find((p) => p.placementId === placement)
     const revised = targets[0].placements.find((p) => p.placementId === placement)
     ensure(
-      (!original.continuityGroup || original.continuityGroup === revised.continuityGroup) &&
-        (!original.scene || hash([original.scene]) === hash([revised.scene])) &&
+      preservesContinuity(source, original, targets[0], revised) &&
         (!original.revisionGoal ||
           (original.revisionGoal === revised.revisionGoal &&
             (!original.revisionChecks ||
-              hash([original.revisionChecks]) === hash([revised.revisionChecks])))) &&
-        (original.subjects ?? []).every((s) =>
-          revised.subjects?.some((r) => hash(r) === hash(s)),
-        ) &&
-        (source.references ?? []).every((ref) =>
-          targets[0].references?.some((r) => r.role === ref.role && r.taskId === ref.taskId),
-        ),
+              hash([original.revisionChecks]) === hash([revised.revisionChecks])))),
       'Repair must preserve continuity requirements',
     )
     action = targets.every((t) => t.candidate) ? 'reposition' : 'replace'

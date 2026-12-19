@@ -14,12 +14,20 @@ function details(t) {
   ]
   if (t.anchor) rows.push('Reference source')
   for (const { scene, revisionChecks } of t.placements) {
-    if (scene) rows.push('Keep scene · ' + [...scene.landmarks, ...scene.relations].join(' / '))
+    if (scene) {
+      rows.push(
+        'Keep scene · ' +
+          [...scene.landmarks, ...scene.relations, ...(scene.lighting ?? [])].join(' / '),
+      )
+      if (scene.allowedChanges?.length) rows.push('May vary · ' + scene.allowedChanges.join(' / '))
+    }
     if (revisionChecks)
       rows.push(
         'Change · ' + revisionChecks.change.join(' / '),
         'Preserve · ' + revisionChecks.preserve.join(' / '),
       )
+    if (revisionChecks?.allowedChanges?.length)
+      rows.push('May vary · ' + revisionChecks.allowedChanges.join(' / '))
   }
   for (const r of t.references ?? []) rows.push(r.role + ' ← ' + r.taskId)
   for (const p of t.placements)

@@ -1,5 +1,22 @@
 import { ensure, fields, hash, required } from './common.mjs'
 
+export function sceneTraits(scene) {
+  return [
+    ...scene.landmarks.map((t) => 'Landmark: ' + t),
+    ...scene.relations.map((t) => 'Relation: ' + t),
+    ...(scene.lighting ?? []).map((t) => 'Lighting: ' + t),
+  ]
+}
+
+// Check the replacement against its own previous original, including on
+// the first appearance where recurring() has no earlier page to compare.
+export function protectedTraits(row) {
+  return [
+    ...(row.subjects ?? []).flatMap((s) => s.invariants.map((t) => 'Subject ' + s.id + ': ' + t)),
+    ...(row.scene ? sceneTraits(row.scene) : []),
+  ]
+}
+
 // Build links from bound placements in slide order. A reference follows the
 // actual generation edge, even when its source appears later in the deck.
 export function continuityLinks(pages) {
@@ -40,23 +57,24 @@ export function continuityLinks(pages) {
       if (row.continuityGroup)
         recurring('group', row.continuityGroup, 'style', ['visual continuity'])
       if (row.scene) {
-        const { id, landmarks, relations, allowedChanges } = row.scene
-        recurring(
-          'scene',
-          id,
-          'composition',
-          [...landmarks.map((t) => 'Landmark: ' + t), ...relations.map((t) => 'Relation: ' + t)],
-          allowedChanges,
-        )
+        const { id, allowedChanges } = row.scene
+        recurring('scene', id, 'composition', sceneTraits(row.scene), allowedChanges)
       }
       if (row.revisionChecks) {
-        const { beforeHash, change, preserve } = row.revisionChecks
+        const { beforeHash, change, preserve, kind, allowedChanges } = row.revisionChecks
+        if (kind)
+          ensure(beforeHash !== row.contentHash, 'A semantic revision requires a different image')
         add(
           'revision',
           row.placementId,
           'meaning',
           [{ placementId: row.placementId, contentHash: beforeHash }],
-          [...change.map((t) => 'Change: ' + t), ...preserve.map((t) => 'Preserve: ' + t)],
+          [
+            ...change.map((t) => 'Change: ' + t),
+            ...preserve.map((t) => 'Preserve: ' + t),
+            ...(kind ? protectedTraits(row) : []),
+          ],
+          allowedChanges,
         )
       }
       for (const { taskId, contentHash, role } of row.references ?? []) {
@@ -122,7 +140,7 @@ export function assessContinuity(pages, entries, advice) {
         },
         suggestion:
           link.kind === 'scene' && code === 'composition'
-            ? 'Restore the landmarks and spatial relations shared with the first and previous views.'
+            ? 'Restore the fixed landmarks, spatial relations and lighting shared with the first and previous views.'
             : link.kind === 'revision' && code === 'meaning'
               ? 'Compare the previous original with the replacement and its slide. Verify the requested change and preserved details separately.'
               : link.kind === 'reference' && code === 'composition'
@@ -132,4 +150,15 @@ export function assessContinuity(pages, entries, advice) {
     }
   }
   return issues
+}
+
+export function preservesContinuity(source, original, task, revised) {
+  return (
+    (!original.continuityGroup || original.continuityGroup === revised.continuityGroup) &&
+    (!original.scene || hash([original.scene]) === hash([revised.scene])) &&
+    (original.subjects ?? []).every((s) => revised.subjects?.some((r) => hash(r) === hash(s))) &&
+    (source.references ?? []).every((ref) =>
+      task.references?.some((r) => r.role === ref.role && r.taskId === ref.taskId),
+    )
+  )
 }

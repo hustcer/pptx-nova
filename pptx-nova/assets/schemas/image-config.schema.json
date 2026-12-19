@@ -89,6 +89,8 @@
           "referencePolicy": {
             "type": "object",
             "properties": {
+              "allowSceneText": { "type": "boolean" },
+              "allowRevisionText": { "type": "boolean" },
               "allowSubjectText": {
                 "type": "boolean"
               },
@@ -149,6 +151,8 @@
     "hostPolicy": {
       "type": "object",
       "properties": {
+        "allowSceneText": { "type": "boolean" },
+        "allowRevisionText": { "type": "boolean" },
         "allowSubjectText": {
           "type": "boolean"
         },

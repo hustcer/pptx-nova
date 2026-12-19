@@ -80,7 +80,11 @@ function assess(page, index, density, brief) {
     'Evidence needs an authorized original: ' + id,
   )
   if (generate) required(v.prompt, 'Approved scene for ' + id)
-  else ensure(!v.prompt && !v.guidance, 'Local pictures cannot send generation instructions')
+  else
+    ensure(
+      !v.prompt && !v.guidance && !v.useSceneText && !v.useSubjectText,
+      'Local pictures cannot send generation instructions',
+    )
   const score = value[role] + Number(index === 0 && value[role] > 0)
   const repeats = [title, body].some((s) => normalize(s) === normalize(purpose))
   if (repeats) decision.warnings.push('repeats-copy')
@@ -131,7 +135,17 @@ function allocate(brief, route, density) {
     const generated = v.sourcePolicy === 'generate'
     const keys = ['purpose:' + normalize(v.purpose)]
     if (generated)
-      keys.push('prompt:' + hash([normalize(v.prompt), v.guidance, v.shot, v.viewpoint]))
+      keys.push(
+        'prompt:' +
+          hash([
+            normalize(v.prompt),
+            v.guidance,
+            v.shot,
+            v.viewpoint,
+            v.subjectIds,
+            v.continuityGroup,
+          ]),
+      )
     if (keys.some((k) => seen.has(k))) {
       p.warnings.push('repeated-visual')
       if (p.priority !== 'required') {
@@ -179,6 +193,8 @@ function inputs(brief, decisions) {
     deckkit,
     style: { preset: brief.preset ?? 'editorial-photography' },
     items: [],
+    ...(brief.subjects ? { subjects: brief.subjects } : {}),
+    ...(brief.scenes ? { scenes: brief.scenes } : {}),
     slideMap: {},
   }
   ensure(Object.hasOwn(presets, plan.style.preset), 'Unknown rendering preset')
@@ -202,6 +218,9 @@ function inputs(brief, decisions) {
       priority: d.priority,
       purpose: v.purpose,
       sourcePolicy,
+      ...(v.subjectIds ? { subjectIds: v.subjectIds } : {}),
+      ...(v.useSubjectText ? { useSubjectText: true } : {}),
+      ...(v.useSceneText ? { useSceneText: true } : {}),
       // Prefer a separate, near-square picture column when a large subject
       // would leave less than half of the cover for the title plate.
       requestRatio:
@@ -214,6 +233,7 @@ function inputs(brief, decisions) {
           slotId: 'photo.1',
           layoutId: 'auto',
           visualRole: v.role,
+          ...(v.continuityGroup ? { continuityGroup: v.continuityGroup } : {}),
           ...(shot ? { shot } : {}),
           ...(viewpoint ? { viewpoint } : {}),
         },

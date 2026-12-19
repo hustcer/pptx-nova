@@ -43,6 +43,20 @@ export function receive(ctx, task, bytes, source, normalize = false) {
     allowNormalize: normalize,
   })
   ensure(file.originalHash === originalHash, 'Input changed')
+  // A retry keeps beforeHash pinned to the original. Also exclude the
+  // rejected replacement for this request, without ruling out reframing.
+  const repair = ctx.state.repairs?.at(-1)
+  if (
+    repair?.action === 'replace' &&
+    task.placements.some((p) => p.revisionChecks?.kind && p.placementId === repair.placement) &&
+    repair.to.some((p) => p.placementId === repair.placement && p.requestHash === inputHash(task))
+  ) {
+    const failed = repair.from.find((p) => p.placementId === repair.placement)
+    ensure(
+      file.contentHash !== failed.contentHash,
+      'Cannot reuse the failed image for a replacement',
+    )
+  }
   storeBlob(ctx.root, data)
   const candidate = { ...file, source }
   accept(task, candidate)

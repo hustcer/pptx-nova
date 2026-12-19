@@ -1,3 +1,5 @@
+import { preservesContinuity } from './continuity.mjs'
+import { revise } from './revision.mjs'
 import { exportSequence } from './sequence.mjs'
 import { direct } from './director.mjs'
 import { exportPrompts } from './prompt-preview.mjs'
@@ -54,7 +56,7 @@ import { repair } from './repair.mjs'
 import { DESIGN_MODES } from '../review/design-quality.mjs'
 
 const flags =
-  'brief preview previous run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject asset continuity-group change only history create-dir revision reason slide revised-content framing direction scenes'.split(
+  'intent brief preview previous run-dir plan content lock assets config file receipt out review export apply task candidate mode scope placement subject asset continuity-group change only history create-dir revision reason slide revised-content framing direction scenes'.split(
     ' ',
   )
 const switches = ['init', 'json', 'help', 'resume', 'auto-select', 'cascade', 'detect-subjects']
@@ -343,8 +345,16 @@ function checkRevisionSources(ctx, tasks) {
   )
   for (const task of tasks)
     for (const p of task.placements) {
-      if (!p.revisionChecks) continue
       const old = previous.get(p.placementId)
+      if (old?.p.revisionChecks?.kind || p.revisionChecks?.kind)
+        ensure(
+          old &&
+            p.revisionChecks?.kind &&
+            old.t.request.sourcePolicy === task.request.sourcePolicy &&
+            preservesContinuity(old.t, old.p, task, p),
+          'Semantic revisions must preserve continuity and source policy',
+        )
+      if (!p.revisionChecks) continue
       if (
         old &&
         hash([old.p.revisionChecks, old.p.revisionGoal]) ===
@@ -363,12 +373,14 @@ function previewPlan(ctx, plan, scope, target) {
   const { inputs, state } = ctx
   const route = routeFor(ctx.config, plan)
   const tasks = makeTasks(plan, inputs.content, route)
-  checkRevisionSources(ctx, tasks)
   ensure(
     plan.paletteSource === inputs.plan.paletteSource,
     'Cannot change deck palette policy in a scoped edit',
   )
   const allowed = editScope(inputs.plan, plan, scope, target)
+  // Subject scope already requires an identical plan except for one profile.
+  // Updating that profile must still work after a placement has been revised.
+  if (scope !== 'subject') checkRevisionSources(ctx, tasks)
   ensure(hash(route) === hash(ctx.route), 'Cannot change budget during a scoped edit')
   ensure(
     !state.tasks.some((t) => ['running', 'unknown-outcome'].includes(t.status)),
@@ -459,6 +471,7 @@ function previewPlan(ctx, plan, scope, target) {
 }
 async function dispatch(ctx, cmd, a) {
   const { state, root, persist } = ctx
+  if (cmd === 'revise') return revise(ctx, a, previewPlan)
   if (cmd === 'studio') return studio(ctx, a)
   if (state.deckReview?.status === 'needs-repair')
     ensure(
@@ -589,6 +602,14 @@ function trustedConfig(cmd, a, expectedConfigHash) {
   return config
 }
 export async function execute(cmd, a, expectedConfigHash) {
+  if (cmd === 'revise')
+    ensure(
+      Object.keys(a).every((k) =>
+        ['run-dir', 'config', 'placement', 'intent', 'export', 'json', 'resume'].includes(k),
+      ),
+      'Unexpected option for revise',
+    )
+  else ensure(a.intent === undefined, 'Use --intent with revise')
   const preview = cmd === 'plan' && a.preview !== undefined
   if (cmd === 'direct' || preview) {
     const allowed =
@@ -717,6 +738,10 @@ export async function main(cmd, argv) {
   try {
     const a = options(argv)
     if (a.help) {
+      if (cmd === 'revise')
+        return console.log(
+          'Nova Images revise --run-dir <dir> --placement <id> --export <fresh-directory> [--intent <intent.json>] [--config <trusted.json>]',
+        )
       if (cmd === 'direct')
         return console.log(
           'Nova Images direct --brief <json> --export <fresh-directory> [--previous <prompts.json>] [--config <trusted.json>]',

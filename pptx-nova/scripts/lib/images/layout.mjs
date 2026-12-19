@@ -124,7 +124,12 @@ export function makeTasks(plan, content, route, sequence) {
   const scenes = new Map()
   for (const scene of plan.scenes ?? []) {
     ensure(route.studio && !scenes.has(scene.id), 'Expected unique scenes with Studio enabled')
-    distinctTraits([...scene.landmarks, ...scene.relations, ...(scene.allowedChanges ?? [])])
+    distinctTraits([
+      ...scene.landmarks,
+      ...scene.relations,
+      ...(scene.lighting ?? []),
+      ...(scene.allowedChanges ?? []),
+    ])
     scenes.set(scene.id, scene)
   }
   const tasks = plan.items.map((item) => {
@@ -135,7 +140,11 @@ export function makeTasks(plan, content, route, sequence) {
       if (p.revisionGoal) ensure(route.studio, 'Revision goals require Studio review')
       if (p.revisionChecks) {
         ensure(p.revisionGoal, 'Revision checks require a revisionGoal')
-        distinctTraits([...p.revisionChecks.change, ...p.revisionChecks.preserve])
+        distinctTraits([
+          ...p.revisionChecks.change,
+          ...p.revisionChecks.preserve,
+          ...(p.revisionChecks.allowedChanges ?? []),
+        ])
       }
       if (p.callout)
         ensure(
@@ -241,6 +250,40 @@ export function makeTasks(plan, content, route, sequence) {
       ...(subjects.length ? { subjects } : {}),
       ...(scenes.has(p.continuityGroup) ? { scene: scenes.get(p.continuityGroup) } : {}),
     }))
+    for (const p of placements) {
+      const checks = p.revisionChecks
+      if (!checks?.kind) continue
+      const immutable = new Set(
+        [
+          ...subjects.flatMap((s) => s.invariants),
+          ...(p.scene?.landmarks ?? []),
+          ...(p.scene?.relations ?? []),
+          ...(p.scene?.lighting ?? []),
+        ].map(normalizeTrait),
+      )
+      ensure(
+        [...checks.change, ...(checks.allowedChanges ?? [])].every(
+          (t) => !immutable.has(normalizeTrait(t)),
+        ),
+        'Revision conflicts with a protected trait',
+      )
+    }
+    if (item.useSceneText)
+      ensure(
+        item.sourcePolicy === 'generate' &&
+          route.referencePolicy?.allowSceneText === true &&
+          placements[0].scene &&
+          placements.every((p) => p.scene?.id === placements[0].scene.id),
+        'Scene text requires one shared scene and explicit permission',
+      )
+    if (item.useRevisionText)
+      ensure(
+        item.sourcePolicy === 'generate' &&
+          route.referencePolicy?.allowRevisionText === true &&
+          placements.length === 1 &&
+          placements[0].revisionChecks?.kind,
+        'Revision text requires one semantic revision and explicit permission',
+      )
     const requested = size.ratio ?? size.width + ':' + size.height
     const [rw, rh] = requested.split(':').map(Number)
     ensure(
@@ -336,11 +379,9 @@ export function makeTasks(plan, content, route, sequence) {
   })
 }
 
+const normalizeTrait = (t) => t.normalize('NFKC').trim().toLowerCase().replace(/\s+/gu, ' ')
 function distinctTraits(traits) {
-  ensure(
-    new Set(traits.map((t) => t.trim().toLowerCase())).size === traits.length,
-    'Duplicate visual requirement',
-  )
+  ensure(new Set(traits.map(normalizeTrait)).size === traits.length, 'Duplicate visual requirement')
 }
 
 export function checkCandidate(task, file) {
@@ -355,6 +396,11 @@ export function checkCandidate(task, file) {
   if (mode !== 'manual')
     ensure(Math.abs(((width / height) * b) / a - 1) <= 0.02, 'Wrong image ratio')
   return task.placements.map((p) => {
+    if (p.revisionChecks?.kind)
+      ensure(
+        file.contentHash !== p.revisionChecks.beforeHash,
+        'A semantic revision requires a different image',
+      )
     if (p.callout)
       ensure(
         file.source?.kind === task.request.sourcePolicy &&

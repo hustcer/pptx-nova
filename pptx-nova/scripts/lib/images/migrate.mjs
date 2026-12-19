@@ -96,5 +96,5 @@ export function migrate(ctx, args, snapshot) {
   if (!args.change) return preview
   ensure(change === args.change, 'Stale migration preview')
   adoptSnapshot(ctx, next, args.out ? resolve(args.out) : null)
-  save(root, 'review.json', pendingReview(state))
+  save(root, 'review.json', pendingReview(state, ctx.route))
 }

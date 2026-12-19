@@ -1,3 +1,4 @@
+import { withOriginal } from './dependencies.mjs'
 import { mkdirSync } from 'node:fs'
 import { ensure, json, regular, save, version } from './common.mjs'
 import { prepare } from './providers.mjs'
@@ -5,7 +6,7 @@ import { prepare } from './providers.mjs'
 // Derive field names from the real serializer. Empty stand-ins exercise the
 // reference branch without reading an image or acquiring credentials.
 function outboundFields(task) {
-  const refs = task.references ?? []
+  const refs = withOriginal(task, task.references ?? [])
   if (task.request.mode !== 'api')
     return ['prompt', 'ratio', 'format', 'background', ...(refs.length ? ['references'] : [])]
   const { body } = prepare(
@@ -47,7 +48,11 @@ export function prompts(tasks, previous) {
         format,
         background,
         quality,
-        references: t.references?.map(({ role, taskId }) => ({ role, taskId })),
+        references: withOriginal(t, t.references ?? null)?.map(({ role, taskId, contentHash }) => ({
+          role,
+          taskId,
+          contentHash,
+        })),
       }
     })
   const report = { schemaVersion: version('prompts'), tasks: rows }

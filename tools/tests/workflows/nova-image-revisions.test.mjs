@@ -5,6 +5,7 @@ import { fixture, rasterAvailable } from '../helpers/image-inputs.mjs'
 import { approve, supply } from '../helpers/image-review.mjs'
 import { writeJson, runNode, skillPath } from '../helpers/common.mjs'
 import { json, version } from '../../../pptx-nova/scripts/lib/images/common.mjs'
+import { historyId } from '../../../pptx-nova/scripts/lib/images/history.mjs'
 import { execute } from '../../../pptx-nova/scripts/lib/images/workflow.mjs'
 import { assessDeck, reviewForm } from '../../../pptx-nova/scripts/lib/images/deck-review.mjs'
 
@@ -340,6 +341,9 @@ test(
   async (t) => {
     const f = fixture(t, 'host-native')
     f.config.studio = { maxRepairs: 2, maxCascadePlacements: 1 }
+    f.config.hostPolicy = { allowReferenceUpload: true, roles: ['subject'], maxReferences: 1 }
+    f.plan.subjects = [{ id: 'chairs', invariants: ['Blue seats'] }]
+    f.plan.items[0].subjectIds = ['chairs']
     f.config.budget.maxRequests = f.config.budget.maxImages = 4
     f.save()
     const run = (cmd, args = {}) => execute(cmd, { ...f.resume, ...args })
@@ -359,6 +363,7 @@ test(
     await submit(await execute('run', f.args), 1)
     const intent = {
       ...(await propose('initial')),
+      referenceStrategy: 'require',
       kind: 'viewpoint',
       goal: 'Side view with wheelchair bay',
       prompt: 'Blue waiting room chairs from the side with a wheelchair bay',
@@ -375,6 +380,8 @@ test(
     const advice = json(f.file('retry/advice.json'))
     assert.equal(advice.issues[0].continuity.trait, 'Change: Chair side profile')
     assert.ok(advice.steps.includes('verify-change'))
+    assert.equal(advice.referenceSlots, 0)
+    assert.equal(advice.referencePlan.status, 'original')
     retry.prompt = 'Camera at the end of the row, side profiles of blue chairs and a wheelchair bay'
     await assert.rejects(
       propose('weakened', { ...retry, change: ['Wheelchair bay'] }),
@@ -389,6 +396,10 @@ test(
     assert.equal(preview.action, 'replace')
     await run('repair', { ...repair, change: preview.change })
     const retrying = await run('resolve')
+    assert.equal(
+      json(retrying.requests).items[0].references[0].contentHash,
+      checks(plan).beforeHash,
+    )
     await assert.rejects(supply(f, json(retrying.requests).items[0], 2), /failed image/)
     await submit(retrying, 3)
     await renderReview(f, run, 'fixed', false)
@@ -431,4 +442,198 @@ test('a shared picture splits once and keeps the other placement selected', live
   assert.equal(requests.length, 1)
   assert.match(requests[0].prompt, /阴影和高光/)
   assert.match(requests[0].prompt, /必须保留：红色码头/)
+})
+
+test('reference-first direction prioritizes recurring co-stars and reports coverage before any submission', async (t) => {
+  const { f, direct, brief } = tour(t)
+  const output = (name, file) => json(f.file(name + '/' + file + '.json'))
+  await direct()
+  assert.equal(output('draft', 'plan').items[1].references, undefined)
+  assert.equal(output('draft', 'decisions').pages[4].referencePlan.status, 'suggested')
+  brief.referenceStrategy = 'prefer'
+  f.config.hostPolicy.maxReferences = 1
+  f.save()
+  const result = await direct('preferred')
+  assert.equal(result.submissions, 0)
+  const items = output('preferred', 'plan').items
+  assert.equal(items[0].references, undefined)
+  assert.deepEqual(items[1].references, [{ role: 'subject', taskId: 'cover' }])
+  assert.deepEqual(items[3].references, [{ role: 'subject', taskId: 'p9' }])
+  const decision = output('preferred', 'decisions').pages[14].referencePlan
+  assert.deepEqual(decision.uncovered, ['scene:hall'])
+  assert.ok(decision.checks.includes('Relation: Three desks facing the wall'))
+  assert.doesNotMatch(
+    JSON.stringify(output('preferred', 'prompts')),
+    /Yellow scarf|Cabinet wall|Three desks/,
+  )
+  f.config.hostPolicy.allowReferenceUpload = false
+  f.save()
+  await direct('fallback')
+  assert.equal(output('fallback', 'decisions').pages[4].referencePlan.status, 'text-only')
+  assert.equal(output('fallback', 'plan').items[1].references, undefined)
+  brief.referenceStrategy = 'require'
+  await assert.rejects(direct('strict'), /reference required/i)
+})
+
+test(
+  'a scoped revision can condition on its approved original without creating a self dependency',
+  live,
+  async (t) => {
+    const { f, propose, run } = await start(t)
+    await propose('old')
+    const intent = { ...request(f, 'old'), referenceStrategy: 'require' }
+    await propose('new', intent)
+    const original = json(f.file('bound/image_binding.json')).rows.at(-1)
+    const plan = f.file('new/plan.json')
+    const item = json(plan).items.at(-1)
+    assert.equal(item.references, undefined)
+    const pin = item.placements[0].revisionChecks.originalReference
+    assert.equal(pin.role, 'subject')
+    const preview = json(f.file('new/prompts.json')).tasks.at(-1)
+    assert.deepEqual(preview.references, [{ role: 'subject', contentHash: original.contentHash }])
+    const tampered = json(plan)
+    tampered.items.at(-1).placements[0].revisionChecks.originalReference.history = '0'.repeat(64)
+    writeJson(f.file('tampered.json'), tampered)
+    await assert.rejects(
+      run('diff', { plan: f.file('tampered.json'), placement: 'p15' }),
+      /original reference/i,
+    )
+    const diff = await run('diff', { plan, placement: 'p15' })
+    assert.deepEqual(diff.changed, ['p15'])
+    const next = await run('resolve', { only: 'p15', change: diff.change })
+    const [r] = json(next.requests).items
+    assert.deepEqual(r.references, [
+      { role: 'subject', format: 'png', contentHash: original.contentHash },
+    ])
+    assert.equal(r.prompt, preview.prompt)
+    await supply(f, r, 9)
+    await run('review', { export: f.file('compare') })
+    assert.match(readFileSync(f.file('compare/compare.html'), 'utf8'), /subject ← original/)
+    await approve(f)
+    await run('bind', { out: f.file('edited') })
+    const history = f.file('run/history-' + pin.history + '.json')
+    const record = json(history)
+    writeJson(history, { ...record, bound: null })
+    await assert.rejects(run('status'), /changed original reference history/i)
+    writeJson(history, record)
+    const last = json(f.file('edited/image_binding.json')).rows.at(-1)
+    assert.equal(last.revisionChecks.originalReference.history, pin.history)
+    const restored = await run('restore', { history: pin.history, placement: 'p15' })
+    assert.equal(restored.tasks.at(-1).contentHash, original.contentHash)
+  },
+)
+
+test(
+  'a selected image without upload consent stays private even in a hand-edited proposal',
+  live,
+  async (t) => {
+    const f = fixture(t, 'host-native')
+    f.config.hostPolicy = { allowReferenceUpload: true, roles: ['composition'], maxReferences: 1 }
+    f.config.studio = { maxRepairs: 1, maxCascadePlacements: 1 }
+    f.save()
+    const result = await execute('run', f.args)
+    await supply(f, json(result.requests).items[0], 1)
+    const form = json(f.file('run/review.json'))
+    assert.equal(form.entries[0].allowReference, false)
+    Object.assign(form.entries[0], {
+      decision: 'approved',
+      reviewer: 'human',
+      observations: 'Display only',
+      rightsBasis: 'Test',
+    })
+    writeJson(f.file('checked.json'), form)
+    const run = (cmd, args) => execute(cmd, { ...f.resume, ...args })
+    await run('review', { apply: f.file('checked.json'), 'auto-select': true })
+    const placement = 'scene'
+    await run('revise', { placement, export: f.file('old') })
+    const intent = {
+      ...json(f.file('old/intent.json')),
+      kind: 'action',
+      prompt: 'Boat in motion',
+      goal: 'Moving boat',
+      change: ['Wake'],
+      preserve: ['Harbor'],
+      referenceStrategy: 'prefer',
+    }
+    const propose = (name, input) => {
+      writeJson(f.file('intent.json'), input)
+      return run('revise', { placement, intent: f.file('intent.json'), export: f.file(name) })
+    }
+    await propose('proposal', intent)
+    const advice = json(f.file('proposal/advice.json')).referencePlan
+    assert.equal(advice.status, 'text-only')
+    assert.equal(advice.reason, 'original-not-approved')
+    await assert.rejects(
+      propose('strict', { ...intent, referenceStrategy: 'require' }),
+      /original-not-approved/,
+    )
+    const plan = json(f.file('proposal/plan.json'))
+    const checks = plan.items[0].placements[0].revisionChecks
+    assert.equal(checks.originalReference, undefined)
+    checks.originalReference = {
+      role: 'composition',
+      format: 'png',
+      history: historyId(json(f.file('run/image_state.json'))),
+    }
+    writeJson(f.file('forged.json'), plan)
+    await assert.rejects(
+      run('diff', { plan: f.file('forged.json'), placement }),
+      /Reference permission/,
+    )
+  },
+)
+
+test(
+  'automatic anchors wait for selection and use the correct multi-subject original',
+  live,
+  async (t) => {
+    const { f, brief, direct, run } = tour(t)
+    f.config.hostPolicy.maxReferences = 1
+    f.save()
+    brief.referenceStrategy = 'require'
+    await direct()
+    const file = (name) => f.file('draft/' + name + '.json')
+    let result = await execute('run', {
+      ...f.args,
+      plan: file('plan'),
+      content: file('content'),
+      lock: file('deck_lock'),
+    })
+    const hashes = new Map()
+    let color = 1
+    for (const wave of [['cover'], ['p5', 'p9'], ['p15']]) {
+      const requests = json(result.requests).items
+      assert.deepEqual(
+        requests.map((r) => r.taskId),
+        wave,
+      )
+      for (const r of requests) {
+        if (r.taskId !== 'cover')
+          assert.equal(r.references[0].contentHash, hashes.get(r.taskId === 'p15' ? 'p9' : 'cover'))
+        await supply(f, r, color++)
+        hashes.set(r.taskId, json(f.file('receipt.json')).contentHash)
+      }
+      await approve(f)
+      if (wave[0] !== 'p15') result = await run('resolve')
+    }
+    await run('bind', { out: f.file('bound') })
+    assert.equal(json(f.file('bound/image_binding.json')).rows.at(-1).references[0].taskId, 'p9')
+  },
+)
+
+test('composition guidance requires a shared scene with compatible camera settings', async (t) => {
+  const { f, brief, direct } = tour(t)
+  brief.referenceStrategy = 'prefer'
+  for (const page of brief.pages) if (page.visual) delete page.visual.subjectIds
+  delete brief.subjects
+  brief.pages[8].visual.viewpoint = 'profile'
+  await direct()
+  const { items } = json(f.file('draft/plan.json'))
+  assert.deepEqual(items[1].references, [{ role: 'composition', taskId: 'cover' }])
+  assert.equal(items[2].references, undefined)
+  assert.deepEqual(json(f.file('draft/decisions.json')).pages[8].referencePlan.uncovered, [
+    'scene:hall',
+  ])
+  brief.referenceStrategy = 'require'
+  await assert.rejects(direct('strict'), /Reference required for p9/)
 })

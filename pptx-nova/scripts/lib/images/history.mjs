@@ -3,7 +3,37 @@ import { assertLocks, chosen, carryReview, generationHash } from './candidates.m
 import { ensure, hash, contract, json, regular, save } from './common.mjs'
 import { accept, bytesOf } from './queue.mjs'
 import { scopeIds } from './scope.mjs'
-import { synchronize } from './dependencies.mjs'
+import { synchronize, verifyReference } from './dependencies.mjs'
+
+export function historyId({ history: _history, ...record }) {
+  return hash(record)
+}
+
+export function verifyOriginals(root, state) {
+  const records = new Map()
+  for (const t of state.tasks) {
+    const p = t.placements[0]
+    const pin = p.revisionChecks?.originalReference
+    if (!pin) continue
+    const key = pin.history
+    if (!records.has(key)) {
+      ensure(state.history?.includes(key), 'Unknown original reference')
+      const old = contract('state', json(regular(join(root, 'history-' + key + '.json'))))
+      ensure(hash(old) === key, 'Changed original reference history')
+      records.set(key, chosen(old.tasks))
+    }
+    const prior = records
+      .get(key)
+      .find((o) => o.placements.some((r) => r.placementId === p.placementId))
+    ensure(
+      prior?.candidate?.contentHash === p.revisionChecks.beforeHash &&
+        prior.candidate.format === pin.format,
+      'Stale original reference',
+    )
+    verifyReference(prior, state.ledger)
+    bytesOf(root, p.revisionChecks.beforeHash)
+  }
+}
 
 export function checkpoint({ root, state }) {
   if (!chosen(state.tasks).every((t) => t.status === 'selected')) return

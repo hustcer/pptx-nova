@@ -15,10 +15,18 @@ import {
   generationHash,
   retainOrigins,
 } from './candidates.mjs'
-import { synchronize, inputHash, guardCascade, checkDecision } from './dependencies.mjs'
+import {
+  verifyReference,
+  needsContinuity,
+  withOriginal,
+  synchronize,
+  inputHash,
+  guardCascade,
+  checkDecision,
+} from './dependencies.mjs'
 import { subjectImpact, scopes, editScope, impact } from './scope.mjs'
 import { migrate } from './migrate.mjs'
-import { adoptSnapshot, checkpoint, restore } from './history.mjs'
+import { historyId, verifyOriginals, adoptSnapshot, checkpoint, restore } from './history.mjs'
 import { framingExport } from './framing.mjs'
 import { exportComparison } from './comparison.mjs'
 import { spawnSync } from 'node:child_process'
@@ -162,10 +170,7 @@ function prepare(root, args, config) {
     ])
       ensure(hash([fresh[k]]) === hash([task[k]]), 'Image state changed')
     ensure(fresh.references || !task.referenceInputs, 'Unexpected reference inputs')
-    if (
-      task.status === 'selected' &&
-      (task.references || task.anchor || task.placements[0].subjects)
-    ) {
+    if (task.status === 'selected' && needsContinuity(task)) {
       checkDecision(task, task.review)
       ensure(
         hash(checkCandidate(task, task.candidate)) === hash(task.actual),
@@ -173,6 +178,7 @@ function prepare(root, args, config) {
       )
     }
   }
+  verifyOriginals(root, state)
   synchronize(state, !!before)
   assertLocks(state, state.tasks)
   return {
@@ -231,7 +237,7 @@ function reflow(ctx, args) {
       t.previousSelection = old.candidate.contentHash
   }
   adoptSnapshot(ctx, next, args.out ? resolve(args.out) : null)
-  save(root, 'review.json', pendingReview(state))
+  save(root, 'review.json', pendingReview(state, ctx.route))
   return report(ctx)
 }
 function report(ctx) {
@@ -261,7 +267,7 @@ function report(ctx) {
     references: t.references,
     fallbackRoles: t.fallbackRoles,
     waitingFor: t.waitingFor,
-    referenceInputs: t.waitingFor ? undefined : t.referenceInputs,
+    referenceInputs: t.waitingFor ? undefined : withOriginal(t),
     candidateId: t.candidateId,
     reason: t.reason,
     notBefore: t.notBefore,
@@ -361,7 +367,16 @@ function checkRevisionSources(ctx, tasks) {
           hash([p.revisionChecks, p.revisionGoal])
       )
         continue
-      const { beforeHash } = p.revisionChecks
+      const { beforeHash, originalReference: pin } = p.revisionChecks
+      if (pin) {
+        ensure(
+          pin.history === historyId(ctx.state) &&
+            chosen(ctx.state.tasks).every((t) => t.status === 'selected') &&
+            pin.format === old.t.candidate?.format,
+          'Stale original reference',
+        )
+        verifyReference(old.t, ctx.state.ledger)
+      }
       ensure(
         old?.t.status === 'selected' && old.t.candidate.contentHash === beforeHash,
         'Expected the selected original for revision checks',
@@ -481,7 +496,7 @@ async function dispatch(ctx, cmd, a) {
   if (cmd === 'repair') {
     const preview = repair(ctx, a, difference, snapshot)
     if (preview) return preview
-    save(root, 'review.json', pendingReview(state))
+    save(root, 'review.json', pendingReview(state, ctx.route))
     exportWaiting(ctx)
     return report(ctx)
   }
@@ -565,7 +580,7 @@ async function dispatch(ctx, cmd, a) {
           )
         : undefined
       exportComparison(ctx, out, framing, direction)
-      save(out, 'review.json', pendingReview(state))
+      save(out, 'review.json', pendingReview(state, ctx.route))
     }
   }
   if (cmd === 'select') {
@@ -578,10 +593,11 @@ async function dispatch(ctx, cmd, a) {
   if (cmd === 'run' || cmd === 'resolve') {
     if (a.review) applyReview(ctx, json(resolve(a.review)), true, a.cascade)
     persist()
+    verifyOriginals(root, state)
     await resolveQueue(ctx, only)
   }
   if (state.tasks.some((t) => t.status === 'validated'))
-    save(root, 'review.json', pendingReview(state))
+    save(root, 'review.json', pendingReview(state, ctx.route))
   if (
     cmd === 'bind' ||
     (cmd === 'run' && chosen(state.tasks).every((t) => t.status === 'selected'))

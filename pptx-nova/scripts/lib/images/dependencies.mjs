@@ -103,7 +103,12 @@ export function guardCascade(state, ids, allow = true) {
 }
 
 export const needsContinuity = (t) =>
-  !!(t.references?.length || t.placements?.[0]?.subjects?.length || t.anchor)
+  !!(
+    t.placements?.[0]?.revisionChecks?.originalReference ||
+    t.references?.length ||
+    t.placements?.[0]?.subjects?.length ||
+    t.anchor
+  )
 export function checkDecision(t, review) {
   ensure(review?.decision === 'approved', 'Missing approved review')
   ensure(['human', 'vision'].includes(review.reviewer), 'Invalid reference reviewer')
@@ -116,8 +121,20 @@ export function checkDecision(t, review) {
 
 // The static plan hash includes the edges. The submitted request identity
 // depends on ordered roles and actual bytes, never on upstream task names.
-export const inputHash = (t) =>
-  t.referenceInputs?.length ? hash({ ...t.request, references: t.referenceInputs }) : t.requestHash
+export function originalInput(t) {
+  const checks = t.placements?.[0]?.revisionChecks
+  if (!checks?.originalReference) return
+  const { role, format } = checks.originalReference
+  return { role, format, contentHash: checks.beforeHash }
+}
+export function withOriginal(t, refs = t.referenceInputs) {
+  const original = originalInput(t)
+  return original ? [...(refs ?? []), original] : refs
+}
+export function inputHash(t) {
+  const references = withOriginal(t)
+  return references?.length ? hash({ ...t.request, references }) : t.requestHash
+}
 export const generationHash = (task) => task.originalRequestHash ?? inputHash(task)
 
 export function synchronize(state, verify = false) {
@@ -168,31 +185,42 @@ export function synchronize(state, verify = false) {
         state.bound = null
       }
       if (t.status === 'selected' && t.anchor) {
-        const review = t.review
-        ensure(
-          t.candidate?.source.kind === 'ai' &&
-            review?.decision === 'approved' &&
-            review.taskId === t.id &&
-            review.contentHash === t.candidate.contentHash &&
-            review.candidateId === t.candidateId &&
-            hash(t.actual.map((p) => p.placementHash)) === hash(review.placements) &&
-            hash([generationHash(t), review.contentHash, review.placements]) === t.candidateId,
-          'Stale reference selection',
-        )
-        const receipt = state.ledger.find(
-          (row) =>
-            row.status === 'received' &&
-            row.requestHash === generationHash(t) &&
-            row.blob === t.candidate.originalHash,
-        )
-        ensure(
-          receipt && (receipt.normalizedHash ?? receipt.blob) === t.candidate.contentHash,
-          'Missing reference generation receipt',
-        )
-        required(review.rightsBasis, 'Reference rights')
-        checkDecision(t, review)
+        verifyReference(t, state.ledger)
         selected.set(t.id, t)
       }
     }
   }
+}
+
+export function verifyReference(t, ledger) {
+  ensure(
+    t.status === 'selected' &&
+      t.request.sourcePolicy === 'generate' &&
+      t.request.mode !== 'manual' &&
+      t.review?.allowReference === true,
+    'Reference permission required for ' + t.id,
+  )
+  const review = t.review
+  ensure(
+    t.candidate?.source.kind === 'ai' &&
+      review?.decision === 'approved' &&
+      review.taskId === t.id &&
+      review.contentHash === t.candidate.contentHash &&
+      review.candidateId === t.candidateId &&
+      hash(t.actual.map((p) => p.placementHash)) === hash(review.placements) &&
+      hash([generationHash(t), review.contentHash, review.placements]) === t.candidateId,
+    'Stale reference selection',
+  )
+  const receipt = ledger.find(
+    (row) =>
+      row.status === 'received' &&
+      row.requestHash === generationHash(t) &&
+      row.blob === t.candidate.originalHash,
+  )
+  ensure(
+    receipt && (receipt.normalizedHash ?? receipt.blob) === t.candidate.contentHash,
+    'Missing reference generation receipt',
+  )
+  required(review.rightsBasis, 'Reference rights')
+  checkDecision(t, review)
 }

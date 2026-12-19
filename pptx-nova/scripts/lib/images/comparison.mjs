@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { originalInput } from './dependencies.mjs'
 import { bytesOf } from './queue.mjs'
 import { ensure } from './common.mjs'
 const escape = (text) =>
@@ -292,6 +293,14 @@ export function exportComparison({ root, state, inputs }, out, framing, directio
         '</a>'
       )
     })
+    const before = originalInput(t)
+    if (before) {
+      const file = name + '-before.' + before.format
+      writeFileSync(join(out, file), bytesOf(root, before.contentHash), { flag: 'wx', mode: 0o600 })
+      references.push(
+        `<a href="${file}"><img style="height:18vh" src="${file}" alt="Original">${before.role} ← original</a>`,
+      )
+    }
     writeFileSync(join(out, name), bytesOf(root, contentHash), { flag: 'wx', mode: 0o600 })
     cards.push(
       '<figure>' +

@@ -4,6 +4,7 @@
   "type": "object",
   "properties": {
     "schemaVersion": { "const": "pptx-nova-image-brief/v1" },
+    "referenceStrategy": { "enum": ["suggest", "prefer", "require"] },
     "objective": { "type": "string", "minLength": 1 },
     "audience": { "type": "string", "minLength": 1 },
     "preset": { "type": "string", "minLength": 1 },

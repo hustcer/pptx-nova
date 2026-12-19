@@ -741,3 +741,82 @@ test(
     assert.equal(f.calls.length, 4)
   },
 )
+
+for (const type of ['openai-images', 'gemini', 'seedream'])
+  test(
+    type + ' preserves live anchor order and appends the selected original on revision',
+    live,
+    async (t) => {
+      const f = await api(t, type)
+      f.config.studio = { maxRepairs: 1, maxCascadePlacements: 1 }
+      f.save()
+      const first = await execute('run', f.args)
+      const second = await approve(f)
+      await approve(f)
+      const run = (cmd, a) => execute(cmd, { ...f.resume, ...a })
+      const placement = 's1'
+      await run('revise', { placement, export: f.file('before') })
+      const intent = f.file('intent.json')
+      writeJson(intent, {
+        ...json(f.file('before/intent.json')),
+        kind: 'action',
+        goal: 'Private instruction',
+        change: ['Arrive at harbor'],
+        preserve: ['Yellow hull'],
+        prompt: 'Boat mooring at pier',
+        referenceStrategy: 'prefer',
+      })
+      await run('revise', { placement, intent, export: f.file('proposal') })
+      const prompt = json(f.file('proposal/prompts.json')).tasks[1]
+      assert.deepEqual(prompt.references, [
+        { role: 'style', taskId: 's0' },
+        { role: 'subject', contentHash: second.tasks[1].contentHash },
+      ])
+      const diff = await run('diff', { placement, plan: f.file('proposal/plan.json') })
+      assert.equal(f.calls.length, 2)
+      const result = await run('resolve', { only: placement, change: diff.change })
+      assert.equal(f.calls.length, 3)
+      assert.deepEqual(f.calls[2].images, [first.tasks[0].contentHash, second.tasks[1].contentHash])
+      assert.equal(f.calls[2].prompt, prompt.prompt)
+      assert.doesNotMatch(prompt.prompt, /Private instruction|Yellow hull|Arrive at harbor/)
+      assert.equal(result.reservedMicros, 3000)
+    },
+  )
+
+test(
+  'prefer can fall back to an authorized subject while require insists on the original',
+  live,
+  async (t) => {
+    const f = await api(t, 'openai-images', 3)
+    f.config.studio = { maxRepairs: 1, maxCascadePlacements: 1 }
+    delete f.plan.items[2].references
+    f.save()
+    const first = await execute('run', f.args)
+    const review = decisions(f, (e) => {
+      if (e.taskId === 's2') e.allowReference = false
+    })
+    await execute('run', { ...f.resume, review })
+    await approve(f)
+    const placement = 's2'
+    const propose = (name, intent) =>
+      execute('revise', { ...f.resume, placement, intent, export: f.file(name) })
+    await propose('before')
+    const intent = f.file('intent.json')
+    const request = {
+      ...json(f.file('before/intent.json')),
+      goal: 'Enter the harbor',
+      kind: 'action',
+      change: ['Docking'],
+      preserve: ['Hull'],
+      prompt: 'Boat entering the harbor',
+    }
+    writeJson(intent, { ...request, referenceStrategy: 'require' })
+    await assert.rejects(propose('blocked', intent), /original-not-approved/)
+    writeJson(intent, { ...request, referenceStrategy: 'prefer' })
+    await propose('after', intent)
+    assert.equal(json(f.file('after/advice.json')).referencePlan.status, 'related')
+    const diff = await execute('diff', { ...f.resume, placement, plan: f.file('after/plan.json') })
+    await execute('resolve', { ...f.resume, change: diff.change, only: placement })
+    assert.deepEqual(f.calls.at(-1).images, [first.tasks[0].contentHash])
+  },
+)

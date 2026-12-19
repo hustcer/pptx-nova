@@ -1,3 +1,4 @@
+import { directReferences } from './reference-strategy.mjs'
 import { mkdirSync } from 'node:fs'
 import { checkId, contract, ensure, hash, required, save, version } from './common.mjs'
 import { routeFor } from './providers.mjs'
@@ -256,6 +257,7 @@ export function direct(brief, config, out, previous) {
   const route = routeFor(config)
   const decisions = allocate(brief, route, brief.density ?? 'balanced')
   const draft = inputs(brief, decisions)
+  directReferences(draft.plan, decisions, route, brief.referenceStrategy)
   const choices = new Map()
   const tasks = draft.plan.items.length ? makeTasks(draft.plan, draft.content, route, choices) : []
   const { plan, content, report } = tasks.length

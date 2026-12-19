@@ -116,6 +116,29 @@ node scripts/cli/images/direct.mjs --brief brief.json --export work/proposal --j
   Keep an existing deck, lock, shared picture, anchor or multi-slot plan on the
   regular planning path.
 
+### Prefer references for continuity
+
+For recurring characters or exact spatial details, set `"referenceStrategy": "prefer"`
+on the brief after checking the [destination policy](#style-anchors-and-recurring-subjects).
+Inspect `decisions.json` under each affected page's `referencePlan`.
+
+| Strategy            | Effect on a later generated picture with recurring subjects or scene                     |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `suggest` (default) | List eligible earlier pictures. Leave the plan unchanged.                                |
+| `prefer`            | Add required links where possible. Report gaps and retain text generation when none fit. |
+| `require`           | Stop planning if that picture has no compatible earlier generated source.                |
+
+Only pictured pages participate. The first appearance starts a sequence. Subject links
+cover the most remaining shared IDs first, breaking ties in page order. Composition
+links need an explicit shared scene and no conflicting shot or viewpoint. Each image
+gets one role. Local images stay local. Shared style alone creates no links.
+For example, a single slot may cover the two returning presenters while leaving
+`scene:hall` in `uncovered`. Even `require` permits partial coverage. Inspect
+`checks`, confirm faces, landmarks, distances and object adjacency against the
+originals, and adjust the plan if any detail needs stronger evidence.
+Review the plan before running. Each link waits for selection and explicit reuse
+permission. Denial blocks that link even in `prefer` mode.
+
 ## Preview guided prompts
 
 The optional `guidance` on a generated item (or brief visual) compiles a controlled
@@ -961,7 +984,25 @@ node scripts/cli/images/revise.mjs --run-dir work/images --placement hall --inte
    guidance, optional `shot` and `viewpoint` adjust the camera. For local replacements
    omit the prompt and generation options.
 4. Inspect `proposed/prompts.json` and the impact in `proposed/advice.json`.
-   To add references, copy eligible `{ "role": "subject", "taskId": "cover" }`
+   For an exact edit, set `"referenceStrategy": "prefer"` on the intent. Inspect
+   `referencePlan` in the advice. The first choice is the selected original from
+   this run. It needs a completed selection across the run, a generation receipt,
+   a compatible role, a free slot and explicit approval. When Studio and reference
+   uploads are enabled, eligible generated originals have an optional
+   `allowReference` field at review time. Leave it false for display only.
+   If the original cannot be used, `prefer` tries one authorized related subject
+   or composition anchor, then retains existing inputs or falls back to text.
+   Choose `require` to stop unless the original itself is available. The default
+   `suggest` adds no input. Local replacements still require a local file.
+
+   The original uses a subject role for a declared subject when supported.
+   A composition role can guide action or lighting changes. For other edits it
+   requires authorized revision text. Check that the preview requests the intended
+   framing. The plan pins the original by history and image hash. It follows live
+   references in the request and stays fixed through repair. Keep the history and
+   image files intact. Compare the original in `review --export` before approval.
+
+   For manual control, omit the strategy and copy eligible `{ "role": "subject", "taskId": "cover" }`
    entries from the typed suggestions into an optional `references` array and preview
    again. Only previously authorized generated anchors qualify. Changing viewpoint
    or composition excludes new composition references. Lighting edits exclude new
@@ -971,6 +1012,7 @@ node scripts/cli/images/revise.mjs --run-dir work/images --placement hall --inte
    reference keeps its medium and palette. A camera or composition edit keeps the
    spatial relationships in a composition reference while changing the framing.
    Scene invariants still apply. Only list lighting that must stay fixed in a scene.
+
 5. Review `proposed/plan.json`. A shared image splits at the target. Remeasure
    protected regions on the replacement. Handle callouts in a separate measured plan.
    Run [a scoped diff](#recovery-and-scoped-changes) with the proposed plan and

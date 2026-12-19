@@ -227,6 +227,16 @@
                       "items": { "type": "string", "minLength": 1 },
                       "maxItems": 12
                     },
+                    "originalReference": {
+                      "type": "object",
+                      "properties": {
+                        "role": { "enum": ["subject", "composition"] },
+                        "format": { "enum": ["png", "jpeg"] },
+                        "history": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+                      },
+                      "required": ["role", "format", "history"],
+                      "additionalProperties": false
+                    },
                     "beforeHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
                     "change": {
                       "type": "array",

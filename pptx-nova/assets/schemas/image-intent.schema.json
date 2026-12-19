@@ -79,6 +79,9 @@
         "required": ["taskId", "role"],
         "additionalProperties": false
       }
+    },
+    "referenceStrategy": {
+      "enum": ["suggest", "prefer", "require"]
     }
   },
   "required": [

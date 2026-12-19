@@ -7,6 +7,7 @@ import { bytesOf } from './queue.mjs'
 import { prompts } from './prompt-preview.mjs'
 import { repairSource } from './studio.mjs'
 import { protectedTraits } from './continuity.mjs'
+import { historyId } from './history.mjs'
 
 // A related image is useful for inspection even if it must never be uploaded.
 // Only already approved anchors can be added without touching another task.
@@ -78,6 +79,70 @@ function recommendations(context, kind, used) {
   )
 }
 
+// Keep the previous original separate from live references: the replacement
+// must never depend on its own future selection.
+function strategyFor(ctx, source, target, intent, advice) {
+  const strategy = intent?.referenceStrategy ?? 'suggest'
+  const prior = advice.pending && target.revisionChecks
+  const policy = ctx.route.referencePolicy
+  const kind = intent?.kind ?? prior?.kind
+  const role =
+    target.subjects?.length && policy?.roles?.includes('subject')
+      ? 'subject'
+      : policy?.roles?.includes('composition') &&
+          (rolesFor(kind).includes('composition') || intent?.useRevisionText)
+        ? 'composition'
+        : null
+  function unavailable() {
+    if (source.request.sourcePolicy !== 'generate' || source.candidate.source.kind !== 'ai')
+      return 'local-source'
+    if (!policy?.allowReferenceUpload) return 'upload-disabled'
+    if (prior) return 'fixed-repair-checks'
+    if (!advice.referenceSlots) return 'reference-limit'
+    if (source.review?.allowReference !== true) return 'original-not-approved'
+    if (!role) return 'no-compatible-role'
+    if (!chosen(ctx.state.tasks).every((t) => t.status === 'selected'))
+      return 'incomplete-selection'
+    if (source.referenceInputs?.some((r) => r.contentHash === advice.beforeHash))
+      return 'already-referenced'
+    return null
+  }
+  const reason = unavailable()
+  const original =
+    prior?.originalReference ??
+    (!reason ? { role, format: source.candidate.format, history: historyId(ctx.state) } : null)
+  ensure(
+    strategy === 'suggest' || !intent.references?.length,
+    'Choose explicit references or a reference strategy',
+  )
+  ensure(strategy !== 'require' || original, 'Approved original reference required: ' + reason)
+  const useOriginal = !!prior?.originalReference || (!!original && strategy !== 'suggest')
+  const alternate = advice.suggestions.find((r) => r.role !== 'style')
+  const add = strategy === 'prefer' && !useOriginal && alternate ? [alternate] : []
+  const status = useOriginal
+    ? 'original'
+    : add.length
+      ? 'related'
+      : intent?.references?.length || advice.existingReferences.length
+        ? 'linked'
+        : original
+          ? 'suggested'
+          : 'text-only'
+  return {
+    strategy,
+    status,
+    original,
+    add,
+    reason: original ? null : reason,
+    review: [
+      'verify-requested-change',
+      'verify-preserved-details',
+      ...(target.subjects?.length ? ['compare-identities'] : []),
+      ...(target.scene ? ['verify-geometry', 'verify-adjacency'] : []),
+    ],
+  }
+}
+
 function revisionPlan(ctx, source, target, intent, advice) {
   const plan = structuredClone(ctx.inputs.plan)
   let item = plan.items.find((i) => i.id === source.id)
@@ -94,6 +159,8 @@ function revisionPlan(ctx, source, target, intent, advice) {
   const { goal, kind, change, preserve, allowedChanges, shot, viewpoint } = intent
   const previous = target.revisionChecks
   let checks = { kind, change, preserve, allowedChanges, beforeHash: advice.beforeHash }
+  if (advice.referencePlan.status === 'original')
+    checks.originalReference = advice.referencePlan.original
   if (advice.pending && previous) {
     ensure(
       kind === (previous.kind ?? kind) &&
@@ -121,9 +188,11 @@ function revisionPlan(ctx, source, target, intent, advice) {
       !intent.prompt && !intent.useRevisionText && !intent.references?.length,
       'Local replacement cannot request generation',
     )
-  if (intent.references?.length) {
+  const additions = intent.references?.length ? intent.references : advice.referencePlan.add
+  if (additions.length) {
     const used = new Set(source.referenceInputs?.map((r) => r.contentHash))
-    for (const r of intent.references) {
+    if (checks.originalReference) used.add(checks.beforeHash)
+    for (const r of additions) {
       const match = advice.context.find((x) => x.taskId === r.taskId && x.roles.includes(r.role))
       ensure(
         match && rolesFor(kind).includes(r.role) && !used.has(match.contentHash),
@@ -131,8 +200,8 @@ function revisionPlan(ctx, source, target, intent, advice) {
       )
       used.add(match.contentHash)
     }
-    ensure(intent.references.length <= advice.referenceSlots, 'No available reference slots')
-    item.references = [...(item.references ?? []), ...intent.references]
+    ensure(additions.length <= advice.referenceSlots, 'No available reference slots')
+    item.references = [...(item.references ?? []), ...additions]
   }
   // One new candidate. A fresh variant prevents reuse of the original even
   // for a local import or an intentional repeat of the previous prompt.
@@ -172,13 +241,17 @@ export function revise(ctx, a, previewPlan) {
         t.id === source.id && t.status === 'approved' && t.candidate.contentHash !== beforeHash,
     )
     .map((t) => t.candidateId)
+  const fixed = pending && target.revisionChecks?.originalReference
+  const occupied = (source.references?.length ?? 0) + Number(!!fixed)
+  const used = new Set(source.referenceInputs?.map((r) => r.contentHash))
+  if (fixed) used.add(target.revisionChecks.beforeHash)
   const referenceSlots =
     source.request.sourcePolicy === 'generate' && route.referencePolicy?.allowReferenceUpload
       ? Math.max(
           0,
           Math.min(
-            (route.referencePolicy.maxReferences ?? 0) - (source.references?.length ?? 0),
-            4 - (source.references?.length ?? 0) - (source.fallbackRoles?.length ?? 0),
+            (route.referencePolicy.maxReferences ?? 0) - occupied,
+            4 - occupied - (source.fallbackRoles?.length ?? 0),
           ),
         )
       : 0
@@ -198,7 +271,7 @@ export function revise(ctx, a, previewPlan) {
     suggestions: recommendations(
       context,
       intent?.kind ?? (pending ? target.revisionChecks?.kind : null),
-      new Set(source.referenceInputs?.map((r) => r.contentHash)),
+      used,
     ).slice(0, referenceSlots),
     alternatives,
     steps: [
@@ -214,6 +287,7 @@ export function revise(ctx, a, previewPlan) {
       source.request.sourcePolicy === 'generate' ? 'revise-prompt' : 'replace-original',
     ],
   }
+  advice.referencePlan = strategyFor(ctx, source, target, intent, advice)
   const prior = pending ? target.revisionChecks : null
   const template = {
     schemaVersion: version('intent'),

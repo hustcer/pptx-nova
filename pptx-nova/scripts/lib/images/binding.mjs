@@ -268,6 +268,8 @@ export function verifyInputs(args) {
     )
     required(review.observations, 'Visual observations')
     required(review.rightsBasis, 'Rights basis')
+    if (r.revisionChecks?.originalReference)
+      checkDecision({ id: r.taskId, placements: [r] }, review)
     if (r.references) {
       checkDecision({ id: r.taskId, references: r.references }, review)
       for (const ref of r.references) {

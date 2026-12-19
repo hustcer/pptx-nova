@@ -13,7 +13,7 @@ import {
   version,
   required,
 } from './common.mjs'
-import { inputHash, needsContinuity, checkDecision } from './dependencies.mjs'
+import { withOriginal, inputHash, needsContinuity, checkDecision } from './dependencies.mjs'
 import { decode, header } from './raster.mjs'
 import { generate } from './providers.mjs'
 import { checkCandidate } from './layout.mjs'
@@ -111,7 +111,7 @@ export function importReceipt(ctx, r, path) {
   return t
 }
 
-export function pendingReview(state) {
+export function pendingReview(state, route) {
   return {
     schemaVersion: version('review'),
     snapshot: state.snapshot,
@@ -122,7 +122,13 @@ export function pendingReview(state) {
         candidateId: t.candidateId,
         contentHash: t.candidate.contentHash,
         placements: t.actual.map((p) => p.placementHash),
-        ...(t.anchor ? { allowReference: false } : {}),
+        ...(t.anchor ||
+        (route?.studio &&
+          route.referencePolicy?.allowReferenceUpload &&
+          t.request.sourcePolicy === 'generate' &&
+          t.candidate.source.kind === 'ai')
+          ? { allowReference: false }
+          : {}),
         ...(needsContinuity(t) ? { continuity: { style: '', subject: '', action: '' } } : {}),
         reviewer: '',
         decision: '',
@@ -133,7 +139,7 @@ export function pendingReview(state) {
 }
 export function applyReview(ctx, review, select, cascade) {
   contract('review', review)
-  const expected = pendingReview(ctx.state)
+  const expected = pendingReview(ctx.state, ctx.route)
   const seen = new Set()
   ensure(
     review.schemaVersion === expected.schemaVersion &&
@@ -268,7 +274,7 @@ export async function resolveQueue(ctx, only) {
     if (row?.status === 'rejected') return stop(t, 'Request was rejected')
     let images
     try {
-      images = (t.referenceInputs ?? []).map(({ contentHash, format }) => {
+      images = (withOriginal(t) ?? []).map(({ contentHash, format }) => {
         const bytes = bytesOf(root, contentHash)
         ensure(header(bytes).format === format, 'Reference format changed')
         return { bytes, format }
@@ -397,7 +403,7 @@ export function exportWaiting({ root, state }) {
     requestHash: inputHash(t),
     purpose: t.purpose,
     ...t.request,
-    references: t.referenceInputs,
+    references: withOriginal(t),
     filename: t.id + (t.request.variant ? '.' + t.request.variant : '') + '.' + t.request.format,
   }))
   if (items.length || existsSync(join(root, 'requests.json'))) {

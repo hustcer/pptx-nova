@@ -4,7 +4,7 @@ import { contract, ensure, hash } from './common.mjs'
 import { measure } from './geometry.mjs'
 import { compile, facing } from './prompt.mjs'
 import { subjectWindow } from './guidance.mjs'
-import { referencePlan } from './dependencies.mjs'
+import { referencePlan, originalInput } from './dependencies.mjs'
 import { checkDimensions } from './raster.mjs'
 import {
   storyboard,
@@ -291,7 +291,32 @@ export function makeTasks(plan, content, route, sequence) {
       'Inconsistent provider ratio and dimensions',
     )
     const mode = item.sourcePolicy === 'generate' ? route.mode : 'manual'
-    const instructions = graph.entries.get(item.id)
+    const edges = graph.entries.get(item.id)
+    ensure(
+      !placements.slice(1).some((p) => p.revisionChecks?.originalReference),
+      'An original reference requires an isolated placement',
+    )
+    const original = originalInput({ placements })
+    if (original) {
+      const policy = route.referencePolicy
+      ensure(
+        placements.length === 1 &&
+          placements[0].revisionChecks.kind &&
+          mode !== 'manual' &&
+          policy?.allowReferenceUpload &&
+          policy.roles?.includes(original.role) &&
+          (edges?.references.length ?? 0) < policy.maxReferences &&
+          (item.references?.length ?? 0) < 4 &&
+          (original.role === 'subject'
+            ? subjects.length
+            : item.useRevisionText ||
+              ['action', 'lighting'].includes(placements[0].revisionChecks.kind)),
+        'Original reference requires permission, compatible role and capacity',
+      )
+    }
+    const instructions = original
+      ? { ...edges, references: [...(edges?.references ?? []), original] }
+      : edges
     const prompt =
       item.sourcePolicy === 'generate'
         ? compile(promptPlan, item, requested, placements, instructions, size)
@@ -333,10 +358,8 @@ export function makeTasks(plan, content, route, sequence) {
       priority: item.priority,
       purpose: item.purpose,
       ...(graph.anchors.has(item.id) ? { anchor: true } : {}),
-      ...(instructions?.references.length ? { references: instructions.references } : {}),
-      ...(instructions?.fallbacks.length
-        ? { fallbackRoles: instructions.fallbacks.map((r) => r.role) }
-        : {}),
+      ...(edges?.references.length ? { references: edges.references } : {}),
+      ...(edges?.fallbacks.length ? { fallbackRoles: edges.fallbacks.map((r) => r.role) } : {}),
       request,
       placements,
       status: 'planned',
@@ -373,6 +396,7 @@ export function makeTasks(plan, content, route, sequence) {
           ...request,
           ...(request.mode === 'manual' ? { id: task.id } : {}),
           ...(task.references ? { references: task.references } : {}),
+          ...(originalInput(task) ? { original: originalInput(task) } : {}),
         }),
       }
     })

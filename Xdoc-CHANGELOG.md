@@ -4,6 +4,45 @@ Each tagged release is compared with the preceding `v*.*.*` version tag. Tagged 
 
 For current Agent workflows, use the installed executable's `xdoc schema` and `xdoc pptx <action> --help` to discover its actual contract. Names and examples below describe each historical release; follow later migration entries when upgrading. These notes highlight migrations, new operations, report changes, and failure boundaries. PDF rendering fixes also affect PPTX PNG previews produced through the PDF pipeline; static previews do not verify animation playback or PowerPoint fidelity.
 
+## v0.38.0 - 2026/12/20
+
+Compared with `v0.37.0` (`9b2516fa9`), through tag `v0.38.0` (`820f58f6f`).
+
+### Visual audits over MCP, JSON-RPC, and the daemon
+
+- **Protocol and daemon support (`pptx_visual_audit` / `pptx.visual-audit`):** Visual audits are now exposed over MCP (`pptx_visual_audit`), JSON-RPC (`pptx.visual-audit`), and the daemon (`xdoc pptx visual-audit --daemon` / `--daemon-strict`), sharing typed audit settings, authorization, and transactional evidence publication into a fresh output directory. `--overwrite` remains restricted to one-shot CLI mode; daemon mode serializes visual audits to prevent concurrent conflicts and guards against duplicate execution after uncertain dispatch.
+- **Compact stdout reports (`--detail summary|issues|full`):** Visual audits now support a strict `detail` enum for JSON stdout while always writing the complete `pptx-visual-evidence/v1` manifest to `manifest.json` on disk:
+  - `summary` (default on MCP and JSON-RPC) returns `pptx-visual-audit/v1` with `decision`, check counts, `affectedSlides`, and `manifestPath`.
+  - `issues` adds findings and linked evidence to `pptx-visual-audit/v1`.
+  - `full` (default for CLI `--json`, including `--daemon`) returns the complete `pptx-visual-evidence/v1` manifest.
+  - On oversized MCP responses, manifest receipts are preserved within frame budgets before publication fails.
+- **Cancellable renders, preserved exit codes, and watermarked Free audits:**
+  - Queued and active visual audits in MCP (`notifications/cancelled`) and JSON-RPC (`$/cancelRequest`) can be cancelled before publication is authorized (returning cancellation with phase `queued` or `rendering`); once publication is authorized, the server reports the actual write outcome.
+  - Visual-audit CLI JSON and text reports now preserve converter exit codes directly instead of overriding them.
+  - Rendering uses `convert/pdf` Task Authorization and now permits watermarked Free audits within per-deck slide and combined PPTX input limits (retaining CI restrictions and explicit fallback consent). When a demo layer is present, `decision.watermarkedSubjects` lists the affected subjects; demo marker text is excluded from layout and contrast grading while kept visible in PDF/PNG pixel comparisons, and mixed watermarked/unwatermarked pairs disable automatic acceptance and route to review.
+  - **Agent guidance:** Always check `decision.action` even on exit code `0`, pass a fresh `outputDir` over MCP, JSON-RPC, or daemon mode, and start with `detail: "summary"` or `"issues"` before reading the persisted `manifestPath`.
+
+### Rendered contrast, final text layout, and font evidence
+
+- **Opt-in rendered text contrast (`--rendered-contrast off|standard|strict`):** Adds the `rendered-contrast` check on selected candidate slides at 72–288 DPI using the published PDF and PNG pixel grid while keeping the default check set unchanged when `off`. Measures independent opaque text fills (including matching opaque strokes) and borderless links without appearance or border overrides, excluding rasterized text and product demo markers. Text-free slide selections are skipped while unmeasured or unresolved text remains routed to review; high-risk contrast findings route to stop. Explicit single-page PDF geometry and contrast probes honor the native PDF byte limit while retaining the smaller reconstruction limit for multi-page ranges and whole files.
+- **Final text measurements and rendered font fallback (`pdf-final-layout`, `font-resolution`):** Visual-audit render passes now capture aligned advances, line counts, stored font scaling, and remaining space alongside per-shape font substitutions, glyph fallback, requested vs. resolved font weights (with requested weight validated as a strict enum), and missing glyph coverage—without retaining raw text strings or host font paths. Table layout and font evidence are linked by zero-based cell origin and effective spans.
+- **Font selection stability and layout fixes:** Native font discovery now sorts font listings deterministically within each source, preserves upright fallbacks, and prevents regular Office faces from masking real bold faces. PDF and PNG rendering now preserves hard line breaks in no-wrap text frames and aligns display math layout.
+- **Static custom-path stroke classification:** Static vision checks now distinguish bounded independent custom-path strokes from filled text backdrops and use the actual solid stroke color when a thick line covers all four text corners, avoiding false-positive backdrop/overlap findings.
+
+### Connector arrowheads, media pruning, and expanded inspection/diff
+
+- **Editable connector arrowheads:** `add-connector`, `set-connector`, and `set-shape` now accept sparse `line.headEnd` (at `begin`) and `line.tailEnd` (at `end`) styles (`type`: `none`, `triangle`, `stealth`, `diamond`, `oval`, or `arrow`; optional `width` and `length`: `small`, `medium`, or `large`) without altering shape or site bindings. `set-connector` now accepts line-only edits alongside `begin` and `end`. Use `{ "type": "none" }` to clear one end and omit the other to preserve it; chart and table outlines continue to reject arrowheads. Inherited connector arrowheads resolve independently and are suppressed on invisible connector lines.
+- **Opt-in unused PPTX media pruning (`--prune-unused-media` / `pruneUnusedMedia`):** `xdoc pptx apply` across CLI, daemon, JSON-RPC, and MCP now supports opt-in removal of unreferenced PPTX media parts, validating original and candidate OPC relationships (including malformed relationship rejection and normalized case-insensitive MIME matching) and reporting removed parts and uncompressed bytes under `mediaPruning` in both dry runs and writes. Sidecars recorded with pruning emit `patch.schemaVersion: "pptx-sidecar-patch/v2"` paired with `patchSource.pruneUnusedMedia: true` so `xdoc pptx replay` recomputes media usage safely. **Agent guidance:** Query `xdoc schema --command pptx.apply` before enabling pruning, and verify with `--dry-run --json` first when editing decks with custom extensions or shared media.
+- **Embedded picture, connector, and chart semantics in `inspect` and `diff`:**
+  - `pptx inspect` and `pptx diff` now compare resolved picture SHA-256 digests, crop, mask, and package reference counts without flagging unaffected shared pictures.
+  - Native connector routes, endpoint site bindings, and explicit `headEnd`/`tailEnd` arrows are now inspected and compared in the immediate parent frame (including grouped connectors, counted in slide and document style summaries).
+  - Classic chart inspection and semantic diff now report chart titles, classic axes (including value-axis `displayUnits` divisor and label changes), legend and data-label defaults, plot membership, stored series formulas without opening embedded workbooks, and read-only composite pie (`ofPieChart`) data.
+
+### Task authorization, file alias deduplication, and runtime maintenance
+
+- **Verified PPTX file alias deduplication (`authContract` `2026.12.20`):** Updated the executable authorization contract version from `2026.11.08` to `2026.12.20`. Before budgeting and freezing PPTX inputs, `xdoc` compares live open file handles on POSIX and Windows so verified aliases of the same regular file reuse one bounded snapshot and count once toward `total_input_bytes`, while independent copies and unverified aliases continue to count separately. Self-copy watermark obligations still apply to aliases of the target.
+- **Strict parameter schemas and internal runtime optimizations:** Enforced strict JSON Schema validation for PPTX agent parameters (including strict enums for visual-audit `detail` and requested font weight); unified agent render worker, JSON-RPC, MCP, and bundle-staging paths; removed unused PNG render async paths; and reduced redundant XML scans, temporary allocations, and async state-machine overhead across parsing, authoring, PDF/image rendering, and diffing without altering existing command contracts.
+
 ## v0.37.0 - 2026/12/17
 
 Compared with `v0.36.0` (`8219b80e1`), through tag `v0.37.0` (`9b2516fa9`).

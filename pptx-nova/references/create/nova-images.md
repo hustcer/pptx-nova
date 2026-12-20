@@ -1122,7 +1122,7 @@ spend or lower the required PPI automatically.
 
 ## Adapter verification
 
-Local checks on 2026-12-19 used xdoc 0.37.0 (c28b9db8). The host did not disclose a model
+Local checks on 2026-12-19 used xdoc 0.38.0 (c28b9db8). The host did not disclose a model
 version. The HTTP tests used a local server and a mock model. No API model is certified.
 
 | Route                                           | Evidence                                                  | Limit                                                                     |

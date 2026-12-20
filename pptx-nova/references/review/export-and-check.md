@@ -121,6 +121,49 @@ not create a second delivery verdict. `visual-audit` performs the governing
 render transaction, does not create a contact sheet, and v1 implements neither
 OCR overflow nor an independent PowerPoint/Office renderer.
 
+### Rendered text fit and font fallback
+
+Read `textFit` in the visual evidence gate. For regression, pass the exact source
+and candidate to check explicit size edits as well as stored autofit. For Create,
+omit `--reference`. The translation gate gets the source from its bound evidence.
+
+```bash
+node <skill-root>/scripts/cli/review/visual-evidence-gate.mjs \
+  --candidate candidate.pptx --reference source.pptx \
+  --manifest visual-evidence/manifest.json --json
+```
+
+Use `findings[]` to locate the original one-based slide, shape ID and evidence ID.
+Inspect the candidate PNG at reading size alongside the reference. The native
+decision stays authoritative. Missing candidate glyphs or truncated font
+observations block publication. Repair the font environment or authored text and
+regenerate evidence. Never mark a clipped label or unreadable size acceptable.
+
+Nova requests a focused review for these signals:
+
+- A line stack or aligned advances extend over 0.5 pt beyond the inner frame.
+  The native `fits` flag covers vertical space only. An overhang alone does not
+  establish clipping. Check the painted text and neighboring objects.
+- A title wraps past its authored lines, or a frame gains lines compared with
+  the source. A translated paragraph may legitimately grow. Preserve meaning,
+  shorten the wording first and recheck the whole page.
+- Stored `fontScale` falls below 85%, or the scale or comparable point size
+  drops by at least 10% relative to the source. These are Nova review thresholds.
+  Direct point-size comparisons require a uniform explicit size in both shapes.
+- A new font substitution, glyph fallback, unidentified family or changed face
+  appears. Compare actual glyph coverage and width before changing fonts.
+  `fontCounts` includes inherited selections. A segment count is not a glyph count.
+
+If `outcome=review`, inspect every listed item. Only after confirming all are
+acceptable, include `--check textFit=pass` in the manifest-bound visual review.
+An ordinary pixel-change or style review cannot clear these alerts by itself.
+Repair actual defects in the source inputs and repeat the audit and review.
+
+Measurements cover observed horizontal single-column frames. `unavailable` or
+unmeasured frames give no proof of fit. Check vertical, multi-column, mixed-size,
+table and chart text directly. For repeated frames on one owner, the comparison
+uses render order when counts match. Confirm the actual cell in both PNGs.
+
 Confirm the current runtime disclosed the command:
 
 ```bash

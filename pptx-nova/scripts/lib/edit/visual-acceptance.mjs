@@ -11,6 +11,7 @@ import { readPptxPackage } from '../pptx/pptx-package.mjs'
 import { verifyNativeArtworkAdditions } from './native-artwork-preservation.mjs'
 import { verifyPictureReplacement } from '../reconstruction/in-place-preservation.mjs'
 import { verifyPictureDiff } from './picture-evidence.mjs'
+import { inspectTextFit, requireTextFitReview } from '../review/text-fit.mjs'
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const fail = (message) => {
@@ -131,6 +132,7 @@ export function acceptScopedEditVisuals({ candidate, contract, manifest, review,
   // Resolve presentation order through relationships, never slideN filenames.
   const before = readPptxPackage(edit.source.pptx),
     after = readPptxPackage(candidate)
+  result.textFit = inspectTextFit(raw, { candidate: after, reference: before })
   const sourceSlides = before.slides(),
     candidateSlides = after.slides()
   // The picture verifier compares chart and notes parts byte for byte and checks both media digests.
@@ -213,6 +215,7 @@ export function acceptScopedEditVisuals({ candidate, contract, manifest, review,
   )
     fail('Edit cannot waive unresolved static, content or environment findings')
   const reviewed = verifyVisualReview(review, binding, { mode: 'edit', allowScoped: true })
+  requireTextFitReview(result.textFit, reviewed)
   return {
     ...result,
     status: 'passed',

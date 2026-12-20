@@ -3,6 +3,7 @@ import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, resolve, relative, isAbsolute } from 'node:path'
 import { validateDesignReview } from './design-quality.mjs'
 import { inspectContrast } from './rendered-contrast.mjs'
+import { inspectTextFit, requireTextFitReview, textFitNote } from './text-fit.mjs'
 
 const actions = new Set(['proceed', 'stop', 'require-human-confirmation'])
 const outcomes = new Set(['pass', 'fail', 'skipped', 'inconclusive'])
@@ -307,22 +308,48 @@ function bindArtifacts(manifestPath, candidatePath, manifest, manifestSha256) {
 
 export function evaluateVisualEvidence(
   manifestPath,
-  { candidate = '', review = '', expectedDesignMode = '', expectedMode } = {},
+  { candidate = '', reference = '', review = '', expectedDesignMode = '', expectedMode } = {},
 ) {
   const bytes = readFileSync(manifestPath)
   const manifest = JSON.parse(bytes)
   const { errors, renderedContrast } = inspectManifest(manifest, expectedMode)
   const create = manifest?.policyId === 'pptx-visual-oracle-create/v1'
-  let binding
-  if (!errors.length && (create || candidate || renderedContrast)) {
+  let binding, textFit
+  if (!errors.length && (create || candidate || reference || renderedContrast)) {
     try {
       binding = bindArtifacts(manifestPath, candidate, manifest, sha256Bytes(bytes))
+      if (
+        reference &&
+        fileSha256(reference) !== manifest.subjects.find((s) => s.id === 'reference')?.sha256
+      )
+        throw Error('text-fit reference does not match the canonical manifest')
+    } catch (error) {
+      errors.push(error.message)
+    }
+  }
+  if (!errors.length) {
+    try {
+      textFit = inspectTextFit(manifest, { candidate, reference })
     } catch (error) {
       errors.push(error.message)
     }
   }
   const report = gateReport(manifestPath, manifest, errors)
   if (!errors.length && renderedContrast) report.renderedContrast = renderedContrast
+  if (textFit) report.textFit = textFit
+  if (textFit?.blockers) {
+    report.status = 'blocked'
+    report.deliveryAuthorized = false
+    report.errors.push(
+      ...textFit.findings
+        .filter((f) => f.severity === 'block')
+        .slice(0, 5)
+        .map(textFitNote),
+    )
+  } else if (!create && textFit?.outcome === 'review' && report.status === 'passed') {
+    report.status = 'needs-visual-review'
+    report.deliveryAuthorized = false
+  }
   report.machineChecksPassed = report.status === 'passed'
   if (create && report.status === 'passed') {
     report.deliveryAuthorized = false
@@ -330,6 +357,7 @@ export function evaluateVisualEvidence(
     if (review) {
       try {
         const value = verifyVisualReview(review, binding, { mode: 'create' })
+        requireTextFitReview(textFit, value)
         const designErrors = validateDesignReview(
           value.designReview,
           binding,

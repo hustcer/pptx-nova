@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { contentTypes, storedZip } from '../helpers/pptx-package.mjs'
+import { frame, attachText } from '../helpers/text-fit.mjs'
 import { readPptxPackage } from '../../../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
 import { verifyNativeArtworkAdditions } from '../../../pptx-nova/scripts/lib/edit/native-artwork-preservation.mjs'
 import {
@@ -186,6 +187,27 @@ function fixture(mutateParts = () => {}, selectedBody = '', extraParts = []) {
   }
   return { candidate, contract, manifest, review, gate, root, write }
 }
+
+test('scoped edit never waives an extra line as an expected pixel change', async () => {
+  const f = fixture()
+  const manifest = JSON.parse(readFileSync(f.manifest))
+  attachText(
+    manifest,
+    { ...frame('reference'), slide: 2 },
+    { ...frame('candidate', { lineCount: 2 }), slide: 2 },
+  )
+  f.write('manifest.json', manifest)
+  const review = JSON.parse(readFileSync(f.review))
+  review.binding = captureVisualBinding(f.manifest, f.candidate)
+  f.write('review.json', review)
+  await assert.rejects(evaluate(f), /line-count-increased/)
+  review.checks.push({ name: 'textFit', status: 'pass' })
+  f.write('review.json', review)
+  const report = await evaluate(f)
+  assert.equal(report.deliveryAuthorized, true)
+  assert.equal(report.textFit.comparedFrames, 1)
+  assert.deepEqual(report.textFit.affectedSlides, [2])
+})
 
 test('reviewed intentional scoped edits preserve native oracle decision and accept only the bound contract', async () => {
   const f = fixture(),

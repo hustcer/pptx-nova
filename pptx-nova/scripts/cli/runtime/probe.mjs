@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { contrastModes } from '../../lib/review/rendered-contrast.mjs'
+import { textCapabilities } from '../../lib/review/rendered-text.mjs'
 import { connectorArrows, connectorOps } from '../../lib/runtime/connector-arrows.mjs'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -729,6 +730,7 @@ function createReport(args) {
     commands: objectKeys(schema?.commands).sort(),
     pptxSubcommands: objectKeys(pptx.subcommands).sort(),
     visualAudit: {
+      ...textCapabilities(audit),
       renderedContrast: contrastModes(audit),
       renderedContrastLimits: Object.fromEntries(
         ['maximumPdfBytes', 'maximumObjectsPerPage', 'maximumProbePixelsPerPage']

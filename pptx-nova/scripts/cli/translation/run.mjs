@@ -3,6 +3,7 @@ import { cliPath } from '../../lib/runtime/skill-paths.mjs'
 import { ensureRenderContext, verifyRenderContext } from '../../lib/review/render-context.mjs'
 import { verifyDiffEvidence } from '../../lib/review/diff-evidence.mjs'
 import { readTextStyleMapping } from '../../lib/translation/text-style-review.mjs'
+import { textFitSummary } from '../../lib/review/text-fit.mjs'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join, resolve } from 'node:path'
@@ -620,6 +621,7 @@ function runVisualAcceptance(summary, args, artifacts, { freeze = false, stage =
     stage,
   })
   writeFileSync(artifacts.visualAcceptance, JSON.stringify(report, null, 2) + '\n')
+  if (report.textFit) summary.textFit = report.textFit
   summary.needsHumanReview = report.requiresUserApproval === true
   requireGate(
     summary,
@@ -934,6 +936,7 @@ function buildAgentSummary(summary) {
     deliveryReady: Boolean(summary.deliveryReady),
     needsHumanReview: Boolean(summary.needsHumanReview),
     needsVisualReview: Boolean(summary.needsVisualReview),
+    textFit: textFitSummary(summary.textFit),
     decision: summary.deliveryReady
       ? 'deliver'
       : summary.status === 'needs-visual-review'

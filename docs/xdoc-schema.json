@@ -6832,6 +6832,19 @@
             "full manifest on stdout with --json",
             "human decision summary"
           ],
+          "textMeasurement": {
+            "checkId": "pdf-final-layout",
+            "evidenceClass": "rendered-frame-fit",
+            "scope": "Automatic on observed horizontal single-column frames. Read evidence[].metrics.textMeasurement in local PDF points after stored font scaling and wrapping, before clipping. Width is the aligned advance envelope relative to the left inset. Remaining height is signed. fontScale is a multiplier. The existing fits flag is vertical only. Overhang does not prove clipping. Missing observations do not prove fit or Office parity.",
+            "identity": "Match subjectId and original one-based slide with metrics.shapeId, shapeName and render-local elementKey. Multiple frames may share an owner."
+          },
+          "renderedFont": {
+            "checkId": "font-resolution",
+            "evidenceClass": "rendered-font-use",
+            "maximumDistinctUses": 4096,
+            "maximumFamilyLength": 255,
+            "scope": "Read evidence[].metrics.renderedFont alongside the selected input family/style records. Counts are observed run segments, not characters. Empty names are unspecified or unavailable. estimated marks standard PDF or unknown font metrics. Missing glyph coverage or rendered-font-limit requires review. Absent evidence is not proof of complete text coverage."
+          },
           "renderedContrast": {
             "default": "off",
             "values": ["off", "standard", "strict"],
@@ -105896,6 +105909,115 @@
                             }
                           }
                         },
+                        "shapeId": {
+                          "type": ["string", "null"]
+                        },
+                        "shapeName": {
+                          "type": ["string", "null"]
+                        },
+                        "elementKey": {
+                          "type": "integer"
+                        },
+                        "textMeasurement": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "left",
+                            "unit",
+                            "right",
+                            "width",
+                            "height",
+                            "wordWrap",
+                            "fontScale",
+                            "lineCount",
+                            "overflowLeft",
+                            "overflowRight",
+                            "availableWidth",
+                            "availableHeight",
+                            "remainingHeight"
+                          ],
+                          "properties": {
+                            "unit": {
+                              "type": "string",
+                              "enum": ["pt"],
+                              "strict": true
+                            },
+                            "lineCount": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "wordWrap": {
+                              "type": "boolean"
+                            },
+                            "fontScale": {
+                              "type": "number"
+                            },
+                            "availableWidth": {
+                              "type": "number"
+                            },
+                            "availableHeight": {
+                              "type": "number"
+                            },
+                            "width": {
+                              "type": "number"
+                            },
+                            "height": {
+                              "type": "number"
+                            },
+                            "left": {
+                              "type": "number"
+                            },
+                            "right": {
+                              "type": "number"
+                            },
+                            "overflowLeft": {
+                              "type": "number"
+                            },
+                            "overflowRight": {
+                              "type": "number"
+                            },
+                            "remainingHeight": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "renderedFont": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "status",
+                            "resolved",
+                            "estimated",
+                            "requested",
+                            "segmentCount"
+                          ],
+                          "properties": {
+                            "requested": {
+                              "type": "string"
+                            },
+                            "resolved": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "matched",
+                                "substituted",
+                                "glyph-fallback",
+                                "missing-glyph",
+                                "unverified"
+                              ],
+                              "strict": true
+                            },
+                            "estimated": {
+                              "type": "boolean"
+                            },
+                            "segmentCount": {
+                              "type": "integer",
+                              "minimum": 1
+                            }
+                          }
+                        },
                         "renderedContrast": {
                           "oneOf": [
                             {
@@ -126135,7 +126257,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.37.0 (7fa21a66)",
+  "version": "0.37.0 (83c578e1)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {

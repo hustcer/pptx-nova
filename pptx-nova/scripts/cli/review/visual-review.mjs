@@ -2,11 +2,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import {
-  captureVisualBinding,
+  readBoundVisualEvidence,
   fileSha256,
   REVIEW_CHECKS,
 } from '../../lib/review/canonical-visual-evidence.mjs'
 import { validateDesignReview } from '../../lib/review/design-quality.mjs'
+import { inspectTextFit, requireTextFitReview } from '../../lib/review/text-fit.mjs'
 import {
   createTextStyleReview,
   verifyTextStyleReview,
@@ -20,6 +21,7 @@ const MODE_REQUIRED_CHECKS = {
 }
 const CHECK_ALIASES = new Map([['visualTargetApplied', 'targetDeckkitApplied']])
 const KNOWN_CHECKS = new Set([
+  'textFit',
   ...BASE_REQUIRED_CHECKS,
   ...Object.values(MODE_REQUIRED_CHECKS).flat(),
   ...CHECK_ALIASES.keys(),
@@ -38,6 +40,7 @@ const usage =
   '  --mode <mode>           Workflow mode for context.\n' +
   '                          Only edit/micro-edit permit scoped canonical review.\n' +
   '  --candidate <path>      Bind the review to the current PPTX (requires --manifest).\n' +
+  '  --reference <path>      Source PPTX for direct text size comparison in Edit.\n' +
   '  --manifest <path>       Canonical manifest whose exact PNGs were reviewed.\n' +
   '  --design-review <path>  Required for create: slide-specific design_review.json after PNG review.\n' +
   '  --style-diff <path>     Required for translation: current native style/occupancy report.\n' +
@@ -50,6 +53,7 @@ const usage =
   '  --layout-final <path>   Optional layout-final.json evidence path.\n' +
   '  --semantic-audit <path> Optional semantic-audit.json evidence path.\n' +
   '  --check <name=status>   Repeatable required check status: pass, warn, fail, or na.\n' +
+  '                          Include textFit=pass after reviewing text fit alerts.\n' +
   '                          In refurbish mode, include targetDeckkitApplied=pass|warn|fail|na.\n' +
   '  --issue <spec>          Repeatable issue: severity:slide:check:message.\n' +
   '  --json                  Print visual_review.json to stdout.\n' +
@@ -79,6 +83,7 @@ function parseArgs(argv) {
     '--output': 'output',
     '--mode': 'mode',
     '--candidate': 'candidate',
+    '--reference': 'reference',
     '--manifest': 'manifest',
     '--design-review': 'designReview',
     '--style-diff': 'styleDiff',
@@ -185,6 +190,8 @@ function buildChecks(rawChecks, report, requiredChecks) {
   const byName = new Map()
   for (const raw of rawChecks) {
     const parsed = parseCheck(raw)
+    if (parsed.name === 'textFit' && byName.has(parsed.name))
+      issue(report, 'error', 'visual-review-text-fit', 'Record textFit exactly once')
     if (!KNOWN_CHECKS.has(parsed.name)) {
       issue(
         report,
@@ -358,10 +365,20 @@ function makeReport(args) {
   report.issueCount = report.summary.issueCount
   report.errorCount = report.summary.errors
   report.warningCount = report.summary.warnings
-  if (args.candidate || args.manifest) {
+  let manifest,
+    referencePath = args.reference
+  if (args.candidate || args.manifest || args.reference) {
     if (!args.candidate || !args.manifest)
       throw new Error('--candidate and --manifest must be supplied together')
-    report.binding = captureVisualBinding(args.manifest, args.candidate)
+    const bound = readBoundVisualEvidence(args.manifest, args.candidate)
+    manifest = bound.manifest
+    report.binding = bound.binding
+    if (
+      args.reference &&
+      (!SCOPED_REVIEW_MODES.has(args.mode) ||
+        fileSha256(args.reference) !== manifest.subjects.find((s) => s.id === 'reference')?.sha256)
+    )
+      throw Error('--reference must match the scoped edit reference')
     const selectedCount = report.binding.reviewedSlides?.length ?? report.binding.slideCount
     if (!SCOPED_REVIEW_MODES.has(args.mode) && selectedCount !== report.binding.slideCount)
       throw new Error('this review mode requires complete candidate slide coverage')
@@ -393,15 +410,27 @@ function makeReport(args) {
     }
     if (fileSha256(style.candidate) !== identity.candidateSha256)
       throw new Error('translation style report belongs to different candidate bytes')
-    const reference = JSON.parse(readFileSync(args.manifest, 'utf8')).subjects?.find(
-      (s) => s.id === 'reference',
-    )
+    const reference = manifest.subjects?.find((s) => s.id === 'reference')
     if (reference?.sha256 !== identity.sourceSha256)
       throw new Error('translation style report belongs to a different visual reference')
+    referencePath = style.source
     report.textStyleReview = args.textStyleReview
       ? JSON.parse(readFileSync(args.textStyleReview, 'utf8'))
       : createTextStyleReview(style, identity)
     verifyTextStyleReview(report.textStyleReview, style, identity)
+  }
+  if (manifest && ['create', 'translation', 'edit', 'micro-edit'].includes(args.mode)) {
+    report.textFit = inspectTextFit(manifest, {
+      candidate: args.candidate,
+      reference: referencePath,
+    })
+    try {
+      requireTextFitReview(report.textFit, report)
+    } catch (error) {
+      issue(report, 'error', 'visual-review-text-fit', error.message)
+      report.errorCount = report.summary.errors = report.errors.length
+      report.status = 'fail'
+    }
   }
   return report
 }

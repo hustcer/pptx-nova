@@ -13,6 +13,7 @@ import { verifyRenderContext } from '../review/render-context.mjs'
 import { verifyMultiColumnEvidence } from '../review/multi-column-evidence.mjs'
 import { verifyDiffEvidence } from '../review/diff-evidence.mjs'
 import { readTextStyleMapping, verifyTextStyleReview } from './text-style-review.mjs'
+import { inspectTextFit, requireTextFitReview } from '../review/text-fit.mjs'
 
 export function visionEvidenceIdentity(report) {
   const withoutPath = (value) => {
@@ -313,6 +314,8 @@ export function evaluateTranslationVisualEvidence(
       manifest,
       candidate,
     )
+    // Compare authored point sizes only after both PPTX hashes are verified.
+    report.textFit = inspectTextFit(manifest, { candidate, reference: record.files.source.path })
     for (const id of ['input-integrity', 'pdf-final-layout', 'pdfium-raster']) {
       const check = manifest.checks.find((c) => c.id === id)
       if (check?.required !== true || check.outcome !== 'pass')
@@ -363,6 +366,7 @@ export function evaluateTranslationVisualEvidence(
     }
     if (!review) return report
     const reviewed = verifyVisualReview(review, binding, { mode: 'translation' })
+    requireTextFitReview(report.textFit, reviewed)
     if (
       reviewed.checks.filter((c) => c.name === 'textStyleAlignment' && c.status === 'pass')
         .length !== 1

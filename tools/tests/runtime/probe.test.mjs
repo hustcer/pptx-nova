@@ -155,6 +155,8 @@ process.stdout.write(JSON.stringify({version:'test',commands:{pptx:{subcommands:
   assert.deepEqual(audit.modes, ['regression', 'create'])
   assert.deepEqual(audit.renderedContrast, ['standard', 'strict'])
   assert.deepEqual(audit.renderedContrastLimits, { maximumPdfBytes: 314572800 })
+  assert.equal(audit.textMeasurement, false)
+  assert.equal(audit.renderedFont, false)
 })
 
 test(
@@ -167,7 +169,10 @@ test(
       process.env.XDOC_TEST_BIN,
       '--json',
     ])
-    assert.deepEqual(JSON.parse(result.stdout).capabilities.nativeReadback, {
+    const capabilities = JSON.parse(result.stdout).capabilities
+    assert.equal(capabilities.visualAudit.textMeasurement, true)
+    assert.equal(capabilities.visualAudit.renderedFont, true)
+    assert.deepEqual(capabilities.nativeReadback, {
       connectors: true,
       groupConnectors: true,
       chartAxes: true,

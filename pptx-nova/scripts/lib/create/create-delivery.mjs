@@ -3,6 +3,7 @@ import { designHash, loadDesignContract } from '../../../assets/deckkits/shared/
 import { join, resolve } from 'node:path'
 import { verifyRenderContext } from '../review/render-context.mjs'
 import { contrastArgs, contrastNote } from '../review/rendered-contrast.mjs'
+import { textFitNote } from '../review/text-fit.mjs'
 import {
   captureVisualBinding,
   evaluateVisualEvidence,
@@ -88,6 +89,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
     expectedMode: summary.contrastMode,
   })
   writeFileSync(artifacts.visualGate, JSON.stringify(gate, null, 2) + '\n')
+  if (gate.textFit) summary.textFit = gate.textFit
   const failGate = () => {
     const findings = (manifest.findings ?? []).slice(0, 5).map((finding) => {
       const owner = finding.candidates
@@ -111,7 +113,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
         ` Inspect ${artifacts.canonicalManifest} and its candidate PNGs; repair authoritative inputs before retrying.`,
     )
   }
-  if (gate.errors.length) failGate()
+  if (gate.status === 'invalid') failGate()
   if (manifest.policyId !== 'pptx-visual-oracle-create/v1')
     throw new Error('Create requires the explicit candidate policy')
   const binding = captureVisualBinding(
@@ -155,7 +157,12 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
         const toggle = marks
           ? `<input type="checkbox" id="s${p.slide}"><label for="s${p.slide}">Show contrast regions</label>`
           : ''
-        const notes = issues.map((t) => '<p>' + escape(contrastNote(t)) + '</p>').join('')
+        const notes = [
+          ...issues.map(contrastNote),
+          ...(gate.textFit?.findings ?? []).filter((f) => f.slide === p.slide).map(textFitNote),
+        ]
+          .map((note) => '<p>' + escape(note) + '</p>')
+          .join('')
         const path = escape(p.path.split('/').map(encodeURIComponent).join('/'))
         return `<figure><figcaption>Slide ${p.slide}</figcaption>${toggle}<div><img src="${path}" alt="Slide ${p.slide}">${marks}</div>${notes}</figure>`
       })
@@ -167,6 +174,9 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
     ? 'Open review.html or every canonical PNG; write design_review.json with slide-specific craft observations; record --candidate/--manifest/--design-review visual review, then rerun with --finalize --visual-review. No final output exists yet.'
     : 'Open review.html or every canonical PNG to diagnose findings; repair authoritative inputs and regenerate in a fresh run directory. This failed candidate cannot be finalized or published.'
   const phase = summary.phases.findLast((p) => p.name === 'preview-render')
+  if (gate.machineChecksPassed && gate.textFit?.outcome === 'review')
+    summary.review.instructions +=
+      ' Inspect highlighted text fit findings before recording --check textFit=pass.'
   phase.slideCount = binding.slideCount
   phase.estimatedRenderedPixels = pages.reduce((sum, p) => {
     const bytes = readFileSync(join(artifacts.canonicalDir, p.path))

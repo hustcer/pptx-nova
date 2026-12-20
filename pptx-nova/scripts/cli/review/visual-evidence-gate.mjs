@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { evaluateVisualEvidence } from '../../lib/review/canonical-visual-evidence.mjs'
+import { textFitNote } from '../../lib/review/text-fit.mjs'
 import { evaluateTranslationVisualEvidence } from '../../lib/translation/visual-acceptance.mjs'
 
 const usage = `Usage:
@@ -10,6 +11,7 @@ const usage = `Usage:
 Options:
   --manifest <path>  Canonical pptx-visual-evidence/v1 manifest.
   --candidate <path> Current PPTX, required for Create, translation and rendered contrast.
+  --reference <path> Regression source for comparing explicit text sizes against the candidate.
   --review <path>    Actual visual review bound by --candidate and --manifest.
   --rendered-contrast <standard|strict|off>  Require the exact audit mode.
   --translation-evidence <path>
@@ -24,7 +26,7 @@ Exit status:
   0  applicable canonical and review requirements passed
   2  invalid command arguments
   3  invalid or inconsistent evidence manifest
-  4  manifest.decision.action is stop
+  4  Native stop or blocked text evidence
   5  applicable workflow still requires human confirmation
   6  candidate checks passed; actual visual review is still required
   7  translation visual review passed; complete machine workflow/publication evidence is missing
@@ -42,6 +44,7 @@ function parseArgs(argv) {
     } else if (
       [
         '--manifest',
+        '--reference',
         '--output',
         '--candidate',
         '--review',
@@ -59,6 +62,8 @@ function parseArgs(argv) {
     }
   }
   if (!args.manifest) throw new Error('--manifest is required')
+  if (args.reference && (!args.candidate || args.translationEvidence))
+    throw Error('--reference requires --candidate and is implicit with --translation-evidence')
   if (
     args['rendered-contrast'] &&
     !['standard', 'strict', 'off'].includes(args['rendered-contrast'])
@@ -78,6 +83,13 @@ function writeReport(args, report) {
   else {
     process.stdout.write(`Visual evidence gate: ${report.status}\n`)
     process.stdout.write(`Action: ${report.decision?.action ?? 'invalid'}\n`)
+    if (report.textFit) {
+      const { outcome, measuredFrames, renderedFonts, findings } = report.textFit
+      process.stdout.write(
+        `Text fit: ${outcome} (${measuredFrames} frames, ${renderedFonts} font selections, ${findings.length} findings)\n`,
+      )
+      for (const item of findings.slice(0, 10)) process.stdout.write(textFitNote(item) + '\n')
+    }
     const c = report.renderedContrast
     if (c)
       process.stdout.write(
@@ -98,6 +110,7 @@ try {
     : evaluateVisualEvidence
   const report = evaluate(path, {
     candidate: args.candidate,
+    reference: args.reference,
     review: args.review,
     expectedDesignMode,
     expectedMode: args['rendered-contrast'],
@@ -105,6 +118,7 @@ try {
   })
   writeReport(args, report)
   if (report.status === 'invalid') process.exit(3)
+  if (report.status === 'blocked') process.exit(4)
   if (report.status === 'needs-visual-review') process.exit(6)
   if (report.status === 'needs-machine-completion') process.exit(7)
   if (report.deliveryAuthorized) process.exit(0)

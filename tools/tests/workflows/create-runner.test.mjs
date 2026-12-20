@@ -21,6 +21,7 @@ import {
 } from '../helpers/runner-fixtures.mjs'
 import { cartesianImageContent } from '../helpers/asset-fixtures.mjs'
 import { designReviewFixture } from '../helpers/design-review-fixtures.mjs'
+import { font } from '../helpers/text-fit.mjs'
 import { captureVisualBinding } from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
 
 test('create runner rejects unfilled and invalid template modes before building', () => {
@@ -228,6 +229,8 @@ test('create runner finalizes only the same reviewed canonical candidate without
     decision: { action: 'proceed', assurance: 'candidate-checks', reasons: [] }, findings: [],
     artifacts: [['slide.png','image/png',1],['candidate.pdf','application/pdf',null]].map(([path,mimeType,slide]) => { const b = readFileSync(dir+'/'+path); return { id:path,path,mimeType,slide,subjectId:'candidate',sha256:hash(b),byteLength:b.length } }),
   }
+  report.evidence = [${JSON.stringify(font('candidate', { status: 'substituted', resolved: 'Helvetica', estimated: true }))}]
+  Object.assign(report.checks.find(c=>c.id==='font-resolution'),{outcome:'pass',evidenceIds:[report.evidence[0].id]})
   writeFileSync(dir + '/manifest.json', JSON.stringify(report))
   print(report)
 } else if (args[0] === 'pptx' && args[1] === 'apply') {`,
@@ -251,6 +254,11 @@ test('create runner finalizes only the same reviewed canonical candidate without
   assert.equal(summary.status, 'needs-visual-review')
   assert.equal(summary.agentSummary.gates.preview.gate, 'passed')
   assert.equal(summary.agentSummary.gates.preview.pages, 1)
+  assert.equal(summary.agentSummary.textFit.fontCounts.substituted, 1)
+  assert.match(
+    readFileSync(summary.artifacts.reviewGallery, 'utf8'),
+    /font-substituted.*Inter → Helvetica/,
+  )
   assert.equal(existsSync(output), false)
   assert.equal(summary.performance.render.previewRenderInvocations, 1)
   const review = join(runDir, 'visual_review.json')
@@ -274,7 +282,7 @@ test('create runner finalizes only the same reviewed canonical candidate without
     'footerPageChrome',
     'assetFit',
   ]
-  runNode([
+  const record = [
     skillPath('scripts/cli/review/visual-review.mjs'),
     '--mode',
     'create',
@@ -291,7 +299,15 @@ test('create runner finalizes only the same reviewed canonical candidate without
     '--slides-reviewed',
     '1',
     ...checks.flatMap((c) => ['--check', c + '=pass']),
-  ])
+  ]
+  runNodeStatus(record, 1)
+  assert.match(readFileSync(review, 'utf8'), /visual-review-text-fit/)
+  runNode([...record, '--check', 'textFit=pass'])
+  const complete = JSON.parse(readFileSync(review))
+  writeJson(review, { ...complete, checks: complete.checks.filter((c) => c.name !== 'textFit') })
+  const incomplete = runNodeStatus([...args, '--finalize', '--visual-review', review], 1)
+  assert.match(JSON.parse(incomplete.stdout).error.message, /textFit=pass/)
+  writeJson(review, complete)
   const drifted = runNodeStatus([...args, '--finalize', '--visual-review', review], 1)
   const driftError = JSON.parse(drifted.stdout).error.message
   assert.match(driftError, /does not match.*deck_lock\.artDirection\.mode/)

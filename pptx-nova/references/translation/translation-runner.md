@@ -57,7 +57,7 @@ frozen field date before finalization. Inspect the exact PNGs and findings, then
 review with `visual-review.mjs --mode translation --candidate <candidate> --manifest <manifest>
 --previews <preview-dir> --slides-reviewed <count> --style-diff <report>`. Supply every required
 `--check`, including `--check textStyleAlignment=pass`, and `--text-style-review` when required.
-Pass the manifest and Agent review with the flags below.
+Resolve [text fit alerts](../review/export-and-check.md#rendered-text-fit-and-font-fallback) before recording `--check textFit=pass`.
 
 Translation acceptance consumes the original regression manifest and freshly generated, hash-bound
 source, candidate, inventory, translations, style, consistency and full-deck vision evidence. Complete

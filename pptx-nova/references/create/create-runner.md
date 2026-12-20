@@ -141,6 +141,10 @@ open `visual-evidence-gate.json` and toggle **Show contrast regions** in the gal
 where a region is known. Use [the contrast policy](../review/export-and-check.md#rendered-text-contrast)
 to distinguish weak ink from a measurement gap.
 
+Read `agentSummary.textFit` and the per-slide notes in the review gallery.
+Use the [text fit checks](../review/export-and-check.md#rendered-text-fit-and-font-fallback)
+before finalizing. The gate replays the bound manifest on delivery.
+
 The runner fails closed on semantic evidence: dry-run and apply must each
 return an explicit empty `semanticIssues[]`; vision must return a consistent
 `semanticSummary`/`semanticIssues[]` pair with `passed=true`, zero issues, and

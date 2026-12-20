@@ -5,6 +5,7 @@ import { verifyStoryLinks } from '../../lib/create/link-readback.mjs'
 import { checkNativeReadback, nativeOps } from '../../lib/create/native-readback.mjs'
 import { fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
 import { selectContrast } from '../../lib/review/rendered-contrast.mjs'
+import { textFitSummary } from '../../lib/review/text-fit.mjs'
 import { verifyInputs, verifyPictures } from '../../lib/images/binding.mjs'
 import { verifyDeckDelivery } from '../../lib/images/deck-review.mjs'
 import { ensureRenderContext } from '../../lib/review/render-context.mjs'
@@ -450,6 +451,7 @@ function buildAgentSummary(summary) {
     deliveryReady: Boolean(summary.deliveryReady),
     needsHumanReview: Boolean(summary.needsHumanReview),
     renderedContrast: summary.renderedContrast,
+    textFit: textFitSummary(summary.textFit),
     decision: summary.deliveryReady
       ? 'deliver'
       : summary.machineGatesPassed

@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 import { writeFakeXdoc } from '../helpers/fake-xdoc.mjs'
+import { font, attachText } from '../helpers/text-fit.mjs'
 import {
   captureVisualBinding,
   fileSha256,
@@ -547,6 +548,27 @@ test('publication rechecks frozen translation reports and canonical PNGs after c
     assert.equal(acceptance.deliveryAuthorized, false)
     assert.match(acceptance.errors.join(';'), /stale/)
   }
+})
+
+test('translation style acceptance cannot waive a new silent substitution or a missing glyph', () => {
+  const f = fixture()
+  attachText(
+    f.manifest,
+    font('reference'),
+    font('candidate', { status: 'substituted', resolved: 'Arial' }),
+  )
+  f.save()
+  const result = f.run()
+  assert.equal(result.exit, 3)
+  assert.equal(result.report.textFit.findings[0].code, 'font-substituted')
+  assert.match(result.report.errors.join(' '), /textFit=pass/)
+  const review = JSON.parse(readFileSync(f.reviewPath))
+  review.checks.push({ name: 'textFit', status: 'pass' })
+  f.write('review.json', review)
+  assert.equal(f.run().exit, 7)
+  f.manifest.evidence[1].metrics.renderedFont.status = 'missing-glyph'
+  f.save()
+  assert.equal(f.run().exit, 4)
 })
 
 test('reviewed pixels without machine completion cannot authorize translation delivery', () => {

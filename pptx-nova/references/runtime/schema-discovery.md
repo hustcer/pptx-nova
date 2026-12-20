@@ -3,6 +3,14 @@
 xdoc 的 `schema` 子命令是机器可读的 JSON Schema 入口。完整输出包含操作、定义、示例和报告合同，
 体积随版本与格式变化；按需获取投影，避免每次加载完整 schema。
 
+## 渲染文字与字体
+
+检查 `capabilities.visualAudit.textMeasurement` 和 `renderedFont`，
+通过 `xdoc schema --command pptx.visual-audit --minimal` 核对能力。
+证据分别位于 `rendered-frame-fit` 和 `rendered-font-use` 的 `metrics` 下。
+按[文字适配检查](../review/export-and-check.md#rendered-text-fit-and-font-fallback)
+复核换行、字号和字体回退。旧报告缺少度量时保留逐页看图要求。
+
 ## Native connector arrows
 
 Read `capabilities.nativeReadback` for `connectors`, `groupConnectors`, `chartAxes` and

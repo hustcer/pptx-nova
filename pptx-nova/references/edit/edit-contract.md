@@ -412,6 +412,11 @@ reference problem may correctly produce `decision.action=stop` without proving
 a new edit regression. Use `vision-diff` to explain differential risk, then
 consume the canonical visual manifest as described in `../review/export-and-check.md`.
 
+Pass `--reference <source.pptx>` to the visual evidence gate and the Edit
+review recorder to compare uniform point sizes. Finalization rechecks the
+source from the contract. Follow the [text fit checks](../review/export-and-check.md#rendered-text-fit-and-font-fallback)
+for new wrapping, reduced sizes and font changes on the selected slides.
+
 ## Final Gate
 
 After the candidate and evidence are stable:

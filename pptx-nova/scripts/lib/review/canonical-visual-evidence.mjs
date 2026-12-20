@@ -7,6 +7,8 @@ import { inspectTextFit, requireTextFitReview, textFitNote } from './text-fit.mj
 
 const actions = new Set(['proceed', 'stop', 'require-human-confirmation'])
 const outcomes = new Set(['pass', 'fail', 'skipped', 'inconclusive'])
+// inspectContrast verifies the text-free exception against the full evidence.
+const skippedContrast = (check) => check.id === 'rendered-contrast' && check.outcome === 'skipped'
 const checkRegistry = [
   'input-integrity',
   'static-layout',
@@ -58,7 +60,7 @@ function inspectManifest(manifest, expectedMode) {
     if (!outcomes.has(check.outcome)) {
       errors.push(`check ${check.id} has invalid outcome: ${String(check.outcome)}`)
     }
-    if (check.required === true && check.outcome === 'skipped') {
+    if (check.required === true && check.outcome === 'skipped' && !skippedContrast(check)) {
       errors.push(`required check ${check.id} cannot be skipped`)
     }
   }
@@ -80,16 +82,25 @@ function inspectManifest(manifest, expectedMode) {
     !['pptx-visual-oracle-default/v1', 'pptx-visual-oracle-create/v1'].includes(manifest.policyId)
   )
     errors.push('unknown visual evidence policy')
-  // xdoc can request review of unchanged pixels when candidate text is weak.
-  const unchangedReview =
+  // A demo layer on just one side prevents regression acceptance even within pixel tolerance.
+  const marked = manifest?.decision?.watermarkedSubjects
+  const mixed =
+    Array.isArray(marked) &&
+    marked.length === 1 &&
+    ['candidate', 'reference'].includes(marked[0]) &&
+    Array.isArray(manifest.subjects) &&
+    ['candidate', 'reference'].every((id) => manifest.subjects.some((s) => s?.id === id))
+  if (mixed && action === 'proceed') errors.push('Mixed watermarks require review')
+  const candidateReview =
     action === 'require-human-confirmation' &&
     assurance === 'candidate-checks' &&
     manifest.policyId === 'pptx-visual-oracle-default/v1' &&
     checks.get('pixel-diff')?.required === true &&
-    checks.get('pixel-diff')?.outcome === 'pass' &&
+    (checks.get('pixel-diff')?.outcome === 'pass' ||
+      (mixed && checks.get('pixel-diff')?.outcome === 'inconclusive')) &&
     Array.isArray(manifest.subjects) &&
     manifest.subjects.some((s) => s?.id === 'reference')
-  if (assurance === 'candidate-checks' && !create && !unchangedReview)
+  if (assurance === 'candidate-checks' && !create && !candidateReview)
     errors.push('candidate-checks requires the explicit create policy')
   if (create && assurance === 'same-renderer-regression')
     errors.push('create cannot establish regression equivalence')
@@ -121,7 +132,7 @@ function inspectManifest(manifest, expectedMode) {
     }
   }
   if (!actions.has(action)) errors.push(`decision.action is invalid: ${String(action)}`)
-  else if (!unchangedReview && !assurancesByAction[action].has(assurance)) {
+  else if (!candidateReview && !assurancesByAction[action].has(assurance)) {
     errors.push(
       `decision assurance ${String(assurance)} is inconsistent with action ${String(action)}`,
     )
@@ -138,7 +149,10 @@ function inspectManifest(manifest, expectedMode) {
   if (action === 'stop' && !requiredEvidenceChecks.some((check) => check.outcome === 'fail')) {
     errors.push('stop requires at least one failed required evidence check')
   }
-  if (action === 'proceed' && requiredEvidenceChecks.some((check) => check.outcome !== 'pass')) {
+  if (
+    action === 'proceed' &&
+    requiredEvidenceChecks.some((check) => check.outcome !== 'pass' && !skippedContrast(check))
+  ) {
     errors.push('proceed requires every required check to pass')
   }
   if (!errors.length) {

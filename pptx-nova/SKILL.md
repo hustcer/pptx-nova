@@ -180,8 +180,8 @@ Use these only to choose the entry reference; the routing table owns details.
   described in `references/edit/template-following.md`; equal previews do not prove editing isolation.
 - **Export / diff / preview / check**: use `references/review/export-and-check.md`. Run semantic diff once on a stable
   candidate; only reliable changes are machine facts. Preview is for inspection, while the canonical
-  visual evidence consumed through the applicable workflow gate remains the delivery authority. Discover each action's DPI bounds/default;
-  after upgrades or calendar changes, use fresh rendering evidence as described in `references/review/fidelity-diagnosis.md`.
+  visual evidence consumed through the applicable workflow gate remains the delivery authority. For compact `visual-audit` results, pass the full on-disk `manifest.json` to the gate.
+  Check action-specific DPI limits and defaults. Refresh renders after upgrades or calendar changes per `references/review/fidelity-diagnosis.md`.
   For clickable PDF navigation, use `references/review/export-and-check.md#verify-links-and-navigation`.
   For input quota or authorization failures, follow `references/runtime/troubleshooting.md#conversion-input-quotas-and-authorization-failures`;
   use the local CLI contract, keeping SDK product limits and proposed APIs separate.

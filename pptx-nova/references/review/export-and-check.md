@@ -192,6 +192,8 @@ Read `capabilities.visualAudit.renderedContrast` from the probe above. If it inc
 both commands when requested and disclosed. The gate checks the requested mode and
 rejects missing evidence. Older ten-check reports remain readable without this option.
 An enabled audit adds one required check before `policy` and uses 72–288 DPI.
+Text-free slides can lack contrast rows. An entirely text-free selection reports
+`skipped` with an explicit reason and zero counts. Review lettering in images manually.
 
 The check grades candidate text against its local rendered background, including pictures
 and gradient masks. Read `renderedContrast.targets` in the gate report. Each target links
@@ -251,11 +253,15 @@ xdoc pptx visual-audit \
   --json > <run-dir>/visual-audit.json
 ```
 
-The command atomically publishes `<run-dir>/visual-evidence/manifest.json` and
-its referenced PDF/PNG files. An existing output directory requires
-`--overwrite`; use it only for this current-run generated evidence directory.
-The stdout JSON is the same canonical manifest and should remain outside the
-output directory so shell redirection does not fail before xdoc creates it.
+Use a fresh output directory for each audit. Keep stdout outside it. The command
+atomically publishes `<run-dir>/visual-evidence/manifest.json` and its PDF/PNG files.
+Only one-shot CLI supports `--overwrite`.
+
+When `capabilities.visualAudit.detailModes` lists `summary`, prefer `--detail summary`
+for triage or `--detail issues` for findings when available. These return
+`pptx-visual-audit/v1`. CLI defaults to `full`, MCP and JSON-RPC to `summary`.
+For every mode, use the complete `pptx-visual-evidence/v1` at the expected
+`manifestPath` inside this run for the gate. A compact receipt alone cannot pass it.
 
 Interpret the result in this order:
 
@@ -271,7 +277,7 @@ to replay an edit; follow the reporting command's current contract and the
 publication checks in `../runtime/troubleshooting.md`.
 
 1. A process exit code of `0` means only that the evidence transaction
-   completed. First require `schemaVersion="pptx-visual-evidence/v1"` and
+   completed. In the persisted manifest require `schemaVersion="pptx-visual-evidence/v1"` and
    `status="success"`, then read `decision.action`.
 2. `stop` means a required check found a hard content problem. Inspect which
    subject owns the finding before calling it a regression: both reference and
@@ -283,6 +289,11 @@ publication checks in `../runtime/troubleshooting.md`.
    required checks. Create `proceed / candidate-checks` proves only candidate machine checks;
    actual visual review and content acceptance remain required. A machine verdict does not prove PowerPoint parity or
    visual intent.
+
+Check `decision.watermarkedSubjects` before interpreting pixel differences. Free
+audit marks remain visible in PDF/PNG comparisons even though marker text is
+excluded from layout and contrast grading. A mixed pair requires review. Disclose
+affected renders separately from any watermark in the PPTX itself.
 
 Consume the persisted manifest fail-closed:
 

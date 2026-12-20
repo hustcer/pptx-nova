@@ -3,6 +3,7 @@ import { designHash, loadDesignContract } from '../../../assets/deckkits/shared/
 import { join, resolve } from 'node:path'
 import { verifyRenderContext } from '../review/render-context.mjs'
 import { contrastArgs, contrastNote } from '../review/rendered-contrast.mjs'
+import { auditReceiptArgs } from '../review/audit-detail.mjs'
 import { textFitNote } from '../review/text-fit.mjs'
 import {
   captureVisualBinding,
@@ -76,6 +77,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
       '--visual-mode',
       'create',
       ...contrastArgs(summary.contrastMode),
+      ...auditReceiptArgs(summary.auditDetailModes),
       '--output-dir',
       artifacts.canonicalDir,
       '--json',
@@ -90,6 +92,10 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
   })
   writeFileSync(artifacts.visualGate, JSON.stringify(gate, null, 2) + '\n')
   if (gate.textFit) summary.textFit = gate.textFit
+  if (gate.decision?.watermarkedSubjects?.includes('candidate'))
+    summary.warnings.push(
+      'The candidate audit render carries a runtime watermark. Disclose it and verify any unwatermarked delivery requirement.',
+    )
   const failGate = () => {
     const findings = (manifest.findings ?? []).slice(0, 5).map((finding) => {
       const owner = finding.candidates

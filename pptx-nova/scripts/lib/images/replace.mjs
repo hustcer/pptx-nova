@@ -9,6 +9,7 @@ import { openXdoc, limits } from '../reconstruction/io.mjs'
 import { runtimeReport, nodeCli, gateContract } from '../edit/contract-runner.mjs'
 import { fileSha256, readBoundVisualEvidence } from '../review/canonical-visual-evidence.mjs'
 import { contrastArgs, contrastModes, selectContrast } from '../review/rendered-contrast.mjs'
+import { auditDetailModes, auditReceiptArgs } from '../review/audit-detail.mjs'
 import { pictureAssets } from '../edit/picture-evidence.mjs'
 import { coverage } from './framing.mjs'
 import { configure } from './providers.mjs'
@@ -332,7 +333,8 @@ export function replacePicture(a) {
   ])
   const gate = gateContract(dir, candidate)
   const manifest = path('visual-evidence/manifest.json')
-  const mode = selectContrast(contrastModes(pptx.subcommands?.['visual-audit']))
+  const audit = pptx.subcommands?.['visual-audit']
+  const mode = selectContrast(contrastModes(audit))
   xdoc.json([
     'pptx',
     'visual-audit',
@@ -343,6 +345,7 @@ export function replacePicture(a) {
     '--slides',
     slides,
     ...contrastArgs(mode),
+    ...auditReceiptArgs(auditDetailModes(audit)),
     // Small tick labels can lack a fully painted foreground sample at 144 DPI.
     // Use the same denser grid for both sides of this single-slide comparison.
     ...(mode === 'off' ? [] : ['--dpi', '192']),

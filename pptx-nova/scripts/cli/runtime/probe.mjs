@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { contrastModes } from '../../lib/review/rendered-contrast.mjs'
+import { auditDetailModes } from '../../lib/review/audit-detail.mjs'
 import { textCapabilities } from '../../lib/review/rendered-text.mjs'
 import { connectorArrows, connectorOps } from '../../lib/runtime/connector-arrows.mjs'
 import { spawnSync } from 'node:child_process'
@@ -675,10 +676,13 @@ function createReport(args) {
   const defsModes = disclosedFlagValues(schemaSlicingFlags, '--defs')
   const summaryDefsAvailable = defsModes.includes('summary')
   let audit = pptx.subcommands?.['visual-audit']
-  if (audit?.usage?.includes('--rendered-contrast') && !contrastModes(audit).length) {
+  const needsContrast =
+    audit?.usage?.includes('--rendered-contrast') && !contrastModes(audit).length
+  if (needsContrast || (audit?.usage?.includes('--detail') && !auditDetailModes(audit).length)) {
     const detail = run(args.xdocBin, ['schema', '--command', 'pptx.visual-audit', '--minimal'])
-    if (detail.ok) audit = parseJson(detail.stdout)?.commands?.pptx?.subcommands?.['visual-audit']
-    if (!contrastModes(audit).length)
+    if (detail.ok)
+      audit = parseJson(detail.stdout)?.commands?.pptx?.subcommands?.['visual-audit'] ?? audit
+    if (needsContrast && !contrastModes(audit).length)
       throw new Error('Cannot verify advertised visual-audit --rendered-contrast modes')
   }
   let arrows = connectorArrows(schema)
@@ -737,6 +741,7 @@ function createReport(args) {
     pptxSubcommands: objectKeys(pptx.subcommands).sort(),
     visualAudit: {
       ...textCapabilities(audit, visual),
+      detailModes: auditDetailModes(audit),
       renderedContrast: contrastModes(audit),
       renderedContrastLimits: Object.fromEntries(
         ['maximumPdfBytes', 'maximumObjectsPerPage', 'maximumProbePixelsPerPage']

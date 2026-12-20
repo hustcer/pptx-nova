@@ -153,6 +153,7 @@ process.stdout.write(JSON.stringify({version:'test',commands:{pptx:{subcommands:
   const result = runNode([skillPath('scripts/cli/runtime/probe.mjs'), '--xdoc-bin', fake, '--json'])
   const audit = JSON.parse(result.stdout).capabilities.visualAudit
   assert.deepEqual(audit.modes, ['regression', 'create'])
+  assert.deepEqual(audit.detailModes, [])
   assert.deepEqual(audit.renderedContrast, ['standard', 'strict'])
   assert.deepEqual(audit.renderedContrastLimits, { maximumPdfBytes: 314572800 })
   assert.equal(audit.textMeasurement, false)

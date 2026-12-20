@@ -194,6 +194,33 @@ function fixture(risk = 'none', create = false) {
   return { dir, manifest, candidate, raw }
 }
 
+test('text-free slides still need raster evidence and cannot hide unmeasured text', () => {
+  const { raw } = fixture('none', true)
+  const raster = {
+    subjectId: 'candidate',
+    slide: 1,
+    class: 'raster-artifact',
+    checkId: 'pdfium-raster',
+  }
+  const check = raw.checks.find((c) => c.id === id)
+  check.outcome = 'skipped'
+  check.reason = 'No text to audit on the selected slides.'
+  assert.ok(validateManifest(raw).length)
+  raw.evidence = []
+  check.evidenceIds = []
+  raw.provenance.at(-1).parameters.measuredObjects = 0
+  assert.ok(validateManifest(raw).length)
+  raw.evidence.push(raster)
+  assert.deepEqual(validateManifest(raw), [])
+  raw.evidence.push({ ...raster, class: 'rendered-font-use', checkId: 'font-resolution' })
+  assert.ok(validateManifest(raw).length)
+  const mixed = fixture('none', true).raw
+  mixed.subjects[0].slideCount = 2
+  mixed.subjects[0].selectedSlides.push(2)
+  mixed.evidence.push({ ...raster, slide: 2 })
+  assert.deepEqual(validateManifest(mixed), [])
+})
+
 test('select contrast from disclosed modes, with no silent downgrade of explicit requests', () => {
   assert.equal(selectContrast(contrastModes({})), 'off')
   const available = contrastModes({ options: [{ name: id, enum: ['off', 'standard', 'strict'] }] })

@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, realpathSync, statSync, unlinkSync
 import { dirname, join, relative, resolve } from 'node:path'
 import { readBoundVisualEvidence } from '../review/canonical-visual-evidence.mjs'
 import { contrastArgs, contrastModes, selectContrast } from '../review/rendered-contrast.mjs'
+import { auditDetailModes, auditReceiptArgs } from '../review/audit-detail.mjs'
 import { ensureRenderContext, verifyRenderContext } from '../review/render-context.mjs'
 import { compareOpaqueRegions, measureInk, readInkPixels } from './ink.mjs'
 import {
@@ -296,9 +297,8 @@ function buildRegisteredLayer(root, xdoc, object, source, repaired, folder, inde
 const pictureSource = (file) => ({ path: file.path, mimeType: 'image/png' })
 
 export function auditCandidate(root, xdoc, candidate, dir, bound) {
-  const mode = selectContrast(
-    contrastModes({ options: xdoc.commandOptions('pptx', 'visual-audit') }),
-  )
+  const audit = { options: xdoc.commandOptions('pptx', 'visual-audit') }
+  const mode = selectContrast(contrastModes(audit))
   const args = [
     'pptx',
     'visual-audit',
@@ -307,6 +307,7 @@ export function auditCandidate(root, xdoc, candidate, dir, bound) {
     '--visual-mode',
     'create',
     ...contrastArgs(mode),
+    ...auditReceiptArgs(auditDetailModes(audit)),
     '--output-dir',
     dir,
     '--dpi',

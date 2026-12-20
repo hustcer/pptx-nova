@@ -611,6 +611,7 @@ function runCapabilityProbe(summary, args, artifacts, repairMode, content) {
   }
   summary.canonicalCreateAvailable =
     report.capabilities?.visualAudit?.modes?.includes('create') === true
+  summary.auditDetailModes = report.capabilities?.visualAudit?.detailModes
   const modes = summary.canonicalCreateAvailable
     ? report.capabilities.visualAudit.renderedContrast
     : []

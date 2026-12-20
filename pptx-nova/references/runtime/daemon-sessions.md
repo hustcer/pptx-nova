@@ -32,7 +32,7 @@ MCP host 必须先确认 `capabilities.agentTransports.mcp.status == "disclosed"
 `capabilities.agentTransports.mcp.contract` 的完整协议版本、方法、结果编码与安全边界；
 未知 `schemaVersion` 时保留原始合同并 fail closed，不要只凭 `mcp` 命令存在就启用。
 需要确认单个 action 时查 `xdoc schema --command pptx.preview` 等聚焦 schema 中的
-`agentAccess`。PPTX 的 daemon 路径限于 apply / inspect，stdio 的预览和检查另行发现。
+`agentAccess`。对视觉审计，查询 `xdoc schema --command pptx.visual-audit`。
 
 ## §1 起手最短路径
 
@@ -68,13 +68,9 @@ xdoc pptx inspect deck.pptx --daemon --json > inspect.json
 xdoc pptx apply -p patch.json -i deck.pptx -o deck.pptx --daemon-strict --overwrite
 ```
 
-⚠️ **`--daemon` 只对 `pptx apply` / `pptx inspect` 生效**。`pptx new` / `pptx select`
-会在解析阶段报 `xdoc pptx --daemon is only valid with apply or inspect`；
-`pptx preview` / `slide-copy` / `extract-style` / `import-template` / `refurbish-skin` /
-`morph-check` 报 `does not accept --daemon/--daemon-strict`。其余 action
-（`chrome-detect` / `chrome-remove` / `chrome-apply` / `remap-theme` / `template-fill` /
-`check-brand` / `catalog` / `recipe` / `replay|audit|rollback` / i18n 系列等）当前
-会静默忽略该 flag 并按一次性进程执行，不要指望它们复用 session。
+运行时披露支持时，`pptx visual-audit` 也可加 `--daemon` 或 `--daemon-strict`。
+daemon 串行审计磁盘文件，先等 apply 写完。每次用全新输出目录，不能传 `--overwrite`。
+派发后若连接中断，先核对目录和证据发布状态，避免重复执行。
 
 session 按 filesystem identity 键化，而不是只比较 path 字符串。现存文件优先使用
 device/inode（Windows 为 volume/file-index）身份；可证明指向同一对象的 symlink、
@@ -136,7 +132,7 @@ CLI、JSON-RPC 和 MCP 的 patch 都拒绝重复 key，包括转义后名称相�
 
 daemon state 同时发布 `port`（data plane）和 `controlPort`（control plane）：
 
-- data plane 承载 `ping` / discovery / schema / `pptx.inspect` / `pptx.apply`。
+- data plane 承载 `ping` / discovery / schema / `pptx.inspect` / `pptx.apply` 及已披露的 `pptx.visual-audit`。
   每个 TCP connection 只承载一个 newline-delimited JSON request；active connection
   受 `maxConnections` 限制，饱和时后续连接留在 kernel listen backlog，不进入无界
   application queue。data frame 上限为 67,174,400 bytes。
@@ -253,9 +249,7 @@ export XDOC_DAEMON_AUTO_SPAWN=0
   加速）
 - **不要在 daemon 模式下手动覆写 `<out>.xdoc.json`** — sidecar 由 apply 路径自己
   写；手动改会让 rollback 失败
-- **不要给 `apply` / `inspect` 以外的 action 加 `--daemon`** —
-  `new` / `select` / `preview` / `slide-copy` / `extract-style` / `import-template` /
-  `refurbish-skin` / `morph-check` 在解析阶段会拒绝，其它 action 只会静默忽略
+- 只对明确支持 daemon 的 action 加 `--daemon`。普通 `preview` 仍用一次性 CLI 或 stdio。
 - **Windows 上 daemon 仍在 MVP** — macOS/Linux 已稳定，Windows 路径走 `TEMP` /
   `TMP` / `LOCALAPPDATA` fallback，但 CI 覆盖还不全。生产 CI 用 Windows 时建议
   先用一次性模式跑通，再切 daemon
@@ -298,7 +292,7 @@ JSON 字符串，也不能改用内部 `intentJson` 或独立的授权布尔参�
 `artifacts`）中；二进制不会进入 stdout，产物通过 artifact ref 报告。传
 `progressToken` 可收到 `$/progress` 的 begin/end notification，但没有百分比保证。
 按 `cancellation` 合同发送独立的 `$/cancelRequest` notification。当前运行时可取消
-排队或尚未获准发布的渲染中预览。进入发布阶段后，以服务返回的真实产物为准。
+排队或尚未获准发布的预览与视觉审计。进入发布阶段后，以服务返回的真实产物为准。
 batch 也按顺序执行，并在 progress notification 之后返回一个 response array。
 
 需要验证返回值时，通过同一连接的 `xdoc.schema`、`mode=full` 解析
@@ -336,6 +330,7 @@ JSON-RPC adapter：`xdoc mcp` 直接提供标准 MCP over stdio。配置形状�
 | `pptx_inspect`      | 只读结构化 report（`pptx-inspect/v1`）                              |
 | `pptx_apply`        | 创建/编辑 deck，支持 `dryRun` 与 `overwrite`                        |
 | `pptx_preview`      | 渲染 PNG/contact sheet，返回 `pptx-preview/v1`                      |
+| `pptx_visual_audit` | 视觉审计，默认返回摘要和完整证据路径                                |
 | `pptx_vision_check` | 静态检查，返回 `pptx-vision/v1`                                     |
 
 用它时有五条必须记住：
@@ -363,6 +358,11 @@ JSON 对象，遵守 §8 的 Feature/output 绑定；不传文件路径、JSON �
 post-apply inspect → 证据 gate 的因果顺序不变。
 
 ### 通过 stdio 预览与静态检查
+
+视觉审计用 JSON-RPC `pptx.visual-audit` 或 MCP `pptx_visual_audit`，传入全新
+`outputDir`。默认 `detail: "summary"`，定位问题可用 `"issues"`。按
+[视觉验收流程](../review/export-and-check.md#unified-visual-evidence-canonical-agent-gate)
+读取本次 `manifestPath` 的完整清单。取消后也要核实是否已发布。
 
 使用 JSON-RPC 的 `pptx.preview` / `pptx.vision-check`，或 MCP 的 `pptx_preview` /
 `pptx_vision_check`。预览提供绝对 `inputPath`、全新 `outputDir`，按需传 1-based

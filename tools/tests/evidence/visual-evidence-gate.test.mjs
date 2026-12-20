@@ -109,6 +109,33 @@ function writeManifest(root, action, assurance, policyOutcome, checkOverrides = 
   return path
 }
 
+test('mixed watermark pixel changes require review even with candidate-checks assurance', () => {
+  const root = mkdtempSync(join(tmpdir(), 'nova-mixed-'))
+  const path = writeManifest(
+    root,
+    'require-human-confirmation',
+    'candidate-checks',
+    'inconclusive',
+    {
+      'pixel-diff': 'inconclusive',
+    },
+  )
+  const manifest = JSON.parse(readFileSync(path))
+  manifest.policyId = 'pptx-visual-oracle-default/v1'
+  manifest.subjects = [{ id: 'candidate' }, { id: 'reference' }]
+  const evaluate = () => {
+    writeFileSync(path, JSON.stringify(manifest))
+    return evaluateVisualEvidence(path).status
+  }
+  assert.equal(evaluate(), 'invalid')
+  manifest.decision.watermarkedSubjects = ['candidate']
+  assert.equal(evaluate(), 'review-required')
+  manifest.decision.action = 'proceed'
+  manifest.decision.assurance = 'same-renderer-regression'
+  for (const check of manifest.checks) if (check.required) check.outcome = 'pass'
+  assert.equal(evaluate(), 'invalid')
+})
+
 function runGate(manifest, expectedStatus, output = '') {
   const args = [gateScript, '--manifest', manifest, '--json']
   if (output) args.push('--output', output)

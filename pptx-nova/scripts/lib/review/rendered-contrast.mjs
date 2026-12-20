@@ -245,9 +245,25 @@ export function inspectContrast(manifest, expectedMode) {
         : 'Inspect this candidate PNG at full size and resolve the missing evidence before delivery.',
     })
   }
-  const outcome = totals.high ? 'fail' : targets.length ? 'inconclusive' : 'pass'
+  // xdoc emits no contrast rows on text-free pages, including within a mixed selection.
+  const raster = new Set()
+  const text = new Set()
+  for (const entry of evidence) {
+    if (entry.subjectId !== 'candidate') continue
+    if (entry.class === 'raster-artifact' && entry.checkId === 'pdfium-raster')
+      raster.add(entry.slide)
+    if (['rendered-frame-fit', 'rendered-font-use'].includes(entry.class)) text.add(entry.slide)
+  }
+  const outcome = !rows.length
+    ? 'skipped'
+    : totals.high
+      ? 'fail'
+      : targets.length
+        ? 'inconclusive'
+        : 'pass'
   requireEvidence(
-    seen.size === slides.length &&
+    slides.every((s) => seen.has(s) || (raster.has(s) && !text.has(s))) &&
+      (outcome !== 'skipped' || check.reason === 'No text to audit on the selected slides.') &&
       issues.length === targets.length &&
       Object.entries(totals).every(([key, value]) => p[key] === value) &&
       check.outcome === outcome &&

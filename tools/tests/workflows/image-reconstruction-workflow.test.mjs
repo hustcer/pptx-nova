@@ -12,6 +12,7 @@ import {
 import { readZipEntries, readZipEntry } from '../../../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
 import { cliPath } from '../../../pptx-nova/scripts/lib/runtime/skill-paths.mjs'
 import { reviewedVisualLimitations } from '../../../pptx-nova/scripts/lib/reconstruction/finalize.mjs'
+import { verifyVisionReport } from '../../../pptx-nova/scripts/lib/reconstruction/build-evidence.mjs'
 import { storedZip } from '../helpers/pptx-package.mjs'
 
 const xdoc = process.env.XDOC_TEST_BIN
@@ -288,10 +289,9 @@ test(
     const lowContrast = structuredClone(planValue)
     lowContrast.pages[0].objects[1].paragraphs[0].runs[1].font.color = 'EA1841'
     save(plan, lowContrast)
-    assert.match(
-      invoke('build', ['--plan', plan]).stderr,
-      /layout findings require a rendered audit/,
-    )
+    const low = json(success('build', ['--plan', plan]).report)
+    assert.equal(low.visual.status, 'require-human-confirmation')
+    assert.equal(low.visual.renderedContrast.outcome, 'inconclusive')
     save(plan, planValue)
     const build = success('build', ['--plan', plan]).report
     const built = json(build)
@@ -300,7 +300,9 @@ test(
       ['Left', 'Top', 'Right', 'Bottom'].map((edge) => savedInsets[`effectiveMargin${edge}Emu`]),
       ['50800', '76200', '101600', '127000'],
     )
-    assert.equal(built.visual.status, 'authorization-unavailable')
+    const visualManifest = json(join(run, built.visual.manifest.path))
+    assert.deepEqual(visualManifest.decision.watermarkedSubjects, ['candidate'])
+    assert.equal(built.visual.status, visualManifest.decision.action)
     assert.equal(built.watermarkPages.length, 2)
     assert.equal(built.readback[0].objects[0].objectId, 'card')
     assert.equal(built.readback[0].objects[2].shapeType, 'connector')
@@ -312,20 +314,14 @@ test(
     const savedVision = built.reports.find((report) => report.path.endsWith('/vision.json'))
     const visionPath = join(run, savedVision.path)
     const originalVision = readFileSync(visionPath)
-    const originalBuild = readFileSync(build)
     const legacyVision = JSON.parse(originalVision)
     legacyVision.summary.bySeverity.medium = 1
     legacyVision.summary.issueCount++
     legacyVision.issues.push({ severity: 'medium', kind: 'low-contrast-text', slideIndex: 0 })
-    save(visionPath, legacyVision)
-    savedVision.sha256 = digest(readFileSync(visionPath))
-    save(build, built)
-    assert.match(
-      invoke('build', ['--plan', plan, '--resume', build]).stderr,
+    assert.throws(
+      () => verifyVisionReport(legacyVision, 2, 'authorization-unavailable'),
       /layout findings require a rendered audit/,
     )
-    writeFileSync(visionPath, originalVision)
-    writeFileSync(build, originalBuild)
 
     const candidate = join(run, built.candidate.path)
     const bytes = readFileSync(candidate)
@@ -335,6 +331,10 @@ test(
 
     const review = join(dirname(build), 'review.json')
     const reviewValue = json(join(dirname(build), 'reconstruction-review.draft.json'))
+    for (const finding of reviewValue.candidateChecksResolution) {
+      finding.status = 'accepted-limitation'
+      finding.basis = 'The fixture retains unresolved contrast on the small source card.'
+    }
     for (const page of reviewValue.pages) {
       page.status = 'limited'
       page.notes = 'Native condition read back; unwatermarked rendering unavailable.'
@@ -350,7 +350,7 @@ test(
     assert.equal(existsSync(output), false)
     const [pageOne, pageTwo] = reviewValue.pages.map((page) => page.pageId)
     reviewValue.acceptedLimitations = [
-      'visual:authorization-unavailable',
+      ...reviewValue.candidateChecksResolution.map(({ id }) => `visual:${id}`),
       'write:demo-watermark',
       `${pageOne}:limited-review`,
       `${pageTwo}:limited-review`,

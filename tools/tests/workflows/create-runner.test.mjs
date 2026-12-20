@@ -210,7 +210,7 @@ test('create runner finalizes only the same reviewed canonical candidate without
   )
   source = source.replace(
     'subcommands: { apply: {},',
-    "subcommands: { 'visual-audit': { visualModes: { default: 'regression', values: ['regression','create'] } }, apply: {},",
+    "subcommands: { 'visual-audit': { options: [{name:'detail',enum:['summary','issues','full']}], visualModes: { default: 'regression', values: ['regression','create'] } }, apply: {},",
   )
   source = source.replace(
     "} else if (args[0] === 'pptx' && args[1] === 'apply') {",
@@ -232,7 +232,8 @@ test('create runner finalizes only the same reviewed canonical candidate without
   report.evidence = [${JSON.stringify(font('candidate', { status: 'substituted', resolved: 'Helvetica', estimated: true }))}]
   Object.assign(report.checks.find(c=>c.id==='font-resolution'),{outcome:'pass',evidenceIds:[report.evidence[0].id]})
   writeFileSync(dir + '/manifest.json', JSON.stringify(report))
-  print(report)
+  if (valueAfter('--detail') !== 'summary') process.exit(2)
+  print({schemaVersion:'pptx-visual-audit/v1',status:'success',detail:'summary',manifestPath:dir+'/manifest.json',decision:report.decision})
 } else if (args[0] === 'pptx' && args[1] === 'apply') {`,
   )
   const fake = writeFakeXdoc(root, source)

@@ -214,6 +214,13 @@ function reading(layers, id) {
   }
   return other
 }
+export function chartLabelFrames(design, width, count = design.photo.capacity.chartPoints[1]) {
+  const { axisReserveIn, legendReserveIn, heightIn } = design.photo.chartLabels
+  return {
+    category: [0, 0, (width - axisReserveIn) / count, heightIn],
+    legend: [0, 0, width - legendReserveIn, heightIn],
+  }
+}
 function validateData(design, slide) {
   const { type, data } = slide
   if (!schemas.has(type))
@@ -222,8 +229,7 @@ function validateData(design, slide) {
       JSON.parse(readFileSync(new URL('./schemas/' + type + '.schema.json', import.meta.url))),
     )
   assertDesignValue(data, schemas.get(type))
-  const cell = (value, w) =>
-    fit(design, { path: 'data label', value, key: 'data', frame: [0, 0, w, 0.36] })
+  const cell = (value, frame) => fit(design, { path: 'data label', value, key: 'data', frame })
   if (data.chart) {
     const { categories, series } = data.chart
     if (
@@ -231,12 +237,14 @@ function validateData(design, slide) {
       new Set(categories).size !== categories.length
     )
       throw Error('Column categories must be distinct and match values')
-    categories.forEach((t) => cell(t, 6.3 / categories.length))
-    cell(series[0].name, 6.2)
+    const { chart } = design.photo.families[type].variants.chart.regions
+    const frames = chartLabelFrames(design, chart[2], categories.length)
+    categories.forEach((t) => cell(t, frames.category))
+    cell(series[0].name, frames.legend)
   }
   if (data.rows)
     for (const row of data.rows)
-      for (const key of Object.keys(row)) cell(row[key], key === 'item' ? 5.15 : 2.91)
+      for (const key of Object.keys(row)) cell(row[key], [0, 0, key === 'item' ? 5.15 : 2.91, 0.36])
 }
 export function resolvePhoto(design, content) {
   const palette = photoPalette(content)

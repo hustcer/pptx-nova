@@ -1,5 +1,12 @@
 import { isSemanticIconOp } from '../shared/semantic-icons.mjs'
-import { resolvePhoto, compose, budget, photoColors, photoPalettes } from './layouts.mjs'
+import {
+  resolvePhoto,
+  compose,
+  budget,
+  chartLabelFrames,
+  photoColors,
+  photoPalettes,
+} from './layouts.mjs'
 const layouts = {
   cover: ['hero-full', 'hero-split', 'hero-right', 'hero-wide', 'hero-fade'],
   chapter: ['chapter-scene'],
@@ -70,6 +77,11 @@ function assertPhoto(design, { assertFrame }) {
       if (id === 'cutout-stage') expected.push('layer')
       if (!r || Object.keys(r).length !== expected.length) throw Error('Invalid regions for ' + id)
       for (const key of expected) assertFrame(design, r[key], id + '.' + key)
+      if (r.chart) {
+        const frames = chartLabelFrames(design, r.chart[2])
+        for (const [label, frame] of Object.entries(frames))
+          assertFrame(design, frame, id + '.' + label)
+      }
     }
   }
 }
@@ -80,13 +92,9 @@ function projectedBudgets(design, family) {
   for (const c of compose(design, id, r, dummy, 0).components)
     if (c.path) fields[c.path] = budget(design, c.key, c.frame)
   if (r.chart) {
-    fields['chart.categories[]'] = budget(design, 'data', [
-      0,
-      0,
-      r.chart[2] / design.photo.capacity.chartPoints[1],
-      0.36,
-    ])
-    fields['chart.series[].name'] = budget(design, 'data', [0, 0, r.chart[2] - 0.4, 0.36])
+    const frames = chartLabelFrames(design, r.chart[2])
+    fields['chart.categories[]'] = budget(design, 'data', frames.category)
+    fields['chart.series[].name'] = budget(design, 'data', frames.legend)
   }
   if (r.table)
     for (const key of ['item', 'start', 'duration'])

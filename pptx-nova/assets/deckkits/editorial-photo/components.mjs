@@ -78,7 +78,8 @@ export function render(design, content, layouts, assets) {
           })
         }
       } else if (c.kind === 'chart') {
-        const font = designFont(design, 'body', 13, { color: C.body })
+        const { role, sizePt } = design.photo.styles.data
+        const font = designFont(design, role, sizePt, { color: C.body })
         op('add-chart', {
           ...rect,
           kind: 'column',

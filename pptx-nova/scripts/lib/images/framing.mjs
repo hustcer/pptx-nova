@@ -71,6 +71,33 @@ export function focalCenter(regions) {
   })
 }
 
+export function previewPlacement(ctx, preview, { task, placementId, contentHash }, strategy) {
+  const plan = structuredClone(ctx.inputs.plan)
+  const next = plan.items
+    .find((i) => i.id === task)
+    ?.placements.find((p) => p.placementId === placementId)
+  ensure(next, 'Unknown placement')
+  const { layoutId, fitPolicy, crop } = strategy
+  Object.assign(next, { layoutId, fitPolicy })
+  if (crop) next.crop = crop
+  const { tasks, report } = preview(ctx, plan, 'placement', placementId)
+  ensure(
+    report.changed.length === 1 &&
+      report.changed[0] === placementId &&
+      !report.submissions &&
+      !report.cascade.length,
+    'Requires additional work',
+  )
+  const proposed = tasks
+    .find((t) => t.id === task && t.candidate?.contentHash === contentHash)
+    ?.actual?.find((p) => p.placementId === placementId)
+  ensure(
+    proposed && proposed.layoutId === layoutId && proposed.fitPolicy === fitPolicy,
+    'Cannot reuse the measured source',
+  )
+  return { plan, proposed }
+}
+
 function proposal(ctx, t, p, regions, preview, varyLayout) {
   const id = p.placementId
   const before = coverage(regions, p.fit.crop, p.quietZone)
@@ -88,31 +115,20 @@ function proposal(ctx, t, p, regions, preview, varyLayout) {
   const item = ctx.inputs.plan.items.find((i) => i.id === t.id)
   if (item.candidateCount > 1) return blocked('Review the individual variants before replanning')
   const failures = []
+  const original = item.placements.find((q) => q.placementId === id).crop
   for (const { layoutId, fitPolicy } of strategies(ctx, p, varyLayout)) {
     const action = varyLayout ? 'relayout' : fitPolicy === 'cover' ? 'reposition' : 'contain'
-    const plan = structuredClone(ctx.inputs.plan)
-    const next = plan.items.find((i) => i.id === t.id).placements.find((q) => q.placementId === id)
-    next.layoutId = layoutId
-    next.fitPolicy = fitPolicy
+    const strategy = { layoutId, fitPolicy }
     if (fitPolicy === 'cover')
-      next.crop = {
-        ...next.crop,
+      strategy.crop = {
+        ...original,
         mode: 'subject-safe',
-        focalPoint: next.crop?.focalPoint ?? focalCenter(regions),
+        focalPoint: original?.focalPoint ?? focalCenter(regions),
         contentHash: base.contentHash,
-        protectedRegions: [...(next.crop?.protectedRegions ?? []), ...regions],
+        protectedRegions: [...(original?.protectedRegions ?? []), ...regions],
       }
     try {
-      const { tasks, report } = preview(ctx, plan, 'placement', id)
-      ensure(
-        report.changed.length === 1 && !report.submissions && !report.cascade.length,
-        'Requires additional work',
-      )
-      const target = tasks.find(
-        (q) => q.id === t.id && q.candidate?.contentHash === base.contentHash,
-      )
-      const proposed = target?.actual?.find((q) => q.placementId === id)
-      ensure(proposed && proposed.layoutId === layoutId, 'Cannot reuse the measured source')
+      const { plan, proposed } = previewPlacement(ctx, preview, { task: t.id, ...base }, strategy)
       const after = coverage(regions, proposed.fit.crop, proposed.quietZone)
       ensure(
         after.every((b) => b.passed),

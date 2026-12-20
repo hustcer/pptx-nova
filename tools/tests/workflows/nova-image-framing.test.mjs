@@ -9,6 +9,20 @@ import { execute } from '../../../pptx-nova/scripts/lib/images/workflow.mjs'
 import { json, digest, version } from '../../../pptx-nova/scripts/lib/images/common.mjs'
 import { assessDeck, reviewForm } from '../../../pptx-nova/scripts/lib/images/deck-review.mjs'
 import { storyboard } from '../../../pptx-nova/scripts/lib/images/storyboard.mjs'
+import { previewPlacement } from '../../../pptx-nova/scripts/lib/images/framing.mjs'
+
+test('placement preview rejects a single change to the wrong target', () => {
+  const target = { task: 'art', placementId: 'hero', contentHash: 'original' }
+  const strategy = { layoutId: 'hero-split', fitPolicy: 'cover' }
+  const item = { id: target.task, placements: [{ placementId: target.placementId }] }
+  const ctx = { inputs: { plan: { items: [item] } } }
+  const preview = () => ({
+    report: { changed: ['other'], submissions: 0, cascade: [] },
+    tasks: [{ id: item.id, candidate: target, actual: [{ ...target, ...strategy }] }],
+  })
+  assert.throws(() => previewPlacement(ctx, preview, target, strategy), /Requires additional work/)
+  assert.deepEqual(item.placements, [{ placementId: 'hero' }])
+})
 
 const live = { skip: !rasterAvailable }
 async function photo(t, layoutId = 'hero-split', flexible = false, cutout = false) {

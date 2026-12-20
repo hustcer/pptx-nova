@@ -5,6 +5,7 @@ import { ensure, hash, version } from './common.mjs'
 import { sceneForm, readScenes, compareScene } from './scene-options.mjs'
 import { directions, artDirection, directSequence, selectedPalette } from './art-direction.mjs'
 import { storyboard } from './storyboard.mjs'
+import { previewPlacement } from './framing.mjs'
 
 function recommend(ctx, row, preview, write, index) {
   const best = row.recommended
@@ -19,41 +20,21 @@ function recommend(ctx, row, preview, write, index) {
     row.reason = 'Compare variants before selection. Alternative crops are previews only.'
     return 'compare-candidates'
   }
-  const plan = structuredClone(ctx.inputs.plan)
-  const next = plan.items
-    .find((i) => i.id === row.task)
-    .placements.find((p) => p.placementId === row.placementId)
-  next.layoutId = best.layoutId
-  next.fitPolicy = best.fitPolicy
-  if (best.crop) next.crop = best.crop
   let result
   try {
-    const { report, tasks } = preview(ctx, plan, 'placement', row.placementId)
+    result = previewPlacement(ctx, preview, row, best)
+    const actual = result.proposed
     ensure(
-      report.changed.length === 1 &&
-        report.changed[0] === row.placementId &&
-        !report.submissions &&
-        !report.cascade.length,
-      'Requires additional work',
-    )
-    const actual = tasks
-      .find((t) => t.id === row.task && t.candidate?.contentHash === row.contentHash)
-      ?.actual?.find((p) => p.placementId === row.placementId)
-    ensure(
-      actual &&
-        actual.layoutId === best.layoutId &&
-        actual.fitPolicy === best.fitPolicy &&
-        hash([actual.fit, actual.quietZone]) === hash([best.fit, best.quietZone]),
+      hash([actual.fit, actual.quietZone]) === hash([best.fit, best.quietZone]),
       'Cannot reuse this framing',
     )
-    result = actual
   } catch (error) {
     row.reason = error.message
     return 'blocked'
   }
   row.plan = 'placement-' + (index + 1) + '.json'
-  write(row.plan, plan)
-  row.proposed = result
+  write(row.plan, result.plan)
+  row.proposed = result.proposed
   return 'reframe'
 }
 

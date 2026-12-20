@@ -15,6 +15,7 @@ const need = (ok, message) => {
 }
 const text = (s) => typeof s === 'string' && s.trim().length > 0
 const compact = (s) => s.replace(/\s/g, '')
+const substantive = (s) => text(s) && [...compact(s)].length >= 6
 const distinct = (items) => items.every(text) && new Set(items.map(compact)).size === items.length
 function pageText(ops, page) {
   const visible = new Map()
@@ -102,16 +103,19 @@ function sourceIndex(source) {
   for (const line of source.split(/\r?\n/)) {
     const marker = line.match(/^ {0,3}(`{3,}|~{3,})/)
     if (marker) {
-      if (!fence) fence = marker[1]
-      else if (marker[1].startsWith(fence) && line.trim() === marker[1]) fence = null
+      if (!fence) {
+        fence = marker[1]
+        // An excerpt cannot span an omitted code block.
+        sections.get(current)?.push([])
+      } else if (marker[1].startsWith(fence) && line.trim() === marker[1]) fence = null
       continue
     }
     if (fence) continue
-    const heading = line.match(/^#{1,6}\s+(.+?)\s*$/)
+    const heading = line.match(/^ {0,3}#{1,6}(?:[ \t]+(.*))?$/)
     if (heading) {
-      current = heading[1].replace(/\s+#+$/, '')
-      sections.set(current, sections.has(current) ? null : [])
-    } else sections.get(current)?.push(line)
+      current = (heading[1] ?? '').trim().replace(/\s+#+$/, '')
+      sections.set(current, sections.has(current) ? null : [[]])
+    } else sections.get(current)?.at(-1).push(line)
   }
   return sections
 }
@@ -179,16 +183,15 @@ function validate(plan, source, count) {
   const index = sourceIndex(source)
   const covered = new Set()
   for (const c of citations) {
-    const lines = index.get(c.heading)
+    const blocks = index.get(c.heading)
     need(
       valid(c.page) &&
-        lines &&
-        text(c.anchor) &&
-        compact(c.anchor).length >= 6 &&
-        compact(lines.join(' ')).includes(compact(c.anchor)),
+        blocks &&
+        substantive(c.anchor) &&
+        blocks.some((lines) => lines.join('\n').includes(c.anchor.replace(/\r\n/g, '\n'))),
       'Missing or ambiguous source evidence for page ' + c.page + ' in ' + c.heading,
     )
-    need(compact(c.claim).length >= 6, 'Use a substantive visible claim on page ' + c.page)
+    need(substantive(c.claim), 'Use a substantive visible claim on page ' + c.page)
     covered.add(c.heading)
   }
   const minimum = plan.minimumSections ?? 3
@@ -408,8 +411,7 @@ export function composeReview(lock, base, source, { legacy = false } = {}) {
   if (flow.kind === 'causal') {
     need(
       !legacy &&
-        text(flow.hypothesis) &&
-        compact(flow.hypothesis).length >= 6 &&
+        substantive(flow.hypothesis) &&
         plan.citations.some((c) => c.page === flow.page && c.claim === flow.hypothesis) &&
         pageText(rendered, flow.page).some((t) => t.includes(flow.hypothesis)),
       'Show and cite the causal hypothesis on the flow page',

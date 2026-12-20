@@ -18,6 +18,25 @@ import { skillPath, runNode, runNodeStatus, writeJson } from '../helpers/common.
 
 const compose = ({ lock, base, source }) => composeReview(lock, base, source)
 const fixture = () => sampleReview()
+test('source anchors require six characters of contiguous verbatim prose in the cited section', () => {
+  for (const [body, anchor] of [
+    ['The result is now here', 'The result is nowhere'],
+    ['  ## Other topic\nThe result is nowhere', 'The result is nowhere'],
+    ['alpha\n~~~\nexcluded\n~~~\nbeta', 'alpha\nbeta'],
+    ['😀😀😀', '😀😀😀'],
+  ]) {
+    const input = fixture()
+    const citation = input.lock.reviewPlan.citations[0]
+    input.source = input.source.replace(citation.anchor, '\n' + body + '\n')
+    citation.anchor = anchor
+    assert.throws(() => compose(input), /Missing or ambiguous source evidence/)
+  }
+  const input = fixture()
+  const citation = input.lock.reviewPlan.citations[0]
+  input.source = input.source.replace(citation.anchor, '\n~~~\nexcluded\n~~~\nalpha\r\nbeta\n')
+  citation.anchor = 'alpha\nbeta'
+  compose(input)
+})
 test('native review binds three source sections to five slides, two series and four ordered nodes', () => {
   const { lock, patch } = compose(fixture())
   assert.deepEqual(checkReview(lock, patch), {

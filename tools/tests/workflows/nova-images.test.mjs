@@ -12,6 +12,7 @@ import { execute } from '../../../pptx-nova/scripts/lib/images/workflow.mjs'
 import { verifyInputs, verifyPictures } from '../../../pptx-nova/scripts/lib/images/binding.mjs'
 import { version, json, digest, hash } from '../../../pptx-nova/scripts/lib/images/common.mjs'
 import { routeFor } from '../../../pptx-nova/scripts/lib/images/providers.mjs'
+import { resolveQueue } from '../../../pptx-nova/scripts/lib/images/queue.mjs'
 
 async function httpFixture(t, handler, type = 'openai-images') {
   const f = fixture(t, 'api')
@@ -348,6 +349,40 @@ test('retry limits survive resume and strict cost limits hold before submission'
     await execute('run', f.resume)
     assert.equal(f.calls.length, Number(rate))
   }
+})
+test('resume honors the longest cooldown even when earlier submissions finish last', async (t) => {
+  const now = Date.now()
+  const state = {
+    ledger: [
+      { status: 'rate-limited', requestHash: 'a', retryAt: now + 120000, concurrency: 1 },
+      { status: 'rate-limited', requestHash: 'b', retryAt: now - 1000, concurrency: 2 },
+    ],
+    tasks: [{ id: 'c', status: 'planned', requestHash: 'c', request: { mode: 'api' } }],
+  }
+  const route = {
+    apiKeyEnv: 'NOVA_IMAGE_MOCK_KEY',
+    budget: { maxConcurrency: 4, maxRetriesPerImage: 2 },
+  }
+  const f = await httpFixture(t, () => assert.fail('unexpected submission'))
+  await resolveQueue({ state, route, root: f.file('run'), persist() {} })
+  assert.equal(state.tasks[0].notBefore, now + 120000)
+  assert.equal(state.ledger.length, 2)
+})
+test('a missing credential does not hide the first billable submission', async (t) => {
+  const f = await httpFixture(t, (res) => {
+    res.writeHead(400).end()
+  })
+  f.config.providers.test.maxMicrosPerRequest = 1234
+  f.save()
+  delete process.env.NOVA_IMAGE_MOCK_KEY
+  const pending = await execute('run', f.args)
+  assert.equal(pending.attempts, 0)
+  assert.deepEqual(pending.submissionRange, [1, 1])
+  assert.equal(pending.estimatedMaxMicros, 1234)
+  process.env.NOVA_IMAGE_MOCK_KEY = 'only-for-loopback'
+  const result = await execute('resolve', f.resume)
+  assert.equal(result.reservedMicros, 1234)
+  assert.equal(f.calls.length, 1)
 })
 test('a provider cooldown or authorization failure stops the queue across resume', async (t) => {
   for (const code of [401, 429]) {

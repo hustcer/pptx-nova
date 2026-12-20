@@ -1,7 +1,7 @@
 {
   "schemaVersion": "pptx-nova-design/v1",
   "id": "editorial-photo",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "canvas": {
     "widthIn": 13.333,
     "heightIn": 7.5
@@ -511,6 +511,11 @@
       }
     },
     "family": "photo-journal/v1",
+    "chartLabels": {
+      "axisReserveIn": 0.79,
+      "legendReserveIn": 0.89,
+      "heightIn": 0.36
+    },
     "capacity": {
       "chartPoints": [3, 6],
       "rows": [3, 5]

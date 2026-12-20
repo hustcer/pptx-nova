@@ -6172,6 +6172,16 @@
           ],
           "additionalProperties": false
         },
+        "chartLabels": {
+          "type": "object",
+          "properties": {
+            "axisReserveIn": { "type": "number", "minimum": 0 },
+            "legendReserveIn": { "type": "number", "minimum": 0 },
+            "heightIn": { "type": "number", "minimum": 0.01 }
+          },
+          "required": ["axisReserveIn", "legendReserveIn", "heightIn"],
+          "additionalProperties": false
+        },
         "capacity": {
           "type": "object",
           "properties": {
@@ -6250,7 +6260,7 @@
           }
         }
       },
-      "required": ["family", "styles", "capacity", "families"],
+      "required": ["family", "styles", "chartLabels", "capacity", "families"],
       "additionalProperties": false
     }
   }

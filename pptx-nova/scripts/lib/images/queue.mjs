@@ -237,9 +237,13 @@ export async function resolveQueue(ctx, only) {
   let concurrency = route.budget.maxConcurrency,
     halt = false
   // A provider cooldown covers the entire queue, including previously unstarted tasks.
-  const latestThrottle = state.ledger.findLast((r) => r.status === 'rate-limited')
-  let resumeAt = latestThrottle?.retryAt ?? 0
-  if (latestThrottle) concurrency = Math.min(concurrency, latestThrottle.concurrency ?? 1)
+  // Reservations are ordered by submission, but concurrent responses can finish out of order.
+  let resumeAt = 0
+  for (const row of state.ledger) {
+    if (row.status !== 'rate-limited') continue
+    resumeAt = Math.max(resumeAt, row.retryAt ?? 0)
+    concurrency = Math.min(concurrency, row.concurrency ?? 1)
+  }
   ensure(Number.isSafeInteger(concurrency) && concurrency > 0, 'Invalid recovered concurrency')
   const denied = state.ledger.some(
     (r) => [401, 402, 403].includes(r.httpStatus) || r.quota === true,
@@ -430,12 +434,15 @@ function saveText(root, md) {
 
 export function pendingRequests(ledger, tasks, only) {
   const received = new Set(ledger.filter((r) => r.status === 'received').map((r) => r.requestHash))
+  const attempted = new Set(ledger.map((r) => r.requestHash))
   const pending = new Set()
   for (const t of tasks) {
-    if (t.waitingFor || t.status !== 'planned' || t.request.mode === 'manual') continue
+    if (t.waitingFor || t.request.mode === 'manual') continue
     if (only && !t.placements.some((p) => only.has(p.placementId))) continue
     const key = inputHash(t)
-    if (!received.has(key)) pending.add(key)
+    // Missing credentials and queue cooldowns can defer even the first paid attempt.
+    if (t.status === 'planned' && !received.has(key)) pending.add(key)
+    if (t.status === 'retryable' && !attempted.has(key)) pending.add(key)
   }
   return pending
 }

@@ -46,7 +46,7 @@
             "pattern": "\\S",
             "x-slotBudget": {
               "fontPt": 14,
-              "widthIn": 1.1816666666666666,
+              "widthIn": 1.05,
               "heightIn": 0.36,
               "lineHeight": 1.1,
               "maxLines": 1
@@ -65,7 +65,7 @@
                 "pattern": "\\S",
                 "x-slotBudget": {
                   "fontPt": 14,
-                  "widthIn": 6.6899999999999995,
+                  "widthIn": 6.2,
                   "heightIn": 0.36,
                   "lineHeight": 1.1,
                   "maxLines": 1

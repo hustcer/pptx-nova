@@ -1,4 +1,6 @@
 import { resolvePhoto } from '../../../pptx-nova/assets/deckkits/editorial-photo/layouts.mjs'
+import { estimateSlotBudgetTextFit } from '../../../pptx-nova/assets/deckkits/shared/core-primitives.kit.mjs'
+import { assertDesignContract } from '../../../pptx-nova/assets/deckkits/shared/design-contract.mjs'
 import { subjectCrop } from '../../../pptx-nova/scripts/lib/images/geometry.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -67,6 +69,48 @@ function setup(id) {
   return { slide, content, plan: { schemaVersion: version('plan'), deckkit: kit, items }, items }
 }
 const route = { mode: 'manual' }
+test('chart reserves must leave positive label widths', () => {
+  for (const key of ['axisReserveIn', 'legendReserveIn']) {
+    const design = structuredClone(DESIGN)
+    design.photo.chartLabels[key] =
+      design.photo.families.photoChartSlide.variants.chart.regions.chart[2]
+    assert.throws(() => assertDesignContract(design), /frame outside canvas/)
+  }
+})
+test('chart label budgets agree with six-category layout and emitted type sizes', () => {
+  const { slide, content } = setup('chart')
+  const schema = json(
+    skillPath('assets/deckkits/editorial-photo/schemas/photoChartSlide.schema.json'),
+  )
+  const fields = schema.properties.chart.properties
+  const category = fields.categories.items['x-slotBudget']
+  const legend = fields.series.items.properties.name['x-slotBudget']
+  const { categories, series } = slide.data.chart
+  categories.splice(0, categories.length, '甲乙丙丁戊', 'B', 'C', 'D', 'E', 'F')
+  series[0].values = [1, 2, 3, 4, 5, 6]
+  const op = createDeck(content).patch.ops.find((o) => o.op === 'set-chart')
+  assert.equal(op.legend.font.size, legend.fontPt + 'pt')
+  assert.equal(op.axes[0].ticks.font.size, category.fontPt + 'pt')
+  for (const [field, budget, valid, invalid] of [
+    [categories, category, '甲乙丙丁戊', '甲乙丙丁戊己'],
+    [categories, category, 'Spring', 'SpringtimeForecast'],
+    [series[0], legend, '甲'.repeat(30), '甲'.repeat(33)],
+  ]) {
+    const key = field === categories ? 0 : 'name'
+    const original = field[key]
+    field[key] = valid
+    assert.equal(estimateSlotBudgetTextFit(valid, budget).estimatedLines, 1)
+    resolvePhoto(DESIGN, content)
+    field[key] = invalid
+    assert.ok(estimateSlotBudgetTextFit(invalid, budget).estimatedLines > budget.maxLines)
+    assert.throws(() => resolvePhoto(DESIGN, content), /data label exceeds frame/)
+    field[key] = original
+  }
+  categories.splice(3)
+  series[0].values.splice(3)
+  categories[0] = '甲乙丙丁戊己'
+  resolvePhoto(DESIGN, content)
+})
 for (const id of cases.keys())
   test('Editorial Photo ' + id + ' enforces capacity and preserves editable content', () => {
     const { slide, content, plan, items } = setup(id)

@@ -176,6 +176,7 @@ For this deck, keep using the same blue title color on every slide added later.
 You can use `pptx-nova` to:
 
 - Generate a new PPT from a short prompt or a longer brief.
+- [Add pictures with Nova Images](#adding-pictures-with-nova-images) using your own files or an image generation tool.
 - Turn an outline, Markdown/text material, web page, or PDF-extracted content into a PPT.
 - Reconstruct editable slides from images, screenshots, or PDF pages, aiming to match the source appearance.
 - Use the visual style of an existing PPT as a reference while creating a new deck with different content.
@@ -243,6 +244,113 @@ Or:
 Edit qbr.pptx and replace the KPI data on slide 3 with the data from data.csv. Do not overwrite
 the original file.
 ```
+
+## Adding Pictures With Nova Images
+
+You can use your own PNG or JPEG files right away. To generate illustrations, you also
+need access to an image tool through your assistant or a separate image service.
+Start by asking for a plan before spending any credits.
+
+```text
+Use Editorial Photo for a five-slide guide to growing basil. Suggest pictures for
+the cover and slide 3. Show me the prompts and the maximum number of requests
+before generating anything. Keep the instructions editable in PowerPoint.
+```
+
+For new decks, **Editorial Photo** supports up to three pictures per slide.
+**Cartesian** can pair a picture with key figures, and **Midnight Pulse** supports
+a cover photo. Each picture can be cropped or replaced separately in PowerPoint.
+
+- Ask to compare two versions, check whether a crop cuts off the subject, or try a
+  different crop before generating another image.
+- For a recurring subject, you can approve an earlier image generated during the
+  same run as a reference if the tool supports it. Check the results for consistency.
+- For [an existing PPTX](references/create/nova-images.md#replace-a-picture-in-an-existing-pptx),
+  specify the slide and picture to replace and provide a reviewed local image.
+
+Use original files for logos, screenshots, or evidence of real events. Keep private
+information out of prompts. Sharing a generated picture as a reference requires
+separate permission.
+
+### Choose How To Get Pictures
+
+| Mode                 | What happens                                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `manual` (default)   | The assistant prepares image descriptions and waits for files you supply. No image service is called.                                            |
+| `host-native`        | Your assistant uses its own image tool with your permission. Availability and charges depend on your plan.                                       |
+| `api` (experimental) | You choose a provider and model and supply your own credentials. Requests may incur charges.                                                     |
+| `auto`               | Tries the modes you list in `allowedModes` in order, then falls back to manual import. No API model currently qualifies for automatic selection. |
+
+### Set Up Image Generation
+
+Skip this step for local files. You can ask the assistant to help with setup.
+To do it yourself, run these commands from the installed `pptx-nova` folder.
+
+```bash
+# First time only. Creates ~/.config/pptx-nova/images.json without overwriting an existing file.
+node scripts/cli/images/doctor.mjs --init --json
+# Run again after editing the file.
+node scripts/cli/images/doctor.mjs --json
+```
+
+The starter file uses `manual`. Choose **one** of the following examples for
+`~/.config/pptx-nova/images.json`. Both allow up to two distinct image requests
+and three total attempts, including retries. Asking for two versions of one
+picture can use both image slots.
+
+**Use your assistant's image tool** if it has one and you authorize its use.
+
+```json
+{
+  "schemaVersion": "pptx-nova-image-config/v1",
+  "mode": "host-native",
+  "allowExternal": true,
+  "budget": { "maxImages": 2, "maxRequests": 3, "maxRetriesPerImage": 1, "maxConcurrency": 1 }
+}
+```
+
+**Use an external API** if you have a provider account. Replace the model ID and
+example dimensions with values supported by your model. Set the key in the
+assistant's environment. Only the variable name belongs in `apiKeyEnv`. Never
+paste the key into chat or the JSON file.
+
+```json
+{
+  "schemaVersion": "pptx-nova-image-config/v1",
+  "mode": "api",
+  "allowExternal": true,
+  "budget": { "maxImages": 2, "maxRequests": 3, "maxRetriesPerImage": 1, "maxConcurrency": 1 },
+  "provider": "studio",
+  "providers": {
+    "studio": {
+      "type": "openai-images",
+      "model": "REPLACE_WITH_YOUR_MODEL_ID",
+      "apiKeyEnv": "OPENAI_API_KEY",
+      "sizes": [{ "width": 1024, "height": 1024 }]
+    }
+  }
+}
+```
+
+For Gemini or Seedream, keep the `providers` section from the starter file,
+fill in the matching entry, and set `provider` to its name. These integrations
+have been tested with simulated responses only.
+
+| Service                     | Starter entry | Key variable     | Configuration notes                                                           |
+| --------------------------- | ------------- | ---------------- | ----------------------------------------------------------------------------- |
+| OpenAI Images               | `studio`      | `OPENAI_API_KEY` | Set the model and supported pixel sizes as above.                             |
+| Google Gemini               | `google`      | `GEMINI_API_KEY` | Include the aspect ratio (`ratio`) and size tier (`tier`) for each size.      |
+| Seedream via Volcengine Ark | `ark`         | `ARK_API_KEY`    | Use a model or endpoint ID. Image downloads require explicitly allowed sites. |
+
+**Check before generating.** The doctor command checks local settings and image
+support. For API mode, `credentialsPresent` tells you whether the key variable is
+set. It does not test account access or generate a paid image.
+
+Request limits control attempts. For a strict API spending limit, set
+`budget.maxCostUSD` and a verified maximum cost per attempt in the provider's
+`maxMicrosPerRequest` (one million units per US dollar). The assistant's own
+image tool only supports count limits. See [Nova Images](references/create/nova-images.md)
+for reference permissions, revisions, and provider options.
 
 ## What Information Helps
 

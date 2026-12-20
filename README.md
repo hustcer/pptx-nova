@@ -151,6 +151,8 @@ problem. You can use these requests:
 
 - Create a new presentation from a short brief, structured outline,
   Markdown/text document, PDF, web page, pasted table, or CSV/JSON data.
+- [Illustrate a presentation](#adding-pictures-with-ai) with your own pictures or
+  ask your assistant to generate new illustrations for selected slides.
 - Reconstruct slides from images, screenshots, or PDF pages, using source
   geometry and text evidence to build editable PowerPoint objects where supported,
   with the goal of matching the source appearance.
@@ -186,6 +188,39 @@ problem. You can use these requests:
 - Run quality checks that look for overlap, clipped text, layout drift,
   template violations, content-preservation issues, visual defects, and
   before/after drift.
+
+## Adding pictures with AI
+
+Tell your assistant which slides need pictures and what each picture should show.
+In PowerPoint, you can crop or replace each picture and still edit the titles,
+captions, and charts separately.
+
+```text
+Use pptx-nova to make a 5-slide introduction to coffee roasting. Show green
+coffee beans on the cover and a close-up of roasted beans on slide 3.
+Use the same warm illustration style for both. Show me the two image prompts
+and tell me which tool you would use. Wait for my approval before generating.
+```
+
+**Where do the pictures come from?**
+
+- **Your own files (default).** Give the assistant photos or illustrations you
+  have permission to use. This works without an image generation account.
+- **Your assistant's image tool.** If your assistant offers image generation,
+  you can authorize it to create the pictures. Your plan's usage limits or fees may apply.
+- **An external service (experimental).** You can configure OpenAI Images,
+  Google Gemini, or Seedream with your own API key and request limits. These
+  connections have been tested with simulated responses only. You'll need
+  to choose the service and model yourself. The provider may charge for each request.
+
+For new presentations, **Editorial Photo** supports up to three pictures on a
+slide, **Cartesian** pairs a picture with key figures, and **Midnight Pulse**
+supports a cover photo. You can ask to compare options or revise just one picture.
+
+Use generated images for illustrations. For logos, product screenshots, or
+evidence of real events, provide the originals. Keep confidential material out
+of image prompts. See the [image setup guide](pptx-nova/references/create/nova-images.md)
+for permissions and spending limits.
 
 ## Typical requests
 

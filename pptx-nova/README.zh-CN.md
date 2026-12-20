@@ -143,6 +143,7 @@ canonical 自动视觉审计需要无水印转换授权；Free 仍可生成带�
 你可以用 `pptx-nova` 做这些事情：
 
 - 从一句话或一段说明生成一份新的 PPT。
+- [用 Nova Images 为 PPT 配图](#用-nova-images-为-ppt-配图)，可以使用自己的图片，也可以让助手生成插图。
 - 根据你给的大纲、Markdown/文本材料、网页或 PDF 提取内容整理成 PPT。
 - 以还原源文件视觉效果为目标，根据图片、截图或 PDF 页面重建可编辑的幻灯片。
 - 参考一份已有 PPT 的风格，做一份内容不同的新 PPT。
@@ -204,6 +205,100 @@ OCR 是否可用取决于安装的运行时。[Gilead 财报案例](https://stru
 ```text
 修改 qbr.pptx，把第 3 页的 KPI 数据换成 data.csv 里的数据，不要覆盖原文件。
 ```
+
+## 用 Nova Images 为 PPT 配图
+
+手头已有 PNG 或 JPEG 图片，直接交给助手即可。如果想让 AI 生成插图，需要助手自带生图工具，
+或者另外接入生图服务。想先了解会用掉多少额度，可以这样说：
+
+```text
+用 Editorial Photo 做一份 5 页的罗勒种植指南。封面和第 3 页需要配图。
+先给我看两张图的画面描述，告诉我最多会调用几次生图服务，等我确认后再生成。
+种植步骤用 PowerPoint 里能直接修改的文字来写。
+```
+
+新建 PPT 时，**Editorial Photo** 每页最多可放三张图片，**Cartesian** 适合把图片和关键数据放在一起，
+**Midnight Pulse** 支持封面配图。每张图片都能在 PowerPoint 里单独裁剪或替换。
+
+- 想挑选画面，可以让助手给出两个版本。主体被裁掉时，可以先尝试调整裁剪范围，节省生图次数。
+- 想让同一主体在不同页面保持一致，可以单独授权助手把本次任务中已选定的生成图用作参考。
+  这需要生图工具支持参考图，生成后仍需检查细节。
+- 想[替换已有 PPT 里的图片](references/create/nova-images.md#replace-a-picture-in-an-existing-pptx)，
+  请说明页码和目标图片，并提供已确认可用的本地图片。
+
+公司标志、产品截图和真实事件记录请使用原始素材。不要把机密信息写进生图描述。
+
+### 选择配图方式
+
+| 模式             | 适用情况                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| `manual`（默认） | 助手准备画面描述，等你提供图片。不会调用生图服务。                                              |
+| `host-native`    | 授权助手使用自带的生图工具。能否使用、如何收费取决于你的套餐。                                  |
+| `api`（实验性）  | 自行选择服务商和模型，使用自己的 API 密钥。服务商可能按次收费。                                 |
+| `auto`           | 按 `allowedModes` 中的顺序尝试，最后回到手动提供图片。目前没有通过验证、可自动选用的 API 模型。 |
+
+### 配置生图服务
+
+只用本地图片可以跳过这一步。你可以请助手帮忙配置，也可以在已安装的 `pptx-nova` 目录下运行以下命令。
+
+```bash
+# Create the starter file once. Existing files are never overwritten.
+node scripts/cli/images/doctor.mjs --init --json
+# Check the settings after editing the file.
+node scripts/cli/images/doctor.mjs --json
+```
+
+初始配置文件是 `~/.config/pptx-nova/images.json`，默认使用 `manual`。
+下面两份示例任选其一。两份都允许最多生成两张不同的候选图，算上重试最多请求三次。
+如果同一页想看两个版本，就可能用完两张图的额度。
+
+**使用助手自带的生图工具**。确认助手有生图功能，并且你愿意授权使用后，可以采用以下配置。
+
+```json
+{
+  "schemaVersion": "pptx-nova-image-config/v1",
+  "mode": "host-native",
+  "allowExternal": true,
+  "budget": { "maxImages": 2, "maxRequests": 3, "maxRetriesPerImage": 1, "maxConcurrency": 1 }
+}
+```
+
+**接入外部 API**。下面以 OpenAI Images 为例。请把模型名和示例尺寸换成你的账号可用的模型及其支持的尺寸。
+密钥保存在助手能读取的环境变量中，`apiKeyEnv` 只填写变量名。不要把密钥发到聊天里或写进配置文件。
+
+```json
+{
+  "schemaVersion": "pptx-nova-image-config/v1",
+  "mode": "api",
+  "allowExternal": true,
+  "budget": { "maxImages": 2, "maxRequests": 3, "maxRetriesPerImage": 1, "maxConcurrency": 1 },
+  "provider": "studio",
+  "providers": {
+    "studio": {
+      "type": "openai-images",
+      "model": "REPLACE_WITH_YOUR_MODEL_ID",
+      "apiKeyEnv": "OPENAI_API_KEY",
+      "sizes": [{ "width": 1024, "height": 1024 }]
+    }
+  }
+}
+```
+
+如果使用 Gemini 或 Seedream，请保留初始配置文件中的 `providers` 部分，补全所选服务的配置，
+再把 `provider` 设成对应的配置名。这三种接入方式目前只做过模拟测试。
+
+| 服务              | 初始配置名 | 密钥环境变量     | 配置要点                                                        |
+| ----------------- | ---------- | ---------------- | --------------------------------------------------------------- |
+| OpenAI Images     | `studio`   | `OPENAI_API_KEY` | 按上例填写模型名和支持的像素尺寸。                              |
+| Google Gemini     | `google`   | `GEMINI_API_KEY` | 每种尺寸还要填写宽高比 `ratio` 和尺寸档位 `tier`。              |
+| 火山方舟 Seedream | `ark`      | `ARK_API_KEY`    | 填写模型名或接入点 ID。如需下载图片，须明确指定允许的下载来源。 |
+
+**生成前先检查配置。** `doctor` 只检查本地设置和图片处理能力。API 模式下，
+`credentialsPresent` 表示助手能否读取密钥环境变量。检查过程不会验证账号权限，也不会付费生成图片。
+
+**次数上限与费用上限分开设置。** 如果需要严格限制 API 费用，请用 `budget.maxCostUSD` 设置美元总额，
+并在服务配置的 `maxMicrosPerRequest` 中填写已核实的单次费用上限，单位是微美元（100 万微美元等于 1 美元）。
+助手自带的生图工具只支持限制次数。参考图授权、局部修改和更多配置见 [Nova Images 详细指南（英文）](references/create/nova-images.md)。
 
 ## 你最好提供哪些信息
 

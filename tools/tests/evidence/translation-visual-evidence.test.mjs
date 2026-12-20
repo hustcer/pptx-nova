@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 import { writeFakeXdoc } from '../helpers/fake-xdoc.mjs'
 import { font, attachText } from '../helpers/text-fit.mjs'
+import { attachTextFreeContrast } from '../helpers/text-free-contrast.mjs'
 import {
   captureVisualBinding,
   fileSha256,
@@ -596,6 +597,15 @@ test('reviewed pixels without machine completion cannot authorize translation de
   assert.deepEqual(report.decision, f.manifest.decision, 'retain the original machine verdict')
   assert.equal(report.acceptance.policyId, 'pptx-nova-translation-acceptance/v1')
   assert.equal(f.run({ translation: false }).exit, 5, 'generic regression behavior stays unchanged')
+})
+
+test('translation still requires review after a verified text-free contrast skip', () => {
+  const f = fixture()
+  attachTextFreeContrast(f.manifest)
+  f.save()
+  const { report } = f.run({ review: false })
+  assert.equal(report.status, 'needs-visual-review')
+  assert.equal(report.deliveryAuthorized, false)
 })
 
 test('missing translation review needs Agent review rather than user permission', () => {

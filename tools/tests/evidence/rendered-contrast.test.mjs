@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { runNodeStatus, skillPath, writeJson } from '../helpers/common.mjs'
 import { png } from '../helpers/image-inputs.mjs'
+import { attachTextFreeContrast } from '../helpers/text-free-contrast.mjs'
 import { imagePolicy } from '../../../pptx-nova/scripts/lib/images/binding.mjs'
 import {
   evaluateVisualEvidence,
@@ -196,28 +197,33 @@ function fixture(risk = 'none', create = false) {
 
 test('text-free slides still need raster evidence and cannot hide unmeasured text', () => {
   const { raw } = fixture('none', true)
-  const raster = {
-    subjectId: 'candidate',
-    slide: 1,
-    class: 'raster-artifact',
-    checkId: 'pdfium-raster',
-  }
   const check = raw.checks.find((c) => c.id === id)
   check.outcome = 'skipped'
   check.reason = 'No text to audit on the selected slides.'
   assert.ok(validateManifest(raw).length)
-  raw.evidence = []
-  check.evidenceIds = []
-  raw.provenance.at(-1).parameters.measuredObjects = 0
-  assert.ok(validateManifest(raw).length)
-  raw.evidence.push(raster)
+  raw.checks.splice(-2, 1)
+  attachTextFreeContrast(raw)
   assert.deepEqual(validateManifest(raw), [])
+  const [raster] = raw.evidence
+  for (const change of [
+    (m) => m.evidence.pop(),
+    (m) => (m.evidence[0].metrics.valid = false),
+    (m) => m.evidence[0].metrics.byteLength++,
+    (m) => (m.evidence[0].provenanceIds = ['other']),
+    (m) => (m.checks[3].evidenceIds = []),
+  ]) {
+    const broken = structuredClone(raw)
+    change(broken)
+    assert.ok(validateManifest(broken).length)
+  }
   raw.evidence.push({ ...raster, class: 'rendered-font-use', checkId: 'font-resolution' })
   assert.ok(validateManifest(raw).length)
   const mixed = fixture('none', true).raw
   mixed.subjects[0].slideCount = 2
   mixed.subjects[0].selectedSlides.push(2)
-  mixed.evidence.push({ ...raster, slide: 2 })
+  mixed.checks[3].evidenceIds = ['page']
+  mixed.artifacts.push({ ...raw.artifacts[1], id: 'second', slide: 2 })
+  mixed.evidence.push({ ...raster, slide: 2, metrics: { ...raster.metrics, expectedSlide: 2 } })
   assert.deepEqual(validateManifest(mixed), [])
 })
 

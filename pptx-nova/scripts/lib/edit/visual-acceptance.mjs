@@ -4,6 +4,7 @@ import {
   captureVisualBinding,
   evaluateVisualEvidence,
   fileSha256,
+  verifiedTextFreeSkip,
   verifyVisualReview,
 } from '../review/canonical-visual-evidence.mjs'
 import { verifyDiffEvidence } from '../review/diff-evidence.mjs'
@@ -195,7 +196,10 @@ export function acceptScopedEditVisuals({ candidate, contract, manifest, review,
   if (
     raw.checks.some(
       (check) =>
-        check.required && !['pixel-diff', 'policy'].includes(check.id) && check.outcome !== 'pass',
+        check.required &&
+        !['pixel-diff', 'policy'].includes(check.id) &&
+        check.outcome !== 'pass' &&
+        !verifiedTextFreeSkip(check, result),
     )
   )
     fail('An unresolved required visual check remains')

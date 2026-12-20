@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { contentTypes, storedZip } from '../helpers/pptx-package.mjs'
 import { frame, font, attachText } from '../helpers/text-fit.mjs'
+import { attachTextFreeContrast } from '../helpers/text-free-contrast.mjs'
 import { readPptxPackage } from '../../../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
 import { verifyNativeArtworkAdditions } from '../../../pptx-nova/scripts/lib/edit/native-artwork-preservation.mjs'
 import {
@@ -187,6 +188,17 @@ function fixture(mutateParts = () => {}, selectedBody = '', extraParts = []) {
   }
   return { candidate, contract, manifest, review, gate, root, write }
 }
+
+test('reviewed scoped edit accepts a verified text-free contrast skip', async () => {
+  const f = fixture()
+  const manifest = JSON.parse(readFileSync(f.manifest))
+  attachTextFreeContrast(manifest)
+  f.write('manifest.json', manifest)
+  const review = JSON.parse(readFileSync(f.review))
+  review.binding = captureVisualBinding(f.manifest, f.candidate)
+  f.write('review.json', review)
+  assert.equal((await evaluate(f)).deliveryAuthorized, true)
+})
 
 test('scoped edit never waives an extra line as an expected pixel change', async () => {
   const f = fixture()

@@ -9,6 +9,11 @@ const actions = new Set(['proceed', 'stop', 'require-human-confirmation'])
 const outcomes = new Set(['pass', 'fail', 'skipped', 'inconclusive'])
 // inspectContrast verifies the text-free exception against the full evidence.
 const skippedContrast = (check) => check.id === 'rendered-contrast' && check.outcome === 'skipped'
+
+export function verifiedTextFreeSkip(check, report) {
+  return skippedContrast(check) && report.renderedContrast?.outcome === 'skipped'
+}
+
 const checkRegistry = [
   'input-integrity',
   'static-layout',
@@ -84,13 +89,19 @@ function inspectManifest(manifest, expectedMode) {
     errors.push('unknown visual evidence policy')
   // A demo layer on just one side prevents regression acceptance even within pixel tolerance.
   const marked = manifest?.decision?.watermarkedSubjects
-  const mixed =
-    Array.isArray(marked) &&
-    marked.length === 1 &&
-    ['candidate', 'reference'].includes(marked[0]) &&
-    Array.isArray(manifest.subjects) &&
-    ['candidate', 'reference'].every((id) => manifest.subjects.some((s) => s?.id === id))
-  if (mixed && action === 'proceed') errors.push('Mixed watermarks require review')
+  const subjects = new Set(
+    Array.isArray(manifest?.subjects) ? manifest.subjects.map((s) => s?.id) : [],
+  )
+  if (
+    marked !== undefined &&
+    (!Array.isArray(marked) ||
+      new Set(marked).size !== marked.length ||
+      marked.some((id) => !['candidate', 'reference'].includes(id) || !subjects.has(id)))
+  )
+    errors.push('Invalid decision.watermarkedSubjects')
+  const mixed = marked?.length === 1 && subjects.has('candidate') && subjects.has('reference')
+  if (mixed && (action === 'proceed' || assurance === 'same-renderer-change-detected'))
+    errors.push('Mixed watermarks require review')
   const candidateReview =
     action === 'require-human-confirmation' &&
     assurance === 'candidate-checks' &&
@@ -98,8 +109,7 @@ function inspectManifest(manifest, expectedMode) {
     checks.get('pixel-diff')?.required === true &&
     (checks.get('pixel-diff')?.outcome === 'pass' ||
       (mixed && checks.get('pixel-diff')?.outcome === 'inconclusive')) &&
-    Array.isArray(manifest.subjects) &&
-    manifest.subjects.some((s) => s?.id === 'reference')
+    subjects.has('reference')
   if (assurance === 'candidate-checks' && !create && !candidateReview)
     errors.push('candidate-checks requires the explicit create policy')
   if (create && assurance === 'same-renderer-regression')

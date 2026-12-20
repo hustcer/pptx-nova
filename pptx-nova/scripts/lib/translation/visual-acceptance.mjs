@@ -7,6 +7,7 @@ import {
   captureVisualBinding,
   evaluateVisualEvidence,
   fileSha256,
+  verifiedTextFreeSkip,
   verifyVisualReview,
 } from '../review/canonical-visual-evidence.mjs'
 import { verifyRenderContext } from '../review/render-context.mjs'
@@ -346,7 +347,7 @@ export function evaluateTranslationVisualEvidence(
     for (const check of manifest.checks.filter(
       (c) => c.required && !['pixel-diff', 'policy'].includes(c.id),
     )) {
-      if (check.outcome === 'pass') continue
+      if (check.outcome === 'pass' || verifiedTextFreeSkip(check, report)) continue
       if (check.id !== 'static-layout' || !manifest.findings.some((f) => f.checkId === check.id))
         fail(`translation has an unexplained failed check: ${check.id}`)
     }

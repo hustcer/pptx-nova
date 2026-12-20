@@ -130,10 +130,18 @@ test('mixed watermark pixel changes require review even with candidate-checks as
   assert.equal(evaluate(), 'invalid')
   manifest.decision.watermarkedSubjects = ['candidate']
   assert.equal(evaluate(), 'review-required')
+  manifest.decision.assurance = 'same-renderer-change-detected'
+  assert.equal(evaluate(), 'invalid')
   manifest.decision.action = 'proceed'
   manifest.decision.assurance = 'same-renderer-regression'
   for (const check of manifest.checks) if (check.required) check.outcome = 'pass'
   assert.equal(evaluate(), 'invalid')
+  for (const marked of ['candidate', ['candidate', 'candidate'], ['reference', 'other']]) {
+    manifest.decision.watermarkedSubjects = marked
+    assert.equal(evaluate(), 'invalid')
+  }
+  manifest.decision.watermarkedSubjects = ['reference', 'candidate']
+  assert.equal(evaluate(), 'passed')
 })
 
 function runGate(manifest, expectedStatus, output = '') {

@@ -246,13 +246,42 @@ export function inspectContrast(manifest, expectedMode) {
     })
   }
   // xdoc emits no contrast rows on text-free pages, including within a mixed selection.
-  const raster = new Set()
-  const text = new Set()
-  for (const entry of evidence) {
-    if (entry.subjectId !== 'candidate') continue
-    if (entry.class === 'raster-artifact' && entry.checkId === 'pdfium-raster')
-      raster.add(entry.slide)
-    if (['rendered-frame-fit', 'rendered-font-use'].includes(entry.class)) text.add(entry.slide)
+  if (seen.size < slides.length) {
+    const raster = manifest.checks.find((c) => c.id === 'pdfium-raster')
+    const linked = new Set(raster?.evidenceIds)
+    const images = new Map(
+      manifest.artifacts
+        .filter((a) => a.subjectId === 'candidate' && a.mimeType === 'image/png')
+        .map((a) => [a.slide, a.byteLength]),
+    )
+    const covered = new Set()
+    for (const entry of evidence) {
+      if (entry.subjectId !== 'candidate' || seen.has(entry.slide)) continue
+      requireEvidence(
+        !['rendered-frame-fit', 'rendered-font-use'].includes(entry.class) &&
+          !entry.metrics?.textMeasurement &&
+          !entry.metrics?.renderedFont,
+        'missing contrast for rendered text',
+      )
+      if (entry.class !== 'raster-artifact') continue
+      requireEvidence(
+        raster?.outcome === 'pass' &&
+          entry.checkId === raster.id &&
+          linked.delete(entry.id) &&
+          !covered.has(entry.slide) &&
+          same(entry.provenanceIds, [provenance[1]]) &&
+          entry.metrics?.valid === true &&
+          entry.metrics.expectedSlide === entry.slide &&
+          positive(entry.metrics.byteLength) &&
+          entry.metrics.byteLength === images.get(entry.slide),
+        'unbound raster on a text-free slide',
+      )
+      covered.add(entry.slide)
+    }
+    requireEvidence(
+      slides.every((s) => seen.has(s) || covered.has(s)),
+      'missing raster coverage',
+    )
   }
   const outcome = !rows.length
     ? 'skipped'
@@ -262,8 +291,7 @@ export function inspectContrast(manifest, expectedMode) {
         ? 'inconclusive'
         : 'pass'
   requireEvidence(
-    slides.every((s) => seen.has(s) || (raster.has(s) && !text.has(s))) &&
-      (outcome !== 'skipped' || check.reason === 'No text to audit on the selected slides.') &&
+    (outcome !== 'skipped' || check.reason === 'No text to audit on the selected slides.') &&
       issues.length === targets.length &&
       Object.entries(totals).every(([key, value]) => p[key] === value) &&
       check.outcome === outcome &&

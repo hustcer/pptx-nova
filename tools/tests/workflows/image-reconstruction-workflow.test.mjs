@@ -12,7 +12,6 @@ import {
 import { readZipEntries, readZipEntry } from '../../../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
 import { cliPath } from '../../../pptx-nova/scripts/lib/runtime/skill-paths.mjs'
 import { reviewedVisualLimitations } from '../../../pptx-nova/scripts/lib/reconstruction/finalize.mjs'
-import { verifyVisionReport } from '../../../pptx-nova/scripts/lib/reconstruction/build-evidence.mjs'
 import { storedZip } from '../helpers/pptx-package.mjs'
 
 const xdoc = process.env.XDOC_TEST_BIN
@@ -318,10 +317,16 @@ test(
     legacyVision.summary.bySeverity.medium = 1
     legacyVision.summary.issueCount++
     legacyVision.issues.push({ severity: 'medium', kind: 'low-contrast-text', slideIndex: 0 })
-    assert.throws(
-      () => verifyVisionReport(legacyVision, 2, 'authorization-unavailable'),
+    const originalBuild = readFileSync(build)
+    save(visionPath, legacyVision)
+    savedVision.sha256 = digest(readFileSync(visionPath))
+    save(build, { ...built, visual: { status: 'authorization-unavailable' } })
+    assert.match(
+      invoke('build', ['--plan', plan, '--resume', build]).stderr,
       /layout findings require a rendered audit/,
     )
+    writeFileSync(visionPath, originalVision)
+    writeFileSync(build, originalBuild)
 
     const candidate = join(run, built.candidate.path)
     const bytes = readFileSync(candidate)

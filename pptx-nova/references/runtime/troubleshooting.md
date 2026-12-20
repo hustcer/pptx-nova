@@ -46,6 +46,8 @@ If re-execution is needed, run the complete workflow from the retained original 
 
 ## Conversion Input Quotas and Authorization Failures
 
+When estimating combined PPTX bytes, xdoc 0.38.0 counts verified aliases of the same regular file once per task. Independent copies and unverified aliases count separately, even when their contents match.
+
 If the user has supplied a Runtime license, requests installation/renewal, or encounters unhealthy credentials or an ineffective installation, follow [License Installation and Diagnostics](licensing.md). That workflow covers configuration/source precedence, environment differences, Clock, device admission, and uncertain writes. Ordinary successful tasks need no extra authorization maintenance.
 
 Identify the product and feature being invoked before assessing limits. Read `commands.convert.licensePolicy` from the current `xdoc schema --command convert`; when complete quota facts are needed, read and save `authContract.cliFeatureTask` and `authContract.productLimits` from `xdoc schema --mode full`. Do not substitute SDK descriptions for the local CLI contract or infer published APIs from designs.

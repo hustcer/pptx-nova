@@ -69,7 +69,9 @@ test('director selects by value and density, emits executable inputs and local-o
     assert.doesNotMatch(JSON.stringify(tasks), /PRIVATE/)
     assert.match(tasks[0].prompt, /wide shot/i)
     assert.match(tasks[0].prompt, /high angle/i)
-    assert.equal(statSync(f.file(density + '/prompts.json')).mode & 0o077, 0)
+    // Windows stat mode bits do not represent group/other access in the file ACL.
+    if (process.platform !== 'win32')
+      assert.equal(statSync(f.file(density + '/prompts.json')).mode & 0o077, 0)
     assert.equal(read('plan').items.length, n)
     assert.ok(tasks.length <= 6)
     if (density === 'balanced') {

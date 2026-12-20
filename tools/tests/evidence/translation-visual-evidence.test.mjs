@@ -550,6 +550,20 @@ test('publication rechecks frozen translation reports and canonical PNGs after c
   }
 })
 
+test('translation style acceptance does not waive a same-family loss of bold', () => {
+  const f = fixture()
+  attachText(
+    f.manifest,
+    font('reference', { requestedWeight: 700, resolvedWeight: 700 }),
+    font('candidate', { requestedWeight: 700, resolvedWeight: 400 }),
+  )
+  f.save()
+  const result = f.run()
+  assert.equal(result.exit, 3)
+  assert.equal(result.report.textFit.findings[0].code, 'font-weight-changed')
+  assert.match(result.report.errors.join(' '), /textFit=pass/)
+})
+
 test('translation style acceptance cannot waive a new silent substitution or a missing glyph', () => {
   const f = fixture()
   attachText(

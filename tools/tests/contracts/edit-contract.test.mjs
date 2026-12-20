@@ -492,10 +492,10 @@ test('full diff protects native fields inside an allowed target and requires exa
     target: sha256(f.candidate),
   }
   const shape = diff.slides[0].shapeChanges[0]
-  const chart = (value, majorUnit, numberFormat) =>
+  const chart = (value, majorUnit, numberFormat, displayUnits) =>
     JSON.stringify({
       kind: 'column',
-      axes: [{ kind: 'value', majorUnit, numberFormat }],
+      axes: [{ kind: 'value', majorUnit, numberFormat, displayUnits }],
       series: [{ values: [value] }],
     })
   const change = {
@@ -542,6 +542,18 @@ test('full diff protects native fields inside an allowed target and requires exa
   change.after = change.before
   writeJson(f.diff, diff)
   assert.equal(check(runGate(f, 2)).status, 'fail')
+  change.before = chart(40, 10, '0%', { unit: 'ten-thousands', showLabel: true })
+  change.after = chart(40, 10, '0%', { unit: 250, showLabel: false })
+  writeJson(f.diff, diff)
+  const prefix = 'chart.valueAxes[0].displayUnits.'
+  expected.nativeChanges = [{ field: prefix + 'unit', before: 'tenThousands', after: 250 }]
+  writeJson(f.draft, draft)
+  rebuild()
+  assert.equal(check(runGate(f, 2)).observed.length, 2)
+  expected.nativeChanges.push({ field: prefix + 'showLabel', before: true, after: false })
+  writeJson(f.draft, draft)
+  rebuild()
+  assert.equal(check(runGate(f)).status, 'pass')
 })
 
 function sessionRuleSlideXml({

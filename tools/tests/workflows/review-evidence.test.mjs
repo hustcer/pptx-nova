@@ -218,10 +218,9 @@ test(
       const units = displayUnitDiff(candidate, file)
       return diff.slides
         .flatMap((slide) =>
-          slide.shapeChanges.flatMap((shape) => [
-            ...protectedChanges(shape),
-            ...units(slide.index, shape),
-          ]),
+          slide.shapeChanges.flatMap((shape) =>
+            protectedChanges(shape, () => units(slide.index, shape)),
+          ),
         )
         .map((change) => change.field)
     }

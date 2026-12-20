@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { contentTypes, storedZip } from '../helpers/pptx-package.mjs'
-import { frame, attachText } from '../helpers/text-fit.mjs'
+import { frame, font, attachText } from '../helpers/text-fit.mjs'
 import { readPptxPackage } from '../../../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
 import { verifyNativeArtworkAdditions } from '../../../pptx-nova/scripts/lib/edit/native-artwork-preservation.mjs'
 import {
@@ -195,6 +195,8 @@ test('scoped edit never waives an extra line as an expected pixel change', async
     manifest,
     { ...frame('reference'), slide: 2 },
     { ...frame('candidate', { lineCount: 2 }), slide: 2 },
+    { ...font('reference', { requestedWeight: 700, resolvedWeight: 700 }), slide: 2 },
+    { ...font('candidate', { requestedWeight: 700, resolvedWeight: 400 }), slide: 2 },
   )
   f.write('manifest.json', manifest)
   const review = JSON.parse(readFileSync(f.review))
@@ -206,6 +208,7 @@ test('scoped edit never waives an extra line as an expected pixel change', async
   const report = await evaluate(f)
   assert.equal(report.deliveryAuthorized, true)
   assert.equal(report.textFit.comparedFrames, 1)
+  assert.ok(report.textFit.findings.some((f) => f.code === 'font-weight-changed'))
   assert.deepEqual(report.textFit.affectedSlides, [2])
 })
 

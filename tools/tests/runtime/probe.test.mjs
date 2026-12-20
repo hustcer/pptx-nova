@@ -157,6 +157,8 @@ process.stdout.write(JSON.stringify({version:'test',commands:{pptx:{subcommands:
   assert.deepEqual(audit.renderedContrastLimits, { maximumPdfBytes: 314572800 })
   assert.equal(audit.textMeasurement, false)
   assert.equal(audit.renderedFont, false)
+  assert.equal(audit.fontWeight, false)
+  assert.equal(audit.tableCell, false)
 })
 
 test(
@@ -172,10 +174,13 @@ test(
     const capabilities = JSON.parse(result.stdout).capabilities
     assert.equal(capabilities.visualAudit.textMeasurement, true)
     assert.equal(capabilities.visualAudit.renderedFont, true)
+    assert.equal(capabilities.visualAudit.fontWeight, true)
+    assert.equal(capabilities.visualAudit.tableCell, true)
     assert.deepEqual(capabilities.nativeReadback, {
       connectors: true,
       groupConnectors: true,
       chartAxes: true,
+      chartDisplayUnits: true,
       chartLabels: true,
     })
   },

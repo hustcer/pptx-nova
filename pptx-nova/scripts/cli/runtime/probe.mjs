@@ -708,6 +708,11 @@ function createReport(args) {
   const chart = shape?.chart?.properties
   const axis = chart?.axes?.items?.properties
   const labels = chart?.plots?.items?.properties?.dataLabels?.properties
+  let visual = pptx.visualEvidenceReportSchema
+  if (!visual && (audit?.textMeasurement || audit?.renderedFont)) {
+    const detail = run(args.xdocBin, ['schema', '--report', 'pptx-visual-evidence/v1', '--minimal'])
+    if (detail.ok) visual = parseJson(detail.stdout)?.commands?.pptx?.visualEvidenceReportSchema
+  }
   const capabilities = {
     connectorArrows: arrows,
     nativeReadback: {
@@ -726,11 +731,12 @@ function createReport(args) {
         'numberFormatLinked',
       ].every((k) => axis?.[k]),
       chartLabels: Boolean(labels?.numberFormat && labels.showPercent && labels.showValue),
+      chartDisplayUnits: ['unit', 'showLabel'].every((k) => axis?.displayUnits?.properties?.[k]),
     },
     commands: objectKeys(schema?.commands).sort(),
     pptxSubcommands: objectKeys(pptx.subcommands).sort(),
     visualAudit: {
-      ...textCapabilities(audit),
+      ...textCapabilities(audit, visual),
       renderedContrast: contrastModes(audit),
       renderedContrastLimits: Object.fromEntries(
         ['maximumPdfBytes', 'maximumObjectsPerPage', 'maximumProbePixelsPerPage']

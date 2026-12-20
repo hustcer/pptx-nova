@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {
   displayUnitDiff,
+  normalizeNativeChange,
   protectedChanges,
   validateNativeChanges,
 } from '../../lib/edit/native-changes.mjs'
@@ -1171,7 +1172,11 @@ function checkNativeDiff(contract, diff, coverageResult, report) {
       validateNativeChanges(target)
       const coverage = coverageResult.coverage.find((item) => item.id === target.id)
       for (const change of target.expected?.nativeChanges ?? [])
-        pending.push({ target, change, identities: coverage?.resolvedIdentities ?? [] })
+        pending.push({
+          target,
+          change: normalizeNativeChange(change),
+          identities: coverage?.resolvedIdentities ?? [],
+        })
     } catch (error) {
       failures.push({ targetId: target.id, message: error.message })
     }
@@ -1180,7 +1185,7 @@ function checkNativeDiff(contract, diff, coverageResult, report) {
     for (const shape of slide.shapeChanges ?? []) {
       const identity = diffIdentity({ slide: slide.index, shape })
       try {
-        const changes = [...protectedChanges(shape), ...units(slide.index, shape)]
+        const changes = protectedChanges(shape, () => units(slide.index, shape))
         for (const change of changes) {
           const fact = { identity, ...change }
           observed.push(fact)

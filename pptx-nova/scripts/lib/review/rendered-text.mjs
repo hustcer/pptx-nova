@@ -15,14 +15,24 @@ const requireFact = (ok, message) => {
   if (!ok) throw Error('text-fit: ' + message)
 }
 
-export function textCapabilities(action) {
+export function textCapabilities(action, report) {
+  const metrics = (report?.oneOf ?? [report]).find((s) => s?.properties?.evidence)?.properties
+    .evidence.items?.properties?.metrics?.properties
+  const textMeasurement =
+    action?.textMeasurement?.checkId === layoutCheck &&
+    action.textMeasurement.evidenceClass === 'rendered-frame-fit'
+  const renderedFont =
+    action?.renderedFont?.checkId === fontCheck &&
+    action.renderedFont.evidenceClass === 'rendered-font-use'
   return {
-    textMeasurement:
-      action?.textMeasurement?.checkId === layoutCheck &&
-      action.textMeasurement.evidenceClass === 'rendered-frame-fit',
-    renderedFont:
-      action?.renderedFont?.checkId === fontCheck &&
-      action.renderedFont.evidenceClass === 'rendered-font-use',
+    textMeasurement,
+    renderedFont,
+    fontWeight:
+      renderedFont &&
+      ['requestedWeight', 'resolvedWeight'].every((k) => metrics?.renderedFont?.properties?.[k]),
+    tableCell:
+      textMeasurement &&
+      ['row', 'column', 'rowSpan', 'columnSpan'].every((k) => metrics?.tableCell?.properties?.[k]),
   }
 }
 
@@ -71,6 +81,12 @@ function checkFont(f) {
       (f.status !== 'substituted' || f.requested.trim()),
     'invalid rendered font selection',
   )
+  if ('requestedWeight' in f || 'resolvedWeight' in f)
+    requireFact(
+      [400, 700].includes(f.requestedWeight) &&
+        (f.resolvedWeight === null || (positive(f.resolvedWeight) && f.resolvedWeight <= 1000)),
+      'invalid rendered font weight',
+    )
 }
 
 export function textRows(manifest) {
@@ -81,7 +97,7 @@ export function textRows(manifest) {
       r?.class === 'rendered-font-use' ||
       r?.class === 'rendered-font-limit' ||
       (r?.metrics &&
-        (Object.hasOwn(r.metrics, 'textMeasurement') || Object.hasOwn(r.metrics, 'renderedFont'))),
+        ['textMeasurement', 'renderedFont', 'tableCell'].some((k) => Object.hasOwn(r.metrics, k))),
   )
   const byId = new Map()
   for (const r of rows) byId.set(r?.id, byId.has(r?.id) ? null : r)
@@ -103,6 +119,7 @@ export function textRows(manifest) {
     requireFact(!slides.has(subject.id), 'duplicate subject')
     slides.set(subject.id, new Set(subject.selectedSlides))
   }
+  const cells = new Map()
   for (const r of facts) {
     const frame = r.class === 'rendered-frame-fit'
     const limit = r.class === 'rendered-font-limit'
@@ -122,7 +139,7 @@ export function textRows(manifest) {
     )
     if (limit) {
       requireFact(
-        m.truncated === true && !m.renderedFont && !m.textMeasurement,
+        m.truncated === true && !m.renderedFont && !m.textMeasurement && !('tableCell' in m),
         'invalid truncation marker',
       )
       continue
@@ -139,6 +156,28 @@ export function textRows(manifest) {
         'unexpected evidence class',
       )
       checkFont(m.renderedFont)
+    }
+    if ('tableCell' in m) {
+      const c = m.tableCell
+      requireFact(
+        c &&
+          ['row', 'column'].every((k) => Number.isSafeInteger(c[k]) && c[k] >= 0) &&
+          positive(c.rowSpan) &&
+          positive(c.columnSpan) &&
+          Number.isSafeInteger(c.row + c.rowSpan) &&
+          Number.isSafeInteger(c.column + c.columnSpan),
+        'invalid table cell coordinates',
+      )
+      const key = JSON.stringify([r.subjectId, r.slide, m.shapeId, m.elementKey, c.row, c.column])
+      const seen = cells.get(key)
+      requireFact(
+        !seen ||
+          (!(frame && seen.frame) &&
+            seen.rowSpan === c.rowSpan &&
+            seen.columnSpan === c.columnSpan),
+        'duplicate or conflicting table cell evidence',
+      )
+      cells.set(key, { rowSpan: c.rowSpan, columnSpan: c.columnSpan, frame: frame || seen?.frame })
     }
   }
   return facts

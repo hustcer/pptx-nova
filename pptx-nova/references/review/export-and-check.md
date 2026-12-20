@@ -153,16 +153,29 @@ Nova requests a focused review for these signals:
 - A new font substitution, glyph fallback, unidentified family or changed face
   appears. Compare actual glyph coverage and width before changing fonts.
   `fontCounts` includes inherited selections. A segment count is not a glyph count.
+- A selected weight differs from the request, a previously observed weight becomes
+  unknown, or the set of requested and resolved weights changes within a face.
+  Check emphasis even when the family is `matched`. `requestedWeight` is 400 or 700.
+  `resolvedWeight` describes the font program before synthetic bold. `verifiedWeights`
+  excludes unknown values, estimated PDF faces and missing glyphs. An unchanged
+  inherited mismatch does not trigger a new alert.
 
 If `outcome=review`, inspect every listed item. Only after confirming all are
 acceptable, include `--check textFit=pass` in the manifest-bound visual review.
 An ordinary pixel-change or style review cannot clear these alerts by itself.
 Repair actual defects in the source inputs and repeat the audit and review.
 
+For tables, locate the shape by slide and ID, then use the zero-based
+`tableCell.row` and `column` in the finding. A merged cell counts once at its origin.
+`rowSpan` and `columnSpan` describe its extent. `measuredCells` counts measured
+candidate origins and `comparedCells` counts comparable pairs. Check changed spans,
+missing measurements and legacy tables without addresses in the PNGs. Available
+height includes row expansion, so inspect the bottom edge and nearby objects too.
+
 Measurements cover observed horizontal single-column frames. `unavailable` or
-unmeasured frames give no proof of fit. Check vertical, multi-column, mixed-size,
-table and chart text directly. For repeated frames on one owner, the comparison
-uses render order when counts match. Confirm the actual cell in both PNGs.
+unmeasured frames give no proof of fit. Check vertical, multi-column, mixed-size
+and chart text directly. Repeated non-table frames on a single owner still use
+render order when counts match.
 
 Confirm the current runtime disclosed the command:
 

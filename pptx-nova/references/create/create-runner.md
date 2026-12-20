@@ -10,8 +10,9 @@ preservation guards apply only when the task actually retains source objects, no
 
 After apply, the runner shares `design-inspect.json` with the design checks.
 `native-semantic-readback` compares bound shape IDs, sites, arrow ends and explicitly
-authored axis ranges, intervals, number formats and plot or series labels. It also checks
-value-axis display units in the chart part. The first mismatch identifies the zero-based
+authored axis ranges, intervals, number formats and plot or series labels. It reads
+value-axis `displayUnits` from inspect, including the label switch. When the field is
+absent it checks the chart part for an undisclosed unit. The first mismatch identifies the zero-based
 slide, object and field. Fix the authoring input and rerun in a fresh directory.
 The evidence workflow uses the same checks in `evidence.mjs verify` and accepts
 `--xdoc-bin PATH`. Retain workbook checks and inspect individual point overrides visually.
@@ -142,6 +143,8 @@ where a region is known. Use [the contrast policy](../review/export-and-check.md
 to distinguish weak ink from a measurement gap.
 
 Read `agentSummary.textFit` and the per-slide notes in the review gallery.
+Check `measuredCells` for table coverage and compare `verifiedWeights` with
+`renderedFonts` before relying on the requested emphasis.
 Use the [text fit checks](../review/export-and-check.md#rendered-text-fit-and-font-fallback)
 before finalizing. The gate replays the bound manifest on delivery.
 

@@ -1,4 +1,14 @@
-import { readDisplayUnits } from '../pptx/native-chart-readback.mjs'
+import {
+  displayUnitName,
+  nativeDisplayUnits,
+  readDisplayUnits,
+} from '../pptx/native-chart-readback.mjs'
+
+export function normalizeNativeChange(change) {
+  if (!/^chart\.valueAxes\[\d+\]\.displayUnits\.unit$/.test(change.field)) return change
+  const unit = (v) => (v === null ? null : displayUnitName(v))
+  return { ...change, before: unit(change.before), after: unit(change.after) }
+}
 
 // xdoc diff v1 embeds JSON strings, including all chart data in one field.
 // Project only presentation semantics. Editing series values must remain possible.
@@ -31,6 +41,8 @@ export function validateNativeChanges(target) {
     )
       throw Error('Invalid or duplicate nativeChanges field for ' + target.id)
     fields.add(field)
+    const normalized = normalizeNativeChange(change)
+    if (normalized.before === normalized.after) throw Error('Unchanged native display unit')
   }
 }
 
@@ -86,7 +98,8 @@ function project(field, raw) {
       throw Error('Missing native chart axis or plot evidence')
     pick('chart', value, ['kind', 'variant', 'title'])
     pick('chart.legend', value.legend, ['position', 'overlay'])
-    for (const [i, axis] of (value.axes ?? []).entries())
+    let valueIndex = 0
+    for (const [i, axis] of (value.axes ?? []).entries()) {
       pick('chart.axes[' + i + ']', axis, [
         'kind',
         'id',
@@ -104,6 +117,11 @@ function project(field, raw) {
         'numberFormat',
         'numberFormatLinked',
       ])
+      const units = nativeDisplayUnits(axis)
+      if (units)
+        pick('chart.valueAxes[' + valueIndex + '].displayUnits', units, ['unit', 'showLabel'])
+      if (axis.kind === 'value') valueIndex++
+    }
     const labels = [
       'deleted',
       'position',
@@ -154,13 +172,14 @@ export function displayUnitDiff(source, candidate) {
   }
 }
 
-export function protectedChanges(shape) {
+export function protectedChanges(shape, fallbackUnits) {
   const items = (shape.changes ?? []).filter((change) => native(change.field))
   const missing = shape.changedFields?.find(
     (field) => native(field) && !items.some((c) => c.field === field),
   )
   if (missing) throw Error('Missing full field evidence for ' + missing)
   const changes = []
+  let nativeUnits = false
   const endpoints = {}
   for (const { field, before, after, reliability } of items) {
     if (
@@ -181,6 +200,7 @@ export function protectedChanges(shape) {
       endpoints[field.slice('connector.'.length)] = [point(before), point(after)]
     }
     for (const key of new Set([...a.keys(), ...b.keys()])) {
+      if (key.startsWith('chart.valueAxes[')) nativeUnits = true
       if (a.get(key) !== b.get(key))
         changes.push({ field: key, before: a.get(key) ?? null, after: b.get(key) ?? null })
     }
@@ -193,5 +213,6 @@ export function protectedChanges(shape) {
       before: begin[0] + ' -> ' + end[0],
       after: begin[1] + ' -> ' + end[1],
     })
+  if (!nativeUnits && fallbackUnits) changes.push(...fallbackUnits())
   return changes
 }

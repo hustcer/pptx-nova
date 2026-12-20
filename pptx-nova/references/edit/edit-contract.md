@@ -368,8 +368,9 @@ as an empty list. A normal final edit needs one full diff, not summary plus full
 
 Use the full, SHA-256-bound diff from the same runtime. The gate protects connector ends,
 binding IDs and sites, grouped links by child ID, chart axis ranges and intervals, number
-formats and plot or series label settings. It compares value-axis display units directly
-in both PPTX files, including charts the diff reports as unchanged. Moving a bound node
+formats and plot or series label settings. It reads value-axis display units from the
+full native chart change. When neither side discloses units it checks both chart parts,
+including charts the diff reports as unchanged. Moving a bound node
 can update endpoint coordinates. Changing series values alone needs no unit exception.
 
 For a requested change, declare `expected.nativeChanges` on the resolved object before
@@ -379,6 +380,10 @@ For example, to double a tick interval on the second axis use
 Other paths include `connector.tailEnd.type`, `connector.begin.shapeId`,
 `groupConnectors[17].end.site`, `chart.valueAxes[0].displayUnits.unit` and
 `chart.plots[0].dataLabels.numberFormat`. Array positions start at zero.
+Count only value axes for `chart.valueAxes[i]`. Use the patch spelling such as
+`ten-thousands` or a positive numeric divisor. Declare a change to
+`chart.valueAxes[i].displayUnits.showLabel` separately, including transitions
+between an absent declaration and `false`.
 Use JSON null for absence. A missing, extra or mismatched change blocks acceptance.
 Check `native-semantic-preservation` and its observed values. A literal percent suffix
 in `0"%"` differs from the scaling applied by `0%`.

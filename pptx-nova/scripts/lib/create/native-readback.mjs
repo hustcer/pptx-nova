@@ -1,4 +1,4 @@
-import { readDisplayUnits } from '../pptx/native-chart-readback.mjs'
+import { nativeDisplayUnits, readDisplayUnits } from '../pptx/native-chart-readback.mjs'
 
 // Compare the emitted intent with xdoc's final slide-local identities, including Morph renames.
 export function nativeOps(patch) {
@@ -25,21 +25,31 @@ function checkChart(chart, op, check, units) {
   for (const { axis, scale, ticks, title, displayUnits } of op.axes ?? []) {
     const actual =
       axis === 'x' || axis === 'y'
-        ? chart.axes?.[axis === 'x' ? 0 : 1]
+        ? unique(
+            chart.axes,
+            (a) => a.kind === 'value' && a.position === (axis === 'x' ? 'bottom' : 'left'),
+          )
         : unique(chart.axes, (a) => a.kind === axis)
     const prefix = 'chart.axes.' + axis + '.'
     check(prefix + 'present', true, Boolean(actual))
-    if (axis !== 'category' && (units || displayUnits)) {
-      const index = axis === 'y' ? 1 : 0
-      if (displayUnits !== undefined)
-        check(prefix + 'displayUnits.present', displayUnits !== null, Boolean(units?.[index]))
-      check(
-        prefix + 'displayUnits.unit',
-        displayUnits?.unit ?? null,
-        units?.[index]?.unit,
-        displayUnits === undefined,
-      )
-      check(prefix + 'displayUnits.showLabel', displayUnits?.showLabel, units?.[index]?.showLabel)
+    if (actual?.kind === 'value') {
+      const native = nativeDisplayUnits(actual)
+      const index = chart.axes.filter((a) => a.kind === 'value').indexOf(actual)
+      const observed = native ?? units()?.[index]
+      if (displayUnits !== undefined || observed) {
+        check(
+          prefix + 'displayUnits.unit',
+          displayUnits?.unit ?? null,
+          observed?.unit,
+          displayUnits === undefined,
+        )
+        check(
+          prefix + 'displayUnits.showLabel',
+          displayUnits ? (displayUnits.showLabel ?? false) : null,
+          observed?.showLabel,
+          displayUnits === undefined,
+        )
+      }
     }
     for (const key of ['min', 'max', 'majorUnit', 'minorUnit', 'logBase'])
       check(prefix + key, scale?.[key], actual?.[key])
@@ -112,7 +122,7 @@ export function checkNativeReadback(patch, inspect, candidate) {
   // Later styling operations may override individual properties on the same shape.
   const facts = new Map()
   const ops = nativeOps(patch)
-  const units = candidate && ops.some((op) => op.axes?.length) ? readDisplayUnits(candidate) : null
+  let units
   for (const op of ops) {
     const slide = op.slide
     const shapes = unique(inspect?.slides, (page) => page.index === slide)?.shapes
@@ -148,7 +158,12 @@ export function checkNativeReadback(patch, inspect, candidate) {
     const key = op.op === 'set-chart' ? 'chart' : 'connector'
     check(key + '.present', true, Boolean(shape?.[key]))
     if (!shape?.[key]) continue
-    if (key === 'chart') checkChart(shape.chart, op, check, units?.get(slide + ':' + shape.id))
+    if (key === 'chart')
+      checkChart(shape.chart, op, check, () => {
+        if (!candidate) return
+        units ??= readDisplayUnits(candidate)
+        return units.get(slide + ':' + shape.id)
+      })
     else checkConnector(shape.connector, op, resolve, check)
   }
   const issues = [...facts.values()].filter((fact) => fact.expected !== fact.actual)

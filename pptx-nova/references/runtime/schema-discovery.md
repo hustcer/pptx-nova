@@ -8,13 +8,16 @@ xdoc 的 `schema` 子命令是机器可读的 JSON Schema 入口。完整输出�
 检查 `capabilities.visualAudit.textMeasurement` 和 `renderedFont`，
 通过 `xdoc schema --command pptx.visual-audit --minimal` 核对能力。
 证据分别位于 `rendered-frame-fit` 和 `rendered-font-use` 的 `metrics` 下。
+用 `xdoc schema --report pptx-visual-evidence/v1 --minimal` 核对
+`capabilities.visualAudit.fontWeight` 和 `tableCell`。这两项说明运行时能提供
+字重和单元格坐标，实际覆盖范围以本次报告为准。
 按[文字适配检查](../review/export-and-check.md#rendered-text-fit-and-font-fallback)
 复核换行、字号和字体回退。旧报告缺少度量时保留逐页看图要求。
 
 ## Native connector arrows
 
-Read `capabilities.nativeReadback` for `connectors`, `groupConnectors`, `chartAxes` and
-`chartLabels`. Probe the report directly with `xdoc schema --report pptx-inspect/v1 --minimal`.
+Read `capabilities.nativeReadback` for `connectors`, `groupConnectors`, `chartAxes`,
+`chartDisplayUnits` and `chartLabels`. Probe the report directly with `xdoc schema --report pptx-inspect/v1 --minimal`.
 Use the same capable executable for generation, inspection and diff. Missing fields leave
 preservation unverified. Upgrade before accepting native edits when the required fields are absent.
 The probe also reports disclosed `capabilities.visualAudit.renderedContrastLimits`.

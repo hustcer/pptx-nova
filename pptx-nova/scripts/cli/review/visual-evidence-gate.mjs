@@ -84,9 +84,17 @@ function writeReport(args, report) {
     process.stdout.write(`Visual evidence gate: ${report.status}\n`)
     process.stdout.write(`Action: ${report.decision?.action ?? 'invalid'}\n`)
     if (report.textFit) {
-      const { outcome, measuredFrames, renderedFonts, findings } = report.textFit
+      const {
+        outcome,
+        measuredFrames,
+        measuredCells,
+        comparedCells,
+        renderedFonts,
+        verifiedWeights,
+        findings,
+      } = report.textFit
       process.stdout.write(
-        `Text fit: ${outcome} (${measuredFrames} frames, ${renderedFonts} font selections, ${findings.length} findings)\n`,
+        `Text fit: ${outcome} (${measuredFrames} frames, ${measuredCells} cells measured, ${comparedCells} cells compared, ${verifiedWeights}/${renderedFonts} font weights verified, ${findings.length} findings)\n`,
       )
       for (const item of findings.slice(0, 10)) process.stdout.write(textFitNote(item) + '\n')
     }

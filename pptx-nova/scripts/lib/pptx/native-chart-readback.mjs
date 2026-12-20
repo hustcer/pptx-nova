@@ -217,21 +217,53 @@ export function readNativeCharts(path, { verifyWorkbook = () => false } = {}) {
   return readNativeChartsFromPackage(readPptxPackage(path), { verifyWorkbook })
 }
 
-// pptx-inspect/v1 omits c:dispUnits. Read the referenced part even when the
-// cache and xdoc's entire chart projection are unchanged.
+// Older contracts used the OOXML spelling. Keep one spelling for both sources.
+export function displayUnitName(unit) {
+  if (typeof unit === 'number' && Number.isFinite(unit) && unit > 0) return unit
+  if (
+    typeof unit === 'string' &&
+    /^(?:(?:ten|hundred)(?:Thousands|Millions|-(?:thousands|millions))|hundreds|thousands|millions|billions|trillions)$/.test(
+      unit,
+    )
+  )
+    return unit.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase())
+  throw Error('Invalid chart display unit')
+}
+
+export function nativeDisplayUnits(axis) {
+  if (!Object.hasOwn(axis, 'displayUnits')) return null
+  const units = axis.displayUnits
+  if (axis.kind !== 'value' || typeof units?.showLabel !== 'boolean')
+    throw Error('Invalid chart display unit evidence')
+  return { unit: displayUnitName(units.unit), showLabel: units.showLabel }
+}
+
+// Older reports can omit c:dispUnits even when the divisor changed.
 export function readDisplayUnits(path) {
   const entries = mapCharts(readPptxPackage(path), {
     verifyWorkbook: () => false,
     project: (root, slide, id) => {
-      const area = child(child(root, 'chart'), 'plotArea')
-      const axes = children(area, 'valAx').map((axis) => {
-        const units = child(axis, 'dispUnits')
-        if (!units) return null
-        const custom = val(units, 'custUnit')
-        const unit = custom === undefined ? val(units, 'builtInUnit') : Number(custom)
-        if (!unit || (custom !== undefined && (!Number.isFinite(unit) || unit <= 0)))
+      const classic = (node, name) => children(node, name).filter((n) => C.has(n.uri))
+      const area = classic(classic(root, 'chart')[0], 'plotArea')[0]
+      const axes = classic(area, 'valAx').map((axis) => {
+        const declarations = classic(axis, 'dispUnits')
+        if (!declarations.length) return null
+        const [units] = declarations
+        const builtIn = classic(units, 'builtInUnit'),
+          custom = classic(units, 'custUnit')
+        if (declarations.length !== 1 || builtIn.length + custom.length !== 1)
+          throw Error('Ambiguous chart display unit')
+        const raw = attr(custom[0] ?? builtIn[0], 'val')
+        // Do not let Number() accept hexadecimal divisors, or mistake the
+        // patch spelling for a valid OOXML built-in omitted by inspect.
+        if (
+          custom.length
+            ? !/^\+?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw?.trim())
+            : raw?.includes('-')
+        )
           throw Error('Invalid chart display unit')
-        return { unit, showLabel: Boolean(child(units, 'dispUnitsLbl')) }
+        const unit = displayUnitName(custom.length ? Number(raw) : raw)
+        return { unit, showLabel: classic(units, 'dispUnitsLbl').length > 0 }
       })
       return [slide + ':' + id, axes]
     },

@@ -44,13 +44,12 @@ with that preparation's effective units and translations. Repair every mismatch 
 memory and rerun preparation; unchanged code and identifiers must also match byte-for-byte text.
 The finalizer reruns this gate against immutable snapshots. Run the [style and occupancy gate](translation-mode.md#style-signature-gate)
 before rendering. Resolve blockers and refresh the style report whenever a fit repair changes the candidate.
-For tight labels or changed multi-column text,
-complete [pre-finalization review](translation-mode.md#visual-parity-gate) first. Inspect the vision
-delta once, repair fit through the translation memory, render only needed multi-column pages and pass
-the bound review gate. Do not start an incomplete finalize run to discover a scaffold; revised wording
-invalidates old review. Inspect native tables/dense chart labels at readable size even without vision
-blockers: cell clipping may lack a shape-level warning. Reuse canonical page PNGs and compact wording
-before full comparison; a clean estimator or contact-sheet thumbnail does not prove cell fit.
+For tight labels or changed multi-column text, complete [pre-finalization review](translation-mode.md#visual-parity-gate).
+Inspect the vision delta once, shorten wording through translation memory, render only needed
+multi-column pages and pass the bound review gate. Revised wording invalidates prior review.
+Use the review scaffold directly instead of starting an incomplete finalize run to discover it.
+Inspect tables and dense chart labels in the canonical PNGs at reading size even with no warnings.
+Compare cells at their zero-based merge origins and confirm bold emphasis survived translation.
 
 Run `xdoc pptx visual-audit` against the source with the stable candidate and
 frozen field date before finalization. Inspect the exact PNGs and findings, then record the Agent

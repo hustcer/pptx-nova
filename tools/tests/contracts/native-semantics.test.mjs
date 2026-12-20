@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import { test } from 'node:test'
 import { checkNativeReadback } from '../../../pptx-nova/scripts/lib/create/native-readback.mjs'
 import {
+  displayUnitDiff,
   protectedChanges,
   validateNativeChanges,
 } from '../../../pptx-nova/scripts/lib/edit/native-changes.mjs'
@@ -77,6 +82,128 @@ const shape = (...changes) => ({
   reliability: 'reliable',
   conclusion: 'changed',
 })
+test('native chart units detect value-axis edits and label-only drift without reopening a deck', () => {
+  const units = { unit: 'ten-thousands', showLabel: true }
+  const chart = (displayUnits) => ({
+    kind: 'column',
+    axes: [{ kind: 'category' }, { kind: 'value', displayUnits }],
+  })
+  const change = (a, b) => protectedChanges(shape(item('chart', chart(a), chart(b))))
+  const prefix = 'chart.valueAxes[0].displayUnits.'
+  assert.deepEqual(change(units, { ...units, showLabel: false }), [
+    { field: prefix + 'showLabel', before: true, after: false },
+  ])
+  assert.deepEqual(change(units, { ...units, unit: 125.5 }), [
+    { field: prefix + 'unit', before: 'ten-thousands', after: 125.5 },
+  ])
+  assert.deepEqual(
+    change(units, undefined).map((x) => x.after),
+    [null, null],
+  )
+  assert.throws(() => change(units, { unit: 0, showLabel: true }), /display unit/i)
+  assert.throws(() => change(units, { unit: 'millions' }), /display unit/i)
+  assert.throws(() => change(units, { unit: 'invalid', showLabel: false }), /display unit/i)
+  const xy = (unit) => ({
+    kind: 'scatter',
+    axes: [
+      { kind: 'value', position: 'left', displayUnits: { unit, showLabel: false } },
+      { kind: 'value', position: 'bottom', displayUnits: units },
+    ],
+  })
+  const reversed = { slides: [{ index: 0, shapes: [{ id: 4, chart: xy(250) }] }] }
+  assert.deepEqual(
+    checkNativeReadback(
+      {
+        ops: [
+          {
+            op: 'set-chart',
+            slide: 0,
+            shape: { id: 4 },
+            axes: [
+              { axis: 'x', displayUnits: units },
+              { axis: 'y', displayUnits: { unit: 250 } },
+            ],
+          },
+        ],
+      },
+      reversed,
+    ).issues,
+    [],
+  )
+  const op = {
+    op: 'set-chart',
+    slide: 0,
+    shape: { id: 4 },
+    axes: [{ axis: 'value', displayUnits: units }],
+  }
+  const inspect = { slides: [{ index: 0, shapes: [{ id: 4, chart: chart(units) }] }] }
+  const issues = () => checkNativeReadback({ ops: [op] }, inspect, 'must-not-be-opened.pptx').issues
+  assert.deepEqual(issues(), [])
+  op.axes[0].displayUnits = { unit: 'ten-thousands' }
+  assert.deepEqual(
+    issues().map((x) => x.field),
+    ['chart.axes.value.displayUnits.showLabel'],
+  )
+  op.axes[0].displayUnits = null
+  assert.ok(issues().length)
+})
+
+test(
+  'live inspect and legacy XML fallback agree on the same divisor and label without double counting',
+  { skip: !process.env.XDOC_TEST_BIN },
+  () => {
+    const root = mkdtempSync(join(tmpdir(), 'nova-units-'))
+    const run = (...args) =>
+      JSON.parse(execFileSync(process.env.XDOC_TEST_BIN, ['pptx', ...args, '--json']))
+    const build = (name, displayUnits) => {
+      const file = join(root, name + '.pptx')
+      const patch = {
+        schemaVersion: 'pptx-patch/v1',
+        ops: [
+          { op: 'add-slide', layout: 'blank' },
+          {
+            op: 'add-chart',
+            slide: 0,
+            name: 'Sales',
+            x: '1in',
+            y: '1in',
+            w: '6in',
+            h: '4in',
+            kind: 'column',
+            data: { categories: ['Q1'], series: [{ name: 'Revenue', values: [45000] }] },
+          },
+          {
+            op: 'set-chart',
+            slide: 0,
+            shape: { name: 'Sales' },
+            axes: [{ axis: 'value', displayUnits }],
+          },
+        ],
+      }
+      writeFileSync(file + '.json', JSON.stringify(patch))
+      run('apply', '-p', file + '.json', '-o', file)
+      const report = run('inspect', file)
+      const axis = report.slides[0].shapes[0].chart.axes.find((a) => a.kind === 'value')
+      assert.deepEqual(axis.displayUnits, displayUnits)
+      assert.deepEqual(checkNativeReadback(patch, report).issues, [])
+      delete axis.displayUnits
+      assert.deepEqual(checkNativeReadback(patch, report, file).issues, [])
+      return file
+    }
+    const a = build('source', { unit: 'ten-thousands', showLabel: true })
+    const b = build('changed', { unit: 250, showLabel: false })
+    const diff = run('diff', a, b, '--detail', 'full').slides[0].shapeChanges[0]
+    const fallback = displayUnitDiff(a, b)
+    const native = protectedChanges(diff, () => assert.fail('unneeded XML fallback'))
+    const legacy = protectedChanges(
+      { ...diff, changes: [], changedFields: [], conclusion: 'unchanged' },
+      () => fallback(0, diff),
+    )
+    assert.equal(native.length, 2)
+    assert.deepEqual(legacy, native)
+  },
+)
+
 test('group links use stable child IDs and reject missing or uncertain per-field evidence', () => {
   const group = (id, target) => ({
     id,

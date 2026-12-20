@@ -6836,13 +6836,14 @@
             "checkId": "pdf-final-layout",
             "evidenceClass": "rendered-frame-fit",
             "scope": "Automatic on observed horizontal single-column frames. Read evidence[].metrics.textMeasurement in local PDF points after stored font scaling and wrapping, before clipping. Width is the aligned advance envelope relative to the left inset. Remaining height is signed. fontScale is a multiplier. The existing fits flag is vertical only. Overhang does not prove clipping. Missing observations do not prove fit or Office parity.",
-            "identity": "Match subjectId and original one-based slide with metrics.shapeId, shapeName and render-local elementKey. Multiple frames may share an owner."
+            "identity": "Match subjectId and original one-based slide with metrics.shapeId, shapeName and render-local elementKey. For observed table cells, join layout and font evidence on metrics.tableCell too. Its zero-based row and column identify the merge origin. rowSpan and columnSpan count rendered grid cells. Available height reflects final row expansion."
           },
           "renderedFont": {
             "checkId": "font-resolution",
             "evidenceClass": "rendered-font-use",
             "maximumDistinctUses": 4096,
             "maximumFamilyLength": 255,
+            "weight": "requestedWeight is the renderer face request (400 or 700). resolvedWeight is the selected program's OS/2 usWeightClass before synthetic bold, null when unknown, or nominal for estimated standard PDF fonts. Family status does not compare weights.",
             "scope": "Read evidence[].metrics.renderedFont alongside the selected input family/style records. Counts are observed run segments, not characters. Empty names are unspecified or unavailable. estimated marks standard PDF or unknown font metrics. Missing glyph coverage or rendered-font-limit requires review. Absent evidence is not proof of complete text coverage."
           },
           "renderedContrast": {
@@ -102621,6 +102622,40 @@
                                 "minorUnit": {
                                   "type": "number"
                                 },
+                                "displayUnits": {
+                                  "type": "object",
+                                  "description": "Classic value-axis display scaling. unit is a set-chart built-in name or a positive custom divisor. showLabel records the presence of dispUnitsLbl, excluding label text and styling.",
+                                  "additionalProperties": false,
+                                  "required": ["unit", "showLabel"],
+                                  "properties": {
+                                    "unit": {
+                                      "oneOf": [
+                                        {
+                                          "type": "string",
+                                          "enum": [
+                                            "hundreds",
+                                            "thousands",
+                                            "ten-thousands",
+                                            "hundred-thousands",
+                                            "millions",
+                                            "ten-millions",
+                                            "hundred-millions",
+                                            "billions",
+                                            "trillions"
+                                          ],
+                                          "strict": true
+                                        },
+                                        {
+                                          "type": "number",
+                                          "exclusiveMinimum": 0
+                                        }
+                                      ]
+                                    },
+                                    "showLabel": {
+                                      "type": "boolean"
+                                    }
+                                  }
+                                },
                                 "logBase": {
                                   "type": "number"
                                 },
@@ -105918,6 +105953,29 @@
                         "elementKey": {
                           "type": "integer"
                         },
+                        "tableCell": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["row", "column", "rowSpan", "columnSpan"],
+                          "properties": {
+                            "row": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "column": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "rowSpan": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "columnSpan": {
+                              "type": "integer",
+                              "minimum": 1
+                            }
+                          }
+                        },
                         "textMeasurement": {
                           "type": "object",
                           "additionalProperties": false,
@@ -105997,6 +106055,22 @@
                             },
                             "resolved": {
                               "type": "string"
+                            },
+                            "requestedWeight": {
+                              "type": "integer",
+                              "enum": [400, 700]
+                            },
+                            "resolvedWeight": {
+                              "oneOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 1000
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "status": {
                               "type": "string",
@@ -126257,7 +126331,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.37.0 (83c578e1)",
+  "version": "0.37.0 (a690b52e)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {

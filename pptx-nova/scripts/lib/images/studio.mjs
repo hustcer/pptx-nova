@@ -1,9 +1,22 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { localReport } from './local-edit.mjs'
 import { imagePolicy, verifyPictures } from './binding.mjs'
 import { assessDeck, deckEvidence, reviewForm } from './deck-review.mjs'
-import { digest, ensure, hash, json, readBounded, regular, required, save } from './common.mjs'
+import {
+  digest,
+  ensure,
+  escapeHtml,
+  finite,
+  hash,
+  json,
+  positive,
+  readBounded,
+  regular,
+  required,
+  save,
+  writeExclusive,
+} from './common.mjs'
 import { bytesOf } from './queue.mjs'
 import { chosen, generationHash } from './candidates.mjs'
 import { directScenes } from './layout.mjs'
@@ -79,8 +92,11 @@ function currentDeck(ctx, dir) {
   return deck
 }
 
-const esc = (s) =>
-  String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const esc = escapeHtml
+function slideNum(value) {
+  ensure(Number.isSafeInteger(value) && value > 0, 'Invalid slide number')
+  return value
+}
 // Subjects, groups and reference roles can use the same pair of pictures.
 // Show each set once, retaining one numbered instruction per form entry.
 function continuityPanels(links = [], originals, image) {
@@ -114,7 +130,7 @@ function continuityPanels(links = [], originals, image) {
       return (
         '<article>' +
         image(originals.get(point.contentHash), label) +
-        image('slide-' + point.slide + '.png', 'Slide ' + point.slide) +
+        image('slide-' + slideNum(point.slide) + '.png', 'Slide ' + point.slide) +
         '</article>'
       )
     })
@@ -134,7 +150,7 @@ function localPanels(row, originalFile) {
   const { revisionChecks, contentHash, localEditReport: report } = row
   const { width, height, editable, protected: anchors, tolerancePx } = revisionChecks.localEdit
   const rect = ([x, y, w, h], stroke, dashed = false) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${stroke}" stroke-width="3" vector-effect="non-scaling-stroke" ${dashed ? 'stroke-dasharray="5 3"' : ''}/>`
+    `<rect x="${finite(x, 'box')}" y="${finite(y, 'box')}" width="${finite(w, 'box')}" height="${finite(h, 'box')}" fill="none" stroke="${stroke}" stroke-width="3" vector-effect="non-scaling-stroke" ${dashed ? 'stroke-dasharray="5 3"' : ''}/>`
   const boxes =
     editable.map((b) => rect(b, '#00caff')).join('') +
     anchors.map((b) => rect(b, '#ffbd21')).join('')
@@ -157,8 +173,8 @@ function localPanels(row, originalFile) {
         )
       : ''
   function panel(digest, label, overlay) {
-    const file = originalFile(digest)
-    return `<figure><a class="local" href="${file}"><img src="${file}" alt="">${overlay ? '<svg viewBox="0 0 ' + width + ' ' + height + '">' + overlay + '</svg>' : ''}</a><figcaption>${esc(label)}</figcaption></figure>`
+    const file = esc(originalFile(digest))
+    return `<figure><a class="local" href="${file}"><img src="${file}" alt="">${overlay ? '<svg viewBox="0 0 ' + positive(width, 'width') + ' ' + positive(height, 'height') + '">' + overlay + '</svg>' : ''}</a><figcaption>${esc(label)}</figcaption></figure>`
   }
   return [
     panel(
@@ -186,12 +202,12 @@ function localPanels(row, originalFile) {
 
 function exportDeck(ctx, out, deck, prior, pending) {
   mkdirSync(out, { mode: 0o700 })
-  const write = (name, bytes) => writeFileSync(join(out, name), bytes, { flag: 'wx', mode: 0o600 })
+  const write = (name, bytes) => writeExclusive(out, name, bytes)
   const image = (file, label) =>
     '<figure><a href="' +
-    file +
+    esc(file) +
     '"><img src="' +
-    file +
+    esc(file) +
     '" alt=""></a><figcaption>' +
     esc(label) +
     '</figcaption></figure>'
@@ -210,16 +226,18 @@ function exportDeck(ctx, out, deck, prior, pending) {
     return file
   }
   function render(page, prefix) {
-    const file = prefix + '-' + page.slide + '.png'
+    ensure(['slide', 'before'].includes(prefix), 'Invalid preview prefix')
+    const file = prefix + '-' + slideNum(page.slide) + '.png'
     const bytes = readBounded(regular(page.path))
     ensure(digest(bytes) === page.png, 'Stale page PNG')
     write(file, bytes)
     return file
   }
   for (const page of deck.pages) {
-    const { slide, rows } = page
+    const { rows } = page
+    const slide = slideNum(page.slide)
     const file = render(page, 'slide')
-    shots.push('<a href="#s' + slide + '"><img src="' + file + '" alt="">' + slide + '</a>')
+    shots.push('<a href="#s' + slide + '"><img src="' + esc(file) + '" alt="">' + slide + '</a>')
     const panels = []
     const before = prior?.pages.find((p) => p.slide === slide)
     if (before)
@@ -313,7 +331,7 @@ function exportDeck(ctx, out, deck, prior, pending) {
     'index.html',
     `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"><meta name="viewport" content="width=device-width">
 <title>Nova · Deck review</title><style>body{font:16px/1.5 system-ui;background:#f4f5f6;color:#192839;margin:3vw}nav,div{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}nav{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}figure{margin:0}.local{display:block;position:relative}.local img{aspect-ratio:auto}.local svg{position:absolute;inset:0;width:100%;height:100%}img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#e2e5e7}section{background:white;padding:1.2rem;margin:2rem 0}h2{margin-top:0}a{color:#036765}li,p,h3,figcaption{overflow-wrap:anywhere}</style>
-<h1>Deck review</h1><p>${deck.pages.length} slides · ${media.files.length} media parts · ${media.totalBytes} media bytes · ${media.packageBytes} PPTX bytes</p>
+<h1>Deck review</h1><p>${deck.pages.length} slides · ${media.files.length} media parts · ${finite(media.totalBytes, 'media bytes')} media bytes · ${finite(media.packageBytes, 'package bytes')} PPTX bytes</p>
 <nav>${shots.join('')}</nav><p>Inspect each original and slide at full size. For every picture, describe how the visible action supports the title, claim and caption. Recheck after edits. Compare recurring subjects, lighting, palette, framing, rhythm and text legibility.</p>
 <ul>${notices.join('')}</ul>${comparisons.length ? '<h2>Cross-page continuity</h2><p>Compare originals above their rendered slides. For each trait record match, drift, obscured or uncertain and explain the visible evidence.</p>' + comparisons.join('') : ''}${sections.join('')}`,
   )

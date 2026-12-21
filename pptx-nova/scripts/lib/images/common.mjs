@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, renameSync, writeFileSync, realpathSync } from 'node:fs'
-import { join, relative, isAbsolute } from 'node:path'
+import { basename, dirname, join, relative, resolve, isAbsolute } from 'node:path'
 import { SKILL_ROOT } from '../runtime/skill-paths.mjs'
 import { randomUUID } from 'node:crypto'
 import { canonicalSha256V1 } from '../runtime/canonical-json.mjs'
@@ -32,6 +32,42 @@ export function inside(root, path) {
   const rel = relative(realpathSync(root), realpathSync(path))
   ensure(rel && !isAbsolute(rel) && rel.split(/[\\/]/)[0] !== '..', 'File outside approved root')
   return path
+}
+export function finite(value, label) {
+  ensure(typeof value === 'number' && Number.isFinite(value), 'Invalid ' + label)
+  return value
+}
+export function positive(value, label) {
+  ensure(typeof value === 'number' && Number.isFinite(value) && value > 0, 'Invalid ' + label)
+  return value
+}
+export const escapeHtml = (text) =>
+  String(text)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+export function writeExclusive(dir, name, data) {
+  const root = realpathSync(dir)
+  ensure(
+    typeof name === 'string' &&
+      name.length > 0 &&
+      name !== '.' &&
+      name !== '..' &&
+      !/[\\/:\0]/.test(name) &&
+      !/[. ]$/.test(name) &&
+      !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name) &&
+      basename(name) === name,
+    'Invalid output filename',
+  )
+  const target = resolve(root, name)
+  ensure(
+    dirname(target) === root && relative(root, target) === name,
+    'Output path outside approved directory',
+  )
+  writeFileSync(target, data, { flag: 'wx', mode: 0o600 })
+  return target
 }
 export const json = (path) => JSON.parse(readBounded(path, 16 * 1024 ** 2))
 export function save(dir, name, obj) {

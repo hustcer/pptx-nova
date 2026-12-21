@@ -1,11 +1,30 @@
 import { localReport } from './local-edit.mjs'
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { originalInput } from './dependencies.mjs'
 import { bytesOf } from './queue.mjs'
-import { ensure } from './common.mjs'
-const escape = (text) =>
-  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+import { checkId, ensure, escapeHtml, finite, positive, writeExclusive } from './common.mjs'
+
+function fraction(value, label) {
+  ensure(
+    typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1,
+    'Invalid ' + label,
+  )
+  return value
+}
+function hexColor(value) {
+  ensure(typeof value === 'string' && /^[0-9a-fA-F]{6}$/.test(value), 'Invalid color')
+  return value
+}
+function filename(t) {
+  const id = checkId(t?.id)
+  const format = t?.candidate?.format
+  ensure(
+    ['jpeg', 'png'].includes(format) &&
+      typeof t.candidateId === 'string' &&
+      /^[a-f0-9]{64}$/.test(t.candidateId),
+    'Invalid candidate',
+  )
+  return id + '-' + t.candidateId + '.' + format
+}
 
 function details(t) {
   const rows = [
@@ -42,7 +61,7 @@ function details(t) {
     rows.push(subject.id + ' · Keep ' + subject.invariants.join(', '))
     if (subject.allowedChanges) rows.push('May vary · ' + subject.allowedChanges.join(', '))
   }
-  return rows.map(escape).join('<br>')
+  return rows.map(escapeHtml).join('<br>')
 }
 
 // Display each measured window including off-center crops. The canonical slide
@@ -50,51 +69,70 @@ function details(t) {
 function windowPreview(name, p, slide, result) {
   const { x, y, w, h, crop = {} } = p.fit
   const { left = 0, right = 0, top = 0, bottom = 0 } = crop
-  const [fx, fy, fw, fh] = p.frame
-  const sw = w / (1 - left - right),
-    sh = h / (1 - top - bottom)
+  ensure(Array.isArray(p.frame) && p.frame.length === 4, 'Invalid frame')
+  const fx = finite(p.frame[0], 'frame'),
+    fy = finite(p.frame[1], 'frame'),
+    fw = positive(p.frame[2], 'frame width'),
+    fh = positive(p.frame[3], 'frame height')
+  const sx = positive(1 - finite(left, 'crop') - finite(right, 'crop'), 'crop width'),
+    sy = positive(1 - finite(top, 'crop') - finite(bottom, 'crop'), 'crop height')
+  const fitX = finite(x, 'fit'),
+    fitY = finite(y, 'fit'),
+    sw = finite(w, 'fit') / sx,
+    sh = finite(h, 'fit') / sy
   const rect = (a, b, c, d) =>
     'left:' +
-    (100 * (a - fx)) / fw +
+    finite((100 * (finite(a, 'geometry') - fx)) / fw, 'geometry') +
     '%;top:' +
-    (100 * (b - fy)) / fh +
+    finite((100 * (finite(b, 'geometry') - fy)) / fh, 'geometry') +
     '%;width:' +
-    (100 * c) / fw +
+    finite((100 * finite(c, 'geometry')) / fw, 'geometry') +
     '%;height:' +
-    (100 * d) / fh +
+    finite((100 * finite(d, 'geometry')) / fh, 'geometry') +
     '%'
   const marks = (result?.before ?? [])
     .map(
       ({ rect: [u, v, a, b], passed }) =>
         '<i style="' +
-        rect(x + (u - left) * sw, y + (v - top) * sh, a * sw, b * sh) +
+        rect(
+          fitX + (finite(u, 'box') - left) * sw,
+          fitY + (finite(v, 'box') - top) * sh,
+          finite(a, 'box') * sw,
+          finite(b, 'box') * sh,
+        ) +
         ';border:3px solid ' +
         (passed ? '#00bf8f' : '#ff5833') +
         ';box-sizing:border-box"></i>',
     )
     .join('')
   const scrim = p.scrim
-  const background =
-    scrim?.direction === 'gradient'
-      ? ';background:linear-gradient(to ' +
-        (scrim.angle ? 'left' : 'right') +
-        ', ' +
-        scrim.stops
-          .map(
-            (s) =>
-              '#' +
-              scrim.color +
-              Math.round(s.alpha * 255)
-                .toString(16)
-                .padStart(2, '0') +
-              ' ' +
-              s.position * 100 +
-              '%',
-          )
-          .join(', ') +
-        ')'
-      : ''
-  const mask = scrim ? '<span style="' + rect(...scrim.frame) + background + '"></span>' : ''
+  let background = ''
+  if (scrim?.direction === 'gradient') {
+    const color = hexColor(scrim.color)
+    ensure(Array.isArray(scrim.stops) && scrim.stops.length > 0, 'Invalid scrim stops')
+    background =
+      ';background:linear-gradient(to ' +
+      (scrim.angle ? 'left' : 'right') +
+      ', ' +
+      scrim.stops
+        .map(
+          (s) =>
+            '#' +
+            color +
+            Math.round(fraction(s.alpha, 'scrim alpha') * 255)
+              .toString(16)
+              .padStart(2, '0') +
+            ' ' +
+            fraction(s.position, 'scrim position') * 100 +
+            '%',
+        )
+        .join(', ') +
+      ')'
+  }
+  const mask = scrim
+    ? (ensure(Array.isArray(scrim.frame) && scrim.frame.length === 4, 'Invalid scrim frame'),
+      '<span style="' + rect(...scrim.frame) + background + '"></span>')
+    : ''
   const labels = [
     result?.decision,
     result?.action,
@@ -113,17 +151,17 @@ function windowPreview(name, p, slide, result) {
     '/' +
     fh +
     '"><img alt="" src="' +
-    name +
+    escapeHtml(name) +
     '" style="' +
-    rect(x - left * sw, y - top * sh, sw, sh) +
+    rect(fitX - left * sw, fitY - top * sh, sw, sh) +
     '">' +
     mask +
     marks +
     '</div><p>' +
-    escape(labels.filter(Boolean).join(' · ')) +
+    escapeHtml(labels.filter(Boolean).join(' · ')) +
     (result
       ? '<br>' +
-        escape(
+        escapeHtml(
           result.before
             .map(
               (b, i) =>
@@ -144,7 +182,7 @@ function windowPreview(name, p, slide, result) {
     '</p>' +
     (result?.options?.length
       ? '<details><summary>Compare safe windows · ' +
-        escape(result.recommended.layoutId) +
+        escapeHtml(result.recommended.layoutId) +
         ' preferred</summary>' +
         result.options
           .map((q) =>
@@ -160,19 +198,19 @@ function original(name, t, framing) {
   const measured = t.actual.flatMap((p) =>
     (framing.get(p)?.regions ?? []).map((r) => ({ ...r, placement: p.placementId })),
   )
-  const img = '<img alt="" src="' + name + '">'
+  const img = '<img alt="" src="' + escapeHtml(name) + '">'
   if (!suggestion && !measured.length) return img
   const marks = (suggestion?.regions ?? measured.map((r) => r.rect))
     .map(
       ([x, y, w, h]) =>
         '<i style="left:' +
-        100 * x +
+        finite(100 * finite(x, 'region'), 'region') +
         '%;top:' +
-        100 * y +
+        finite(100 * finite(y, 'region'), 'region') +
         '%;width:' +
-        100 * w +
+        finite(100 * finite(w, 'region'), 'region') +
         '%;height:' +
-        100 * h +
+        finite(100 * finite(h, 'region'), 'region') +
         '%"></i>',
     )
     .join('')
@@ -184,31 +222,36 @@ function original(name, t, framing) {
     img +
     marks +
     '</div><p>' +
-    escape(legend.filter(Boolean).join(' · ')) +
+    escapeHtml(legend.filter(Boolean).join(' · ')) +
     '</p>'
   )
 }
 function paletteSummary(art) {
   const swatches = art.swatches
-    .map((hex) => '<b style="background:#' + hex + ';padding:0 1em;border:1px solid #999"></b>')
+    .map(
+      (hex) =>
+        '<b style="background:#' + hexColor(hex) + ';padding:0 1em;border:1px solid #999"></b>',
+    )
     .join(' ')
   const warnings = (art.pictures ?? []).flatMap((p) =>
-    p.warnings.map((w) => escape(p.placementId + ' · ' + w)),
+    p.warnings.map((w) => escapeHtml(p.placementId + ' · ' + w)),
   )
   const count =
     art.mode === 'images'
-      ? ' · ' +
-        art.distinctImages +
-        '/' +
-        art.selectedImages +
-        ' selected originals sampled · ' +
-        (art.majority ?? 'no majority')
+      ? escapeHtml(
+          ' · ' +
+            art.distinctImages +
+            '/' +
+            art.selectedImages +
+            ' selected originals sampled · ' +
+            (art.majority ?? 'no majority'),
+        )
       : ''
   return (
     '<section style="grid-column:1/-1"><h2>' +
-    escape(art.intent) +
+    escapeHtml(art.intent) +
     ' · ' +
-    escape(art.suggested) +
+    escapeHtml(art.suggested) +
     (art.pinned ? ' (locked)' : ' (suggested)') +
     ' ' +
     swatches +
@@ -223,7 +266,7 @@ function directionSummary({ art, ranking, sequence }) {
     .map(
       (page) =>
         '<li>' +
-        escape(
+        escapeHtml(
           [
             page.current,
             page.tone,
@@ -239,7 +282,7 @@ function directionSummary({ art, ranking, sequence }) {
     .join('')
   const variants = ranking
     .map(({ task, ranked }) =>
-      escape(
+      escapeHtml(
         task +
           ' · ' +
           (ranked.map((r) => r.candidateId.slice(0, 12)).join(' → ') || 'No complete fit'),
@@ -257,8 +300,8 @@ function directionSummary({ art, ranking, sequence }) {
 }
 export function exportComparison({ root, state, inputs }, out, framing, direction) {
   const cards = []
+  const writes = []
   const selected = new Map(state.tasks.filter((t) => t.status === 'selected').map((t) => [t.id, t]))
-  const filename = (t) => t.id + '-' + t.candidateId + '.' + t.candidate.format
   const guidance = direction?.art
     ? 'Yellow outlines show the reviewed regions on the original.'
     : direction
@@ -266,11 +309,7 @@ export function exportComparison({ root, state, inputs }, out, framing, directio
       : 'Dashed yellow marks a proposed subject. Review or correct it in framing.json.'
   for (const t of [...state.tasks].sort((a, b) => a.placements[0].index - b.placements[0].index)) {
     if (!t.candidate || t.waitingFor) continue
-    const { contentHash, format } = t.candidate
-    ensure(
-      ['jpeg', 'png'].includes(format) && /^[a-f0-9]{64}$/.test(t.candidateId),
-      'Invalid candidate',
-    )
+    const { contentHash } = t.candidate
     const name = filename(t)
     const references = (t.references ?? []).map(({ taskId, role }, i) => {
       const anchor = selected.get(taskId)
@@ -280,26 +319,34 @@ export function exportComparison({ root, state, inputs }, out, framing, directio
           anchor.candidate.contentHash === t.referenceInputs[i].contentHash,
         'Stale comparison reference',
       )
+      const anchorFile = filename(anchor)
       return (
         '<a href="' +
-        filename(anchor) +
+        escapeHtml(anchorFile) +
         '"><img style="height:18vh" src="' +
-        filename(anchor) +
+        escapeHtml(anchorFile) +
         '" alt="' +
-        role +
+        escapeHtml(role) +
         ' reference">' +
-        role +
+        escapeHtml(role) +
         ' ← ' +
-        taskId +
+        escapeHtml(taskId) +
         '</a>'
       )
     })
     const before = originalInput(t)
     if (before) {
+      ensure(['jpeg', 'png'].includes(before.format), 'Invalid original format')
       const file = name + '-before.' + before.format
-      writeFileSync(join(out, file), bytesOf(root, before.contentHash), { flag: 'wx', mode: 0o600 })
+      writes.push([file, bytesOf(root, before.contentHash)])
       references.push(
-        `<a href="${file}"><img style="height:18vh" src="${file}" alt="Original">${before.role} ← original</a>`,
+        '<a href="' +
+          escapeHtml(file) +
+          '"><img style="height:18vh" src="' +
+          escapeHtml(file) +
+          '" alt="Original">' +
+          escapeHtml(before.role) +
+          ' ← original</a>',
       )
     }
     const bytes = bytesOf(root, contentHash)
@@ -308,7 +355,7 @@ export function exportComparison({ root, state, inputs }, out, framing, directio
       const report = localReport(checks, bytesOf(root, checks.beforeHash), bytes)
       references.push(
         '<p>Local edit · ' +
-          escape(
+          escapeHtml(
             [
               report.status,
               ...report.reasons,
@@ -318,7 +365,7 @@ export function exportComparison({ root, state, inputs }, out, framing, directio
           '</p>',
       )
     }
-    writeFileSync(join(out, name), bytes, { flag: 'wx', mode: 0o600 })
+    writes.push([name, bytes])
     cards.push(
       '<figure>' +
         original(name, t, framing) +
@@ -327,26 +374,25 @@ export function exportComparison({ root, state, inputs }, out, framing, directio
           .map((p) => windowPreview(name, p, inputs.content.slides[p.index], framing.get(p)))
           .join('') +
         '<figcaption>' +
-        t.id +
+        escapeHtml(t.id) +
         ' · v' +
-        t.request.variant +
+        escapeHtml(t.request.variant) +
         ' · ' +
-        t.status +
+        escapeHtml(t.status) +
         '<br>' +
         details(t) +
         '<br>' +
-        t.candidateId +
+        escapeHtml(t.candidateId) +
         '</figcaption></figure>',
     )
   }
-  writeFileSync(
-    join(out, 'compare.html'),
+  const html =
     '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\'; style-src \'unsafe-inline\'"><title>Image review</title><style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));font:14px monospace}img{width:100%;height:45vh;object-fit:contain}figure{overflow-wrap:anywhere}.source{position:relative}.source img{height:auto;display:block}.source i{position:absolute;box-sizing:border-box;border:3px dashed #ffd83c;box-shadow:inset 0 0 0 1px #111}.window{position:relative;overflow:hidden;background:#eee;margin-top:1em}.window>*{position:absolute;object-fit:fill}.window span{background:#333}</style><header style="grid-column:1/-1">Original and fitted windows · Check the subject, action, title and caption. Gray blocks mark title plates. Green outlines mark retained boxes, orange marks clipping or title overlap. ' +
-      guidance +
-      ' Verify the final slide in Create.</header>' +
-      (direction?.art ? directionSummary(direction) : '') +
-      (direction?.palette ? paletteSummary(direction.palette) : '') +
-      cards.join(''),
-    { flag: 'wx', mode: 0o600 },
-  )
+    guidance +
+    ' Verify the final slide in Create.</header>' +
+    (direction?.art ? directionSummary(direction) : '') +
+    (direction?.palette ? paletteSummary(direction.palette) : '') +
+    cards.join('')
+  for (const [file, data] of writes) writeExclusive(out, file, data)
+  writeExclusive(out, 'compare.html', html)
 }

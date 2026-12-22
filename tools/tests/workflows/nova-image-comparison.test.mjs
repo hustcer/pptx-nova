@@ -13,10 +13,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import {
+  contract,
   digest,
   escapeHtml,
   finite,
   positive,
+  save,
+  version,
   writeExclusive,
 } from '../../../pptx-nova/scripts/lib/images/common.mjs'
 import { exportComparison } from '../../../pptx-nova/scripts/lib/images/comparison.mjs'
@@ -116,6 +119,70 @@ test('writeExclusive confines writes to the target directory and rejects collisi
     assert.throws(() => writeExclusive(out, bad, 'x'), /Invalid output filename/)
   }
   assert.equal(existsSync(join(base, 'escape.txt')), false)
+})
+
+test('save confines atomic JSON writes to the target directory and rejects symlinks/directories', (t) => {
+  const base = mkdtempSync(join(tmpdir(), 'nova-save-'))
+  t.after(() => rmSync(base, { recursive: true, force: true }))
+  const out = join(base, 'out')
+  mkdirSync(out, { recursive: true })
+
+  save(out, 'state.json', { step: 1 })
+  assert.deepEqual(JSON.parse(readFileSync(join(out, 'state.json'), 'utf8')), { step: 1 })
+  save(out, 'state.json', { step: 2 })
+  assert.deepEqual(JSON.parse(readFileSync(join(out, 'state.json'), 'utf8')), { step: 2 })
+
+  mkdirSync(join(out, 'subdir'))
+  assert.throws(() => save(out, 'subdir', { step: 3 }), /Expected regular file/)
+
+  if (process.platform !== 'win32') {
+    const outside = join(base, 'outside.json')
+    symlinkSync(outside, join(out, 'link.json'))
+    assert.throws(() => save(out, 'link.json', { nope: true }), /Expected regular file/)
+    assert.equal(existsSync(outside), false)
+  }
+
+  for (const bad of [
+    '../escape.json',
+    'sub/file.json',
+    'sub\\file.json',
+    '.',
+    '..',
+    '',
+    'C:escape.json',
+    'bad\0name.json',
+    'trailing.',
+    'trailing ',
+    'CON',
+    'nul.json',
+  ]) {
+    assert.throws(() => save(out, bad, { bad: true }), /Invalid output filename/)
+  }
+  assert.equal(existsSync(join(base, 'escape.json')), false)
+  assert.deepEqual(
+    readdirSync(out).filter((entry) => entry.startsWith('.')),
+    [],
+  )
+})
+
+test('contract restricts schema loading to bundled image contracts', () => {
+  const valid = { schemaVersion: version('config'), mode: 'manual' }
+  assert.deepEqual(contract('config', valid), valid)
+
+  for (const bad of [
+    '../package',
+    '../../etc/passwd',
+    'config/../../x',
+    'unknown',
+    '__proto__',
+    'constructor',
+    'toString',
+    '',
+    null,
+    123,
+  ]) {
+    assert.throws(() => contract(bad, {}), /Unknown image contract/)
+  }
 })
 
 test('exportComparison rejects unvalidated task IDs, anchor IDs, and before formats', (t) => {

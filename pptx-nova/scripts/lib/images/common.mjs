@@ -48,7 +48,7 @@ export const escapeHtml = (text) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
-export function writeExclusive(dir, name, data) {
+function safeTarget(dir, name) {
   const root = realpathSync(dir)
   ensure(
     typeof name === 'string' &&
@@ -66,23 +66,46 @@ export function writeExclusive(dir, name, data) {
     dirname(target) === root && relative(root, target) === name,
     'Output path outside approved directory',
   )
+  return { root, target }
+}
+export function writeExclusive(dir, name, data) {
+  const { target } = safeTarget(dir, name)
   writeFileSync(target, data, { flag: 'wx', mode: 0o600 })
   return target
 }
 export const json = (path) => JSON.parse(readBounded(path, 16 * 1024 ** 2))
 export function save(dir, name, obj) {
-  const tmp = join(dir, '.' + randomUUID())
+  const { root, target } = safeTarget(dir, name)
+  try {
+    ensure(lstatSync(target).isFile(), 'Expected regular file')
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error
+  }
+  const tmp = join(root, '.' + randomUUID())
   writeFileSync(tmp, JSON.stringify(obj, null, 2) + '\n', { mode: 0o600, flag: 'wx' })
-  renameSync(tmp, join(dir, name))
+  renameSync(tmp, target)
 }
 export function regular(path) {
   ensure(existsSync(path) && lstatSync(path).isFile(), 'Expected regular file')
   return path
 }
 
+const CONTRACT_SCHEMAS = new Map([
+  ['binding', 'image-binding.schema.json'],
+  ['brief', 'image-brief.schema.json'],
+  ['config', 'image-config.schema.json'],
+  ['intent', 'image-intent.schema.json'],
+  ['plan', 'image-plan.schema.json'],
+  ['receipt', 'image-receipt.schema.json'],
+  ['review', 'image-review.schema.json'],
+  ['state', 'image-state.schema.json'],
+])
+
 // Only the keywords in the bundled, trusted image contracts are accepted here.
 export function contract(kind, value) {
-  const schema = json(join(SKILL_ROOT, 'assets/schemas', 'image-' + kind + '.schema.json'))
+  const file = typeof kind === 'string' ? CONTRACT_SCHEMAS.get(kind) : undefined
+  ensure(file, 'Unknown image contract')
+  const schema = json(join(SKILL_ROOT, 'assets/schemas', file))
   function check(s, v, path) {
     const type = Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v
     const types = [s.type].flat()

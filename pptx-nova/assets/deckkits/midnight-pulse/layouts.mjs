@@ -1,3 +1,4 @@
+import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
 import { designHash, selectDesignLayout, textUnits } from '../shared/design-contract.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
 import { pulseAtmosphere } from './atmosphere.mjs'
@@ -647,6 +648,7 @@ export function compilePulseLayout(design, family, layoutId, variant, d, path = 
   return cs
 }
 export function resolvePulseDeck(design, content, { validateData } = {}) {
+  const preview = pictureMode(content)
   if (content.meta?.deckkit !== design.id) throw Error('Content DeckKit identity mismatch')
   if (
     (content.meta.designScope ?? 'complete') === 'complete' &&
@@ -677,6 +679,7 @@ export function resolvePulseDeck(design, content, { validateData } = {}) {
             slide.data,
             `slides[${s}].data`,
           )
+          if (preview) planPicture(components)
           if (slide.imageSlots && Object.keys(slide.imageSlots).length) {
             const label = components.find((c) => c.name === 'ImageLabel'),
               f = v.regions.image
@@ -747,4 +750,33 @@ export function resolvePulseDeck(design, content, { validateData } = {}) {
     if (chosen.repeated) warnings.push(`slides[${s}]: repeated composition`)
   }
   return { layouts, warnings }
+}
+
+function planPicture(cs) {
+  const i = cs.findIndex((c) => c.name === 'CoverImage')
+  if (i < 0) return
+  const [x, y, w, h] = cs[i].frame
+  const label = cs.find((c) => c.name === 'ImageLabel')
+  label.frame[1] = y + h - 0.53
+  label.caption = true
+  cs[i] = pictureSlot('cover.photo', [x + 0.01, y + 0.01, w - 0.02, h - 0.02], 'track', 'ink', [
+    ['Arc', 'mist', 'path', [130, 1000], [270, 110, 700, 0, 1000, 0], [1000, 1000]],
+    [
+      'Wake',
+      'connector',
+      'path',
+      [250, 1000],
+      [480, 50, 710, 0, 920, 0],
+      [610, 50, 430, 640, 410, 1000],
+    ],
+    [
+      'Beam',
+      'accent',
+      'path',
+      [400, 1000],
+      [450, 450, 700, 20, 960, 0],
+      [740, 210, 650, 410, 650, 1000],
+    ],
+    ['Shadow', 'navy', 'rectangle', 0, 0.73, 1, 0.27],
+  ])
 }

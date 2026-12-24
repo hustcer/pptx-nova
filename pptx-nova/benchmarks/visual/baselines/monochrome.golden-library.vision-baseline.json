@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "pptx-nova-vision-baseline/v1",
+  "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
+  "deckkit": "monochrome",
+  "caseId": "monochrome.golden-library",
+  "kind": "golden",
+  "generatedAt": "2026-12-24T03:15:03.790Z",
+  "review": {
+    "status": "accepted",
+    "source": "--update-baseline",
+    "note": "Current low-severity issues are accepted as the DeckKit visual baseline."
+  },
+  "stylePolicy": {
+    "schemaVersion": "pptx-nova-vision-style-policy/v1",
+    "source": "catalog.qualityProfile",
+    "minFontPt": 10.5,
+    "labelFontPt": 10.5,
+    "sourceFontPt": 10.5,
+    "note": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+  },
+  "summary": {
+    "low": {
+      "total": 3,
+      "styleAllowed": 0,
+      "reviewed": 3,
+      "byFamily": {
+        "overlap": 1,
+        "composition": 2
+      }
+    }
+  },
+  "issues": [
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 3,
+      "target": "S3_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-22",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "84e317eda90c965aa8a7",
+      "fingerprint": "ee1ad57f417b0f3af6c7",
+      "source": {
+        "shapeName": "S3_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "composition",
+      "kind": "arrangement-imbalance",
+      "slideIndex": 3,
+      "target": "S3_Bullet2",
+      "messageKey": "card-is-not-top-aligned-with-its-row",
+      "metrics": {
+        "deltaEmu": 185928,
+        "rowSize": 3
+      },
+      "identity": "9d6c2d95cc27ad1822e6",
+      "fingerprint": "f1b61dcf224ce0d99dde",
+      "source": {
+        "shapeName": "S3_Bullet2",
+        "shapeId": 14
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "composition",
+      "kind": "arrangement-imbalance",
+      "slideIndex": 3,
+      "target": "S3_AssetCaption",
+      "messageKey": "card-is-not-top-aligned-with-its-row",
+      "metrics": {
+        "deltaEmu": 594360,
+        "rowSize": 3
+      },
+      "identity": "a5d0443ce1f9c2369592",
+      "fingerprint": "be40c03fda2edc44521f",
+      "source": {
+        "shapeName": "S3_AssetCaption",
+        "shapeId": 24
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    }
+  ]
+}

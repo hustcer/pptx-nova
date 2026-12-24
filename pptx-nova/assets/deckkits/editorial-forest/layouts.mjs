@@ -1,3 +1,4 @@
+import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
 import { fitTextPlan } from '../shared/text-layout.mjs'
 import { designHash, selectDesignLayout, textUnits } from '../shared/design-contract.mjs'
 export const number = (n) => {
@@ -510,6 +511,7 @@ export function compileForestLayout(d, role, id, r, data, path = 'data') {
   return { role, layoutId: id, surface, components: cs }
 }
 export function resolveForestDeck(design, content, { validateData } = {}) {
+  const preview = pictureMode(content)
   if (content.meta?.deckkit !== design.id) throw Error('Content DeckKit identity mismatch')
   const b = design.forest,
     layouts = [],
@@ -542,6 +544,7 @@ export function resolveForestDeck(design, content, { validateData } = {}) {
             slide.data,
             `slides[${s}].data`,
           )
+          if (preview) planPicture(l.components)
           if (family.role !== 'cover')
             l.components.push({
               ...fitTextPlan(
@@ -599,4 +602,49 @@ export function resolveForestDeck(design, content, { validateData } = {}) {
     layouts.push(chosen)
   }
   return { layouts, warnings }
+}
+
+function planPicture(cs) {
+  const i = cs.findIndex((c) => c.name === 'FeatureShell')
+  if (i < 0) return
+  const [x, y, w, h] = cs[i].frame
+  const caption = cs.find((c) => c.name === 'AssetCaption')
+  caption.frame[1] = y + h - 0.7 - caption.frame[3]
+  cs.splice(
+    i + 1,
+    0,
+    pictureSlot(
+      'visual',
+      [x + 0.18, y + 0.18, w - 0.36, caption.frame[1] - y - 0.27],
+      'light',
+      'paper',
+      [
+        [
+          'Leaf',
+          'deep',
+          'path',
+          [420, 1000],
+          [350, 380, 700, 145, 1000, 110],
+          [990, 660, 760, 970, 420, 1000],
+        ],
+        [
+          'Petal',
+          'accent',
+          'path',
+          [420, 1000],
+          [100, 920, 25, 515, 40, 270],
+          [340, 345, 490, 640, 420, 1000],
+        ],
+        [
+          'Bud',
+          'paper',
+          'path',
+          [420, 1000],
+          [540, 630, 800, 650, 945, 680],
+          [850, 940, 620, 1000, 420, 1000],
+        ],
+      ],
+      x > 6,
+    ),
+  )
 }

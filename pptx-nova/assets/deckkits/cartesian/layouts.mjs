@@ -1,3 +1,4 @@
+import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
 import { readFileSync } from 'node:fs'
 import {
   assertDesignValue,
@@ -366,6 +367,7 @@ export function compileCartesianLayout(design, family, layoutId, variant, data, 
   return components
 }
 export function resolveCartesianDeck(design, content) {
+  const preview = pictureMode(content)
   const b = design.cartesian,
     layouts = [],
     warnings = []
@@ -395,6 +397,7 @@ export function resolveCartesianDeck(design, content) {
             slide.data,
             `slides[${s}].data`,
           )
+          if (preview) planPicture(components, design, `slides[${s}].data.imageLabel`)
           return [
             {
               layoutId,
@@ -435,4 +438,38 @@ export function resolveCartesianDeck(design, content) {
       'Complete Cartesian decks need cover and closing; use designScope=excerpt for extracts',
     )
   return { layouts, warnings, fullDeck: full }
+}
+
+function planPicture(cs, design, labelPath) {
+  const i = cs.findIndex((c) => c.kind === 'image')
+  if (i < 0) return
+  const {
+    frame: [x, y, w, h],
+    label,
+  } = cs[i]
+  const pad = design.cartesian.spacing.imagePadding
+  const slot = pictureSlot(
+    'image.editorial',
+    [x + pad, y + pad, w - 2 * pad, h - 2 * pad],
+    'bg2',
+    'ink',
+    [
+      ['Orbit', 'specimenSand', 'circle', 0.5, 0.54, 0.86],
+      ['Field', 'card', 'circle', 0.5, 0.54, 0.78],
+      ['Lens', 'specimenStone', 'circle', 0.5, 0.54, 0.51],
+      ['Aperture', 'accent', 'circle', 0.5, 0.54, 0.28],
+      ['Axis', 'ink', 'rectangle', 0.5, 0.537, 0.5, 0.006],
+      ['Pin', 'card', 'circle', 0.5, 0.54, 0.045],
+    ],
+    x > 6,
+  )
+  cs.splice(i, 1, slot, {
+    ...cartesianText(
+      label,
+      [x + 0.3, y - 0.35, w - 0.6, 0.3],
+      { ...design.cartesian.styles.source, alignment: 'center' },
+      labelPath,
+    ),
+    name: 'ImageLabel',
+  })
 }

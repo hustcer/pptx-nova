@@ -2,7 +2,7 @@
   "schemaVersion": "pptx-nova-visual-case/v1",
   "deckkit": "warm-clay",
   "case": "golden-workshop",
-  "contentPath": "../../../../../assets/deckkits/warm-clay/examples/content.json",
+  "contentPath": "../../../../../assets/deckkits/warm-clay/examples/placeholder-content.json",
   "expected": {
     "minSlides": 8,
     "requiredSlideTypes": [

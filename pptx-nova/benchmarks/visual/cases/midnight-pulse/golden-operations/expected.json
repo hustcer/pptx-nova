@@ -2,7 +2,7 @@
   "schemaVersion": "pptx-nova-visual-case/v1",
   "deckkit": "midnight-pulse",
   "case": "golden-operations",
-  "contentPath": "../../../../../assets/deckkits/midnight-pulse/examples/content.json",
+  "contentPath": "../../../../../assets/deckkits/midnight-pulse/examples/placeholder-content.json",
   "expected": {
     "minSlides": 8,
     "requiredSlideTypes": [

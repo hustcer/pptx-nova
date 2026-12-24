@@ -61,7 +61,7 @@ node deckkit-maker/scripts/content-leak-audit.mjs \
 用它审计会把正常 content 输出误报成 kit 泄漏。脚本命中时不要简单删词，要回到 schema、
 layoutContract 和页型函数，确认该字符串应由 `content.json`、`data.labels` 或 asset slot 驱动。
 
-**审计覆盖边界**：当前脚本检查 `set-text-frame/add-text-box/add-paragraph/set-paragraph/add-run/set-run`
+**审计覆盖边界**：当前脚本检查 `set-text-frame/add-shape/add-text-box/add-paragraph/set-paragraph/add-run/set-run`
 的直接 `text` 字段、支持的原生表格单元格与经典图表类别/系列名。`ok: true` 不证明所有可见文本已检查；
 其他图表变体/操作、拆成多个 run 的短语、继承文本和图片里的字不在完整覆盖范围内。根据本次实际输出补对应回归断言，并对非参考
 content 构建后的 PPTX 做 inspect/文本提取与人工 review；不能把 `textCount: 0` 当作无泄漏证据。

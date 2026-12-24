@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "pptx-nova-vision-baseline/v1",
+  "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
+  "deckkit": "editorial-forest",
+  "caseId": "editorial-forest.golden-editorial",
+  "kind": "golden",
+  "generatedAt": "2026-12-24T03:15:03.215Z",
+  "review": {
+    "status": "accepted",
+    "source": "--update-baseline",
+    "note": "Current low-severity issues are accepted as the DeckKit visual baseline."
+  },
+  "stylePolicy": {
+    "schemaVersion": "pptx-nova-vision-style-policy/v1",
+    "source": "catalog.qualityProfile",
+    "minFontPt": 11,
+    "labelFontPt": 11,
+    "sourceFontPt": 11,
+    "note": "Contract-driven typography with a 11pt floor; actual render review remains required."
+  },
+  "summary": {
+    "low": {
+      "total": 1,
+      "styleAllowed": 0,
+      "reviewed": 1,
+      "byFamily": {
+        "overlap": 1
+      }
+    }
+  },
+  "issues": [
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 3,
+      "target": "S3_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-10",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "5f05973bdd0b229a0fe4",
+      "fingerprint": "9caba431fa6bd1349723",
+      "source": {
+        "shapeName": "S3_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    }
+  ]
+}

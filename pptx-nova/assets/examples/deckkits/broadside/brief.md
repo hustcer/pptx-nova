@@ -4,7 +4,7 @@ DeckKit: `broadside`
 Showcase case: `broadside.golden-html`
 Readiness: `production`
 Slides: 16
-Patch ops: 1162
+Patch ops: 1186
 Title: public ideas made real
 
 ## Best For

@@ -4,7 +4,7 @@ DeckKit: `cartesian`
 Showcase case: `cartesian.golden-html`
 Readiness: `production`
 Slides: 10
-Patch ops: 464
+Patch ops: 484
 Title: Cartesian
 
 ## Best For

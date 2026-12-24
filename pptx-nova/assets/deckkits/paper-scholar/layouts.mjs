@@ -1,3 +1,4 @@
+import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
 import { designHash, selectDesignLayout, textUnits } from '../shared/design-contract.mjs'
 import { fitTextPlan } from '../shared/text-layout.mjs'
 export const number = (n) => {
@@ -699,6 +700,7 @@ export function compileScholarLayout(design, family, id, variant, d, path = 'dat
   return cs
 }
 export function resolveScholarDeck(design, content, { validateData } = {}) {
+  const preview = pictureMode(content)
   if (content.meta?.deckkit !== design.id) throw Error('Content DeckKit identity mismatch')
   if (!content.slides?.length) throw Error('At least one slide required')
   if (
@@ -728,6 +730,7 @@ export function resolveScholarDeck(design, content, { validateData } = {}) {
           slide.data,
           `slides[${s}].data`,
         )
+        if (preview) planPicture(components)
         components.push({
           ...fitTextPlan(
             `${String(s + 1).padStart(2, '0')}/${String(content.slides.length).padStart(2, '0')}`,
@@ -795,4 +798,48 @@ export function resolveScholarDeck(design, content, { validateData } = {}) {
       throw Error(`slides[${s}]: repeated composition exceeds registered cadence`)
   }
   return { layouts, warnings }
+}
+
+function planPicture(cs) {
+  const i = cs.findIndex((c) => c.name === 'CaseImageShell')
+  if (i < 0) return
+  const [x, y, w, h] = cs[i].frame
+  const caption = cs.find((c) => c.name === 'CaseImageCaption')
+  caption.frame[1] = y + h - caption.frame[3]
+  cs.splice(
+    i + 1,
+    2,
+    pictureSlot('case.photo', [x, y, w, h - caption.frame[3]], 'pale', 'ink', [
+      [
+        'Cover',
+        'ink',
+        'path',
+        [160, 380],
+        [500, 510],
+        [840, 380],
+        [840, 820],
+        [500, 945],
+        [160, 820],
+      ],
+      [
+        'Page',
+        'white',
+        'path',
+        [200, 270],
+        [360, 200, 435, 295, 500, 410],
+        [500, 860],
+        [420, 730, 330, 685, 200, 715],
+      ],
+      [
+        'Leaf',
+        'contour',
+        'path',
+        [500, 410],
+        [565, 295, 640, 200, 800, 270],
+        [800, 715],
+        [670, 685, 580, 730, 500, 860],
+      ],
+      ['Ribbon', 'accent', 'path', [695, 250], [745, 250], [745, 675], [720, 610], [695, 675]],
+    ]),
+  )
 }

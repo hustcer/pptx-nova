@@ -5,7 +5,7 @@
   "kind": "golden",
   "title": "Cartesian",
   "source": {
-    "content": "pptx-nova/assets/deckkits/cartesian/examples/content.json",
+    "content": "pptx-nova/assets/deckkits/cartesian/examples/placeholder-content.json",
     "build": "pptx-nova/assets/deckkits/cartesian/examples/build.mjs",
     "expected": "pptx-nova/benchmarks/visual/cases/cartesian/golden-html/expected.json",
     "benchmarkIndex": "pptx-nova/benchmarks/visual/index.json"
@@ -19,13 +19,13 @@
   },
   "patch": {
     "schemaVersion": "pptx-patch/v1",
-    "ops": 464
+    "ops": 484
   },
   "dryRun": {
     "status": "success",
     "warnings": 0,
-    "changedParts": 33,
-    "opResults": 464,
+    "changedParts": 37,
+    "opResults": 484,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -36,8 +36,8 @@
   "apply": {
     "status": "success",
     "warnings": 0,
-    "changedParts": 33,
-    "opResults": 464,
+    "changedParts": 37,
+    "opResults": 484,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -48,17 +48,17 @@
   "vision": {
     "status": "success",
     "slideCount": 10,
-    "issueCount": 0,
+    "issueCount": 1,
     "autoFixable": 0,
     "bySeverity": {
       "high": 0,
       "medium": 0,
-      "low": 0
+      "low": 1
     },
     "lowBuckets": {
-      "total": 0,
+      "total": 1,
       "styleAllowed": 0,
-      "baselineKnown": 0,
+      "baselineKnown": 1,
       "new": 0,
       "changed": 0,
       "resolved": 0,
@@ -66,7 +66,9 @@
       "baselineUnavailable": false,
       "baselineUpdated": false
     },
-    "lowByFamily": {},
+    "lowByFamily": {
+      "overlap": 1
+    },
     "newLowByFamily": {},
     "changedLowByFamily": {},
     "baseline": {
@@ -74,7 +76,7 @@
       "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
       "path": "pptx-nova/benchmarks/visual/baselines/cartesian.golden-html.vision-baseline.json",
       "available": true,
-      "issueCount": 0
+      "issueCount": 1
     },
     "stylePolicy": {
       "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -96,12 +98,12 @@
       "command": "cwebp -quiet -q 86 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 1099786,
-      "sha256": "224f4b09693cc893416b495aa52a396c69e3ab21d0a4ed41e8378237afb9cfbe"
+      "bytes": 1108430,
+      "sha256": "6e636e5b030bbaeaed25e76db18b4ec3772269bb76054c04ab33c79d57e02268"
     },
     "webp": {
-      "bytes": 306272,
-      "sha256": "376c27c45a24aad721a0d4fecf59081816b1b49c26476498ca1decc4a2d22349"
+      "bytes": 308950,
+      "sha256": "49ae6511a1d5bb58b008978416678c8f6778441d77ee0b4fadefcc2377a6e127"
     }
   }
 }

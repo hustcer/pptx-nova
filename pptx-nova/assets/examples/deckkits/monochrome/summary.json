@@ -5,7 +5,7 @@
   "kind": "golden",
   "title": "Community reading A service ledger",
   "source": {
-    "content": "pptx-nova/assets/deckkits/monochrome/examples/content.json",
+    "content": "pptx-nova/assets/deckkits/monochrome/examples/placeholder-content.json",
     "build": "pptx-nova/assets/deckkits/monochrome/examples/build.mjs",
     "expected": "pptx-nova/benchmarks/visual/cases/monochrome/golden-library/expected.json",
     "benchmarkIndex": "pptx-nova/benchmarks/visual/index.json"
@@ -19,13 +19,13 @@
   },
   "patch": {
     "schemaVersion": "pptx-patch/v1",
-    "ops": 1072
+    "ops": 1096
   },
   "dryRun": {
     "status": "success",
     "warnings": 0,
-    "changedParts": 50,
-    "opResults": 1072,
+    "changedParts": 54,
+    "opResults": 1096,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -36,8 +36,8 @@
   "apply": {
     "status": "success",
     "warnings": 0,
-    "changedParts": 50,
-    "opResults": 1072,
+    "changedParts": 54,
+    "opResults": 1096,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -48,33 +48,36 @@
   "vision": {
     "status": "success",
     "slideCount": 16,
-    "issueCount": 0,
+    "issueCount": 3,
     "autoFixable": 0,
     "bySeverity": {
       "high": 0,
       "medium": 0,
-      "low": 0
+      "low": 3
     },
     "lowBuckets": {
-      "total": 0,
+      "total": 3,
       "styleAllowed": 0,
-      "baselineKnown": 0,
+      "baselineKnown": 3,
       "new": 0,
       "changed": 0,
       "resolved": 0,
       "reviewable": 0,
-      "baselineUnavailable": true,
+      "baselineUnavailable": false,
       "baselineUpdated": false
     },
-    "lowByFamily": {},
+    "lowByFamily": {
+      "overlap": 1,
+      "composition": 2
+    },
     "newLowByFamily": {},
     "changedLowByFamily": {},
     "baseline": {
-      "schemaVersion": "",
-      "fingerprintVersion": "",
+      "schemaVersion": "pptx-nova-vision-baseline/v1",
+      "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
       "path": "pptx-nova/benchmarks/visual/baselines/monochrome.golden-library.vision-baseline.json",
-      "available": false,
-      "issueCount": 0
+      "available": true,
+      "issueCount": 3
     },
     "stylePolicy": {
       "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -96,12 +99,12 @@
       "command": "cwebp -quiet -q 86 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 1472515,
-      "sha256": "7bfaa52de7664d41a0eefb175b805967b2092965f2d663e58ae12b10d757b3a8"
+      "bytes": 1482012,
+      "sha256": "9911a4955b21c8c1906cc261f85c089b24ae0e2283a209bf44c2ac9d88d364f4"
     },
     "webp": {
-      "bytes": 462624,
-      "sha256": "2ca221e032bca02e7513e9b292a808b2ffb3b6d9ae69f672c6e79f2a952a4067"
+      "bytes": 463254,
+      "sha256": "411db2423481b6e56bc6ee3c408f5ca28fe81dcd8b727e1a51e5e2a4394debf1"
     }
   }
 }

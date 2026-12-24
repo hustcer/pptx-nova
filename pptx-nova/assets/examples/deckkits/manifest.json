@@ -321,7 +321,7 @@
       "caseId": "broadside.golden-html",
       "kind": "golden",
       "readiness": "production",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "title": "public ideas made real",
       "bestFor": [
         "brand manifesto",
@@ -336,29 +336,29 @@
       "files": {
         "deck": {
           "path": "broadside/deck.pptx",
-          "bytes": 42815,
-          "sha256": "72e119aae3ff10bc3f237b87f8e50c9a0b12323463957b6f9cb531b1a6d083dc"
+          "bytes": 42923,
+          "sha256": "2ef8855ef9bc4c0afc2b4d8f13785ebb29d8f5090fa215bdc27b7cbe1fdac6c6"
         },
         "contactSheet": {
           "path": "broadside/contact-sheet.webp",
-          "bytes": 553824,
-          "sha256": "8806f2233f6771d8c357b7d257b4ebfa0ca8ca0e7497f8f25750c9bf4a34eff5",
+          "bytes": 555562,
+          "sha256": "5c208cd7c78d668596f6d0b45735d2dcccfb727219ff0ba618e93ba6374dc3c0",
           "quality": 86
         },
         "content": {
           "path": "broadside/content.json",
-          "bytes": 10033,
-          "sha256": "9e63fdc4587e28672e903ca32bb3682c3c55a2eda47a832344f50783aab3958c"
+          "bytes": 10059,
+          "sha256": "c29395d6ba2a1c3aeb586bc3ed797be5e9ae00d7bae7de68b35dc202367c9958"
         },
         "brief": {
           "path": "broadside/brief.md",
           "bytes": 753,
-          "sha256": "74fd524d5fef0ebb11f467578ccb8ff037ccd32f9a6fde6bf932b748b0d552da"
+          "sha256": "fe3c186838ea86402d3c88d85bc367cfb6ccc9c1bb8f2dc32a094b10cd961c98"
         },
         "summary": {
           "path": "broadside/summary.json",
-          "bytes": 2725,
-          "sha256": "c2813c2a96fe899c7a29f5107f84e9c6e94d476ebd5268f8199b9ee44c980ded"
+          "bytes": 2761,
+          "sha256": "eb65081eedad0f5dfc7a3a4add8f7e853c4f0019eb3f60afceaf549031ba4717"
         }
       },
       "validation": {
@@ -370,22 +370,22 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1162
+        "ops": 1186
       },
       "vision": {
         "status": "success",
         "slideCount": 16,
-        "issueCount": 0,
+        "issueCount": 1,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 0
+          "low": 1
         },
         "lowBuckets": {
-          "total": 0,
+          "total": 1,
           "styleAllowed": 0,
-          "baselineKnown": 0,
+          "baselineKnown": 1,
           "new": 0,
           "changed": 0,
           "resolved": 0,
@@ -393,7 +393,9 @@
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {},
+        "lowByFamily": {
+          "overlap": 1
+        },
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -401,7 +403,7 @@
           "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
           "path": "pptx-nova/benchmarks/visual/baselines/broadside.golden-html.vision-baseline.json",
           "available": true,
-          "issueCount": 0
+          "issueCount": 1
         },
         "stylePolicy": {
           "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -422,7 +424,7 @@
       "caseId": "cartesian.golden-html",
       "kind": "golden",
       "readiness": "production",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "title": "Cartesian",
       "bestFor": [
         "minimal strategy narrative",
@@ -435,29 +437,29 @@
       "files": {
         "deck": {
           "path": "cartesian/deck.pptx",
-          "bytes": 29805,
-          "sha256": "eb72d29a05333c27f4b05fab99b908bc6b02cd9c4f373de5f83680a16a3ecbdb"
+          "bytes": 30353,
+          "sha256": "6ea72be10e0b318a0d9d0c2722b096084c14ca88283434e3f8f89b387c697db2"
         },
         "contactSheet": {
           "path": "cartesian/contact-sheet.webp",
-          "bytes": 306272,
-          "sha256": "376c27c45a24aad721a0d4fecf59081816b1b49c26476498ca1decc4a2d22349",
+          "bytes": 308950,
+          "sha256": "49ae6511a1d5bb58b008978416678c8f6778441d77ee0b4fadefcc2377a6e127",
           "quality": 86
         },
         "content": {
           "path": "cartesian/content.json",
-          "bytes": 6121,
-          "sha256": "8902dfcfa334ebfc07ae6c9eb217649bf8c182312bb1bbaf36495c7e9d2cd6cd"
+          "bytes": 6162,
+          "sha256": "ed9857a893eed5ce1d5626401df2fde4443c92a61c5a14750ebbe5a28266c12b"
         },
         "brief": {
           "path": "cartesian/brief.md",
           "bytes": 709,
-          "sha256": "0271f69dc45fde99799b8f12e9637d44f7f79ca62214e46e09517bb99707d69d"
+          "sha256": "55cd1329ab72ba5a84777b51d0c91e0439772a91c7e10dad90b36693e390e4fe"
         },
         "summary": {
           "path": "cartesian/summary.json",
-          "bytes": 2709,
-          "sha256": "848de4388fa22ee869797579db69e6deaa210723b34c06eaa003ac544977297c"
+          "bytes": 2745,
+          "sha256": "7c1830ad2457cb41bbc12e65ecda6c87d93f9751876fdffbad9ff35ec6cf9293"
         }
       },
       "validation": {
@@ -469,22 +471,22 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 464
+        "ops": 484
       },
       "vision": {
         "status": "success",
         "slideCount": 10,
-        "issueCount": 0,
+        "issueCount": 1,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 0
+          "low": 1
         },
         "lowBuckets": {
-          "total": 0,
+          "total": 1,
           "styleAllowed": 0,
-          "baselineKnown": 0,
+          "baselineKnown": 1,
           "new": 0,
           "changed": 0,
           "resolved": 0,
@@ -492,7 +494,9 @@
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {},
+        "lowByFamily": {
+          "overlap": 1
+        },
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -500,7 +504,7 @@
           "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
           "path": "pptx-nova/benchmarks/visual/baselines/cartesian.golden-html.vision-baseline.json",
           "available": true,
-          "issueCount": 0
+          "issueCount": 1
         },
         "stylePolicy": {
           "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -1100,36 +1104,36 @@
       "caseId": "warm-clay.golden-workshop",
       "kind": "golden",
       "readiness": "production",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "title": "A season of making, measured with care",
       "bestFor": ["work report", "programme review", "craft editorial", "工作汇报"],
       "defaultFor": [],
       "files": {
         "deck": {
           "path": "warm-clay/deck.pptx",
-          "bytes": 32426,
-          "sha256": "6290be447fafe9c347563991aef4dda0f807dca4db41ad583be93fdcedc9b584"
+          "bytes": 32339,
+          "sha256": "aeffecbcdcb979d447ff46ba1c4fbdeac8f86972d9a62fbe16856010419b99f0"
         },
         "contactSheet": {
           "path": "warm-clay/contact-sheet.webp",
-          "bytes": 419274,
-          "sha256": "e34ed532d860fe904238c1d0cb96214cb422d0e9ca7e685d42a93a0d6dee69b7",
+          "bytes": 420702,
+          "sha256": "d15e01fc69743211995af04351ea43d4295051a8b573edfb93a11737810b26e9",
           "quality": 86
         },
         "content": {
           "path": "warm-clay/content.json",
-          "bytes": 11997,
-          "sha256": "9cfec2f22552650a590fbced0cde2621c23388e18ce953a8a775433b35788cad"
+          "bytes": 11978,
+          "sha256": "bff57c263c8dfe6abe067f00f15947cdbc09165783a9660ad8501c37f15dc3cb"
         },
         "brief": {
           "path": "warm-clay/brief.md",
           "bytes": 687,
-          "sha256": "f26c41c80c5e8eede5a26261776015c0078150e71fe008d6dacbe72ef6067a01"
+          "sha256": "7c144b014ba870c16d177584c6c5141f3b0291129132f4a70483d70c5ccb9183"
         },
         "summary": {
           "path": "warm-clay/summary.json",
-          "bytes": 2757,
-          "sha256": "8c054eff8c5b506e230e22f549732b51fec29e6b2fa0584e605132084b20623d"
+          "bytes": 2793,
+          "sha256": "e0491fddd5db5cc2dac6b67824da334f55ded98f3fe621dec750366d965ecbfa"
         }
       },
       "validation": {
@@ -1141,22 +1145,22 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 882
+        "ops": 881
       },
       "vision": {
         "status": "success",
         "slideCount": 8,
-        "issueCount": 0,
+        "issueCount": 1,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 0
+          "low": 1
         },
         "lowBuckets": {
-          "total": 0,
+          "total": 1,
           "styleAllowed": 0,
-          "baselineKnown": 0,
+          "baselineKnown": 1,
           "new": 0,
           "changed": 0,
           "resolved": 0,
@@ -1164,7 +1168,9 @@
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {},
+        "lowByFamily": {
+          "overlap": 1
+        },
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -1172,7 +1178,7 @@
           "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
           "path": "pptx-nova/benchmarks/visual/baselines/warm-clay.golden-workshop.vision-baseline.json",
           "available": true,
-          "issueCount": 0
+          "issueCount": 1
         },
         "stylePolicy": {
           "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -1292,7 +1298,7 @@
       "caseId": "midnight-pulse.golden-operations",
       "kind": "golden",
       "readiness": "production",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "title": "Volume grew; efficiency needs a reset",
       "bestFor": [
         "operations review",
@@ -1305,29 +1311,29 @@
       "files": {
         "deck": {
           "path": "midnight-pulse/deck.pptx",
-          "bytes": 59367,
-          "sha256": "466fed1e0f27bfc2cd7147e0d06683038c9623ec263db2f88df7284944668df3"
+          "bytes": 58350,
+          "sha256": "9d15a428a6c185571939f0c014eb4bb9362dea3f15e8e46bc98d343b94b40111"
         },
         "contactSheet": {
           "path": "midnight-pulse/contact-sheet.webp",
-          "bytes": 471386,
-          "sha256": "1e46e56b60bef63a64ae025f4feba76966114c343a795a844011610d720417e0",
+          "bytes": 479590,
+          "sha256": "f7604d3315708f050beb821f4b1882a046d7960f499cef84dc4c60ef33abf75e",
           "quality": 86
         },
         "content": {
           "path": "midnight-pulse/content.json",
-          "bytes": 13556,
-          "sha256": "04c47200e8b562afbcbd0b33ad28fd66f04e880fca4bfe690ed437da65bd34d3"
+          "bytes": 13589,
+          "sha256": "d92e4d3b756f2c967885de7ceb9ed1b74211205f6e9c56efbb20b5fcaddc06ee"
         },
         "brief": {
           "path": "midnight-pulse/brief.md",
           "bytes": 732,
-          "sha256": "c7d58d4c2cae665133b8f8bef4d270c9db874a5bc1b2c300ea6990385e18196c"
+          "sha256": "6dedf834b92b268c6ab6ed245826b074af632223c66aa92d19e16e48e3f434e8"
         },
         "summary": {
           "path": "midnight-pulse/summary.json",
-          "bytes": 2795,
-          "sha256": "69c0088b671d1819869b4a8e9324f635d855771a157b5392a7d51546cb317670"
+          "bytes": 2831,
+          "sha256": "d2dcecd01bf763689902cb5e75580a049cc28258a42eaecad96c7b7e3ad95515"
         }
       },
       "validation": {
@@ -1339,22 +1345,22 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1118
+        "ops": 1131
       },
       "vision": {
         "status": "success",
         "slideCount": 8,
-        "issueCount": 0,
+        "issueCount": 1,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 0
+          "low": 1
         },
         "lowBuckets": {
-          "total": 0,
+          "total": 1,
           "styleAllowed": 0,
-          "baselineKnown": 0,
+          "baselineKnown": 1,
           "new": 0,
           "changed": 0,
           "resolved": 0,
@@ -1362,7 +1368,9 @@
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {},
+        "lowByFamily": {
+          "overlap": 1
+        },
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -1370,7 +1378,7 @@
           "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
           "path": "pptx-nova/benchmarks/visual/baselines/midnight-pulse.golden-operations.vision-baseline.json",
           "available": true,
-          "issueCount": 0
+          "issueCount": 1
         },
         "stylePolicy": {
           "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -1887,7 +1895,7 @@
       "caseId": "paper-scholar.golden-learning",
       "kind": "golden",
       "readiness": "default",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "title": "Small routines build durable recall",
       "bestFor": [
         "research courseware",
@@ -1901,29 +1909,29 @@
       "files": {
         "deck": {
           "path": "paper-scholar/deck.pptx",
-          "bytes": 38160,
-          "sha256": "2b22ce51041cf195ea2fa58515babc57bef63185df100e539e7bf4164053b148"
+          "bytes": 39441,
+          "sha256": "22ef9ea522050db3b131d64f1f2538c04bc2a615bbe53c9a54bd1adf7999fb5b"
         },
         "contactSheet": {
           "path": "paper-scholar/contact-sheet.webp",
-          "bytes": 545570,
-          "sha256": "89230389f44068cc97c04e3443a073bd9a04c6bd8434087d86ffdddf839d06ce",
+          "bytes": 543716,
+          "sha256": "1211c7e15982d7d599399412f35b3d41fde5c242aa507fee9959c04d7427c702",
           "quality": 86
         },
         "content": {
           "path": "paper-scholar/content.json",
           "bytes": 10204,
-          "sha256": "b2a77700e1c96df29c1e52fba8b09cff684e1cac74599261cb232dc264f14b96"
+          "sha256": "c94b8ec2b40827dd9cec121e9ac32b2a2ff4dd6e8c9353f98fd1123b2bfa316b"
         },
         "brief": {
           "path": "paper-scholar/brief.md",
           "bytes": 729,
-          "sha256": "b01b64043c2352902d665e08e5fcf91614c8158abf1841a5b5aade27dd43b79c"
+          "sha256": "d58e448c94539c0799e4071ac64aedc3b6a2b85d946ffd179677ad0c885ec2b1"
         },
         "summary": {
           "path": "paper-scholar/summary.json",
-          "bytes": 2778,
-          "sha256": "3bc04c920916a1c1b429e149fbf5762f7f242b777d396488fecc6c1099f98766"
+          "bytes": 2814,
+          "sha256": "2a2e7c8f4f60c1872729f8dcb8868f538c383aeb772f894ec5799f225d9d7037"
         }
       },
       "validation": {
@@ -1935,22 +1943,22 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 879
+        "ops": 899
       },
       "vision": {
         "status": "success",
         "slideCount": 8,
-        "issueCount": 0,
+        "issueCount": 1,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 0
+          "low": 1
         },
         "lowBuckets": {
-          "total": 0,
+          "total": 1,
           "styleAllowed": 0,
-          "baselineKnown": 0,
+          "baselineKnown": 1,
           "new": 0,
           "changed": 0,
           "resolved": 0,
@@ -1958,7 +1966,9 @@
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {},
+        "lowByFamily": {
+          "overlap": 1
+        },
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -1966,7 +1976,7 @@
           "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
           "path": "pptx-nova/benchmarks/visual/baselines/paper-scholar.golden-learning.vision-baseline.json",
           "available": true,
-          "issueCount": 0
+          "issueCount": 1
         },
         "stylePolicy": {
           "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -1987,36 +1997,36 @@
       "caseId": "editorial-forest.golden-editorial",
       "kind": "golden",
       "readiness": "candidate",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "title": "Quarterly Review 2026",
       "bestFor": ["editorial review", "research recap", "studio update"],
       "defaultFor": [],
       "files": {
         "deck": {
           "path": "editorial-forest/deck.pptx",
-          "bytes": 28327,
-          "sha256": "699d14df23a5d5bce0236c8eb7741ebe5ab4a32bf52f901ed294202eb3cab2e7"
+          "bytes": 28758,
+          "sha256": "6e8ad534fc6246203eeab065b7b66bb5f2b9281d4368dc3e8c02b2b5deb37853"
         },
         "contactSheet": {
           "path": "editorial-forest/contact-sheet.webp",
-          "bytes": 447064,
-          "sha256": "91d77a2f398d02333b8bb11b848ccf5b007990470075560dc155e62517e79827",
+          "bytes": 449758,
+          "sha256": "a7173777e763b1a1ecd7ded692a9b8c540c72290540300b833ec0cee90430b43",
           "quality": 86
         },
         "content": {
           "path": "editorial-forest/content.json",
-          "bytes": 7120,
-          "sha256": "d307240e9b5524dd7d4d1657138803a05154328ac3c663256e328b35e5bca3d4"
+          "bytes": 7139,
+          "sha256": "49999dd405a4a223fa6956d9eada7e19124a60de2725bb40fdeccc202ba9386c"
         },
         "brief": {
           "path": "editorial-forest/brief.md",
           "bytes": 678,
-          "sha256": "4983c051d49c184ae8ca8c36e4a98b42ab46567fb0b3b7a8f658b8da90c118ae"
+          "sha256": "50c3c24cf92c06debb0cbd2619c1b1a4df3cb76f58ab735b2e272dac0a576843"
         },
         "summary": {
           "path": "editorial-forest/summary.json",
-          "bytes": 2718,
-          "sha256": "e8347fa72c365681f0accc99c528592422dc00d810119853ec9c218bfef8a3f9"
+          "bytes": 2813,
+          "sha256": "54fd8177898981fc79074605549e855926cdfd446b1968ac3b5bff5e18e54a4e"
         }
       },
       "validation": {
@@ -2028,38 +2038,40 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 596
+        "ops": 616
       },
       "vision": {
         "status": "success",
         "slideCount": 9,
-        "issueCount": 0,
+        "issueCount": 1,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 0
+          "low": 1
         },
         "lowBuckets": {
-          "total": 0,
+          "total": 1,
           "styleAllowed": 0,
-          "baselineKnown": 0,
+          "baselineKnown": 1,
           "new": 0,
           "changed": 0,
           "resolved": 0,
           "reviewable": 0,
-          "baselineUnavailable": true,
+          "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {},
+        "lowByFamily": {
+          "overlap": 1
+        },
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
-          "schemaVersion": "",
-          "fingerprintVersion": "",
+          "schemaVersion": "pptx-nova-vision-baseline/v1",
+          "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
           "path": "pptx-nova/benchmarks/visual/baselines/editorial-forest.golden-editorial.vision-baseline.json",
-          "available": false,
-          "issueCount": 0
+          "available": true,
+          "issueCount": 1
         },
         "stylePolicy": {
           "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -2080,36 +2092,36 @@
       "caseId": "monochrome.golden-library",
       "kind": "golden",
       "readiness": "candidate",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "title": "Community reading A service ledger",
       "bestFor": ["research synthesis", "literary report", "policy brief", "bilingual editorial"],
       "defaultFor": [],
       "files": {
         "deck": {
           "path": "monochrome/deck.pptx",
-          "bytes": 44881,
-          "sha256": "3d13e4a87b23bd8197a3f6f2fef8fbcbf26431986045f297cc701388988b7d9b"
+          "bytes": 44844,
+          "sha256": "60921f23c4a0f56ed70de917492ffe8c0d6bdcd651aa679d619b2140740fdc1a"
         },
         "contactSheet": {
           "path": "monochrome/contact-sheet.webp",
-          "bytes": 462624,
-          "sha256": "2ca221e032bca02e7513e9b292a808b2ffb3b6d9ae69f672c6e79f2a952a4067",
+          "bytes": 463254,
+          "sha256": "411db2423481b6e56bc6ee3c408f5ca28fe81dcd8b727e1a51e5e2a4394debf1",
           "quality": 86
         },
         "content": {
           "path": "monochrome/content.json",
-          "bytes": 10000,
-          "sha256": "80531ab6a38f4b44ad8b33364838df839e2eb1214241e03eac181e1ed65ba961"
+          "bytes": 10028,
+          "sha256": "f3460c69b39192a47a2aa32e8694ab839d71f3c7659a1bf57f2e3f1a51accc80"
         },
         "brief": {
           "path": "monochrome/brief.md",
           "bytes": 696,
-          "sha256": "8cd0e277189401c0200640c5c434cf970d16047381af6653efc6267ec882e180"
+          "sha256": "cd0fec6ae824c4da3718edeed7edcc5c2cdd6aa9a673552a12342b7e83f86c75"
         },
         "summary": {
           "path": "monochrome/summary.json",
-          "bytes": 2701,
-          "sha256": "f5c5a3ced2c6c01acbe60d0980afa21c910ead385219c017da6f2bb6d40174d3"
+          "bytes": 2820,
+          "sha256": "143e384c37f1c9cd782c5edcbc14041eff7c9d83f56e1dbef5f7e2b27c4b7c2a"
         }
       },
       "validation": {
@@ -2121,38 +2133,41 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1072
+        "ops": 1096
       },
       "vision": {
         "status": "success",
         "slideCount": 16,
-        "issueCount": 0,
+        "issueCount": 3,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 0
+          "low": 3
         },
         "lowBuckets": {
-          "total": 0,
+          "total": 3,
           "styleAllowed": 0,
-          "baselineKnown": 0,
+          "baselineKnown": 3,
           "new": 0,
           "changed": 0,
           "resolved": 0,
           "reviewable": 0,
-          "baselineUnavailable": true,
+          "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {},
+        "lowByFamily": {
+          "overlap": 1,
+          "composition": 2
+        },
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
-          "schemaVersion": "",
-          "fingerprintVersion": "",
+          "schemaVersion": "pptx-nova-vision-baseline/v1",
+          "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
           "path": "pptx-nova/benchmarks/visual/baselines/monochrome.golden-library.vision-baseline.json",
-          "available": false,
-          "issueCount": 0
+          "available": true,
+          "issueCount": 3
         },
         "stylePolicy": {
           "schemaVersion": "pptx-nova-vision-style-policy/v1",

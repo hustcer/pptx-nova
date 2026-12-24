@@ -476,9 +476,7 @@ test('node text renders the same CJK wrapping that passed preflight', () => {
     nodes: [{ text: '中文字需要可靠换行', x: 0.1, y: 0.1, w: 0.1, h: 0.8 }],
   })
   const patch = createDeck(content).patch
-  const text = patch.ops.find(
-    (op) => op.shape?.name === 'S0_ExhibitNode0' && typeof op.text === 'string',
-  ).text
+  const text = patch.ops.find((op) => op.op === 'add-shape' && op.name === 'S0_ExhibitNode0').text
   assert.ok(text.includes('\n'))
   assert.equal(text.replaceAll('\n', ''), content.slides[0].data.specimen.nodes[0].text)
 })

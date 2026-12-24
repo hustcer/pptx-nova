@@ -73,7 +73,7 @@ Migration mapping:
   where useful, `numberFormat`. There is no guessed conversion from a currency display string.
 - Replace doughnut `items[].value: "40%"` with numeric `40` and explicit unit `%` only when the
   caller knows that is the source meaning. Remove arbitrary `items[].color`.
-- Preserve the registered `image.split` slot; its inspection example uses an editable placeholder shell. It still rejects external image assets;
+- Preserve the registered `image.split` slot; its default layout uses an editable placeholder shell. It still rejects external image assets;
   the reference contains no reusable image. `imageLabel` and `caption` remain optional content.
   This shell describes the slot in inspection examples. Actual deliveries needing illustration follow
   [shared native visuals](../../../references/create/native-visuals.md): extend the split page's registered
@@ -90,3 +90,9 @@ repository migration report, rather than inferred from this intent document.
 ## Semantic concept icons (2.1.0)
 
 Optional bundled Tabler outline icons are supported in `broadsideListSlide: data.itemIcons[]`. Choose symbols for the actual concepts. The registered marker compiler uses the kit's existing palette and layout owners, with a 1.2 stroke. Omitted icons retain the previous output and capacity. An explicit icon replaces the peer marker where registered; edition numbers, metrics, dates, status and references remain separate. Inset headings are rechecked at their available width; split or choose a fitting layout instead of shrinking text. Review the actual PNGs, including alternative layouts and mixed-language content.
+
+## 可编辑图位（2.2.0）
+
+错开的印刷色块朝正文露出橙色切口。保留图下说明，图内短标签随背景色独立压在照片上。
+
+[示意稿](examples/placeholder-content.json) 使用 `meta.photoMode: "placeholder"`。省略该字段或使用 `auto` 沿用原有输出。插图、透明素材和绑定限制见[图位说明](../README.md#可编辑图位)。

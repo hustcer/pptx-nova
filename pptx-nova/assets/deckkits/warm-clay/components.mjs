@@ -1,3 +1,4 @@
+import { addPictureSlide, drawPicture } from '../shared/picture-guides.mjs'
 import { createOps } from '../shared/core-primitives.kit.mjs'
 import { designTheme } from '../shared/design-contract.mjs'
 
@@ -15,7 +16,7 @@ export function renderClayPlan(design, layouts) {
     italic: false,
   })
   const ownedText = (s, name, c) => {
-    p.setText(s, name, c.text)
+    if (c.kind !== 'chip') p.setText(s, name, c.runs?.[0].text ?? c.text)
     c.text.split(/\r\n|\r|\n/).forEach((_, i) => {
       p.runFont(s, name, font(c.style), i)
       p.ops.push({
@@ -44,7 +45,6 @@ export function renderClayPlan(design, layouts) {
       },
     })
     if (c.runs) {
-      p.setText(s, name, c.runs[0].text)
       p.runFont(s, name, font(c.runs[0].style), 0)
       for (const run of c.runs.slice(1))
         p.ops.push({
@@ -58,8 +58,12 @@ export function renderClayPlan(design, layouts) {
     }
   }
   for (const [s, l] of layouts.entries()) {
-    p.addSlide(s, C.paper)
+    addPictureSlide(p, s, l, C.paper)
     for (const c of l.components) {
+      if (c.kind === 'placeholder' && c.slotId) {
+        drawPicture(p, design, s, c)
+        continue
+      }
       const name = `S${s}_${c.name}`,
         [x, y, w, h] = c.frame
       if (c.kind === 'text') {
@@ -67,7 +71,9 @@ export function renderClayPlan(design, layouts) {
         ownedText(s, name, c)
       } else if (c.kind === 'box') p.box(s, name, 'rectangle', x, y, w, h, C[c.color])
       else if (c.kind === 'chip') {
+        const start = p.ops.length
         p.box(s, name, 'rectangle', x, y, w, h, C[c.color])
+        p.ops[start].text = c.text
         ownedText(s, name, { ...c, style: { ...c.style, alignment: 'center' } })
       } else if (c.kind === 'icon') {
         p.icon(s, name, c.icon, x, y, w, h, {

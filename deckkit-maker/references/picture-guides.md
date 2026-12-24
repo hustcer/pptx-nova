@@ -46,3 +46,7 @@ node deckkit-maker/scripts/check-reuse.mjs --patch "$RUN/patch.json" \
 ```
 
 核对 `pictures.expected`、`pages` 和 `issues`。按幻灯片上的实例计数，同一版式出现两次要算两次。命令检查原生类型、编号、空文本、无填充与图框坐标，缺失、重复和错位返回 1，输入无效或无可检查图位返回 2。它不验证 inspect 所属 PPTX 的哈希、真实裁切、曲线美感或 PowerPoint 插图行为。这些证据单独记录。
+
+同页每个图位都要有独立的 `slotId` 和正宽高。若 patch 用 `set-shape` 为原生图位命名，再通过名称和 `reorder-shape` 指定相对锚点，回读还会核对最后一次显式指定的前后关系。锚点缺失、重名或顺序颠倒会报错。分组、后续改名或移动其他对象造成的复杂遮挡仍须检查成稿。
+
+如果静态检查提示透明图位遮挡文字，先用 inspect 核对具体对象的 `fillType`、图层顺序和文字，再看同一文件的 PNG。用不透明图片填充副本，确认比例标记消失、前景说明仍可读。记录每条提示的裁决，保留 canonical 原始决定。

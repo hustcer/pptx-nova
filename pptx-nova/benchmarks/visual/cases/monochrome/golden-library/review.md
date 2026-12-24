@@ -101,3 +101,7 @@ PowerPoint for Mac16.115实际打开最终16页样例，无Repair。
 本轮完整证据保留在仓库本地`.tmp/deckkit-monochrome/`：最终主示例为`validation/golden/05/`，
 benchmark/readiness同用`benchmark/03/`；详见`acceptance-report.md`、`visual-review-ledger.md`、
 `native-host-review.json`和`skill-feedback.md`。临时证据未作为公共运行时依赖。
+
+## Picture template 0.3.0 · 2026-12-24
+
+Reviewed the 16 canonical pages with xdoc 0.39.0 (7ffd11a5). On page 4, the empty pic control sits above the ratio label with no fill. The label is visible in the empty template and covered by an opaque test fill. The final bullet and the independent image caption belong to different columns and need no shared top alignment. The low static findings leave the Create decision at `require-human-confirmation`. No high or medium vision issues. PowerPoint insertion and photographic crop were not tested in this run.

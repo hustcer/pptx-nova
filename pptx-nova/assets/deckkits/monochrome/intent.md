@@ -46,7 +46,7 @@ readiness以catalog为准；candidate需要显式选择，不代表production/de
 - 流程2–5步：sequence最多4步，cycle恰好4步，timeline支持2–5步。
   可选date在每种布局都显示；顺序流程不用箭头，cycle保持正确闭环。
 - 层级3–5层，宽度表达顺序而非数量。每层原生形状自身持有居中文字，浅深灰阶分别用深/浅文字。
-- 图文页提供原生可编辑占位外壳和caption，不接收实际图片。没有注册原生表格页、任意图形输入、
+- 图文页默认保留占位外壳和图注，示意模式可手动插图，两种模式均不支持图片资产绑定。没有注册原生表格页、任意图形输入、
   动画或现有源稿翻新能力；不要从generator能力推导这些能力。
 
 所有声明字段均校验并可见；空白必填字符串、未知字段、非法图表值、超量条目、越界内容和
@@ -77,3 +77,9 @@ metadata的“衬线标题”与详细设计/CSS矛盾，采用后者的轻量�
 ## Semantic concept icons (0.2.0)
 
 Optional bundled Tabler outline icons are supported in `monoListSlide: data.itemIcons[]`; `monoSplitSlide: data.itemIcons[]`. Choose symbols for the actual concepts. The registered marker compiler uses the kit's existing palette and layout owners, with a 1.2 stroke. Omitted icons retain the previous output and capacity. An explicit icon replaces the peer marker where registered; edition numbers, metrics, dates, status and references remain separate. Inset headings are rechecked at their available width; split or choose a fitting layout instead of shrinking text. Review the actual PNGs, including alternative layouts and mixed-language content.
+
+## 可编辑图位（0.3.0）
+
+用逐层加深的灰阶和细窗棂区分图框与纸面。左右构图互为镜像，图内标签保留浅底，图下说明独立。
+
+[示意稿](examples/placeholder-content.json) 使用 `meta.photoMode: "placeholder"`。省略该字段或使用 `auto` 沿用原有输出。插图、透明素材和绑定限制见[图位说明](../README.md#可编辑图位)。

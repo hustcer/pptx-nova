@@ -55,7 +55,7 @@ Paper Scholar 把暖纸底、橄榄绿层级、珊瑚标记、开放式证据和
 手工编辑数据后，独立单位说明、差异文字、扇区、模型曲线、图例及表格图标不会自动同步；
 须从 content 重新生成。原生数据回读不证明全部 OOXML 样式或跨宿主像素一致。
 
-案例图片为带交叉线和可编辑说明的 shape 外壳，不接受实际图片输入。
+案例页默认使用带交叉线和可编辑说明的形状外壳。示意模式可在 PowerPoint 中手动插图，两种模式均不支持图片资产绑定。
 该外壳可保留在套件检查样例中以标识 `scholarCaseSlide` 的 asset 区域；实际交付需要配图时，
 按[共享原生插画流程](../../../references/create/native-visuals.md)扩展该页的注册组件、合同与测试，
 保留图片说明并以完整原生图案替代交叉线，不能把样例外壳作为已完成配图。
@@ -75,3 +75,9 @@ Paper Scholar 把暖纸底、橄榄绿层级、珊瑚标记、开放式证据和
 [同内容替代构图](examples/alternate-content.json)、[混排水务主题](examples/water-content.json)
 展示字段填写。机器、实际逐页视觉和 PowerPoint 宿主结果记录在
 [golden 审查](../../../benchmarks/visual/cases/paper-scholar/golden-learning/review.md)。
+
+## 可编辑图位（1.2.0）
+
+浅绿书页与珊瑚书签呼应研究课件的纸张和强调色。书页表示案例材料的位置，不能代替实证。下方图注保留在照片外。
+
+[示意稿](examples/placeholder-content.json) 使用 `meta.photoMode: "placeholder"`。省略该字段或使用 `auto` 沿用原有输出。插图、透明素材和绑定限制见[图位说明](../README.md#可编辑图位)。

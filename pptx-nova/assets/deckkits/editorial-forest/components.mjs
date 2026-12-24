@@ -1,6 +1,6 @@
 import { renderNativeEvidencePlan } from '../shared/native-evidence-plan.mjs'
 export function renderForestPlan(d, layouts) {
-  const patch = renderNativeEvidencePlan(d, layouts, d.forest)
+  const patch = renderNativeEvidencePlan(d, layouts, d.forest, { inlineOwnedText: true })
   for (const op of patch.ops) {
     const l = layouts[op.slide],
       c = l?.components.find((c) => `S${op.slide}_${c.name}` === (op.name ?? op.shape?.name))

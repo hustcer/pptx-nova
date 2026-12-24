@@ -1,5 +1,6 @@
 {
   "meta": {
+    "photoMode": "placeholder",
     "deckkit": "paper-scholar"
   },
   "slides": [
@@ -211,7 +212,7 @@
         "notes": [
           {
             "heading": "Context",
-            "body": "A fictional learner uses a regular travel window. The image shell indicates where an authorized case photo could sit."
+            "body": "A fictional learner uses a regular travel window. Short review sessions fit between stops."
           },
           {
             "heading": "Routine",
@@ -222,7 +223,7 @@
             "body": "Completed sessions and test scores are tracked separately. Missing observations must stay visible in a real study."
           }
         ],
-        "assetCaption": "Case image placeholder",
+        "assetCaption": "Study on the move",
         "before": 30,
         "after": 62,
         "unit": "%",

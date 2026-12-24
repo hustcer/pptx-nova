@@ -361,6 +361,7 @@ test('content leak audit checks native cells and chart text in addition to text 
     patch,
     JSON.stringify({
       ops: [
+        { op: 'add-shape', name: 'Badge', text: 'ReferenceEntity' },
         { op: 'add-table', name: 'Table', data: [['ReferenceEntity']] },
         { op: 'set-table', cells: [{ row: 0, column: 0, text: 'ReferenceEntity' }] },
         {
@@ -388,7 +389,8 @@ test('content leak audit checks native cells and chart text in addition to text 
   )
   assert.equal(r.status, 2, r.stderr)
   const audit = JSON.parse(r.stdout)
-  assert.equal(audit.matchCount, 4)
+  assert.equal(audit.matchCount, 5)
+  assert.ok(audit.matches.some((m) => m.op === 'add-shape' && m.shape === 'Badge'))
   assert.ok(audit.matches.some((m) => m.path === 'data[0][0]'))
   assert.ok(audit.matches.some((m) => m.path === 'data.series[0].name'))
 })

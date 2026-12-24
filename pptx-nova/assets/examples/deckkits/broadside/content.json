@@ -1,5 +1,6 @@
 {
   "meta": {
+    "photoMode": "placeholder",
     "deckkit": "broadside",
     "designScope": "complete",
     "footerLeft": "FIELD STUDIO · SYNTHETIC EXAMPLE"
@@ -46,8 +47,8 @@
           "Keep observations separate from assumptions",
           "Share the questions still unanswered"
         ],
-        "imageLabel": "FIELD NOTES / IMAGE SHELL",
-        "caption": "Editable placeholder · no reference image is bundled",
+        "imageLabel": "FIELD NOTES / WORKSHOP",
+        "caption": "Workshop participants mapping the service together",
         "page": "04",
         "footerRight": "ILLUSTRATIVE PROGRAMME · 2026"
       }

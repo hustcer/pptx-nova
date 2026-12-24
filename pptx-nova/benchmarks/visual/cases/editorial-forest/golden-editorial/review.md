@@ -100,3 +100,7 @@ ingestion are not verified. No known machine or visual hard defect remains in th
 
 Full runtime evidence, failed iterations and per-page ledger are retained in the maintainer run
 `deckkit-editorial-forest-20261113`. Temporary PNGs/reports are not bundled in the published skill.
+
+## Picture template 0.3.0 · 2026-12-24
+
+Reviewed the 9 canonical pages with xdoc 0.39.0 (7ffd11a5). On page 4, the empty pic control sits above the ratio label with no fill. The label is visible in the empty template and covered by an opaque test fill. The low static findings leave the Create decision at `require-human-confirmation`. No high or medium vision issues. PowerPoint insertion and photographic crop were not tested in this run.

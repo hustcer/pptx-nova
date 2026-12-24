@@ -6,7 +6,7 @@ function usage() {
   process.stderr.write(`Usage:
   node scripts/content-leak-audit.mjs --patch patch.json --denylist terms.txt [--json]
 
-Checks visible text emitted by set-text-frame, add-text-box, add-paragraph,
+Checks visible text emitted by set-text-frame, add-shape, add-text-box, add-paragraph,
 set-paragraph, add-run, set-run, native table cells and classic chart category/
 series text for forbidden reference-deck business terms. Does not inspect binary
 PPTX parts or arbitrary raw XML. The denylist is one term per line; blank lines and
@@ -88,6 +88,7 @@ function collectVisibleText(patch) {
     if (
       ![
         'set-text-frame',
+        'add-shape',
         'add-text-box',
         'add-paragraph',
         'set-paragraph',

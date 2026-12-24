@@ -187,7 +187,8 @@ test('maker checks picture instances on reused layouts and fails closed on broke
       index,
       shapes: layout.components
         .filter((c) => c.kind === 'placeholder')
-        .map(({ idx, frame }) => ({
+        .map(({ idx, frame, name }) => ({
+          name: `S${index}_${name}`,
           shapeType: 'placeholder',
           placeholder: { type: 'pic', idx },
           hasText: true,
@@ -199,15 +200,29 @@ test('maker checks picture instances on reused layouts and fails closed on broke
         })),
     })),
   }
+  for (const slide of pictureInspect.slides) {
+    slide.shapes.push(...slide.shapes.map((s) => ({ name: s.name + 'Guide' })))
+    assert.equal(checkReuse({ patch, plan, pictureInspect }).pictures.matches, false)
+    slide.shapes.sort((a, b) => Number(!!a.placeholder) - Number(!!b.placeholder))
+  }
   const check = () => checkReuse({ patch, plan, pictureInspect }).pictures
   assert.equal(check().expected, 5)
   assert.equal(check().matches, true)
   assert.throws(() => checkReuse({ patch, pictureInspect }), /design plan/)
+  const components = plan.layouts[0].components
+  components.push({ kind: 'placeholder', name: 'DecorativeFrame', frame: [1, 1, 2, 2] })
+  assert.equal(check().matches, true)
+  for (const fields of [{ idx: 2 }, { idx: 2, slotId: '' }, { slotId: 'photo.2' }]) {
+    components.push({ kind: 'placeholder', frame: [1, 1, 2, 2], ...fields })
+    assert.throws(check, /Invalid picture slot plan/)
+    components.pop()
+  }
   const [a, b, grid] = pictureInspect.slides
-  b.shapes[0].bbox.xEmu += 91440
-  grid.shapes[2].placeholder.idx = 1
-  a.shapes.pop()
+  b.shapes.find((s) => s.placeholder).bbox.xEmu += 91440
+  const pics = grid.shapes.filter((s) => s.placeholder)
+  pics[2].placeholder.idx = 1
+  a.shapes = a.shapes.filter((s) => !s.placeholder)
   assert.deepEqual([...new Set(check().issues.map((i) => i.slide))], [1, 2, 3])
-  grid.shapes[1].shapeType = 'picture'
+  pics[1].shapeType = 'picture'
   assert.ok(check().issues.some((i) => i.message.startsWith('photo.2:')))
 })

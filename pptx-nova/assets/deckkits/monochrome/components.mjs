@@ -2,7 +2,9 @@ import { renderNativeEvidencePlan } from '../shared/native-evidence-plan.mjs'
 
 // Reuse the existing native plan executor; only the literary typography and shells are specific.
 export function renderMonochromePlan(design, layouts) {
-  const patch = renderNativeEvidencePlan(design, layouts, design.monochrome)
+  const patch = renderNativeEvidencePlan(design, layouts, design.monochrome, {
+    inlineOwnedText: true,
+  })
   for (const op of patch.ops) {
     const c = layouts[op.slide]?.components.find((c) => `S${op.slide}_${c.name}` === op.shape?.name)
     if (op.op === 'set-slide-background')

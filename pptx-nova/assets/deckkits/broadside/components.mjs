@@ -1,3 +1,4 @@
+import { addPictureSlide, drawPicture } from '../shared/picture-guides.mjs'
 import { createOps } from '../shared/core-primitives.kit.mjs'
 import { designFont, designTheme, finishDesign } from '../shared/design-contract.mjs'
 import { resolveBroadsideDeck } from './layouts.mjs'
@@ -8,8 +9,12 @@ export function createBroadsideDeck(design, content) {
     color = (key) => design.colors[key]
   p.ops.push(designTheme(design))
   for (const [s, l] of resolved.layouts.entries()) {
-    p.addSlide(s, color(l.mode === 'orange' ? 'orange' : 'ink'))
+    addPictureSlide(p, s, l, color(l.mode === 'orange' ? 'orange' : 'ink'))
     for (const c of l.components) {
+      if (c.kind === 'placeholder' && c.slotId) {
+        drawPicture(p, design, s, c)
+        continue
+      }
       const name = `S${s}_${c.name}`,
         [x, y, w, h] = c.frame
       if (c.kind === 'shape') p.box(s, name, 'rectangle', ...c.frame, color(c.color))
@@ -18,6 +23,7 @@ export function createBroadsideDeck(design, content) {
         p.setLine(s, name, color('line'), '0.6pt')
       } else if (c.kind === 'text') {
         p.textbox(s, name, ...c.frame)
+        if (c.backplate) p.fill(s, name, color(c.backplate))
         p.setText(s, name, c.text)
         const {
           role,

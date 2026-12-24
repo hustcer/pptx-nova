@@ -34,7 +34,7 @@ retains native `S{index}_AgendaParagraphs` and per-item `level` for choreography
 levels in independent-row mode fail rather than being silently ignored. Numbering
 and neutral Roman markers can be generated; every business label/value comes from content.
 
-`image.editorial` remains a caller-provided assets-manifest slot. With no image,
+`image.editorial` remains a caller-provided assets-manifest slot. In auto mode with no image,
 the editable crossed frame identifies the slot in inspection samples. A delivery needing a new
 illustration must follow [shared native visuals](../../../references/create/native-visuals.md):
 extend the registered image-region adapter, contract and tests, retain the image label, and replace
@@ -73,3 +73,9 @@ The standard creation readback supplements the xdoc JSON projection with native 
 ## Semantic concept icons (2.1.0)
 
 Optional bundled Tabler outline icons are supported in `cartesianCardsSlide: data.cards[].icon`. Choose symbols for the actual concepts. The registered marker compiler uses the kit's existing palette and layout owners, with a 1.2 stroke. Omitted icons retain the previous output and capacity. An explicit icon replaces the peer marker where registered; edition numbers, metrics, dates, status and references remain separate. Inset headings are rechecked at their available width; split or choose a fitting layout instead of shrinking text. Review the actual PNGs, including alternative layouts and mixed-language content.
+
+## 可编辑图位（2.2.0）
+
+从封面的圆环延伸出一条指向正文的细轴。图框沿用实图内缩，图名在框外上方。圆环不限制照片裁切。
+
+[示意稿](examples/placeholder-content.json) 使用 `meta.photoMode: "placeholder"`。省略该字段或使用 `auto` 沿用原有输出。插图、透明素材和绑定限制见[图位说明](../README.md#可编辑图位)。

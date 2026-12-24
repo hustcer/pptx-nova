@@ -1,3 +1,4 @@
+import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
 import { designHash, selectDesignLayout, textUnits } from '../shared/design-contract.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
 
@@ -496,6 +497,7 @@ export function compileClayLayout(design, family, layoutId, variant, d, path = '
   return cs
 }
 export function resolveClayDeck(design, content, { validateData } = {}) {
+  const preview = pictureMode(content)
   if (content.meta?.deckkit !== design.id) throw Error('Content DeckKit identity mismatch')
   if (
     (content.meta.designScope ?? 'complete') === 'complete' &&
@@ -528,6 +530,7 @@ export function resolveClayDeck(design, content, { validateData } = {}) {
             slide.data,
             `slides[${s}].data`,
           )
+          if (preview) planPicture(components)
           components.push({
             ...fitClayText(
               String(s + 1).padStart(2, '0'),
@@ -584,4 +587,23 @@ export function resolveClayDeck(design, content, { validateData } = {}) {
     if (selected.repeated) warnings.push(`slides[${s}]: repeated composition`)
   }
   return { layouts, warnings }
+}
+
+function planPicture(cs) {
+  const i = cs.findIndex((c) => c.name === 'PhotoSlot')
+  if (i < 0) return
+  const [x, y, w, h] = cs[i].frame
+  const caption = cs.find((c) => c.name === 'AssetCaption')
+  const label = cs.find((c) => c.name === 'AssetLabel')
+  caption.frame[1] = y + h - caption.frame[3] - 0.1
+  label.frame[1] = caption.frame[1] - label.frame[3] - 0.05
+  cs.splice(
+    i + 1,
+    0,
+    pictureSlot('portrait', [x, y, w, label.frame[1] - y - 0.1], 'camel', 'ink', [
+      ['Arch', 'paper', 'path', [175, 1000], [175, 540], [175, 50, 825, 50, 825, 540], [825, 1000]],
+      ['Round', 'clay', 'ellipse', 0.37, 0.28, 0.43, 0.42],
+      ['Bowl', 'accent', 'path', [80, 640], [735, 640], [735, 1000, 80, 1000, 80, 640]],
+    ]),
+  )
 }

@@ -81,3 +81,9 @@ node pptx-nova/scripts/cli/create/build.mjs --deckkit warm-clay content.json -o 
 - 不宣称源稿保留、任意已有 PPTX 翻新、native skinning、动画播放或图片导入能力。
 
 实际覆盖、逐页审查、原生宿主结果和未验证项见 迁移验收报告（未随本仓库发布：`migration-report.md`）。
+
+## 可编辑图位（0.3.0）
+
+保留左下错位的粉色背板，用拱窗、陶色椭圆和碗形呼应四角的圆弧。先按实际行数留出标题和说明，再计算上方图框的高度。
+
+[示意稿](examples/placeholder-content.json) 使用 `meta.photoMode: "placeholder"`。省略该字段或使用 `auto` 沿用原有输出。插图、透明素材和绑定限制见[图位说明](../README.md#可编辑图位)。

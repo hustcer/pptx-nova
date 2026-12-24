@@ -95,7 +95,7 @@
       "id": "broadside.golden-html",
       "deckkit": "broadside",
       "kind": "golden",
-      "contentPath": "../../assets/deckkits/broadside/examples/content.json",
+      "contentPath": "../../assets/deckkits/broadside/examples/placeholder-content.json",
       "buildPath": "../../assets/deckkits/broadside/examples/build.mjs",
       "expectedPath": "cases/broadside/golden-html/expected.json",
       "reviewPath": "cases/broadside/golden-html/review.md"
@@ -123,7 +123,7 @@
       "deckkit": "cartesian",
       "kind": "golden",
       "showcase": true,
-      "contentPath": "../../assets/deckkits/cartesian/examples/content.json",
+      "contentPath": "../../assets/deckkits/cartesian/examples/placeholder-content.json",
       "buildPath": "../../assets/deckkits/cartesian/examples/build.mjs",
       "expectedPath": "cases/cartesian/golden-html/expected.json",
       "reviewPath": "cases/cartesian/golden-html/review.md"
@@ -206,7 +206,7 @@
       "deckkit": "warm-clay",
       "kind": "golden",
       "showcase": true,
-      "contentPath": "../../assets/deckkits/warm-clay/examples/content.json",
+      "contentPath": "../../assets/deckkits/warm-clay/examples/placeholder-content.json",
       "buildPath": "../../assets/deckkits/warm-clay/examples/build.mjs",
       "expectedPath": "cases/warm-clay/golden-workshop/expected.json",
       "reviewPath": "cases/warm-clay/golden-workshop/review.md"
@@ -224,7 +224,7 @@
       "id": "midnight-pulse.golden-operations",
       "deckkit": "midnight-pulse",
       "kind": "golden",
-      "contentPath": "../../assets/deckkits/midnight-pulse/examples/content.json",
+      "contentPath": "../../assets/deckkits/midnight-pulse/examples/placeholder-content.json",
       "buildPath": "../../assets/deckkits/midnight-pulse/examples/build.mjs",
       "expectedPath": "cases/midnight-pulse/golden-operations/expected.json",
       "reviewPath": "cases/midnight-pulse/golden-operations/review.md"
@@ -279,7 +279,7 @@
       "id": "paper-scholar.golden-learning",
       "deckkit": "paper-scholar",
       "kind": "golden",
-      "contentPath": "../../assets/deckkits/paper-scholar/examples/content.json",
+      "contentPath": "../../assets/deckkits/paper-scholar/examples/placeholder-content.json",
       "buildPath": "../../assets/deckkits/paper-scholar/examples/build.mjs",
       "expectedPath": "cases/paper-scholar/golden-learning/expected.json",
       "reviewPath": "cases/paper-scholar/golden-learning/review.md"
@@ -288,7 +288,7 @@
       "id": "editorial-forest.golden-editorial",
       "deckkit": "editorial-forest",
       "kind": "golden",
-      "contentPath": "../../assets/deckkits/editorial-forest/examples/content.json",
+      "contentPath": "../../assets/deckkits/editorial-forest/examples/placeholder-content.json",
       "buildPath": "../../assets/deckkits/editorial-forest/examples/build.mjs",
       "expectedPath": "cases/editorial-forest/golden-editorial/expected.json",
       "reviewPath": "cases/editorial-forest/golden-editorial/review.md"
@@ -297,7 +297,7 @@
       "id": "monochrome.golden-library",
       "deckkit": "monochrome",
       "kind": "golden",
-      "contentPath": "../../assets/deckkits/monochrome/examples/content.json",
+      "contentPath": "../../assets/deckkits/monochrome/examples/placeholder-content.json",
       "buildPath": "../../assets/deckkits/monochrome/examples/build.mjs",
       "expectedPath": "cases/monochrome/golden-library/expected.json",
       "reviewPath": "cases/monochrome/golden-library/review.md"

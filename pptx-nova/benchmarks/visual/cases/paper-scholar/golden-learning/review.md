@@ -45,3 +45,7 @@ macOS PowerPoint 16.114.1 打开最终主样、另存、关闭、重开，无 Re
 canonical 显示可能简化，原生 PowerPoint 保留完整格式与单位；数据及图下注明单位不变。
 CLI clean-open 因 UI scripting 权限 skipped，未记为 pass；实际原生验证使用 CUA。
 Windows、旧版 Office、字体嵌入与像素一致未验证。图标为 SVG 图片；独立派生形状／注记手改后须重建。
+
+## Picture template 1.2.0 · 2026-12-24
+
+Reviewed the 8 canonical pages with xdoc 0.39.0 (7ffd11a5). On page 7, the empty pic control sits above the ratio label with no fill. The label is visible in the empty template and covered by an opaque test fill. The low static findings leave the Create decision at `require-human-confirmation`. No high or medium vision issues. PowerPoint insertion and photographic crop were not tested in this run.

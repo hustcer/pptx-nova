@@ -4,7 +4,7 @@
   "deckkit": "warm-clay",
   "caseId": "warm-clay.golden-workshop",
   "kind": "golden",
-  "generatedAt": "2026-10-25T11:28:31.977Z",
+  "generatedAt": "2026-12-24T03:15:04.466Z",
   "review": {
     "status": "accepted",
     "source": "--update-baseline",
@@ -20,11 +20,33 @@
   },
   "summary": {
     "low": {
-      "total": 0,
+      "total": 1,
       "styleAllowed": 0,
-      "reviewed": 0,
-      "byFamily": {}
+      "reviewed": 1,
+      "byFamily": {
+        "overlap": 1
+      }
     }
   },
-  "issues": []
+  "issues": [
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 0,
+      "target": "S0_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-30",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "ff70c713e2d6932d0e44",
+      "fingerprint": "55f7f004cc4d41d721e6",
+      "source": {
+        "shapeName": "S0_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    }
+  ]
 }

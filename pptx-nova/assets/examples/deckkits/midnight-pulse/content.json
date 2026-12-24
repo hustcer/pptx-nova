@@ -1,5 +1,6 @@
 {
   "meta": {
+    "photoMode": "placeholder",
     "deckkit": "midnight-pulse",
     "designScope": "complete"
   },
@@ -37,7 +38,7 @@
             "direction": "higher"
           }
         ],
-        "imageLabel": "Optional night photograph"
+        "imageLabel": "Operations centre at night"
       }
     },
     {

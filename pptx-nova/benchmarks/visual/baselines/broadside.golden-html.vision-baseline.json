@@ -4,7 +4,7 @@
   "deckkit": "broadside",
   "caseId": "broadside.golden-html",
   "kind": "golden",
-  "generatedAt": "2026-10-22T07:35:10.853Z",
+  "generatedAt": "2026-12-24T03:15:03.271Z",
   "review": {
     "status": "accepted",
     "source": "--update-baseline",
@@ -20,11 +20,33 @@
   },
   "summary": {
     "low": {
-      "total": 0,
+      "total": 1,
       "styleAllowed": 0,
-      "reviewed": 0,
-      "byFamily": {}
+      "reviewed": 1,
+      "byFamily": {
+        "overlap": 1
+      }
     }
   },
-  "issues": []
+  "issues": [
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 3,
+      "target": "S3_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-24",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "0b945538afc6f5c2f1a6",
+      "fingerprint": "71ee957cdecfe0886935",
+      "source": {
+        "shapeName": "S3_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    }
+  ]
 }

@@ -1,3 +1,4 @@
+import { addPictureSlide, drawPicture } from '../shared/picture-guides.mjs'
 import { createOps, fitImageRect } from '../shared/core-primitives.kit.mjs'
 import { designTheme } from '../shared/design-contract.mjs'
 export function renderPulsePlan(design, layouts, content, options = {}) {
@@ -22,8 +23,11 @@ export function renderPulsePlan(design, layouts, content, options = {}) {
             'gu',
           )
         : null
-    p.setText(s, name, c.runs ? c.runs[0].text : c.text)
-    c.text.split(/\r\n|\r|\n/).forEach((line, i) => {
+    const lines = c.text.split(/\r\n|\r|\n/)
+    const partsByLine = lines.map((line) => (rx ? line.split(rx).filter(Boolean) : [line]))
+    if (c.kind !== 'node')
+      p.setText(s, name, c.runs?.[0].text ?? partsByLine.map((parts) => parts[0] ?? '').join('\n'))
+    partsByLine.forEach((parts, i) => {
       p.runFont(s, name, font(c.style), i)
       if (c.runs) {
         for (const run of c.runs.slice(1))
@@ -36,14 +40,6 @@ export function renderPulsePlan(design, layouts, content, options = {}) {
             font: font(run.style),
           })
       } else if (rx) {
-        const parts = line.split(rx).filter(Boolean)
-        p.ops.push({
-          op: 'set-paragraph',
-          slide: s,
-          shape: { name },
-          paragraph: i,
-          text: parts[0] ?? line,
-        })
         p.runFont(s, name, { ...font(c.style), bold: emphasis.includes(parts[0]) }, i)
         parts.slice(1).forEach((text) =>
           p.ops.push({
@@ -83,8 +79,12 @@ export function renderPulsePlan(design, layouts, content, options = {}) {
     })
   }
   for (const [s, l] of layouts.entries()) {
-    p.addSlide(s, l.role === 'cover' || l.role === 'close' ? C.deep : C.paper)
+    addPictureSlide(p, s, l, l.role === 'cover' || l.role === 'close' ? C.deep : C.paper)
     for (const c of l.components) {
+      if (c.kind === 'placeholder' && c.slotId) {
+        drawPicture(p, design, s, c)
+        continue
+      }
       const name = `S${s}_${c.name}`,
         [x, y, w, h] = c.frame
       if (c.kind === 'text') {
@@ -111,6 +111,7 @@ export function renderPulsePlan(design, layouts, content, options = {}) {
         })
       } else if (c.kind === 'node') {
         p.shape(s, name, 'ellipse', x, y, w, h)
+        p.ops.at(-1).text = c.text
         p.ops.push({
           op: 'set-shape',
           slide: s,

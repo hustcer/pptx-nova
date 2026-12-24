@@ -1,5 +1,6 @@
 {
   "meta": {
+    "photoMode": "placeholder",
     "deckkit": "cartesian"
   },
   "slides": [
@@ -66,7 +67,7 @@
     {
       "type": "cartesianImageStatsSlide",
       "data": {
-        "imageLabel": "Visual Reference",
+        "imageLabel": "Field study  /  Workspace",
         "label": "Case Study",
         "title": "Structural Overview",
         "paragraphs": [

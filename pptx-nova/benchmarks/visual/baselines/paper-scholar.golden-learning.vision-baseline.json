@@ -4,7 +4,7 @@
   "deckkit": "paper-scholar",
   "caseId": "paper-scholar.golden-learning",
   "kind": "golden",
-  "generatedAt": "2026-10-25T23:41:08.187Z",
+  "generatedAt": "2026-12-24T03:15:05.454Z",
   "review": {
     "status": "accepted",
     "source": "--update-baseline",
@@ -20,11 +20,33 @@
   },
   "summary": {
     "low": {
-      "total": 0,
+      "total": 1,
       "styleAllowed": 0,
-      "reviewed": 0,
-      "byFamily": {}
+      "reviewed": 1,
+      "byFamily": {
+        "overlap": 1
+      }
     }
   },
-  "issues": []
+  "issues": [
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 6,
+      "target": "S6_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-21",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "ef69fd692ec6a86c6cfb",
+      "fingerprint": "356f2334c72554fdc4fb",
+      "source": {
+        "shapeName": "S6_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    }
+  ]
 }

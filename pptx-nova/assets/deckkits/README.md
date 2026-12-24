@@ -15,9 +15,9 @@ Pink Script 1.0.0 为 production，可参与自动交付选择：九类页面职
 通过资产槽绑定。容量、字体、同步边界及机器/视觉/原生验收范围见
 [使用说明](pink-script/intent.md)。
 
-Paper Scholar 1.0.0 为 default，可参与默认及自动交付选择：八类研究课件职责、十六种构图，保留暖纸底、
+Paper Scholar 1.2.0 为 default，可参与默认及自动交付选择：八类研究课件职责、十六种构图，保留暖纸底、
 橄榄绿／珊瑚层级、拱形等高线、十点比例图、半衰期机制图和开放分组表。支持中文、英文及
-混排；文字、形状、柱图和表格原生可编辑，案例照片使用 shape 外壳。容量、字体、同步边界
+混排；文字、形状、柱图和表格原生可编辑，案例照片默认使用形状外壳。容量、字体、同步边界
 及逐页／PowerPoint 验收范围见 [使用说明](paper-scholar/intent.md)。
 
 ## 目录结构
@@ -79,20 +79,20 @@ assets/deckkits/
 Biennale Yellow 2.0 保留九个页型名称，全部经注册合同执行；数据页改用数值、单位、来源，
 不再分发旧固定页型渲染器。字段迁移与构图说明见 [intent.md](biennale-yellow/intent.md)。
 
-Monochrome 0.1.0 提供十二类职责、二十六个注册构图；十六页完整示例保留原始 HTML 的全部
+Monochrome 0.3.0 提供十二类职责、二十六个注册构图；十六页完整示例保留原始 HTML 的全部
 页面语法。奶油纸、轻量标题、等宽结构文字、细规则线与开放式构图通过合同执行，支持中英混排。
 原生柱图/环图要求原值、单位与来源；图壳仅为可编辑占位，独立图例需重新生成以同步手改数据。
 当前为 candidate，须显式选择；容量、字体与验证边界见 [设计与迁移说明](monochrome/intent.md)。
 
-Cartesian 2.0 保留十个编辑式页型，另提供五个原生展示页型，共二十八个注册布局，
+Cartesian 2.2 保留十个编辑式页型，另提供五个原生展示页型，共二十八个注册布局，
 全部经注册组件计划执行。编辑式图表必须提供单位、来源；展示页须提供来源，并在说明中标明适用的单位。
 图片槽位和原生段落动画 target 保留。旧页型生成器及旧版 showcase 已替换，
 不提供双执行路径。见 [设计与迁移说明](cartesian/intent.md)。
 
-Broadside 2.0 保留十六类职责，提供二十八个注册构图；黑橙色域、超重标题、斜线列表、
+Broadside 2.2 保留十六类职责，提供二十八个注册构图；黑橙色域、超重标题、斜线列表、
 衰减文字与闭环结构经合同执行。柱图、横条图和环图保留原生数据对象，要求数值、单位、
 来源和系列名；独立环图图例需从 content 重新生成以同步手工数据编辑。
-字体采用相近的常用替代，图壳仍为占位形状。见 [设计与迁移说明](broadside/intent.md)。
+字体采用相近的常用替代，默认图壳为占位形状。见 [设计与迁移说明](broadside/intent.md)。
 普通英文标题默认 sentence case；封面、章节和短宣言可有意采用全小写。专名、缩写与用户指定
 写法保留，渲染器不自动转换大小写；换行也不重新大写。
 
@@ -119,7 +119,7 @@ Clear Impact 提供十二类开放式证据报告职责及二十四个注册构�
 
 Warm Clay 提供九类暖陶土报告职责与二十个有界构图，使用奶油底、墨棕衬线标题、
 陶土证据、粉色编号和角落圆环。柱图与表格为原生对象；中文、英文及混排有实际渲染覆盖。
-封面竖幅仅为原生占位外壳，不接受图片输入；字体不嵌入，当前为 production，可参与自动交付选择。
+封面支持手动插图，不接受图片资产绑定；字体不嵌入，当前为 production，可参与自动交付选择。
 详见 [设计意图与编辑边界](warm-clay/intent.md) 及 [验收摘要](../../benchmarks/visual/cases/warm-clay/golden-workshop/review.md)。
 
 Amber Ledger 提供八类年度报告职责与十六个注册构图，以暖象牙底、炭黑观点、鼠尾草证据、
@@ -131,6 +131,24 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 浅冰蓝解释栏及开放式原生表格组织证据。封面采用开放式罗盘弧线，保留蓝点页眉、短下划线、基准刻线、
 流程虚线及日期刻度；原生环图、趋势柱图、表格和数值派生形状支持编辑，独立标签须从 content 重建同步。
 当前为 default，可参与自动交付选择，字体不嵌入。详见 [设计与边界](sky-compass/intent.md) 及 [验收记录](../../benchmarks/visual/cases/sky-compass/golden-operations/review.md)。
+
+## 可编辑图位
+
+下列展示稿使用 `meta.photoMode: "placeholder"`。点击 PowerPoint 编辑视图中图框中央的插图控件，插入后检查主体和边缘。左上角标的是矩形图框宽高比。弧线、书页和窗格都是可编辑的底图。
+
+| 示例输入                                                               | 版本  | 展示稿位置          | 构图       |
+| ---------------------------------------------------------------------- | ----- | ------------------- | ---------- |
+| [Broadside](broadside/examples/placeholder-content.json)               | 2.2.0 | 图文分栏（第 4 页） | 橙黑海报   |
+| [Cartesian](cartesian/examples/placeholder-content.json)               | 2.2.0 | 图文统计（第 5 页） | 同心取景环 |
+| [Midnight Pulse](midnight-pulse/examples/placeholder-content.json)     | 0.3.0 | 封面（第 1 页）     | 青蓝弧光   |
+| [Warm Clay](warm-clay/examples/placeholder-content.json)               | 0.3.0 | 封面（第 1 页）     | 陶器与拱窗 |
+| [Editorial Forest](editorial-forest/examples/placeholder-content.json) | 0.3.0 | 特写（第 4 页）     | 三片叶形   |
+| [Paper Scholar](paper-scholar/examples/placeholder-content.json)       | 1.2.0 | 案例（第 7 页）     | 书页与书签 |
+| [Monochrome](monochrome/examples/placeholder-content.json)             | 0.3.0 | 图文分栏（第 4 页） | 明暗窗格   |
+
+不透明图片能覆盖底图和比例。透明图片或留白会露出底图，可在选择窗格中隐藏同页 `S…_Picture1` 后带有后缀的底图和 `Guide`，保留无后缀的图片控件。图注独立可改。
+
+省略该字段或设为 `auto` 可保留原有版式。示意模式禁止同时绑定 `imageSlots`。这七套中只有 Cartesian 的 `image.editorial` 和 Midnight Pulse 的 `cover.photo` 支持清单绑定。升级后请重新生成并核对绑定。其余五套支持在生成的 PPTX 中手动插图。
 
 ## Editorial Photo
 

@@ -1,3 +1,4 @@
+import { addPictureSlide, drawPicture } from './picture-guides.mjs'
 import { createOps } from './core-primitives.kit.mjs'
 import { designTheme } from './design-contract.mjs'
 
@@ -45,12 +46,17 @@ export function renderNativeEvidencePlan(design, layouts, b, { inlineOwnedText =
     })
   }
   for (const [s, l] of layouts.entries()) {
-    p.addSlide(s, C.paper)
+    addPictureSlide(p, s, l, C.paper)
     for (const c of l.components) {
+      if (c.kind === 'placeholder' && c.slotId) {
+        drawPicture(p, design, s, c)
+        continue
+      }
       const name = `S${s}_${c.name}`,
         [x, y, w, h] = c.frame
       if (c.kind === 'text') {
         p.textbox(s, name, x, y, w, h)
+        if (c.backplate) p.fill(s, name, C[c.backplate])
         text(s, name, c)
       } else if (c.kind === 'owned') {
         const start = p.ops.length

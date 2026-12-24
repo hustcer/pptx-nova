@@ -14,9 +14,18 @@ export function validateDeckkitContent(content, options = {}) {
   try {
     if (
       content.meta.photoMode !== undefined &&
-      (options.deckkit || content.meta.deckkit) !== 'editorial-photo'
+      ![
+        'editorial-photo',
+        'broadside',
+        'cartesian',
+        'midnight-pulse',
+        'warm-clay',
+        'editorial-forest',
+        'paper-scholar',
+        'monochrome',
+      ].includes(options.deckkit || content.meta.deckkit)
     )
-      throw Error('photoMode requires editorial-photo')
+      throw Error('photoMode requires a DeckKit with native picture guides')
     if (
       content.meta.photoPalette !== undefined &&
       (options.deckkit || content.meta.deckkit) !== 'editorial-photo'

@@ -16,3 +16,7 @@ Expected result:
 - All ten canonical pages were individually reviewed. The wider 42-page matrix covers all eighteen compositions, CJK/mixed text, capacity limits, native paragraphs and real contain/cover image slots.
 - PowerPoint 16.114 opened, saved and reopened all six matrix decks without Repair. Saved-file readback passed; title, owned-circle text and embedded chart data edits were independently verified.
 - See migration results (not included in this repository: `cartesian-v2-migration-results.md`) for scope, evidence paths and unverified capabilities. This is candidate readiness, not automatic production/default qualification.
+
+## Picture template 2.2.0 · 2026-12-24
+
+Reviewed the 10 canonical pages with xdoc 0.39.0 (7ffd11a5). On page 5, the empty pic control sits above the ratio label with no fill. The label is visible in the empty template and covered by an opaque test fill. The low static findings leave the Create decision at `require-human-confirmation`. No high or medium vision issues. PowerPoint insertion and photographic crop were not tested in this run.

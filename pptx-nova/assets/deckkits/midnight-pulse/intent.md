@@ -40,3 +40,9 @@
 ## Semantic concept icons (0.2.0)
 
 Optional bundled Tabler outline icons are supported in `pulseComparisonSlide: data.subjects[].icon`. Choose symbols for the actual concepts. The registered marker compiler uses the kit's existing palette and layout owners, with a 1.2 stroke. Omitted icons retain the previous output and capacity. An explicit icon replaces the peer marker where registered; edition numbers, metrics, dates, status and references remain separate. Inset headings are rechecked at their available width; split or choose a fitting layout instead of shrinking text. Review the actual PNGs, including alternative layouts and mixed-language content.
+
+## 可编辑图位（0.3.0）
+
+沿用背景的蓝绿色弧光，让视线从指标移到远端。底部文字带在插图前方，主体应避开下沿。弧线没有数值含义。
+
+[示意稿](examples/placeholder-content.json) 使用 `meta.photoMode: "placeholder"`。省略该字段或使用 `auto` 沿用原有输出。插图、透明素材和绑定限制见[图位说明](../README.md#可编辑图位)。

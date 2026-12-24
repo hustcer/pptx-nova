@@ -1,3 +1,4 @@
+import { addPictureSlide, drawPicture } from '../shared/picture-guides.mjs'
 import { renderCartesianExhibit } from './exhibit.mjs'
 import { createOps, fitImageRect } from '../shared/core-primitives.kit.mjs'
 import { designFont, designTheme, finishDesign } from '../shared/design-contract.mjs'
@@ -15,11 +16,19 @@ export function createCartesianDeck(design, content, options = {}) {
   p.ops.push(theme)
   const color = (token) => design.colors[token]
   for (const [s, slide] of content.slides.entries()) {
-    p.addSlide(s, color(design.roles.surface))
+    addPictureSlide(p, s, resolved.layouts[s], color(design.roles.surface))
     const named = (base) => `S${s}_${base}`
     const text = (name, frame, value, style, { owned = false, paragraphs = null } = {}) => {
-      if (!owned) p.textbox(s, name, ...frame)
-      p.setText(s, name, value)
+      if (owned) {
+        const shape = p.ops.findLast(
+          (o) => o.op === 'add-shape' && o.slide === s && o.name === name,
+        )
+        if (!shape) throw Error('Missing text owner ' + name)
+        shape.text = value
+      } else {
+        p.textbox(s, name, ...frame)
+        p.setText(s, name, value)
+      }
       const { role, sizePt, lineHeight, alignment, verticalAnchor, color: token, ...extra } = style
       value.split(/\r\n|\r|\n/).forEach((_, i) => {
         p.runFont(s, name, designFont(design, role, sizePt, { color: color(token), ...extra }), i)
@@ -72,6 +81,10 @@ export function createCartesianDeck(design, content, options = {}) {
       })
     }
     for (const c of resolved.layouts[s].components) {
+      if (c.kind === 'placeholder' && c.slotId) {
+        drawPicture(p, design, s, c)
+        continue
+      }
       const name = named(c.name),
         [x, y, w, h] = c.frame
       if (c.kind === 'text' || c.kind === 'paragraphs')

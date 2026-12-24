@@ -1,5 +1,6 @@
 {
   "meta": {
+    "photoMode": "placeholder",
     "deckkit": "warm-clay",
     "designScope": "complete"
   },
@@ -37,8 +38,8 @@
             "focus": false
           }
         ],
-        "assetLabel": "Portrait slot",
-        "assetCaption": "Replace with your own authorized image in a future supported asset route."
+        "assetLabel": "Studio portrait",
+        "assetCaption": "A maker at the wheel"
       }
     },
     {

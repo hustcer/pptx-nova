@@ -2,7 +2,7 @@
   "schemaVersion": "pptx-nova-visual-case/v1",
   "deckkit": "monochrome",
   "case": "golden-library",
-  "contentPath": "../../../../../assets/deckkits/monochrome/examples/content.json",
+  "contentPath": "../../../../../assets/deckkits/monochrome/examples/placeholder-content.json",
   "expected": {
     "minSlides": 16,
     "requiredSlideTypes": [

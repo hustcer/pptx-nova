@@ -83,7 +83,10 @@ function checkPulse(design, op, fail) {
     fail('Only registered single-series pulse evidence charts are allowed')
   if (op.op === 'add-shape' && !['ellipse', 'rectangle'].includes(op.kind))
     fail('Only flat native pulse shapes are allowed')
-  if (op.op === 'add-freeform' && !/(PhaseLine|ConvergingRay\d+|Atmosphere[0-2])$/.test(name))
+  if (
+    op.op === 'add-freeform' &&
+    !/(Picture1(?:Arc|Wake|Beam)|PhaseLine|ConvergingRay\d+|Atmosphere[0-2])$/.test(name)
+  )
     fail('Only registered atmosphere, phase and convergence paths are allowed')
   if (op.op === 'add-image' && (op.slide !== 0 || !name.endsWith('CoverPhoto')))
     fail('Photography is restricted to the first cover content slot')

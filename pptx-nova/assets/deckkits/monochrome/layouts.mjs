@@ -1,3 +1,4 @@
+import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
 import { designHash, selectDesignLayout } from '../shared/design-contract.mjs'
 import { fitTextPlan } from '../shared/text-layout.mjs'
 
@@ -431,6 +432,7 @@ export function compileMonochromeLayout(design, family, layoutId, variant, d, pa
 }
 
 export function resolveMonochromeDeck(design, content, { validateData } = {}) {
+  const preview = pictureMode(content)
   if (content.meta?.deckkit !== design.id) throw Error('Content DeckKit identity mismatch')
   if (!content.slides?.length) throw Error('At least one slide required')
   if (
@@ -459,6 +461,7 @@ export function resolveMonochromeDeck(design, content, { validateData } = {}) {
             slide.data,
             `slides[${s}].data`,
           )
+          if (preview) planPicture(components)
           if (
             !['cover', 'closing', 'quote'].includes(f.role) &&
             !(f.role === 'opening' && layoutId === 'chapter')
@@ -520,4 +523,28 @@ export function resolveMonochromeDeck(design, content, { validateData } = {}) {
     if (selected.repeated) warnings.push(`slides[${s}]: repeated composition`)
   }
   return { layouts, warnings }
+}
+
+function planPicture(cs) {
+  const i = cs.findIndex((c) => c.name === 'AssetShell')
+  if (i < 0) return
+  const frame = cs[i].frame
+  const label = cs.find((c) => c.name === 'AssetLabel')
+  label.frame[1] = frame[1] + frame[3] - 0.49
+  label.backplate = 'pale'
+  cs[i] = pictureSlot(
+    'image',
+    frame,
+    'pale',
+    'ink',
+    [
+      ['Wall', 'mist', 'rectangle', 0, 0, 1, 0.8],
+      ['Reveal', 'stone', 'rectangle', 0.22, 0, 0.78, 0.8],
+      ['Shade', 'charcoal', 'rectangle', 0.46, 0, 0.54, 0.8],
+      ['Window', 'paper', 'rectangle', 0.47, 0.13, 0.43, 0.52],
+      ['Mullion', 'ink', 'rectangle', 0.66, 0.13, 0.014, 0.52],
+      ['Lintel', 'ink', 'rectangle', 0.47, 0.43, 0.43, 0.016],
+    ],
+    frame[0] < 2,
+  )
 }

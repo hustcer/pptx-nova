@@ -1,5 +1,6 @@
 {
   "meta": {
+    "photoMode": "placeholder",
     "deckkit": "monochrome"
   },
   "slides": [
@@ -42,8 +43,8 @@
         "title": "One clear starting point",
         "body": "A welcome desk introduces the collection through three small actions.",
         "items": ["Find a reading interest", "Choose a comfortable place", "Ask a person for help"],
-        "assetLabel": "SERVICE MAP PLACEHOLDER",
-        "assetCaption": "Editable shell · bind no reference image",
+        "assetLabel": "THE READING ROOM",
+        "assetCaption": "A view of the entrance from the reading room",
         "itemIcons": ["search", "armchair", "user-question"]
       }
     },

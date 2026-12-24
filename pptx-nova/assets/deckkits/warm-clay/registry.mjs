@@ -76,7 +76,10 @@ function checkClay(design, op, fail) {
     fail('Warm Clay requires a single evidence series')
   if (op.op === 'add-shape' && !['rectangle', 'ellipse'].includes(op.kind))
     fail('Unregistered clay shape')
-  if (op.op === 'add-freeform' && !/_(?:Ornament(?:tl|tr|bl|br)|HubBranch\d+)$/.test(op.name ?? ''))
+  if (
+    op.op === 'add-freeform' &&
+    !/_(?:Picture1(?:Arch|Bowl)|Ornament(?:tl|tr|bl|br)|HubBranch\d+)$/.test(op.name ?? '')
+  )
     fail('Unregistered clay freeform')
   if (op.op === 'add-group') fail('Warm Clay has no registered group input')
   if (op.op === 'add-image') {

@@ -2,7 +2,7 @@
   "schemaVersion": "pptx-nova-visual-case/v1",
   "deckkit": "editorial-forest",
   "case": "golden-editorial",
-  "contentPath": "../../../../../assets/deckkits/editorial-forest/examples/content.json",
+  "contentPath": "../../../../../assets/deckkits/editorial-forest/examples/placeholder-content.json",
   "expected": {
     "minSlides": 9,
     "requiredSlideTypes": [

@@ -1816,7 +1816,7 @@
     },
     {
       "id": "broadside",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "path": "broadside/broadside.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",
@@ -2210,15 +2210,15 @@
       "quality": {
         "manualHardDefects": 0,
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-10-24",
+        "lastBenchmark": "2026-12-24",
         "vision": {
           "high": 0,
           "medium": 0,
-          "low": 0,
+          "low": 1,
           "lowBuckets": {
-            "total": 0,
+            "total": 1,
             "styleAllowed": 0,
-            "baselineKnown": 0,
+            "baselineKnown": 1,
             "new": 0,
             "changed": 0,
             "resolved": 0,
@@ -2229,10 +2229,10 @@
         },
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-10-24",
+          "date": "2026-12-24",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-production-20261024-otJsel/benchmark"
+            "out": ".tmp/deckkit-broadside-guides-1798081324281/benchmark/05"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden", "stress", "mixed-language"],
@@ -2241,11 +2241,11 @@
           "vision": {
             "high": 0,
             "medium": 0,
-            "low": 0,
+            "low": 1,
             "lowBuckets": {
-              "total": 0,
+              "total": 1,
               "styleAllowed": 0,
-              "baselineKnown": 0,
+              "baselineKnown": 1,
               "new": 0,
               "changed": 0,
               "resolved": 0,
@@ -2259,7 +2259,7 @@
               "caseId": "broadside.golden-html",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-production-20261024-otJsel/benchmark/broadside/golden-html/summary.json",
+              "summaryPath": ".tmp/deckkit-broadside-guides-1798081324281/benchmark/05/broadside/golden-html/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/broadside/golden-html/review.md",
               "validation": {
                 "valid": true,
@@ -2275,11 +2275,11 @@
               "vision": {
                 "high": 0,
                 "medium": 0,
-                "low": 0,
+                "low": 1,
                 "lowBuckets": {
-                  "total": 0,
+                  "total": 1,
                   "styleAllowed": 0,
-                  "baselineKnown": 0,
+                  "baselineKnown": 1,
                   "new": 0,
                   "changed": 0,
                   "resolved": 0,
@@ -2296,16 +2296,16 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 272389
+                "bytes": 274099
               },
-              "patchOps": 1178,
-              "p50TotalMs": 120.79
+              "patchOps": 1186,
+              "p50TotalMs": 499.84
             },
             {
               "caseId": "broadside.stress-density",
               "kind": "stress",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-production-20261024-otJsel/benchmark/broadside/stress-density/summary.json",
+              "summaryPath": ".tmp/deckkit-broadside-guides-1798081324281/benchmark/05/broadside/stress-density/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/broadside/stress-density/review.md",
               "validation": {
                 "valid": true,
@@ -2345,13 +2345,13 @@
                 "bytes": 77074
               },
               "patchOps": 379,
-              "p50TotalMs": 81.42
+              "p50TotalMs": 168.67
             },
             {
               "caseId": "broadside.mixed-language",
               "kind": "mixed-language",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-production-20261024-otJsel/benchmark/broadside/mixed-language/summary.json",
+              "summaryPath": ".tmp/deckkit-broadside-guides-1798081324281/benchmark/05/broadside/mixed-language/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/broadside/mixed-language/review.md",
               "validation": {
                 "valid": true,
@@ -2388,10 +2388,10 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 57077
+                "bytes": 57141
               },
               "patchOps": 220,
-              "p50TotalMs": 89.05
+              "p50TotalMs": 142.04
             }
           ],
           "blockers": []
@@ -2410,7 +2410,7 @@
     },
     {
       "id": "cartesian",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "path": "cartesian/cartesian.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",
@@ -2781,15 +2781,15 @@
       },
       "quality": {
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-10-24",
+        "lastBenchmark": "2026-12-24",
         "vision": {
           "high": 0,
           "medium": 0,
-          "low": 0,
+          "low": 1,
           "lowBuckets": {
-            "total": 0,
+            "total": 1,
             "styleAllowed": 0,
-            "baselineKnown": 0,
+            "baselineKnown": 1,
             "new": 0,
             "changed": 0,
             "resolved": 0,
@@ -2801,10 +2801,10 @@
         "manualHardDefects": 0,
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-10-24",
+          "date": "2026-12-24",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/cartesian-p1p2-miTfop/benchmark"
+            "out": ".tmp/deckkit-cartesian-guides-1798081324281/benchmark/05"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -2813,11 +2813,11 @@
           "vision": {
             "high": 0,
             "medium": 0,
-            "low": 0,
+            "low": 1,
             "lowBuckets": {
-              "total": 0,
+              "total": 1,
               "styleAllowed": 0,
-              "baselineKnown": 0,
+              "baselineKnown": 1,
               "new": 0,
               "changed": 0,
               "resolved": 0,
@@ -2831,7 +2831,7 @@
               "caseId": "cartesian.golden-html",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/cartesian-p1p2-miTfop/benchmark/cartesian/golden-html/summary.json",
+              "summaryPath": ".tmp/deckkit-cartesian-guides-1798081324281/benchmark/05/cartesian/golden-html/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/cartesian/golden-html/review.md",
               "validation": {
                 "valid": true,
@@ -2847,11 +2847,11 @@
               "vision": {
                 "high": 0,
                 "medium": 0,
-                "low": 0,
+                "low": 1,
                 "lowBuckets": {
-                  "total": 0,
+                  "total": 1,
                   "styleAllowed": 0,
-                  "baselineKnown": 0,
+                  "baselineKnown": 1,
                   "new": 0,
                   "changed": 0,
                   "resolved": 0,
@@ -2868,16 +2868,16 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 185982
+                "bytes": 187687
               },
-              "patchOps": 479,
-              "p50TotalMs": 85.32
+              "patchOps": 484,
+              "p50TotalMs": 341.51
             },
             {
               "caseId": "cartesian.native-exhibits",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/cartesian-p1p2-miTfop/benchmark/cartesian/native-exhibits/summary.json",
+              "summaryPath": ".tmp/deckkit-cartesian-guides-1798081324281/benchmark/05/cartesian/native-exhibits/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/cartesian/native-exhibits/review.md",
               "validation": {
                 "valid": true,
@@ -2914,10 +2914,10 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 178004
+                "bytes": 177063
               },
-              "patchOps": 303,
-              "p50TotalMs": 73.12
+              "patchOps": 299,
+              "p50TotalMs": 229.26
             }
           ],
           "blockers": []
@@ -5351,7 +5351,7 @@
     },
     {
       "id": "warm-clay",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "path": "warm-clay/warm-clay.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",
@@ -5634,29 +5634,29 @@
       "quality": {
         "manualHardDefects": 0,
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-10-25",
+        "lastBenchmark": "2026-12-24",
         "vision": {
           "high": 0,
           "medium": 0,
-          "low": 0,
+          "low": 1,
           "lowBuckets": {
-            "total": 0,
+            "total": 1,
             "styleAllowed": 0,
-            "baselineKnown": 0,
+            "baselineKnown": 1,
             "new": 0,
             "changed": 0,
             "resolved": 0,
             "reviewable": 0,
             "baselineUnavailableCases": 0,
-            "baselineUpdatedCases": 1
+            "baselineUpdatedCases": 0
           }
         },
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-10-25",
+          "date": "2026-12-24",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-promotion-1792927651117/benchmark-baselines"
+            "out": ".tmp/deckkit-warm-clay-guides-1798081324281/benchmark/05"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -5665,26 +5665,26 @@
           "vision": {
             "high": 0,
             "medium": 0,
-            "low": 0,
+            "low": 1,
             "lowBuckets": {
-              "total": 0,
+              "total": 1,
               "styleAllowed": 0,
-              "baselineKnown": 0,
+              "baselineKnown": 1,
               "new": 0,
               "changed": 0,
               "resolved": 0,
               "reviewable": 0,
               "baselineUnavailableCases": 0,
-              "baselineUpdatedCases": 1
+              "baselineUpdatedCases": 0
             }
           },
           "cases": [
             {
-              "caseId": "warm-clay.golden-workshop",
+              "caseId": "warm-clay.golden-narrative",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-promotion-1792927651117/benchmark-baselines/warm-clay/golden-workshop/summary.json",
-              "reviewPath": "pptx-nova/benchmarks/visual/cases/warm-clay/golden-workshop/review.md",
+              "summaryPath": ".tmp/deckkit-warm-clay-guides-1798081324281/benchmark/05/warm-clay/golden-narrative/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/warm-clay/golden-narrative/review.md",
               "validation": {
                 "valid": true,
                 "errors": 0,
@@ -5709,7 +5709,53 @@
                   "resolved": 0,
                   "reviewable": 0,
                   "baselineUnavailable": false,
-                  "baselineUpdated": true
+                  "baselineUpdated": false
+                }
+              },
+              "previews": {
+                "count": 5,
+                "expectedCount": 5,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 123498
+              },
+              "patchOps": 489,
+              "p50TotalMs": 270.73
+            },
+            {
+              "caseId": "warm-clay.golden-workshop",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-warm-clay-guides-1798081324281/benchmark/05/warm-clay/golden-workshop/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/warm-clay/golden-workshop/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 1,
+                "lowBuckets": {
+                  "total": 1,
+                  "styleAllowed": 0,
+                  "baselineKnown": 1,
+                  "new": 0,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 0,
+                  "baselineUnavailable": false,
+                  "baselineUpdated": false
                 }
               },
               "previews": {
@@ -5720,10 +5766,10 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 187880
+                "bytes": 188987
               },
-              "patchOps": 906,
-              "p50TotalMs": 105.86
+              "patchOps": 881,
+              "p50TotalMs": 467.86
             }
           ],
           "blockers": []
@@ -6147,7 +6193,7 @@
     },
     {
       "id": "midnight-pulse",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "path": "midnight-pulse/midnight-pulse.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",
@@ -6436,29 +6482,29 @@
       "quality": {
         "manualHardDefects": 0,
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-10-25",
+        "lastBenchmark": "2026-12-24",
         "vision": {
           "high": 0,
           "medium": 0,
-          "low": 0,
+          "low": 1,
           "lowBuckets": {
-            "total": 0,
+            "total": 1,
             "styleAllowed": 0,
-            "baselineKnown": 0,
+            "baselineKnown": 1,
             "new": 0,
             "changed": 0,
             "resolved": 0,
             "reviewable": 0,
             "baselineUnavailableCases": 0,
-            "baselineUpdatedCases": 1
+            "baselineUpdatedCases": 0
           }
         },
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-10-25",
+          "date": "2026-12-24",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-promotion-1792927651117/benchmark-baselines"
+            "out": ".tmp/deckkit-midnight-pulse-guides-1798081324281/benchmark/05"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -6467,17 +6513,17 @@
           "vision": {
             "high": 0,
             "medium": 0,
-            "low": 0,
+            "low": 1,
             "lowBuckets": {
-              "total": 0,
+              "total": 1,
               "styleAllowed": 0,
-              "baselineKnown": 0,
+              "baselineKnown": 1,
               "new": 0,
               "changed": 0,
               "resolved": 0,
               "reviewable": 0,
               "baselineUnavailableCases": 0,
-              "baselineUpdatedCases": 1
+              "baselineUpdatedCases": 0
             }
           },
           "cases": [
@@ -6485,7 +6531,7 @@
               "caseId": "midnight-pulse.golden-operations",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-promotion-1792927651117/benchmark-baselines/midnight-pulse/golden-operations/summary.json",
+              "summaryPath": ".tmp/deckkit-midnight-pulse-guides-1798081324281/benchmark/05/midnight-pulse/golden-operations/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/midnight-pulse/golden-operations/review.md",
               "validation": {
                 "valid": true,
@@ -6501,17 +6547,17 @@
               "vision": {
                 "high": 0,
                 "medium": 0,
-                "low": 0,
+                "low": 1,
                 "lowBuckets": {
-                  "total": 0,
+                  "total": 1,
                   "styleAllowed": 0,
-                  "baselineKnown": 0,
+                  "baselineKnown": 1,
                   "new": 0,
                   "changed": 0,
                   "resolved": 0,
                   "reviewable": 0,
                   "baselineUnavailable": false,
-                  "baselineUpdated": true
+                  "baselineUpdated": false
                 }
               },
               "previews": {
@@ -6522,10 +6568,10 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 250413
+                "bytes": 250460
               },
-              "patchOps": 1115,
-              "p50TotalMs": 223.4
+              "patchOps": 1131,
+              "p50TotalMs": 295.86
             }
           ],
           "blockers": []
@@ -8695,7 +8741,7 @@
     },
     {
       "id": "paper-scholar",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "path": "paper-scholar/paper-scholar.kit.mjs",
       "designContract": "paper-scholar/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
@@ -8966,29 +9012,29 @@
       "quality": {
         "manualHardDefects": 0,
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-10-26",
+        "lastBenchmark": "2026-12-24",
         "vision": {
           "high": 0,
           "medium": 0,
-          "low": 0,
+          "low": 1,
           "lowBuckets": {
-            "total": 0,
+            "total": 1,
             "styleAllowed": 0,
-            "baselineKnown": 0,
+            "baselineKnown": 1,
             "new": 0,
             "changed": 0,
             "resolved": 0,
             "reviewable": 0,
             "baselineUnavailableCases": 0,
-            "baselineUpdatedCases": 1
+            "baselineUpdatedCases": 0
           }
         },
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-10-26",
+          "date": "2026-12-24",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-production-20261026-fBFdCq"
+            "out": ".tmp/deckkit-paper-scholar-guides-1798081324281/benchmark/05"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -8997,17 +9043,17 @@
           "vision": {
             "high": 0,
             "medium": 0,
-            "low": 0,
+            "low": 1,
             "lowBuckets": {
-              "total": 0,
+              "total": 1,
               "styleAllowed": 0,
-              "baselineKnown": 0,
+              "baselineKnown": 1,
               "new": 0,
               "changed": 0,
               "resolved": 0,
               "reviewable": 0,
               "baselineUnavailableCases": 0,
-              "baselineUpdatedCases": 1
+              "baselineUpdatedCases": 0
             }
           },
           "cases": [
@@ -9015,7 +9061,7 @@
               "caseId": "paper-scholar.golden-learning",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-production-20261026-fBFdCq/paper-scholar/golden-learning/summary.json",
+              "summaryPath": ".tmp/deckkit-paper-scholar-guides-1798081324281/benchmark/05/paper-scholar/golden-learning/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/paper-scholar/golden-learning/review.md",
               "validation": {
                 "valid": true,
@@ -9031,17 +9077,17 @@
               "vision": {
                 "high": 0,
                 "medium": 0,
-                "low": 0,
+                "low": 1,
                 "lowBuckets": {
-                  "total": 0,
+                  "total": 1,
                   "styleAllowed": 0,
-                  "baselineKnown": 0,
+                  "baselineKnown": 1,
                   "new": 0,
                   "changed": 0,
                   "resolved": 0,
                   "reviewable": 0,
                   "baselineUnavailable": false,
-                  "baselineUpdated": true
+                  "baselineUpdated": false
                 }
               },
               "previews": {
@@ -9052,10 +9098,10 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 225919
+                "bytes": 224408
               },
-              "patchOps": 900,
-              "p50TotalMs": 198.69
+              "patchOps": 899,
+              "p50TotalMs": 395.97
             }
           ],
           "blockers": []
@@ -9081,7 +9127,7 @@
     {
       "id": "editorial-forest",
       "name": "Editorial Forest",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "readiness": "candidate",
       "path": "editorial-forest/editorial-forest.kit.mjs",
       "designContract": "editorial-forest/design.json",
@@ -9285,30 +9331,30 @@
       },
       "quality": {
         "manualHardDefects": 0,
-        "lastBenchmark": "2026-11-13",
+        "lastBenchmark": "2026-12-24",
         "vision": {
           "high": 0,
           "medium": 0,
-          "low": 0,
+          "low": 1,
           "lowBuckets": {
-            "total": 0,
+            "total": 1,
             "styleAllowed": 0,
-            "baselineKnown": 0,
+            "baselineKnown": 1,
             "new": 0,
             "changed": 0,
             "resolved": 0,
             "reviewable": 0,
-            "baselineUnavailableCases": 1,
+            "baselineUnavailableCases": 0,
             "baselineUpdatedCases": 0
           }
         },
         "knownBlockingLimits": [],
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-11-13",
+          "date": "2026-12-24",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-editorial-forest-20261113/benchmark/02"
+            "out": ".tmp/deckkit-editorial-forest-guides-1798081324281/benchmark/05"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -9317,16 +9363,16 @@
           "vision": {
             "high": 0,
             "medium": 0,
-            "low": 0,
+            "low": 1,
             "lowBuckets": {
-              "total": 0,
+              "total": 1,
               "styleAllowed": 0,
-              "baselineKnown": 0,
+              "baselineKnown": 1,
               "new": 0,
               "changed": 0,
               "resolved": 0,
               "reviewable": 0,
-              "baselineUnavailableCases": 1,
+              "baselineUnavailableCases": 0,
               "baselineUpdatedCases": 0
             }
           },
@@ -9335,7 +9381,7 @@
               "caseId": "editorial-forest.golden-editorial",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-editorial-forest-20261113/benchmark/02/editorial-forest/golden-editorial/summary.json",
+              "summaryPath": ".tmp/deckkit-editorial-forest-guides-1798081324281/benchmark/05/editorial-forest/golden-editorial/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/editorial-forest/golden-editorial/review.md",
               "validation": {
                 "valid": true,
@@ -9351,16 +9397,16 @@
               "vision": {
                 "high": 0,
                 "medium": 0,
-                "low": 0,
+                "low": 1,
                 "lowBuckets": {
-                  "total": 0,
+                  "total": 1,
                   "styleAllowed": 0,
-                  "baselineKnown": 0,
+                  "baselineKnown": 1,
                   "new": 0,
                   "changed": 0,
                   "resolved": 0,
                   "reviewable": 0,
-                  "baselineUnavailable": true,
+                  "baselineUnavailable": false,
                   "baselineUpdated": false
                 }
               },
@@ -9372,10 +9418,10 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 219074
+                "bytes": 222953
               },
-              "patchOps": 593,
-              "p50TotalMs": 114.08
+              "patchOps": 616,
+              "p50TotalMs": 508.42
             }
           ],
           "blockers": []
@@ -9397,7 +9443,7 @@
     },
     {
       "id": "monochrome",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "path": "monochrome/monochrome.kit.mjs",
       "designContract": "monochrome/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
@@ -9662,29 +9708,29 @@
       "quality": {
         "manualHardDefects": 0,
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-11-14",
+        "lastBenchmark": "2026-12-24",
         "vision": {
           "high": 0,
           "medium": 0,
-          "low": 0,
+          "low": 3,
           "lowBuckets": {
-            "total": 0,
+            "total": 3,
             "styleAllowed": 0,
-            "baselineKnown": 0,
+            "baselineKnown": 3,
             "new": 0,
             "changed": 0,
             "resolved": 0,
             "reviewable": 0,
-            "baselineUnavailableCases": 1,
+            "baselineUnavailableCases": 0,
             "baselineUpdatedCases": 0
           }
         },
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-11-14",
+          "date": "2026-12-24",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-monochrome/benchmark/03"
+            "out": ".tmp/deckkit-monochrome-guides-1798081324281/benchmark/05"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -9693,16 +9739,16 @@
           "vision": {
             "high": 0,
             "medium": 0,
-            "low": 0,
+            "low": 3,
             "lowBuckets": {
-              "total": 0,
+              "total": 3,
               "styleAllowed": 0,
-              "baselineKnown": 0,
+              "baselineKnown": 3,
               "new": 0,
               "changed": 0,
               "resolved": 0,
               "reviewable": 0,
-              "baselineUnavailableCases": 1,
+              "baselineUnavailableCases": 0,
               "baselineUpdatedCases": 0
             }
           },
@@ -9711,7 +9757,7 @@
               "caseId": "monochrome.golden-library",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-monochrome/benchmark/03/monochrome/golden-library/summary.json",
+              "summaryPath": ".tmp/deckkit-monochrome-guides-1798081324281/benchmark/05/monochrome/golden-library/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/monochrome/golden-library/review.md",
               "validation": {
                 "valid": true,
@@ -9727,16 +9773,16 @@
               "vision": {
                 "high": 0,
                 "medium": 0,
-                "low": 0,
+                "low": 3,
                 "lowBuckets": {
-                  "total": 0,
+                  "total": 3,
                   "styleAllowed": 0,
-                  "baselineKnown": 0,
+                  "baselineKnown": 3,
                   "new": 0,
                   "changed": 0,
                   "resolved": 0,
                   "reviewable": 0,
-                  "baselineUnavailable": true,
+                  "baselineUnavailable": false,
                   "baselineUpdated": false
                 }
               },
@@ -9748,10 +9794,10 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 250075
+                "bytes": 252348
               },
-              "patchOps": 1104,
-              "p50TotalMs": 119.68
+              "patchOps": 1096,
+              "p50TotalMs": 530.16
             }
           ],
           "blockers": []

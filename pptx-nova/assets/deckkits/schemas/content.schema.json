@@ -74,7 +74,7 @@
         "photoMode": {
           "type": "string",
           "enum": ["auto", "placeholder"],
-          "description": "Editorial Photo only. Use placeholder for an unbound picture template."
+          "description": "On supported DeckKits use placeholder for an unbound picture template."
         },
         "photoPalette": {
           "type": "string",

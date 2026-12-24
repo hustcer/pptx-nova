@@ -117,7 +117,7 @@ function neighbors(colors, id) {
 
 // A layout can be reused by many slides. Count instances, not layout declarations.
 // A plain decorative rectangle (e.g. Warm Clay) is not a native picture placeholder.
-function pictureReadback(layouts, inspect) {
+function pictureReadback(layouts, inspect, operations) {
   if (
     inspect?.schemaVersion !== 'pptx-inspect/v1' ||
     inspect.status !== 'success' ||
@@ -129,7 +129,9 @@ function pictureReadback(layouts, inspect) {
   const pages = []
   let count = 0
   for (const [i, layout] of layouts.entries()) {
-    const slots = (layout.components ?? []).filter((c) => c.kind === 'placeholder' && c.slotId)
+    const slots = (layout.components ?? []).filter(
+      (c) => c.kind === 'placeholder' && (Object.hasOwn(c, 'slotId') || Object.hasOwn(c, 'idx')),
+    )
     const slide = inspect.slides[i]
     if (slide?.index !== i || !Array.isArray(slide.shapes))
       throw Error('Invalid inspect slide ' + (i + 1))
@@ -139,17 +141,24 @@ function pictureReadback(layouts, inspect) {
       report('Expected ' + slots.length + ' picture slots, found ' + found.length)
     if (!slots.length) continue
     const indices = new Set()
+    const ids = new Set()
     for (const { idx, slotId, frame } of slots) {
       if (
         !Number.isInteger(idx) ||
         idx < 0 ||
         indices.has(idx) ||
+        typeof slotId !== 'string' ||
+        !slotId.trim() ||
+        ids.has(slotId) ||
         !Array.isArray(frame) ||
         frame.length !== 4 ||
-        !frame.every(Number.isFinite)
+        !frame.every(Number.isFinite) ||
+        frame[2] <= 0 ||
+        frame[3] <= 0
       )
         throw Error('Invalid picture slot plan on slide ' + (i + 1))
       indices.add(idx)
+      ids.add(slotId)
       const matches = found.filter((s) => s.placeholder.idx === idx)
       const [pic] = matches
       if (
@@ -166,6 +175,24 @@ function pictureReadback(layouts, inspect) {
         })
       )
         report(slotId + ': picture frame changed')
+      // Check explicit stacking instructions without assuming a kit naming scheme.
+      const name = operations[i].findLast(
+        (o) =>
+          o.op === 'set-shape' && o.shape?.placeholder === 'pic' && o.shape.idx === idx && o.name,
+      )?.name
+      if (!pic || !name) continue
+      const order = operations[i].findLast(
+        (o) => o.op === 'reorder-shape' && o.shape?.name === name,
+      )
+      if (!order?.anchor?.name || !['after', 'before'].includes(order.placement)) continue
+      const anchors = slide.shapes.filter((s) => s.name === order.anchor.name)
+      const delta = slide.shapes.indexOf(pic) - slide.shapes.indexOf(anchors[0])
+      if (
+        pic.name !== name ||
+        anchors.length !== 1 ||
+        (order.placement === 'after' ? delta <= 0 : delta >= 0)
+      )
+        report(slotId + ': expected ' + name + ' ' + order.placement + ' ' + order.anchor.name)
     }
     count += slots.length
     pages.push({ slide: i + 1, slots: slots.length })
@@ -238,7 +265,7 @@ export function checkReuse({ patch, plan, before, only, pictureInspect }) {
     warnings,
     ...(pictureInspect === undefined
       ? {}
-      : { pictures: pictureReadback(plan?.layouts, pictureInspect) }),
+      : { pictures: pictureReadback(plan?.layouts, pictureInspect, pages) }),
     ...(before === undefined ? {} : { diff: compare(partition(before), { pages, global }, only) }),
     scope:
       'Patch operations and optional empty picture geometry only. Verify file provenance, rendering, media bytes and client editing separately.',

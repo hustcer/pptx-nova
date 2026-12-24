@@ -44,7 +44,7 @@ Georgia / Songti SC 与 JetBrains Mono / Noto Sans SC 是当前明确选择的�
 不通过长度／面积编码数量。独立图例、来源、解释与步骤状态不会跟随 PowerPoint 中手工修改
 的数据自动同步，须从 content 重新生成。表格列宽权重与每个单元格一起检查；不支持合并格。
 
-特写页的图片区域只有原生可编辑外壳与文字说明，没有图片输入或参考素材。禁止 `customOps`
+特写页默认保留可编辑外壳与文字说明，示意模式提供原生图片占位符。两种模式均不接收图片资产绑定。禁止 `customOps`
 和 `imageSlots` 绕开合同；不注册任意旧稿翻新、动画、3D 或全页截图。
 
 ## 迁移与验证
@@ -61,3 +61,9 @@ Georgia / Songti SC 与 JetBrains Mono / Noto Sans SC 是当前明确选择的�
 ## Semantic concept icons (0.2.0)
 
 Optional bundled Tabler outline icons are supported in `forestClosingSlide: data.items[].icon`. Choose symbols for the actual concepts. The registered marker compiler uses the kit's existing palette and layout owners, with a 1.2 stroke. Omitted icons retain the previous output and capacity. An explicit icon replaces the peer marker where registered; edition numbers, metrics, dates, status and references remain separate. Inset headings are rechecked at their available width; split or choose a fitting layout instead of shrinking text. Review the actual PNGs, including alternative layouts and mixed-language content.
+
+## 可编辑图位（0.3.0）
+
+三片叶形从下缘聚拢，图框换边时叶片一起翻转。深绿色外框保留粉色标题和独立的图注，照片只占上方矩形。
+
+[示意稿](examples/placeholder-content.json) 使用 `meta.photoMode: "placeholder"`。省略该字段或使用 `auto` 沿用原有输出。插图、透明素材和绑定限制见[图位说明](../README.md#可编辑图位)。

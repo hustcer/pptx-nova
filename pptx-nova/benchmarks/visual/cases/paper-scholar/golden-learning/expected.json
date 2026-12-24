@@ -2,7 +2,7 @@
   "schemaVersion": "pptx-nova-visual-case/v1",
   "deckkit": "paper-scholar",
   "case": "golden-learning",
-  "contentPath": "../../../../../assets/deckkits/paper-scholar/examples/content.json",
+  "contentPath": "../../../../../assets/deckkits/paper-scholar/examples/placeholder-content.json",
   "expected": {
     "minSlides": 8,
     "requiredSlideTypes": [

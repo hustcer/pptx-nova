@@ -5,7 +5,7 @@
   "kind": "golden",
   "title": "Quarterly Review 2026",
   "source": {
-    "content": "pptx-nova/assets/deckkits/editorial-forest/examples/content.json",
+    "content": "pptx-nova/assets/deckkits/editorial-forest/examples/placeholder-content.json",
     "build": "pptx-nova/assets/deckkits/editorial-forest/examples/build.mjs",
     "expected": "pptx-nova/benchmarks/visual/cases/editorial-forest/golden-editorial/expected.json",
     "benchmarkIndex": "pptx-nova/benchmarks/visual/index.json"
@@ -19,13 +19,13 @@
   },
   "patch": {
     "schemaVersion": "pptx-patch/v1",
-    "ops": 596
+    "ops": 616
   },
   "dryRun": {
     "status": "success",
     "warnings": 0,
-    "changedParts": 28,
-    "opResults": 596,
+    "changedParts": 32,
+    "opResults": 616,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -36,8 +36,8 @@
   "apply": {
     "status": "success",
     "warnings": 0,
-    "changedParts": 28,
-    "opResults": 596,
+    "changedParts": 32,
+    "opResults": 616,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -48,33 +48,35 @@
   "vision": {
     "status": "success",
     "slideCount": 9,
-    "issueCount": 0,
+    "issueCount": 1,
     "autoFixable": 0,
     "bySeverity": {
       "high": 0,
       "medium": 0,
-      "low": 0
+      "low": 1
     },
     "lowBuckets": {
-      "total": 0,
+      "total": 1,
       "styleAllowed": 0,
-      "baselineKnown": 0,
+      "baselineKnown": 1,
       "new": 0,
       "changed": 0,
       "resolved": 0,
       "reviewable": 0,
-      "baselineUnavailable": true,
+      "baselineUnavailable": false,
       "baselineUpdated": false
     },
-    "lowByFamily": {},
+    "lowByFamily": {
+      "overlap": 1
+    },
     "newLowByFamily": {},
     "changedLowByFamily": {},
     "baseline": {
-      "schemaVersion": "",
-      "fingerprintVersion": "",
+      "schemaVersion": "pptx-nova-vision-baseline/v1",
+      "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
       "path": "pptx-nova/benchmarks/visual/baselines/editorial-forest.golden-editorial.vision-baseline.json",
-      "available": false,
-      "issueCount": 0
+      "available": true,
+      "issueCount": 1
     },
     "stylePolicy": {
       "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -96,12 +98,12 @@
       "command": "cwebp -quiet -q 86 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 1259889,
-      "sha256": "b461269ff474c140a2c645690afd6b71d06003ef2833829dbdaf6fc8afcc6e06"
+      "bytes": 1277180,
+      "sha256": "74dd75a227ecf7941264509c0b6e96033192e2a4d96d9438807d12bf1528a543"
     },
     "webp": {
-      "bytes": 447064,
-      "sha256": "91d77a2f398d02333b8bb11b848ccf5b007990470075560dc155e62517e79827"
+      "bytes": 449758,
+      "sha256": "a7173777e763b1a1ecd7ded692a9b8c540c72290540300b833ec0cee90430b43"
     }
   }
 }

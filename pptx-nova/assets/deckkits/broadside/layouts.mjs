@@ -1,3 +1,4 @@
+import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
 import { readFileSync } from 'node:fs'
 import { assertDesignValue, designHash, selectDesignLayout } from '../shared/design-contract.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
@@ -552,6 +553,7 @@ export function compileBroadsideLayout(
   return components
 }
 export function resolveBroadsideDeck(design, content) {
+  const preview = pictureMode(content)
   const layouts = [],
     warnings = [],
     b = design.broadside
@@ -591,6 +593,7 @@ export function resolveBroadsideDeck(design, content) {
             content.meta,
             s,
           )
+          if (preview) planPicture(components)
           return [
             {
               layoutId: id,
@@ -639,4 +642,28 @@ export function resolveBroadsideDeck(design, content) {
   if (full && layouts.at(-1).role !== 'closing')
     throw Error('Complete Broadside decks require a closing; use designScope=excerpt for extracts')
   return { layouts, warnings, fullDeck: full }
+}
+
+// Staggered poster stock. The bright cut faces the copy.
+function planPicture(cs) {
+  const i = cs.findIndex((c) => c.kind === 'image-shell')
+  if (i < 0) return
+  const frame = cs[i].frame
+  const label = cs.find((c) => c.name === 'ImageText')
+  if (label) label.frame[1] = frame[1] + frame[3] - 0.49
+  if (label) label.backplate = 'inkAlt'
+  cs[i] = pictureSlot(
+    'image.split',
+    frame,
+    'inkAlt',
+    'cream',
+    [
+      ['Stock', 'level3', 'rectangle', 0.32, 0, 0.68, 0.81],
+      ['Print', 'level1', 'rectangle', 0.16, 0.18, 0.66, 0.63],
+      ['Cut', 'orange', 'rectangle', 0, 0.34, 0.65, 0.47],
+      ['Rule', 'inkAlt', 'rectangle', 0, 0.4, 0.48, 0.025],
+      ['Notch', 'cream', 'rectangle', 0.48, 0.4, 0.12, 0.025],
+    ],
+    frame[0] < 2,
+  )
 }

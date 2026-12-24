@@ -404,7 +404,19 @@
               "memoBenchmarkSlide",
               "memoPropositionSlide",
               "memoDossierSlide",
-              "memoApprovalSlide"
+              "memoApprovalSlide",
+              "noteCoverSlide",
+              "noteSectionSlide",
+              "noteThesisSlide",
+              "noteMatrixSlide",
+              "noteBridgeSlide",
+              "notePositioningSlide",
+              "noteCatalystSlide",
+              "noteRiskSlide",
+              "noteTradeoffSlide",
+              "noteQaSlide",
+              "noteDossierSlide",
+              "noteDecisionSlide"
             ]
           },
           "data": {

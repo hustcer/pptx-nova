@@ -1,0 +1,175 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "noteTradeoffSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runningHeader",
+    "title",
+    "scope",
+    "positiveHeading",
+    "positive",
+    "negativeHeading",
+    "negative",
+    "pullQuote",
+    "footnote"
+  ],
+  "properties": {
+    "runningHeader": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 8.933,
+        "heightIn": 0.26,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 23,
+        "widthIn": 12.133,
+        "heightIn": 0.44,
+        "lineHeight": 1.18,
+        "maxLines": 1
+      }
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.133,
+        "heightIn": 0.26,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "positiveHeading": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 5.75,
+        "heightIn": 0.28,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "positive": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["heading", "detail"],
+        "properties": {
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11.5,
+              "widthIn": 5.43,
+              "heightIn": 0.28,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 5.43,
+              "heightIn": 0.8666666666666667,
+              "lineHeight": 1.5,
+              "maxLines": 3
+            }
+          }
+        }
+      }
+    },
+    "negativeHeading": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 5.753,
+        "heightIn": 0.28,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "negative": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["heading", "detail"],
+        "properties": {
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11.5,
+              "widthIn": 5.433,
+              "heightIn": 0.28,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 5.433,
+              "heightIn": 0.8666666666666667,
+              "lineHeight": 1.5,
+              "maxLines": 3
+            }
+          }
+        }
+      }
+    },
+    "pullQuote": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 15.5,
+        "widthIn": 3.983,
+        "heightIn": 5.04,
+        "lineHeight": 1.5,
+        "maxLines": 15
+      }
+    },
+    "footnote": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.133,
+        "heightIn": 0.26,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    }
+  }
+}

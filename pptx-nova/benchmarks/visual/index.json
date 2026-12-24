@@ -401,6 +401,15 @@
       "buildPath": "../../assets/deckkits/copper-memo/examples/build.mjs",
       "expectedPath": "cases/copper-memo/golden-northstar/expected.json",
       "reviewPath": "cases/copper-memo/golden-northstar/review.md"
+    },
+    {
+      "id": "cerulean-note.golden-corridor",
+      "deckkit": "cerulean-note",
+      "kind": "golden",
+      "contentPath": "../../assets/deckkits/cerulean-note/examples/content.json",
+      "buildPath": "../../assets/deckkits/cerulean-note/examples/build.mjs",
+      "expectedPath": "cases/cerulean-note/golden-corridor/expected.json",
+      "reviewPath": "cases/cerulean-note/golden-corridor/review.md"
     }
   ]
 }

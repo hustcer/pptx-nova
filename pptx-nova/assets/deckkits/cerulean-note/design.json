@@ -1,0 +1,430 @@
+{
+  "schemaVersion": "pptx-nova-design/v1",
+  "id": "cerulean-note",
+  "version": "0.1.0",
+  "canvas": {
+    "widthIn": 13.333,
+    "heightIn": 7.5
+  },
+  "fonts": {
+    "display": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "body": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "numeral": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    }
+  },
+  "colors": {
+    "paper": "FFFFFF",
+    "ice": "EEF3F8",
+    "tint": "DCE7F2",
+    "navy": "072535",
+    "plum": "490E5A",
+    "plumSub": "49004B",
+    "cerulean": "00A1C7",
+    "ceruleanDk": "007696",
+    "ceruleanText": "006C8A",
+    "cobalt": "0229B1",
+    "slate": "53606B",
+    "slateBar": "869198",
+    "rule": "CBD4DE",
+    "green": "2E6F1A",
+    "red": "B81820",
+    "orangeDot": "E88A00"
+  },
+  "textFrame": {
+    "marginLeft": "0in",
+    "marginRight": "0in",
+    "marginTop": "0in",
+    "marginBottom": "0in"
+  },
+  "roles": {
+    "surface": "paper",
+    "text": "navy",
+    "rule": "rule",
+    "series": "cerulean",
+    "focus": "plum"
+  },
+  "theme": {
+    "colors": {
+      "lt1": "paper",
+      "dk1": "navy",
+      "lt2": "ice",
+      "dk2": "slate",
+      "accent1": "cerulean",
+      "accent2": "plum",
+      "accent3": "ceruleanDk",
+      "accent4": "cobalt",
+      "accent5": "slateBar",
+      "accent6": "green",
+      "hlink": "ceruleanText",
+      "folHlink": "slate"
+    },
+    "fonts": {
+      "major": "display",
+      "minor": "body"
+    }
+  },
+  "refurbish": {
+    "palette": {
+      "background": "paper",
+      "text": "navy",
+      "muted": "slate",
+      "accent": "cerulean",
+      "line": "rule",
+      "surface": "ice"
+    },
+    "fonts": {
+      "display": "display",
+      "body": "body",
+      "cjk": "body"
+    }
+  },
+  "rules": [
+    {
+      "id": "palette",
+      "check": "allowed-colors"
+    },
+    {
+      "id": "fonts",
+      "check": "allowed-fonts"
+    },
+    {
+      "id": "effects",
+      "check": "forbidden-effects",
+      "values": ["shadow", "glow", "reflection", "softEdge"]
+    },
+    {
+      "id": "bounds",
+      "check": "bounds"
+    },
+    {
+      "id": "readable",
+      "check": "font-floor",
+      "minPt": 10.5
+    },
+    {
+      "id": "note-language",
+      "check": "note-language"
+    }
+  ],
+  "note": {
+    "family": "cerulean-note/v1",
+    "typeScale": {
+      "cover": 38,
+      "sectionNum": 60,
+      "sectionTitle": 31,
+      "hero": 34,
+      "kpi": 30,
+      "title": 23,
+      "pull": 15.5,
+      "subhead": 13,
+      "subtitle": 11,
+      "body": 10.5,
+      "table": 10.5,
+      "chart": 10.5,
+      "label": 10.5,
+      "meta": 10.5
+    },
+    "rulePt": 0.75,
+    "families": {
+      "noteCoverSlide": {
+        "role": "cover",
+        "variants": {
+          "memo-index": {
+            "regions": {
+              "copy": [0.6, 1.18, 12.133, 2.55],
+              "agenda": [0.6, 3.92, 12.133, 0.62],
+              "metric": [0.6, 4.82, 12.133, 1.85]
+            }
+          },
+          "plate-right": {
+            "regions": {
+              "copy": [0.6, 1.14, 7.65, 2.86],
+              "agenda": [0.6, 4.14, 7.65, 0.88],
+              "metric": [8.65, 1.0, 4.083, 5.65]
+            }
+          }
+        },
+        "capacity": {
+          "agenda": [4, 7]
+        }
+      },
+      "noteSectionSlide": {
+        "role": "section",
+        "variants": {
+          "sidebar-right": {
+            "regions": {
+              "hero": [0.6, 1.1, 7.3, 3.1],
+              "questions": [0.6, 4.4, 7.3, 2.35],
+              "sidebar": [8.45, 0.95, 4.283, 5.82]
+            }
+          },
+          "open-split": {
+            "regions": {
+              "hero": [0.6, 1.1, 5.1, 5.55],
+              "questions": [6.15, 1.12, 6.583, 2.82],
+              "sidebar": [6.15, 4.08, 6.583, 2.7]
+            }
+          }
+        },
+        "capacity": {
+          "questions": [2, 3],
+          "scopeNotes": [3, 4]
+        }
+      },
+      "noteThesisSlide": {
+        "role": "thesis",
+        "variants": {
+          "evidence-left": {
+            "regions": {
+              "evidence": [0.6, 1.54, 5.85, 5.26],
+              "theses": [7.05, 1.54, 5.683, 5.26]
+            }
+          },
+          "evidence-right": {
+            "regions": {
+              "theses": [0.6, 1.54, 5.683, 5.26],
+              "evidence": [6.88, 1.54, 5.853, 5.26]
+            }
+          }
+        },
+        "capacity": {
+          "chart.categories": [3, 5],
+          "paybackBars": [2, 3],
+          "marginBars": [3, 4],
+          "theses": [2, 3]
+        }
+      },
+      "noteMatrixSlide": {
+        "role": "matrix",
+        "variants": {
+          "bars-inline": {
+            "regions": {
+              "table": [0.6, 1.54, 12.133, 3.74],
+              "total": [0.6, 5.42, 12.133, 0.46],
+              "synthesis": [0.6, 6.06, 12.133, 0.76]
+            }
+          },
+          "summary-rail": {
+            "regions": {
+              "table": [0.6, 1.54, 8.75, 4.42],
+              "total": [0.6, 6.1, 8.75, 0.48],
+              "synthesis": [9.7, 1.54, 3.033, 5.04]
+            }
+          }
+        },
+        "capacity": {
+          "rows": [3, 5]
+        }
+      },
+      "noteBridgeSlide": {
+        "role": "bridge",
+        "variants": {
+          "side-by-side": {
+            "regions": {
+              "waterfall": [0.6, 1.54, 5.72, 3.24],
+              "scenarios": [6.95, 1.54, 5.783, 3.24],
+              "assumptions": [0.6, 4.96, 5.72, 1.72],
+              "boundary": [6.95, 4.96, 5.783, 1.72]
+            }
+          },
+          "bridge-wide": {
+            "regions": {
+              "waterfall": [0.6, 1.54, 7.65, 2.58],
+              "assumptions": [8.55, 1.82, 4.183, 2.3],
+              "scenarios": [0.6, 4.3, 7.65, 2.48],
+              "boundary": [8.55, 4.56, 4.183, 2.22]
+            }
+          }
+        },
+        "capacity": {
+          "waterfall.items": [4, 6],
+          "scenarios.items": [3, 4]
+        }
+      },
+      "notePositioningSlide": {
+        "role": "positioning",
+        "variants": {
+          "scatter-top": {
+            "regions": {
+              "scatter": [0.6, 1.54, 12.133, 2.72],
+              "strip": [0.6, 4.44, 12.133, 1.86],
+              "takeaway": [0.6, 6.44, 12.133, 0.4]
+            }
+          },
+          "scatter-left": {
+            "regions": {
+              "scatter": [0.6, 1.54, 5.95, 4.46],
+              "takeaway": [0.6, 6.18, 5.95, 0.68],
+              "strip": [6.95, 1.54, 5.783, 5.32]
+            }
+          }
+        },
+        "capacity": {
+          "entities": [4, 5],
+          "metrics": [4, 4]
+        }
+      },
+      "noteCatalystSlide": {
+        "role": "catalyst",
+        "variants": {
+          "timeline-horizontal": {
+            "regions": {
+              "timeline": [0.6, 1.54, 12.133, 3.55],
+              "sequence": [0.6, 5.26, 12.133, 0.36],
+              "precondition": [0.6, 5.76, 12.133, 0.92]
+            }
+          },
+          "timeline-rail": {
+            "regions": {
+              "timeline": [0.6, 1.54, 7.65, 5.24],
+              "sequence": [8.65, 1.86, 4.083, 1.55],
+              "precondition": [8.65, 3.68, 4.083, 3.04]
+            }
+          }
+        },
+        "capacity": {
+          "catalysts": [3, 4]
+        }
+      },
+      "noteRiskSlide": {
+        "role": "risk",
+        "variants": {
+          "map-top": {
+            "regions": {
+              "map": [0.6, 1.54, 5.95, 2.38],
+              "redlines": [6.9, 1.54, 5.833, 2.38],
+              "table": [0.6, 4.04, 12.133, 2.82]
+            }
+          },
+          "table-left": {
+            "regions": {
+              "table": [0.6, 1.54, 7.25, 5.26],
+              "map": [8.15, 1.54, 4.583, 2.5],
+              "redlines": [8.15, 4.18, 4.583, 2.66]
+            }
+          }
+        },
+        "capacity": {
+          "risks": [3, 4],
+          "redlines.bullets": [2, 3]
+        }
+      },
+      "noteTradeoffSlide": {
+        "role": "tradeoff",
+        "variants": {
+          "columns-paired": {
+            "regions": {
+              "positive": [0.6, 1.54, 5.75, 3.92],
+              "negative": [6.98, 1.54, 5.753, 3.92],
+              "quote": [0.6, 5.64, 12.133, 1.15]
+            }
+          },
+          "quote-rail": {
+            "regions": {
+              "positive": [0.6, 1.46, 7.75, 2.7],
+              "negative": [0.6, 4.24, 7.75, 2.7],
+              "quote": [8.75, 1.46, 3.983, 5.44]
+            }
+          }
+        },
+        "capacity": {
+          "positive": [2, 3],
+          "negative": [2, 3]
+        }
+      },
+      "noteQaSlide": {
+        "role": "qa",
+        "variants": {
+          "chart-right": {
+            "regions": {
+              "answers": [0.6, 1.98, 5.45, 2.88],
+              "quote": [0.6, 5.02, 5.45, 1.66],
+              "chart": [6.55, 1.98, 6.183, 4.7]
+            }
+          },
+          "chart-left": {
+            "regions": {
+              "chart": [0.6, 1.98, 6.183, 4.7],
+              "answers": [7.28, 1.98, 5.453, 2.88],
+              "quote": [7.28, 5.02, 5.453, 1.66]
+            }
+          }
+        },
+        "capacity": {
+          "answers": [2, 2],
+          "chart.categories": [3, 6],
+          "chart.series": [1, 2]
+        }
+      },
+      "noteDossierSlide": {
+        "role": "dossier",
+        "variants": {
+          "triptych-plates": {
+            "regions": {
+              "gallery": [0.6, 1.54, 12.133, 5.26]
+            }
+          },
+          "feature-split": {
+            "regions": {
+              "gallery": [0.6, 1.54, 12.133, 5.26]
+            }
+          }
+        },
+        "capacity": {
+          "plates": [2, 3]
+        }
+      },
+      "noteDecisionSlide": {
+        "role": "decision",
+        "variants": {
+          "reviews-right": {
+            "regions": {
+              "table": [0.6, 1.54, 8.45, 4.54],
+              "reviews": [9.45, 1.54, 3.283, 4.54],
+              "action": [0.6, 6.26, 12.133, 0.56]
+            }
+          },
+          "reviews-bottom": {
+            "regions": {
+              "table": [0.6, 1.54, 12.133, 3.22],
+              "reviews": [0.6, 4.88, 12.133, 1.26],
+              "action": [0.6, 6.26, 12.133, 0.56]
+            }
+          }
+        },
+        "capacity": {
+          "rows": [3, 4],
+          "reviews": [3, 4]
+        }
+      }
+    }
+  },
+  "semanticIcons": {
+    "bindings": [
+      {
+        "slideType": "noteSectionSlide",
+        "items": "questions",
+        "target": "SecQTag{i}",
+        "placement": "replace",
+        "color": "ceruleanText",
+        "sizeIn": 0.24
+      },
+      {
+        "slideType": "noteDecisionSlide",
+        "items": "reviews",
+        "target": "RevNum{i}",
+        "placement": "replace",
+        "color": "plum",
+        "sizeIn": 0.24
+      }
+    ]
+  }
+}

@@ -13139,6 +13139,463 @@
       ],
       "examples": ["copper-memo/examples/content.json"],
       "designContract": "copper-memo/design.json"
+    },
+    {
+      "id": "cerulean-note",
+      "version": "0.1.0",
+      "path": "cerulean-note/cerulean-note.kit.mjs",
+      "primitiveDependency": "core-primitives@0.1.0",
+      "readiness": "candidate",
+      "qualityProfile": {
+        "minFontPt": 10.5,
+        "labelFontPt": 10.5,
+        "sourceFontPt": 10.5,
+        "baseline": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+      },
+      "defaultFor": [],
+      "bestFor": [
+        "institutional research memo",
+        "investment committee review",
+        "sector outlook and valuation note",
+        "quarterly portfolio decision deck",
+        "机构投研备忘录",
+        "行业深度研究与决策报告"
+      ],
+      "coverage": {
+        "languages": ["zh", "en", "mixed"],
+        "density": ["normal", "dense"],
+        "slideTypes": [
+          "noteCoverSlide",
+          "noteSectionSlide",
+          "noteThesisSlide",
+          "noteMatrixSlide",
+          "noteBridgeSlide",
+          "notePositioningSlide",
+          "noteCatalystSlide",
+          "noteRiskSlide",
+          "noteTradeoffSlide",
+          "noteQaSlide",
+          "noteDossierSlide",
+          "noteDecisionSlide"
+        ]
+      },
+      "supportedSlideTypes": [
+        "noteCoverSlide",
+        "noteSectionSlide",
+        "noteThesisSlide",
+        "noteMatrixSlide",
+        "noteBridgeSlide",
+        "notePositioningSlide",
+        "noteCatalystSlide",
+        "noteRiskSlide",
+        "noteTradeoffSlide",
+        "noteQaSlide",
+        "noteDossierSlide",
+        "noteDecisionSlide"
+      ],
+      "visualGrammar": {
+        "schemaVersion": "pptx-nova-visual-grammar/v1",
+        "positioning": "Crisp paper-white institutional research memo anchored by grape-plum assertion titles, lake-cerulean evidence charts and open hairline tables, deep lake-navy ink, and cool ice tints.",
+        "mood": ["institutional", "analytical", "editorial", "authoritative"],
+        "layoutPrinciples": [
+          "Keep every slide on a continuous paper-white ground (#FFFFFF) framed by an upper-right running header (y=0.40in), full-width gray hairline (y=0.66in), and bottom basis footnote.",
+          "Lead each body slide with a left-aligned grape-plum assertion title (#490E5A), one-line scope subtitle, and bold uppercase plum exhibit labels.",
+          "Avoid rounded cards and decorative boxes; use open hairline native tables (zero vertical rules, zero default icons) and crisp 1pt sharp-corner boxes strictly for assumptions, boundaries, preconditions, and review red lines."
+        ],
+        "signatureElements": [
+          "paper-white memo cover with plum eyebrow bar, cerulean-square horizontal agenda strip, and cobalt-blue headline metric (#0229B1)",
+          "deep lake-navy (#072535) section scope sidebar paired with giant 60pt plum section numerals and optional Tabler semantic question icons",
+          "stacked native column chart + horizontal comparison bars paired with giant plum numbered viewpoints (1/2/3) under short gray rules",
+          "open cerulean-header native tables (#007696 WCAG-AA white text, alternating #EEF3F8 rows, zero vertical borders) with aligned inline proportional bars",
+          "reconciled data-derived waterfall bridges paired with native scenario column charts and cerulean/navy bordered Assumptions & Boundary boxes",
+          "2D positioning and risk quadrant scatters with dashed threshold guides, ice-tinted advantage quadrants, and 4-metric mini-bar evidence strips",
+          "quarterly catalyst diamond timelines, semantic green/red trade-off lists, orange-dot Q&A slides with native line charts, and lightweight editable pictureFill dossier plates"
+        ],
+        "typography": {
+          "display": "Inter Bold and Noto Sans SC (strictly upright)",
+          "body": "Inter Regular and Noto Sans SC (strictly upright)",
+          "numeric": "Upright Inter Regular and Bold"
+        },
+        "colorSystem": {
+          "background": [
+            "continuous crisp paper white (#FFFFFF)",
+            "cool ice tint (#EEF3F8) for alternating rows, quadrants, total strips, and quiet dossier plates"
+          ],
+          "primary": [
+            "deep lake navy (#072535) for body copy, negative deductions, and section scope sidebar",
+            "readable muted slate (#53606B) for headers, footnotes, and axis ticks"
+          ],
+          "accent": [
+            "grape plum (#490E5A / #49004B) for assertion titles, exhibit labels, pull quotes, and key verdicts",
+            "lake cerulean (#00A1C7 non-text bars/markers; WCAG-AA #007696 for white-text surfaces; #006C8A for cerulean text)",
+            "cobalt blue (#0229B1) reserved for cover hero figure"
+          ],
+          "semantic": [
+            "accessible green (#2E6F1A) and red (#B81820) reserved strictly for trade-off directional triangles and pass indicators",
+            "solid orange dot (#E88A00) strictly for serialized Q&A headers"
+          ]
+        },
+        "slideRhythm": {
+          "anchor": ["noteCoverSlide", "noteSectionSlide", "noteDecisionSlide"],
+          "quantitative": [
+            "noteThesisSlide",
+            "noteBridgeSlide",
+            "notePositioningSlide",
+            "noteQaSlide"
+          ],
+          "diagnostic": ["noteMatrixSlide", "noteCatalystSlide", "noteRiskSlide"],
+          "narrative": ["noteTradeoffSlide", "noteDossierSlide"]
+        },
+        "compositionRules": [
+          "Keep native tables open with horizontal hairlines only, zero vertical borders, zero built-in banding flags, and zero default icons.",
+          "Keep native charts 2D (column and line) on transparent backgrounds with direct data labels.",
+          "Keep typography strictly upright across Latin and CJK runs with a 10.5pt readability floor."
+        ],
+        "avoid": [
+          "rounded rectangle cards, drop shadows, gradients, or 3D charts",
+          "white text directly on bright #00A1C7 (use #007696 for WCAG AA >= 4.5:1)",
+          "serif titles, italicized CJK runs, centered assertion titles, or decorative ungrounded photography"
+        ]
+      },
+      "layoutContract": {
+        "slideTypes": {
+          "noteCoverSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.window",
+              "data.agenda",
+              "data.metricLabel",
+              "data.metricValue",
+              "data.metricUnit",
+              "data.metaLine",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "memo-index", "plate-right"],
+            "semanticIconSlots": []
+          },
+          "noteSectionSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.sectionNumber",
+              "data.title",
+              "data.summary",
+              "data.questionsHeading",
+              "data.questions",
+              "data.sidebarHeading",
+              "data.scopeNotes",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "sidebar-right", "open-split"],
+            "semanticIconSlots": [
+              {
+                "path": "data.questions[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "noteThesisSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.title",
+              "data.scope",
+              "data.chart",
+              "data.paybackHeading",
+              "data.paybackBars",
+              "data.marginHeading",
+              "data.marginBars",
+              "data.theses",
+              "data.verdict",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "evidence-left", "evidence-right"],
+            "semanticIconSlots": []
+          },
+          "noteMatrixSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.title",
+              "data.scope",
+              "data.exhibitHeading",
+              "data.headers",
+              "data.barMax",
+              "data.rows",
+              "data.totalSummary",
+              "data.synthesis",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "bars-inline", "summary-rail"],
+            "semanticIconSlots": []
+          },
+          "noteBridgeSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.title",
+              "data.scope",
+              "data.waterfall",
+              "data.scenarios",
+              "data.assumptions",
+              "data.boundary",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "side-by-side", "bridge-wide"],
+            "semanticIconSlots": []
+          },
+          "notePositioningSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.title",
+              "data.scope",
+              "data.scatterHeading",
+              "data.quadrantLabel",
+              "data.thresholdLegend",
+              "data.axis",
+              "data.entities",
+              "data.stripHeading",
+              "data.metrics",
+              "data.takeaway",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "scatter-top", "scatter-left"],
+            "semanticIconSlots": []
+          },
+          "noteCatalystSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.title",
+              "data.scope",
+              "data.exhibitHeading",
+              "data.catalysts",
+              "data.sequenceNote",
+              "data.precondition",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "timeline-horizontal", "timeline-rail"],
+            "semanticIconSlots": []
+          },
+          "noteRiskSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.title",
+              "data.scope",
+              "data.mapHeading",
+              "data.quadrantLabel",
+              "data.axis",
+              "data.redlines",
+              "data.tableHeading",
+              "data.tableHeaders",
+              "data.risks",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "map-top", "table-left"],
+            "semanticIconSlots": []
+          },
+          "noteTradeoffSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.title",
+              "data.scope",
+              "data.positiveHeading",
+              "data.positive",
+              "data.negativeHeading",
+              "data.negative",
+              "data.pullQuote",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "columns-paired", "quote-rail"],
+            "semanticIconSlots": []
+          },
+          "noteQaSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.questionCode",
+              "data.title",
+              "data.scope",
+              "data.answers",
+              "data.pullQuote",
+              "data.chart",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "chart-right", "chart-left"],
+            "semanticIconSlots": []
+          },
+          "noteDossierSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.title",
+              "data.scope",
+              "data.exhibitHeading",
+              "data.plates",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "triptych-plates", "feature-split"],
+            "semanticIconSlots": []
+          },
+          "noteDecisionSlide": {
+            "requiredSlots": [
+              "data.runningHeader",
+              "data.title",
+              "data.scope",
+              "data.tableHeading",
+              "data.tableHeaders",
+              "data.rows",
+              "data.reviewsHeading",
+              "data.reviews",
+              "data.actionRule",
+              "data.footnote"
+            ],
+            "allowedLayoutIds": ["auto", "reviews-right", "reviews-bottom"],
+            "semanticIconSlots": [
+              {
+                "path": "data.reviews[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          }
+        }
+      },
+      "diversityGate": {
+        "minUniqueGroups": 3,
+        "maxConsecutiveSameGroup": 2,
+        "requiredGroups": ["anchor", "quantitative"],
+        "groups": {
+          "anchor": ["noteCoverSlide", "noteSectionSlide", "noteDecisionSlide"],
+          "quantitative": [
+            "noteThesisSlide",
+            "noteBridgeSlide",
+            "notePositioningSlide",
+            "noteQaSlide"
+          ],
+          "diagnostic": ["noteMatrixSlide", "noteCatalystSlide", "noteRiskSlide"],
+          "narrative": ["noteTradeoffSlide", "noteDossierSlide"]
+        },
+        "thresholds": []
+      },
+      "density": {
+        "soft": {
+          "titleMaxChars": 76
+        },
+        "hard": {
+          "titleMaxChars": 110
+        }
+      },
+      "validatedWith": {
+        "xdoc": "0.39.0 (81bec861)",
+        "report": "cerulean-note/intent.md"
+      },
+      "quality": {
+        "knownBlockingLimits": [],
+        "lastBenchmark": "2026-12-25",
+        "vision": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "lowBuckets": {
+            "total": 0,
+            "styleAllowed": 0,
+            "baselineKnown": 0,
+            "new": 0,
+            "changed": 0,
+            "resolved": 0,
+            "reviewable": 0,
+            "baselineUnavailableCases": 1,
+            "baselineUpdatedCases": 0
+          }
+        },
+        "manualHardDefects": 0,
+        "benchmark": {
+          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
+          "date": "2026-12-25",
+          "source": {
+            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
+            "out": ".tmp/deckkit-cerulean-note/benchmark/01"
+          },
+          "minimumRequiredKinds": ["golden"],
+          "requiredKinds": ["golden"],
+          "gatedKinds": ["golden"],
+          "passed": true,
+          "vision": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "lowBuckets": {
+              "total": 0,
+              "styleAllowed": 0,
+              "baselineKnown": 0,
+              "new": 0,
+              "changed": 0,
+              "resolved": 0,
+              "reviewable": 0,
+              "baselineUnavailableCases": 1,
+              "baselineUpdatedCases": 0
+            }
+          },
+          "cases": [
+            {
+              "caseId": "cerulean-note.golden-corridor",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-cerulean-note/benchmark/01/cerulean-note/golden-corridor/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/cerulean-note/golden-corridor/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 0,
+                "lowBuckets": {
+                  "total": 0,
+                  "styleAllowed": 0,
+                  "baselineKnown": 0,
+                  "new": 0,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 0,
+                  "baselineUnavailable": true,
+                  "baselineUpdated": false
+                }
+              },
+              "previews": {
+                "count": 12,
+                "expectedCount": 12,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 428629
+              },
+              "patchOps": 1548,
+              "p50TotalMs": 152.91
+            }
+          ],
+          "blockers": []
+        }
+      },
+      "knownLimits": [
+        "Based on lake-blue-memo/design.md and lake-blue-memo.jpg (16:9 canvas; unified all 8 reference panels + design.md Part B section sidebar, green/red trade-off list, orange-dot Q&A with native line chart, and editable architectural dossier, expanded to 12 roles / 24 registered layouts).",
+        "Split cerulean into bright #00A1C7 (non-text bars, diamonds, borders) and WCAG-AA #007696 (5.21:1 white-text table headers and waterfall bars) + #006C8A cerulean ink; enforced a 10.5pt font floor, upright Latin/CJK typography, and wide non-breaking allocation columns.",
+        "Use PowerPoint Shape Fill on named *_Fill_* rectangles in the Selection Pane to insert photos on noteDossierSlide or noteCoverSlide (plate-right); imageSlots manifest binding is not registered.",
+        "Data-derived inline bars, horizontal payback/margin bars, reconciled waterfalls, 2D scatters, and 4-metric mini-bars do not auto-sync on manual PowerPoint edits; regenerate from content.json to synchronize.",
+        "Inter and Noto Sans SC fonts are not embedded; hosts without a separate static bold CJK font render bold Chinese via synthetic bold (resolvedWeight: 400) and require visual recheck."
+      ],
+      "examples": ["cerulean-note/examples/content.json"],
+      "designContract": "cerulean-note/design.json"
     }
   ]
 }

@@ -152,6 +152,7 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 | [Cream Poster](cream-poster/examples/content.json)                     | 0.1.0 | 封面、案例三联（2 页 4 图位）                                        | 剪纸拼贴   |
 | [Ivory Yearbook](ivory-yearbook/examples/content.json)                 | 0.1.0 | 封面、实地档案三联（2 页 4 图位）                                    | 阶梯纸雕   |
 | [Copper Memo](copper-memo/examples/content.json)                       | 0.1.0 | 封面（plate-right）、实地档案三联（2 页 4 图位）                     | 斜切铜版   |
+| [Cerulean Note](cerulean-note/examples/content.json)                   | 0.1.0 | 封面（plate-right）、实地档案三联（2 页 4 图位）                     | 冰蓝线绘   |
 
 不透明图片能覆盖底图和比例。透明图片或留白会露出底图，可在选择窗格中隐藏同页 `S…_Picture1` 后带有后缀的底图和 `Guide`，保留无后缀的图片控件。图注独立可改。
 
@@ -420,3 +421,11 @@ promotion。
 `memoPropositionSlide` 与 `memoApprovalSlide` 支持可选 Tabler 语义图标，`memoDossierSlide` 与封面 `plate-right` 提供轻量可编辑斜切铜版图位（`*_Fill_*`），
 可在 PowerPoint 中直接“形状填充 → 图片”换图。当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](copper-memo/intent.md) 及
 [benchmark review](../../benchmarks/visual/cases/copper-memo/golden-northstar/review.md)。
+
+`cerulean-note` 0.1.0 为纯白纸底与湖蓝／葡萄紫层级的机构研究备忘录套件（`cerulean-note/v1`），提供 12 种页面职责、
+24 种注册构图；以连续纯白底（`#FFFFFF`）、葡萄紫观点标题与引语（`#490E5A`）、湖蓝数据条与标记（`#00A1C7`／白字表头采用 WCAG AA `#007696`）、
+深湖蓝正文与章节侧栏（`#072535`）及冷冰灰行底／象限底纹（`#EEF3F8`）组织叙事，涵盖原生柱图／双系列折线图、开放细线原生表（默认无图标、零竖线）、
+数据派生内嵌比例条、配平瀑布桥、二维定位／风险象限散点、四指标证据条、季度菱形催化剂轴、绿红三角权衡清单与橙点问答页，支持中文、英文与混排；
+`noteSectionSlide` 与 `noteDecisionSlide` 支持可选 Tabler 语义图标，`noteDossierSlide` 与封面 `plate-right` 提供轻量可编辑冰蓝线绘图位（`*_Fill_*`），
+可在 PowerPoint 中直接“形状填充 → 图片”换图。当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](cerulean-note/intent.md) 及
+[benchmark review](../../benchmarks/visual/cases/cerulean-note/golden-corridor/review.md)。

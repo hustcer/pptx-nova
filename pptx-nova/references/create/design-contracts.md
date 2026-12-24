@@ -2,8 +2,24 @@
 
 Read this reference when a selected catalog entry has `designContract`. Other DeckKits keep their
 existing workflow. [Aqua Civic](../../assets/deckkits/aqua-civic/intent.md) supports documentary comparisons, editable picture guides, ordered site diagrams and an editable composition ring. Registered designs include `biennale-yellow`, `cartesian`, `broadside`, `long-table`,
-`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine`, `citron-press`, `cream-poster`, `ivory-yearbook` and `copper-memo`; this is a pptx-nova
+`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine`, `citron-press`, `cream-poster`, `ivory-yearbook`, `copper-memo` and `cerulean-note`; this is a pptx-nova
 extension, not a new xdoc format.
+
+`cerulean-note` (`cerulean-note/v1`) provides twelve institutional research-memo responsibilities
+with twenty-four registered layouts grounded in continuous crisp paper white (`#FFFFFF`), grape-plum
+assertion titles and borderless pull quotes (`#490E5A`), lake-cerulean evidence bars and markers
+(`#00A1C7`, deepened to WCAG-AA `#007696` wherever white text sits on cerulean fills), deep
+lake-navy ink and section scope sidebars (`#072535`), cobalt-blue cover headline metrics
+(`#0229B1`), and cool ice alternating table/quadrant tints (`#EEF3F8`). It combines native 2D
+column and dual-series line charts, open hairline native tables (zero vertical borders, zero default
+icons), aligned inline proportional bars, reconciled waterfall bridges, 2D positioning and risk
+quadrant scatters, 4-metric mini-bar evidence strips, quarterly diamond catalyst timelines, semantic
+green/red trade-off lists, solid-orange-dot serialized Q&A pages, optional semantic Tabler outline
+icons on section questions and quarterly reviews, and lightweight editable `pictureFill`
+architectural line-art plates (`*_Fill_*`) on `noteDossierSlide` and `noteCoverSlide`
+(`plate-right`). Typography is strictly upright `Inter` + `Noto Sans SC` with a `10.5pt` floor.
+Read its [intent](../../assets/deckkits/cerulean-note/intent.md) for capacities, contrast tokens,
+and manual-edit sync boundaries.
 
 `copper-memo` (`copper-memo/v1`) provides twelve institutional investment-committee memo
 responsibilities with twenty-four registered layouts grounded in continuous warm parchment

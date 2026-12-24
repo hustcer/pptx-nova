@@ -1,0 +1,586 @@
+{
+  "meta": {
+    "deckkit": "cerulean-note",
+    "photoMode": "placeholder"
+  },
+  "slides": [
+    {
+      "type": "noteCoverSlide",
+      "layoutId": "memo-index",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "eyebrow": "MARITIME INFRASTRUCTURE · QUARTERLY MEMO",
+        "title": "NorthSea Cold-Chain & Shore-Power",
+        "subtitle": "From berth pilots to contracted throughput—where returns compound and which bottlenecks hold.",
+        "window": "Observation window 2024-01-01 to 2026-06-30 | nominal EUR | unlevered terminal economics (illustrative)",
+        "agenda": [
+          "Core View",
+          "Value Pool",
+          "Economics",
+          "Operators",
+          "Catalysts",
+          "Risks",
+          "Decision"
+        ],
+        "metricLabel": "Core forecast | 2026E addressable market (synthetic illustrative)",
+        "metricValue": "EUR 340m",
+        "metricUnit": "Nominal annual corridor spend; Infrastructure Desk illustrative estimate",
+        "metaLine": "Prepared by Infrastructure Desk | Published 17 Jul 2026 | Version 2026 Q3 | Reviews 2026 Q3–2027 Q2 | To Investment Committee",
+        "footnote": "Basis: synthetic illustrative maritime cold-chain dataset (nominal EUR); unlevered port-project economics."
+      }
+    },
+    {
+      "type": "noteSectionSlide",
+      "layoutId": "sidebar-right",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "sectionNumber": "01",
+        "title": "Throughput Growth &\nValue-Pool Concentration",
+        "summary": "Evaluating why port cold storage and shore-power operations capture recurring margin while standalone hardware commoditizes.",
+        "questionsHeading": "KEY COMMITTEE QUESTIONS",
+        "questions": [
+          {
+            "tag": "Q1",
+            "text": "Where does recurring EBITDA concentrate across the four terminal sub-sectors?"
+          },
+          {
+            "tag": "Q2",
+            "text": "Does tariff spread—rather than municipal grant capex—control terminal payback?"
+          },
+          {
+            "tag": "Q3",
+            "text": "Which operators clear both utilization and cold-chain compliance thresholds?"
+          }
+        ],
+        "sidebarHeading": "SECTION SCOPE & BOUNDARIES",
+        "scopeNotes": [
+          {
+            "label": "GEOGRAPHY",
+            "detail": "Six North Sea & Baltic feeder ports with contracted reefer traffic."
+          },
+          {
+            "label": "TIME HORIZON",
+            "detail": "2024–2025 audited baselines; 2026E–2027E contracted backlog projections."
+          },
+          {
+            "label": "FINANCIAL BASIS",
+            "detail": "Nominal EUR, unlevered terminal project cash flows prior to tax shields."
+          },
+          {
+            "label": "DECISION GATE",
+            "detail": "Capital allocation targets ≥ 24% gross margin and ≤ 6.5 yr static payback."
+          }
+        ],
+        "footnote": "Basis: section scope covers four maritime sub-sectors across six Northern European feeder ports (illustrative)."
+      }
+    },
+    {
+      "type": "noteThesisSlide",
+      "layoutId": "evidence-left",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "title": "Volume expands; margin certainty sits in storage & shore O&M",
+        "scope": "Data: 1 Jan 2024–30 Jun 2026 | nominal EUR | static payback, unlevered (synthetic illustrative dataset)",
+        "chart": {
+          "heading": "EXHIBIT 01 | CORRIDOR SPEND: +32.3% TWO-YEAR CAGR (EUR m)",
+          "seriesName": "Corridor spend",
+          "categories": ["2024", "2025", "2026E"],
+          "values": [194, 258, 340]
+        },
+        "paybackHeading": "EXHIBIT 02 | STATIC PAYBACK VS DECISION HURDLE (YEARS)",
+        "paybackBars": [
+          { "label": "Unassisted", "value": 5.2, "valueText": "5.2 yr", "highlight": true },
+          { "label": "Port grant", "value": 4.5, "valueText": "4.5 yr", "highlight": true },
+          { "label": "Hurdle limit", "value": 8.0, "valueText": "8.0 yr", "highlight": false }
+        ],
+        "marginHeading": "EXHIBIT 03 | MEDIAN GROSS MARGIN BY SUB-SECTOR (%)",
+        "marginBars": [
+          { "label": "Reefer units", "value": 19, "valueText": "19%", "highlight": false },
+          { "label": "Cable reels", "value": 23, "valueText": "23%", "highlight": false },
+          { "label": "Cold storage", "value": 31, "valueText": "31%", "highlight": true },
+          { "label": "Shore O&M", "value": 39, "valueText": "39%", "highlight": true }
+        ],
+        "theses": [
+          {
+            "number": "1",
+            "heading": "Demand is visible, not sufficient",
+            "body": "Corridor spend reaches EUR 340m by 2026E (+32.3% CAGR from 194m in 2024). Hardware shipments lead cash conversion."
+          },
+          {
+            "number": "2",
+            "heading": "Payback clears hurdle with headroom",
+            "body": "Base static payback is 5.2 years (4.5 years with berth grant), safely inside the 8.0-year infrastructure threshold."
+          },
+          {
+            "number": "3",
+            "heading": "Margin concentrates in storage & O&M",
+            "body": "Cold storage and shore-power O&M capture 59% of the value pool with 31% / 39% gross margins versus 19%–23% for hardware."
+          }
+        ],
+        "verdict": "Overweight cold storage & shore O&M; Selective on cable automation; Underweight commodity reefer hardware.",
+        "footnote": "Basis: nominal corridor spend and value-pool figures; unlevered static payback; five tracked operators across four sub-sectors."
+      }
+    },
+    {
+      "type": "noteMatrixSlide",
+      "layoutId": "bars-inline",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "title": "Cold storage & shore O&M capture 59% of value & visibility",
+        "scope": "Scope: four port sub-sectors | 2026E nominal value pool (EUR m); 2025 medians for margin and growth",
+        "exhibitHeading": "EXHIBIT 04 | FOUR SUB-SECTORS × FOUR METRICS (RANKED BY 2026E SHARE)",
+        "headers": [
+          "Sub-sector",
+          "2026E Pool",
+          "Share",
+          "Median GM",
+          "2025 Growth",
+          "Recurring Revenue (bar max = 76%)"
+        ],
+        "barMax": 76,
+        "rows": [
+          {
+            "segment": "Cold storage hubs",
+            "col1": "132",
+            "col2": "39%",
+            "col3": "31%",
+            "col4": "34%",
+            "barLabel": "28%",
+            "barValue": 28,
+            "highlight": true
+          },
+          {
+            "segment": "Cable automation",
+            "col1": "84",
+            "col2": "25%",
+            "col3": "23%",
+            "col4": "27%",
+            "barLabel": "11%",
+            "barValue": 11,
+            "highlight": false
+          },
+          {
+            "segment": "Shore-power O&M",
+            "col1": "68",
+            "col2": "20%",
+            "col3": "39%",
+            "col4": "41%",
+            "barLabel": "76%",
+            "barValue": 76,
+            "highlight": true
+          },
+          {
+            "segment": "Commodity reefers",
+            "col1": "56",
+            "col2": "16%",
+            "col3": "19%",
+            "col4": "18%",
+            "barLabel": "8%",
+            "barValue": 8,
+            "highlight": false
+          }
+        ],
+        "totalSummary": "Total value pool: EUR 340m (2026E nominal) | Contracted O&M tenant retention: 94% (2025 median)",
+        "synthesis": "Hardware builds installed footprint; cold storage and shore O&M convert that footprint into faster growth (34% / 41%), higher margin (31% / 39%), and recurring cash flow (28% / 76%).",
+        "footnote": "Basis: 2025 audited operator medians; recurring revenue includes contracted berth tariffs and multi-year cold-storage leases."
+      }
+    },
+    {
+      "type": "noteBridgeSlide",
+      "layoutId": "side-by-side",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "title": "Annual savings reach EUR 2.6m; energy spread drives payback",
+        "scope": "Base berth: 18 MW shore-power & cold-bay retrofit · 28 GWh/yr useful load | static, unlevered",
+        "waterfall": {
+          "heading": "EXHIBIT 05 | ANNUAL OPERATING BRIDGE (EUR k/YR, BASE BERTH)",
+          "items": [
+            { "label": "Diesel baseline", "value": 9200, "kind": "total" },
+            { "label": "Grid power", "value": -6180, "kind": "step" },
+            { "label": "Added O&M", "value": -420, "kind": "step" },
+            { "label": "Net savings", "value": 2600, "kind": "total" }
+          ]
+        },
+        "scenarios": {
+          "heading": "EXHIBIT 06 | THREE SCENARIOS: ANNUAL SAVINGS (EUR k) & PAYBACK",
+          "seriesName": "Net savings (EUR k/yr)",
+          "items": [
+            { "label": "Base (5.2 yr)", "value": 2600 },
+            { "label": "Port grant (4.5 yr)", "value": 2600 },
+            { "label": "Tariff stress (8.4 yr)", "value": 1520 }
+          ],
+          "hurdleNote": "Hurdle: 8.0 yr payback · Tariff stress breaches hurdle (8.4 yr)"
+        },
+        "assumptions": "Assumptions: marine diesel EUR 0.33/kWh thermal equivalent (EUR 9,200k/yr); industrial grid EUR 0.22/kWh (EUR 6,180k/yr); initial capex EUR 13.5m; added O&M EUR 420k/yr. The EUR 1.8m berth grant (13% of capex) lowers upfront investment only and is excluded from this operating bridge.",
+        "boundary": "Boundary: diesel-to-grid energy spread must stay above EUR 0.08/kWh to keep payback within six years (currently EUR 0.11/kWh). At EUR 0.24/kWh industrial power, net savings fall to EUR 1,520k and payback reaches 8.4 years—above the 8-year hurdle. Only spread breaks the case.",
+        "footnote": "Basis: unlevered terminal economics; grant-adjusted net capex EUR 11.7m; stress case uses EUR 0.24/kWh grid tariff."
+      }
+    },
+    {
+      "type": "notePositioningSlide",
+      "layoutId": "scatter-top",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "title": "Scale and delivery diverge: Operator B outperforms leader A",
+        "scope": "Scope: terminal operators A–E | share of 2026E storage pool (EUR 132m); 2025 operating metrics",
+        "scatterHeading": "EXHIBIT 07 | SHARE × COMPLIANCE (B CLEARS BOTH)",
+        "quadrantLabel": "Dual adv: ≥14% & ≥92%",
+        "thresholdLegend": "Threshold: 14% / 92%",
+        "axis": {
+          "xMin": 0,
+          "thresholdX": 14,
+          "xMax": 20,
+          "yMin": 84,
+          "thresholdY": 92,
+          "yMax": 98,
+          "xSuffix": "%",
+          "ySuffix": "%"
+        },
+        "entities": [
+          {
+            "id": "A",
+            "x": 18.4,
+            "y": 90.6,
+            "highlight": true,
+            "legend": "A | 18.4% share · 90.6%"
+          },
+          {
+            "id": "B",
+            "x": 15.2,
+            "y": 95.4,
+            "highlight": true,
+            "legend": "B | 15.2% share · 95.4%"
+          },
+          {
+            "id": "C",
+            "x": 11.8,
+            "y": 89.0,
+            "highlight": false,
+            "legend": "C / D / E | peer group"
+          },
+          { "id": "D", "x": 9.6, "y": 93.1, "highlight": false },
+          { "id": "E", "x": 7.2, "y": 86.2, "highlight": false }
+        ],
+        "stripHeading": "EXHIBIT 08 | EVIDENCE STRIP: FOUR OPERATING METRICS, SAME OPERATOR ORDER (A–E)",
+        "metrics": [
+          { "title": "Berth on-time (%)", "max": 100, "values": [93, 96, 88, 91, 84] },
+          { "title": "Cold compliance (%)", "max": 100, "values": [91, 95, 89, 93, 86] },
+          { "title": "Backlog (months)", "max": 18, "values": [13, 16, 11, 9, 8] },
+          {
+            "title": "Claims rate (%, lower better)",
+            "max": 6,
+            "values": [2.6, 1.7, 4.1, 3.0, 4.9]
+          }
+        ],
+        "takeaway": "Price quality, not scale: Operator B ranks top two on all four metrics while E remains below the investable floor.",
+        "footnote": "Basis: remaining operators hold 37%; A+B = 34%; CR5 = 63% (2026E share). Synthetic illustrative operator audit."
+      }
+    },
+    {
+      "type": "noteCatalystSlide",
+      "layoutId": "timeline-horizontal",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "title": "Grants cut initial payback; shore mandates lift berth volume",
+        "scope": "Scope: three allocation catalysts | 2026 Q3–2027 Q1; impacts shown for base terminal and target berth load",
+        "exhibitHeading": "EXHIBIT 09 | THREE CATALYSTS: TIMING AND QUANTIFIED IMPACT BY QUARTER",
+        "catalysts": [
+          {
+            "quarter": "2026 Q3",
+            "title": "Berth grant window",
+            "tag": "Upfront capex relief",
+            "description": "Covers 13% of upfront capex (EUR 1.8m) on first-cycle installation.",
+            "metricLabel": "Static payback",
+            "before": "5.2 yr",
+            "after": "4.5 yr"
+          },
+          {
+            "quarter": "2026 Q4",
+            "title": "Mandatory shore hookup",
+            "tag": "Largest volume unlock",
+            "description": "Port rule extends cold-ironing compliance to medium feeder vessels.",
+            "metricLabel": "Addressable berth load",
+            "before": "38%",
+            "after": "59%"
+          },
+          {
+            "quarter": "2027 Q1",
+            "title": "Shared-savings tariffs",
+            "tag": "Recurring conversion",
+            "description": "Replaces tenant upfront capex with indexed 7-year energy-service contracts.",
+            "metricLabel": "Contract conversion",
+            "before": "24%",
+            "after": "39%"
+          }
+        ],
+        "sequenceNote": "Sequence: grant → mandate → tariff model. Mandatory shore hookup lifts addressable berth load from 38% to 59%.",
+        "precondition": "Precondition: diesel-to-grid energy spread stays above EUR 0.08/kWh (currently EUR 0.11/kWh). 2027 Q2 milestone focuses on operating cash-collection audit (see Slide 12); if any catalyst slips >1 quarter, defer allocation upgrade.",
+        "footnote": "Basis: payback uses 18 MW base berth; addressable share and contract conversion reflect 2025–2026H1 port pipeline."
+      }
+    },
+    {
+      "type": "noteRiskSlide",
+      "layoutId": "map-top",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "title": "Tariff, berth load and crane lead time are top project risks",
+        "scope": "Scope: four quantifiable risks | scenario probability and impact at 30 Jun 2026; base-berth thresholds",
+        "mapHeading": "EXHIBIT 10 | PROBABILITY × IMPACT MAP (TOP RIGHT = HIGH / HIGH)",
+        "quadrantLabel": "High prob × high impact",
+        "axis": {
+          "xMin": 15,
+          "thresholdX": 27.5,
+          "xMax": 40,
+          "yMin": 40,
+          "thresholdY": 75,
+          "yMax": 100
+        },
+        "redlines": {
+          "heading": "Quarterly review red lines",
+          "bullets": [
+            "Grid power > EUR 0.24/kWh—currently EUR 0.22/kWh; at EUR 0.24/kWh payback stretches to 8.4 yr.",
+            "Annual berth load < 22 GWh—currently 28 GWh across contracted feeder vessels."
+          ],
+          "verdict": "All four risks are measurable and mitigable; none is a veto. Place tariff and utilization on quarterly red-line monitoring."
+        },
+        "tableHeading": "EXHIBIT 11 | RISK → THRESHOLD → MITIGATION MATRIX (TRIANGLES SHOW DIRECTION ONLY)",
+        "tableHeaders": ["Risk", "Prob · Impact", "Threshold · Red line", "Dir.", "Mitigation"],
+        "risks": [
+          {
+            "name": "Industrial tariff rise",
+            "shortLabel": "Tariff 35%",
+            "probability": 35,
+            "impact": 89,
+            "probImpactText": "35% · High",
+            "threshold": "Power > EUR 0.24/kWh pushes payback to 8.4 yr",
+            "direction": "up",
+            "mitigation": "Off-peak storage + 3-yr PPA",
+            "highlight": true
+          },
+          {
+            "name": "Berth utilization drop",
+            "shortLabel": "Util. 30%",
+            "probability": 30,
+            "impact": 84,
+            "probImpactText": "30% · High",
+            "threshold": "Economics break below 22 GWh annual load",
+            "direction": "down",
+            "mitigation": "Minimum-throughput take clause",
+            "highlight": true
+          },
+          {
+            "name": "Crane delivery delay",
+            "shortLabel": "Crane 25%",
+            "probability": 25,
+            "impact": 68,
+            "probImpactText": "25% · Med-high",
+            "threshold": "Red line: supplier slippage > 90 days",
+            "direction": "up",
+            "mitigation": "Dual sourcing + milestone holdback",
+            "highlight": false
+          },
+          {
+            "name": "Thermal loss creep",
+            "shortLabel": "Loss 20%",
+            "probability": 20,
+            "impact": 52,
+            "probImpactText": "20% · Medium",
+            "threshold": "Red line: cold-bay compliance < 90%",
+            "direction": "down",
+            "mitigation": "Insulation warranty + SLA rebate",
+            "highlight": false
+          }
+        ],
+        "footnote": "Basis: probability and impact from 30 Jun 2026 scenario review; mitigants reflect standard terminal contract clauses."
+      }
+    },
+    {
+      "type": "noteTradeoffSlide",
+      "layoutId": "columns-paired",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "title": "Structural tailwinds outweigh near-term grid bottlenecks",
+        "scope": "Scope: grouped constructive drivers vs headwinds | trade-off synthesis for committee review",
+        "positiveHeading": "CONSTRUCTIVE DRIVERS (TAILWINDS)",
+        "positive": [
+          {
+            "heading": "Regulatory lock-in from 2026 Q4",
+            "detail": "Mandatory shore-power hookups convert discretionary retrofits into multi-year contracted port demand."
+          },
+          {
+            "heading": "High recurring gross margins (31%–39%)",
+            "detail": "Cold-storage leases and berth O&M fees compound cash flow long after initial equipment amortization."
+          },
+          {
+            "heading": "Low tenant churn (94% retention)",
+            "detail": "Dedicated quayside refrigeration proximity creates high switching costs for pharmaceutical and food shippers."
+          }
+        ],
+        "negativeHeading": "STRUCTURAL HEADWINDS (CONSTRAINTS)",
+        "negative": [
+          {
+            "heading": "Grid-tariff volatility above EUR 0.24/kWh",
+            "detail": "Unhedged power spikes compress operating spread and extend static payback past the 8-year ceiling."
+          },
+          {
+            "heading": "Substation interconnection queues",
+            "detail": "Feeder ports without pre-approved 18 MW transformer slots face 6–9 month commissioning slippage."
+          },
+          {
+            "heading": "Hardware price erosion in reefer units",
+            "detail": "Standard container-cooling modules remain fragmented with sub-20% margins and low defensibility."
+          }
+        ],
+        "pullQuote": "“Own contracted berth throughput and temperature-controlled storage where tariffs can be hedged—avoid pure-play equipment vendors exposed to procurement cycles.”",
+        "footnote": "Basis: qualitative synthesis anchored in 2025 operator audits and 2026–2027 regulatory timetables."
+      }
+    },
+    {
+      "type": "noteQaSlide",
+      "layoutId": "chart-right",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "questionCode": "QUESTION 02 · UTILIZATION",
+        "title": "Can cold hubs hold >90% occupancy through freight cycles?",
+        "scope": "Scope: contracted cold-bay occupancy vs regional dry-port benchmark (2023–2026E, %)",
+        "answers": [
+          {
+            "heading": "1. Multi-year take-or-pay floors dampen spot swings",
+            "body": "Across six audited terminals, 74% of cold-bay capacity sits under 5-to-7 year pharmaceutical and chilled-food leases. Billed utilization stayed above 86% during the 2024 trough."
+          },
+          {
+            "heading": "2. Dual-use shore hookups raise berth stickiness",
+            "body": "Terminals combining shore-power hookups with quayside cold staging capture priority vessel turnaround. Operators forecast 94% occupancy by 2026E as feeder rules phase in."
+          }
+        ],
+        "pullQuote": "“Contracted cold-bay utilization never fell below 86% across the 2024 freight slowdown—14 pts steadier than uncontracted port storage.”",
+        "chart": {
+          "heading": "EXHIBIT 12 | COLD HUBS VS DRY-PORT PEER OCCUPANCY (%)",
+          "categories": ["2023", "2024", "2025", "2026E"],
+          "series": [
+            { "name": "Contracted Cold Hubs", "values": [84, 87, 91, 94] },
+            { "name": "Regional Dry-Port Peers", "values": [76, 72, 75, 77] }
+          ]
+        },
+        "footnote": "Basis: 2023–2026E utilization tracks six contracted cold hubs versus regional dry-port peers (illustrative)."
+      }
+    },
+    {
+      "type": "noteDossierSlide",
+      "layoutId": "triptych-plates",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "title": "Three priority terminals anchor the 2026–2027 rollout",
+        "scope": "Scope: representative site archetypes | replace plate rectangles via PowerPoint Shape Fill → Picture",
+        "exhibitHeading": "EXHIBIT 13 | SITE DOSSIER: THREE CONTRACTED PORT ARCHETYPES",
+        "plates": [
+          {
+            "code": "SITE 01 · ROTTERDAM FEEDER",
+            "title": "Quayside Cold-Storage Hub",
+            "metric": "95.4% compliance · 31% GM",
+            "caption": "Four modular ammonia-cooled bays linked to 18 MW berth hookups; anchor tenant on 7-year lease.",
+            "motif": "cold",
+            "emphasis": true
+          },
+          {
+            "code": "SITE 02 · HAMBURG OUTER QUAY",
+            "title": "Automated Shore-Power Pier",
+            "metric": "4.5 yr grant payback · 39% GM",
+            "caption": "Dual frequency converters serving feeder vessels with automated cable-reel gantry.",
+            "motif": "pier",
+            "emphasis": false
+          },
+          {
+            "code": "SITE 03 · GOTHENBURG INTERMODAL",
+            "title": "Grid-Buffered Substation Yard",
+            "metric": "28 GWh/yr · 94% retention",
+            "caption": "Off-peak thermal buffer paired with 3-year industrial power PPA to lock operating spread.",
+            "motif": "grid",
+            "emphasis": false
+          }
+        ],
+        "footnote": "Basis: synthetic site dossier; native vector plates preserve lightweight PPTX while supporting direct image swap."
+      }
+    },
+    {
+      "type": "noteDecisionSlide",
+      "layoutId": "reviews-right",
+      "data": {
+        "runningHeader": "CERULEAN NOTE | INFRASTRUCTURE MEMO · QUARTERLY",
+        "title": "Overweight cold storage & O&M; stay selective on hardware",
+        "scope": "Scope: four sub-sector actions and quarterly review cadence | effective 2026 Q3",
+        "tableHeading": "EXHIBIT 14 | FOUR-SECTOR ALLOCATION (ACTION / THRESHOLD / READING / STATUS)",
+        "tableHeaders": [
+          "Sub-sector",
+          "Allocation",
+          "Validation threshold",
+          "Current reading",
+          "Status"
+        ],
+        "rows": [
+          {
+            "segment": "Cold storage hubs",
+            "allocation": "Overweight",
+            "threshold": "Compliance > 92%; on-time > 92%; backlog > 12 mo",
+            "reading": "A: 91% / 13 mo; B: 95% / 16 mo",
+            "status": "B priority",
+            "tone": "plum",
+            "statusTone": "plum"
+          },
+          {
+            "segment": "Shore-power O&M",
+            "allocation": "Overweight",
+            "threshold": "Recurring > 65%; retention > 90%; payback ≤ 6 yr",
+            "reading": "Segment avg: 76% / 94%",
+            "status": "Pass",
+            "tone": "plum",
+            "statusTone": "green"
+          },
+          {
+            "segment": "Cable automation",
+            "allocation": "Selective",
+            "threshold": "Upgrade when certification on time, GM > 25%",
+            "reading": "Median GM 23% (2025)",
+            "status": "Pending",
+            "tone": "navy",
+            "statusTone": "slate"
+          },
+          {
+            "segment": "Commodity reefers",
+            "allocation": "Underweight",
+            "threshold": "Reassess if erosion < 5% and top-5 share < 40%",
+            "reading": "Median GM 19% (2025)",
+            "status": "Watch",
+            "tone": "slate",
+            "statusTone": "slate"
+          }
+        ],
+        "reviewsHeading": "EXHIBIT 15 | QUARTERLY REVIEWS",
+        "reviews": [
+          {
+            "number": "01",
+            "quarter": "2026 Q3",
+            "task": "Confirm grant disbursement and cold-hub backlog—cold storage"
+          },
+          {
+            "number": "02",
+            "quarter": "2026 Q4",
+            "task": "Verify mandatory shore hookup compliance—feeder piers"
+          },
+          {
+            "number": "03",
+            "quarter": "2027 Q1",
+            "task": "Audit shared-savings contract conversion—shore O&M"
+          },
+          {
+            "number": "04",
+            "quarter": "2027 Q2",
+            "task": "Review full-chain operating cash collection—all sites"
+          }
+        ],
+        "actionRule": "Now: Overweight cold storage & shore O&M; Selective on cable automation; Underweight commodity reefers. Miss 2 thresholds for 2 quarters: downgrade.",
+        "footnote": "Basis: thresholds benchmark 2025 audited operating data and 2026E contracts; readings as of 30 Jun 2026."
+      }
+    }
+  ]
+}

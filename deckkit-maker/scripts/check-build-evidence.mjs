@@ -38,9 +38,10 @@ export function checkBuildEvidence({ dryRun, apply, vision }) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    if (process.argv.length !== 4 || process.argv[2] !== '--dir')
-      throw Error('Usage: node check-build-evidence.mjs --dir <current-iteration>')
-    const dir = resolve(process.argv[3])
+    const args = process.argv.slice(2).filter((a) => a !== '--json')
+    if (args.length !== 2 || args[0] !== '--dir')
+      throw Error('Usage: node check-build-evidence.mjs --dir <current-iteration> [--json]')
+    const dir = resolve(args[1])
     const read = (name) => JSON.parse(readFileSync(resolve(dir, name), 'utf8'))
     const result = checkBuildEvidence({
       dryRun: read('dry-run.json'),

@@ -44,33 +44,33 @@
         "steps": [
           {
             "date": "Mar",
-            "heading": "Count arrivals",
+            "heading": "Count arrivals at the main reading room door",
             "value": "50 visits",
-            "note": "per test night"
+            "note": "Test-night average"
           },
           {
             "date": "Apr",
-            "heading": "Move the desk",
+            "heading": "Move the desk closer to the quiet windows",
             "value": "6 seats",
-            "note": "by the window"
+            "note": "Window reading row"
           },
           {
             "date": "May",
-            "heading": "Add a host",
+            "heading": "Add a dedicated evening host for arrivals",
             "value": "2 shifts",
-            "note": "each evening"
+            "note": "Evening staffing"
           },
           {
             "date": "Jun",
-            "heading": "Stay open later",
+            "heading": "Stay open past the evening commuter rush",
             "value": "9 pm",
-            "note": "closing time"
+            "note": "New closing time"
           },
           {
             "date": "Jul",
-            "heading": "Run the series",
+            "heading": "Run the full summer late-night programme",
             "value": "840 visits",
-            "note": "over twelve nights"
+            "note": "Twelve-night total"
           }
         ],
         "source": "North Hall  /  2025 season study  ·  Synthetic visitor logs and booking records"

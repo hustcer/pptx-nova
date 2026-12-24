@@ -10575,7 +10575,7 @@
     },
     {
       "id": "stone-folio",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "path": "stone-folio/stone-folio.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "candidate",
@@ -10811,7 +10811,7 @@
           "date": "2026-12-24",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-stone-folio-art-01/benchmark/01"
+            "out": ".tmp/deckkit-stone-folio-slide3-01/benchmark/01"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -10838,7 +10838,7 @@
               "caseId": "stone-folio.golden-hall",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-stone-folio-art-01/benchmark/01/stone-folio/golden-hall/summary.json",
+              "summaryPath": ".tmp/deckkit-stone-folio-slide3-01/benchmark/01/stone-folio/golden-hall/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/stone-folio/golden-hall/review.md",
               "validation": {
                 "valid": true,
@@ -10875,10 +10875,10 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 217995
+                "bytes": 224604
               },
-              "patchOps": 880,
-              "p50TotalMs": 110.23
+              "patchOps": 894,
+              "p50TotalMs": 111.11
             }
           ],
           "blockers": []

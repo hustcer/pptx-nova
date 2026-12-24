@@ -110,21 +110,50 @@ function nocturne(frame, i, preview, mode = 'portrait', count = 1) {
       ['Basin', 'dusk', 'path', [0, 874], [340, 844, 700, 848, 1000, 872], [1000, 1000], [0, 1000]],
     ]
   } else if (mode === 'film') {
-    // Continuous panoramic nocturne across 4-5 vertical film panels:
-    // aligned chiaroscuro waves flow seamlessly across gutters; a warm horizon
-    // bloom spans the center frames and only the climax frame holds the flame.
+    // Full-bleed vertical film panels (4-5 columns) running edge-to-edge below
+    // the black header bar: aligned chiaroscuro waves span the earlier columns,
+    // the center climax column holds the candlelit ember in the open mid-stage,
+    // and the final column shifts to a calm matte culmination tone.
     const n = Math.max(4, count)
-    const veilY = (t) => Math.round(320 + 110 * Math.sin(t * Math.PI * 1.45 - 0.35))
-    const ridgeY = (t) => Math.round(648 - 46 * Math.sin(t * Math.PI * 1.25 + 0.15))
+    const last = i === n - 1
+    const mid = Math.floor(n / 2)
+    const veilY = (t) => Math.round(335 + 88 * Math.sin(t * Math.PI * 1.4 - 0.3))
+    const ridgeY = (t) => Math.round(614 - 40 * Math.sin(t * Math.PI * 1.25 + 0.15))
+    const basinY = (t) => Math.round(716 + 14 * Math.sin(t * Math.PI * 1.15 - 0.2))
     const t0 = i / n,
       t1 = (i + 1) / n,
       tm1 = t0 + (t1 - t0) / 3,
       tm2 = t0 + ((t1 - t0) * 2) / 3
-    const mid = Math.floor(n / 2)
-    // Broad continuous warm horizon glow spanning mid-1..mid+1 behind the ridge.
+    if (last) {
+      // Calm architectural matte culmination panel matching the final gold milestone.
+      layers = [
+        [
+          'Ridge',
+          'stone',
+          'path',
+          [0, ridgeY(t0)],
+          [333, ridgeY(tm1), 667, ridgeY(tm2), 1000, ridgeY(t1)],
+          [1000, 1000],
+          [0, 1000],
+        ],
+        [
+          'Basin',
+          'dusk',
+          'path',
+          [0, basinY(t0)],
+          [333, basinY(tm1), 667, basinY(tm2), 1000, basinY(t1)],
+          [1000, 1000],
+          [0, 1000],
+        ],
+      ]
+      return {
+        ...pictureSlot('view' + i, frame, 'shadow', 'paper', layers, false, i + 1),
+        kind: preview ? 'pictureFill' : 'art',
+      }
+    }
     const auraY = (t) => {
-      const dist = Math.abs(t - (mid + 0.56) / n) * n
-      return Math.round(Math.min(735, 574 + 62 * dist * dist))
+      const dist = Math.abs(t - (mid + 0.54) / n) * n
+      return Math.round(Math.min(720, 462 + 95 * dist * dist))
     }
     layers = [
       [
@@ -158,43 +187,51 @@ function nocturne(frame, i, preview, mode = 'portrait', count = 1) {
       [0, 1000],
     ])
     if (i === mid) {
-      // Quiet stone smoke filament rising continuously from the climax flame to top edge.
-      // Basin closes the panel in dusk underneath the black Base strip so static contrast
-      // resolves the dark panel ground rather than the inner flame core.
+      // Single poised candlelit centerpiece in the generous open middle gallery
+      // (v 420..710), with quiet smoke rising to the top and dark Basin closing
+      // the panel beneath the lower metrics.
       layers.push(
+        ['Glow', 'accent', 'circle', 0.56, 0.562, 0.34],
         [
           'Wisp',
           'stone',
           'path',
-          [580, 578],
-          [660, 485, 680, 385, 610, 275],
-          [555, 190, 585, 95, 665, 0],
-          [635, 0],
-          [555, 98, 525, 195, 580, 282],
-          [648, 388, 635, 485, 576, 578],
+          [560, 478],
+          [635, 396, 650, 308, 588, 212],
+          [542, 142, 572, 70, 642, 0],
+          [616, 0],
+          [546, 72, 518, 146, 562, 218],
+          [622, 310, 612, 396, 557, 478],
         ],
-        ['Glow', 'accent', 'path', [395, 740], [450, 634, 710, 634, 765, 740]],
-        ['Stem', 'black', 'path', [352, 738], [368, 738], [584, 684], [573, 681]],
-        ['Reach', 'light', 'path', [590, 680], [1000, 638], [1000, 646], [591, 684]],
+        ['Stem', 'black', 'path', [262, 735], [276, 735], [562, 588], [553, 585]],
+        ['Reach', 'light', 'path', [568, 584], [1000, 545], [1000, 553], [569, 588]],
         [
           'Flame',
           'gold',
           'path',
-          [580, 686],
-          [622, 678, 624, 634, 579, 592],
-          [536, 634, 538, 678, 580, 686],
+          [560, 590],
+          [610, 582, 612, 534, 559, 488],
+          [508, 534, 510, 582, 560, 590],
         ],
         [
           'Core',
           'cream',
           'path',
-          [580, 679],
-          [600, 675, 601, 650, 580, 628],
-          [559, 650, 560, 675, 580, 679],
+          [560, 584],
+          [584, 580, 585, 552, 560, 528],
+          [535, 552, 536, 580, 560, 584],
         ],
-        ['Basin', 'dusk', 'path', [0, 735], [1000, 735], [1000, 1000], [0, 1000]],
       )
     }
+    layers.push([
+      'Basin',
+      'dusk',
+      'path',
+      [0, basinY(t0)],
+      [333, basinY(tm1), 667, basinY(tm2), 1000, basinY(t1)],
+      [1000, 1000],
+      [0, 1000],
+    ])
   } else {
     // Ambient full-bleed scene (pair, plan, panorama): serene expansive chiaroscuro
     // waves in dusk/shadow/stone with a restrained warm-umber atmospheric horizon
@@ -318,8 +355,24 @@ export function compose(design, role, r, d, page, preview) {
     )
   } else {
     if (!dark) rule('Top', 0.68, 0.405, span)
-    tx('Title', [0.68, 0.55, dark ? 10.45 : span, 0.56], 'title', scale.title, false, fg, 'display')
-    tx('Subtitle', [0.69, 1.15, span, 0.4], 'subtitle', 13, false, dark ? 'mist' : 'body')
+    const filmHeader = role === 'timeline'
+    tx(
+      'Title',
+      [0.68, filmHeader ? 0.41 : 0.55, dark ? 10.45 : span, 0.56],
+      'title',
+      scale.title,
+      false,
+      fg,
+      'display',
+    )
+    tx(
+      'Subtitle',
+      [0.69, filmHeader ? 0.99 : 1.15, span, 0.4],
+      'subtitle',
+      13,
+      false,
+      dark ? 'mist' : 'body',
+    )
   }
   if (role === 'thesis') {
     d.facts.forEach((_, i) => {
@@ -333,26 +386,34 @@ export function compose(design, role, r, d, page, preview) {
   }
   if (role === 'timeline') {
     const [x, y, w, h] = r.film,
-      step = w / d.steps.length
+      n = d.steps.length,
+      step = w / n
     d.steps.forEach((_, i) => {
       const left = x + i * step,
-        a = left + 0.17,
-        b = step - 0.34,
-        k = 'steps[' + i + '].'
-      cs.push(nocturne([left, y, step - 0.035, h], i, preview, 'film', d.steps.length))
+        panelW = i < n - 1 ? step - 0.015 : step,
+        padL = i === 0 ? 0.41 : i === n - 1 ? 0.22 : 0.24,
+        padR = i === n - 1 ? 0.41 : i === 0 ? 0.14 : 0.24,
+        a = left + padL,
+        b = step - padL - padR,
+        k = 'steps[' + i + '].',
+        last = i === n - 1
+      cs.push(nocturne([left, y, panelW, h], i, preview, 'film', n))
       tx(
-        'Date' + i,
-        [a, y + 0.91, b, 0.63],
-        k + 'date',
-        scale.date,
+        'Index' + i,
+        [a, y + 0.4, b, 0.26],
+        'structural',
+        11,
         false,
-        i === d.steps.length - 1 ? 'gold' : 'paper',
+        'mist',
+        'body',
+        'left',
+        String(i + 1).padStart(2, '0'),
       )
-      rule('Tick' + i, a, y + 1.61, 0.55, 'paper')
-      tx('Step' + i, [a, y + 1.85, b, 0.8], k + 'heading', 14, true, 'paper')
-      box('Base' + i, [left, y + h - 1.26, step - 0.035, 1.26], 'black')
-      tx('Result' + i, [a, y + h - 1.12, b, 0.41], k + 'value', 16, true, 'paper')
-      tx('Detail' + i, [a, y + h - 0.65, b, 0.6], k + 'note', 12, false, 'mist')
+      tx('Date' + i, [a, y + 0.74, b, 0.65], k + 'date', scale.date, false, last ? 'gold' : 'paper')
+      box('Tick' + i, [a, y + 1.46, 0.48, 0.028], last ? 'gold' : 'paper')
+      tx('Step' + i, [a, y + 1.7, b, 0.9], k + 'heading', 13, false, 'paper')
+      tx('Detail' + i, [a, y + h - 1.38, b, 0.54], k + 'note', 12, false, 'mist')
+      tx('Result' + i, [a, y + h - 0.94, b, 0.44], k + 'value', 17, true, 'paper')
     })
   }
   if (r.notes) {
@@ -516,9 +577,10 @@ export function compose(design, role, r, d, page, preview) {
     tx('Decision', [x + 0.29, 5.85, w - 0.58, 0.37], 'decision', 14, true, 'paper')
   }
   if (!dark && role !== 'cover') rule('Bottom', 0.68, 6.69, span)
+  const filmPage = role === 'timeline'
   tx(
     'Source',
-    [0.69, 6.82, r.portrait ? 7.48 : 10.43, 0.28],
+    [filmPage ? 0.41 : 0.69, filmPage ? 7.08 : 6.82, r.portrait ? 7.48 : 10.43, 0.28],
     'source',
     scale.source,
     false,
@@ -526,11 +588,11 @@ export function compose(design, role, r, d, page, preview) {
   )
   tx(
     'Page',
-    [11.57, 6.82, 1.05, 0.28],
+    [11.57, filmPage ? 0.48 : 6.82, 1.05, 0.28],
     'structural',
     11,
     true,
-    r.portrait || dark ? 'paper' : 'body',
+    filmPage ? 'mist' : r.portrait || dark ? 'paper' : 'body',
     'body',
     'right',
     page,

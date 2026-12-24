@@ -37,9 +37,9 @@
             "minLength": 1,
             "pattern": "\\S",
             "x-slotBudget": {
-              "fontPt": 27,
-              "widthIn": 2.1266000000000003,
-              "heightIn": 0.63,
+              "fontPt": 28,
+              "widthIn": 2.0365999999999995,
+              "heightIn": 0.65,
               "lineHeight": 1.06,
               "maxLines": 1
             }
@@ -49,11 +49,11 @@
             "minLength": 1,
             "pattern": "\\S",
             "x-slotBudget": {
-              "fontPt": 14,
-              "widthIn": 2.1266000000000003,
-              "heightIn": 0.8,
+              "fontPt": 13,
+              "widthIn": 2.0365999999999995,
+              "heightIn": 0.9,
               "lineHeight": 1.06,
-              "maxLines": 2
+              "maxLines": 3
             }
           },
           "value": {
@@ -61,9 +61,9 @@
             "minLength": 1,
             "pattern": "\\S",
             "x-slotBudget": {
-              "fontPt": 16,
-              "widthIn": 2.1266000000000003,
-              "heightIn": 0.41,
+              "fontPt": 17,
+              "widthIn": 2.0365999999999995,
+              "heightIn": 0.44,
               "lineHeight": 1.06,
               "maxLines": 1
             }
@@ -74,8 +74,8 @@
             "pattern": "\\S",
             "x-slotBudget": {
               "fontPt": 12,
-              "widthIn": 2.1266000000000003,
-              "heightIn": 0.6,
+              "widthIn": 2.0365999999999995,
+              "heightIn": 0.54,
               "lineHeight": 1.06,
               "maxLines": 2
             }

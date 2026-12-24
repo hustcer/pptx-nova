@@ -2523,36 +2523,36 @@
       "caseId": "stone-folio.golden-hall",
       "kind": "golden",
       "readiness": "candidate",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "title": "The library after hours",
       "bestFor": ["editorial review", "architectural portfolio", "品牌复盘", "杂志年报"],
       "defaultFor": [],
       "files": {
         "deck": {
           "path": "stone-folio/deck.pptx",
-          "bytes": 50455,
-          "sha256": "16ac7721117f0c75bd8463588f15cf33593beae5c1b8358df2d1049bb71aa09e"
+          "bytes": 50735,
+          "sha256": "6a812eb545711b13e2da3212f65cba8f22259e0328ce023d46434060cfc2e888"
         },
         "contactSheet": {
           "path": "stone-folio/contact-sheet.webp",
-          "bytes": 115568,
-          "sha256": "2de82b3742315e9c4097e6886b3e34a85344b796ed8e02eebbdd17766eddf9c6",
+          "bytes": 118886,
+          "sha256": "5d62a92b6fb1338ec7f07132f2390cd457b748bb3fa7a163ecf73b2a48b92f9a",
           "quality": 85
         },
         "content": {
           "path": "stone-folio/content.json",
-          "bytes": 9210,
-          "sha256": "78313bced83a54a15e2bf9a16efe0b5eda799f88a459a59f7fa331b725b70918"
+          "bytes": 9367,
+          "sha256": "bcbd54fd4ef32c53df10ff538266af45627f4907f2aeff3a64b8142e37334afe"
         },
         "brief": {
           "path": "stone-folio/brief.md",
           "bytes": 682,
-          "sha256": "d5d33c13cc4b815a322ada008f8d078198a29173bd70725faf1036373d4fcf17"
+          "sha256": "d612febf68431377198003e0731e1e47313a7f1ecb7f803d553f687a60a228b3"
         },
         "summary": {
           "path": "stone-folio/summary.json",
           "bytes": 2682,
-          "sha256": "7a4550ee3b475cfcf5a3a20037ad74df79ba0933fc7c847b65352dfd679ff897"
+          "sha256": "1302d636aecd9755291f0227d2a4d671eb7afa45ba8f1bbae1e2e964a53a90f3"
         }
       },
       "validation": {
@@ -2564,7 +2564,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 880
+        "ops": 894
       },
       "vision": {
         "status": "success",

@@ -5,7 +5,7 @@ Use Stone Folio for a review that moves between a place, the people using it and
 ## Composition
 
 - Start with `fold` for a short title beside a portrait. Use `panorama` for a wider title. Auto selection tests fit before choosing a composition.
-- Give the thesis two to four facts. Use the film strip for four or five milestones. Gold type marks the last milestone and the later metric in a before/after pair.
+- Give the thesis two to four facts. Use the full-bleed film strip for four or five milestones, with each step's `note` serving as the quiet label above the bold `value`, the page counter set in the top-right black header bar, and gold marking the last milestone date and rule as well as the later metric in a before/after pair.
 - Keep the two groups in a mix or drivers page comparable. Use `commentary` to put the interpretation on the left. Copper identifies the first slice in each ring. Use the trend page for two or three periods with a shared unit.
 - Reserve pale blue for alternate ledger rows. Supply five headers and three to ten rows of five cells each. Provide totals as content. Close with three or four actions, their owners and one decision.
 - Use Georgia and Songti SC for display text, Tahoma and Microsoft YaHei for body text. Check line breaks on the target host if fonts fall back. Shorten or split content that fails fitting.
@@ -16,4 +16,4 @@ Omit `meta.photoMode` or set it to `auto` to keep just the editable candlelit no
 
 Chart values are positive integers. Each mix group totals 100. Trend shares allow 0 through 100. Keep category labels short and unique within a series. Rebuild from content after changing numbers so the native charts, rings and adjacent text agree. The optional action icon consumes part of the heading width.
 
-Version 0.1.1 replaces the earlier arched picture guides with the warm candlelit nocturne artwork and expands the dark-scene palette with `dusk`, `umber` and `cream`, keeping all schemas, capacities and layout contracts backward-compatible with 0.1.0. Candidate status with no source-preserving refurbishment mapping.
+Version 0.1.2 updates `folioTimelineSlide` to full-bleed edge-to-edge columns below the black header bar (top-right page counter, numbered step eyebrows, matching gold tick on the culminating matte column, and caption-above-value lower metrics over the dark `Basin`), preserving schema compatibility and candidate status with no source-preserving refurbishment mapping.

@@ -1,12 +1,12 @@
 # Stone Folio golden review
 
-Reviewed with xdoc 0.39.0 (d00d3b52), field date 2026-12-24 (version 0.1.1). The benchmark PPTX matches the curated showcase byte for byte. The nine-page Create visual audit (`--visual-mode create --rendered-contrast standard`) returned `proceed` with no findings. The benchmark produced 880 operations and zero high, medium or low vision findings.
+Reviewed with xdoc 0.39.0 (d00d3b52), field date 2026-12-24 (version 0.1.2). The benchmark PPTX matches the curated showcase byte for byte. The nine-page Create visual audit (`--visual-mode create --rendered-contrast standard`) returned `proceed` with no findings. The benchmark produced 894 operations and zero high, medium or low vision findings.
 
 ## Page review
 
 1. The two-line title clears the cut edge. The warm candlelit nocturne portrait (amber teardrop flame, diagonal taper, rising smoke ribbon and sculpted stone drapery) stays clear of the gold fold edge and page number; source stays below the black strip.
 2. Three values line up at the left on deep espresso/walnut chiaroscuro. The explanatory text ends cleanly before the warm-umber bloom and slender flame on the right gallery.
-3. Five monthly panels share continuous warm chiaroscuro waves across the gutters, with a single center climax flame on May and a subtle rising smoke filament. The July endpoint is gold and the totals sit on the black base.
+3. Five full-bleed vertical columns run edge-to-edge below the black header bar (with `03 / 09` at top-right). Continuous warm chiaroscuro waves span the earlier columns with a single center candlelit focal flame on May, transitioning to a calm matte culmination column for Jul with gold date and gold tick. Captions sit tightly above bold totals on the dark bottom basin, and the source aligns cleanly under column 1.
 4. Each ring has its own three keys. The percentages line up beside the labels and the two comments remain separate.
 5. The three rings follow the columns in period order. The 20%, 25% and 35% captions clear the footer.
 6. Both horizontal charts retain their category and value labels. The longest bar ends before the commentary.

@@ -4,7 +4,7 @@ DeckKit: `stone-folio`
 Showcase case: `stone-folio.golden-hall`
 Readiness: `candidate`
 Slides: 9
-Patch ops: 880
+Patch ops: 894
 Title: The library after hours
 
 ## Best For

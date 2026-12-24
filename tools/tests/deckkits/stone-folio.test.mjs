@@ -147,10 +147,17 @@ test('stone-folio: guide stacking, reading mode and aligned source series', () =
       layer('S0_Picture1_Fill_0.66x1') < layer('S0_Fold'),
   )
   assert.ok(!a.some((o) => /Vault|Lamp/.test(o.name ?? '')))
-  // Film strip shares continuous waves across all panels and reserves the flame for the center panel.
+  // Film strip runs full-bleed with top-right page number, caption above value,
+  // continuous waves across panels, single center flame, and gold tick on the last step.
   assert.equal(a.filter((o) => /^S2_Picture\d+Flame$/.test(o.name ?? '')).length, 1)
   assert.ok(a.some((o) => o.name === 'S2_Picture3Flame'))
   assert.ok(layer('S2_Picture3Core') < layer('S2_Picture3Basin'))
+  assert.ok(!a.some((o) => /^S2_Base\d+$/.test(o.name ?? '')))
+  assert.ok(parseFloat(a.find((o) => o.name === 'S2_Page').y) < 1)
+  assert.ok(
+    parseFloat(a.find((o) => o.name === 'S2_Detail0').y) <
+      parseFloat(a.find((o) => o.name === 'S2_Result0').y),
+  )
   // Ambient scenes (pair, plan) keep full-width text clear of focal flames.
   assert.ok(!a.some((o) => /^S[68]_Picture\d+Flame$/.test(o.name ?? '')))
   assert.equal(a.filter((o) => o.op === 'add-chart').length, 8)

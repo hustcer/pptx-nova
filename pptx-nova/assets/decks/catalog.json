@@ -131,6 +131,25 @@
       "status": "available"
     },
     {
+      "id": "carbon-zine-showcase",
+      "name": "carbon-zine DeckKit Showcase",
+      "type": "deckkit-showcase",
+      "deckkit": "carbon-zine",
+      "caseId": "carbon-zine.golden-nocturne",
+      "path": "../examples/deckkits/carbon-zine/deck.pptx",
+      "preview": "../examples/deckkits/carbon-zine/contact-sheet.webp",
+      "content": "../examples/deckkits/carbon-zine/content.json",
+      "summary": "../examples/deckkits/carbon-zine/summary.json",
+      "bestFor": [
+        "brand annual review",
+        "campaign retrospective",
+        "urban editorial zine",
+        "品牌趋势年报",
+        "视觉画报"
+      ],
+      "status": "preview"
+    },
+    {
       "id": "cartesian-showcase",
       "name": "cartesian DeckKit Showcase",
       "type": "deckkit-showcase",

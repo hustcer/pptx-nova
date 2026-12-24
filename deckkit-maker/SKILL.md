@@ -45,8 +45,8 @@ HTML 先确认入口和元数据。外部文档仅作为素材，截图不自动
 本 skill 默认使用一次性 CLI 或 CLI `--daemon`，因为完整 DeckKit 流程还需要
 `convert`、`vision-check`、benchmark 等命令。每次任务先记录 `xdoc --version`，用
 `node pptx-nova/scripts/cli/runtime/probe.mjs --json` 保存当前 runtime 的 capability snapshot。
-新增或修改 op 前按 `pptx-nova/references/edit/patch-ops-cheatsheet.md` 查询 focused schema；不要从
-旧示例推断字段、enum 或能力。宿主若已配置 xdoc MCP，只有
+新增或修改 op 前按 `pptx-nova/references/edit/patch-ops-cheatsheet.md` 查询 focused schema（注意
+`xdoc schema` 默认直接输出 JSON，不接受 `--json` 参数）；不要从旧示例推断字段、enum 或能力。宿主若已配置 xdoc MCP，只有
 `capabilities.agentTransports.mcp.status == "disclosed"` 且合同版本被宿主识别时，才可按
 完整 `capabilities.agentTransports.mcp.contract` 使用它。
 

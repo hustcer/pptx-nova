@@ -23,6 +23,7 @@ import * as stoneFolio from '../../../assets/deckkits/stone-folio/stone-folio.ki
 import * as aquaCivic from '../../../assets/deckkits/aqua-civic/aqua-civic.kit.mjs'
 import * as violetMomentum from '../../../assets/deckkits/violet-momentum/violet-momentum.kit.mjs'
 import * as warmClay from '../../../assets/deckkits/warm-clay/warm-clay.kit.mjs'
+import * as carbonZine from '../../../assets/deckkits/carbon-zine/carbon-zine.kit.mjs'
 import { deckkitModulePath } from './module-path.mjs'
 
 // Static registry of bundled DeckKit modules so runtime code never performs
@@ -53,6 +54,7 @@ const BUNDLED_DECKKIT_MODULES = new Map([
   ['aqua-civic', aquaCivic],
   ['violet-momentum', violetMomentum],
   ['warm-clay', warmClay],
+  ['carbon-zine', carbonZine],
 ])
 
 export function bundledDeckkitIds() {

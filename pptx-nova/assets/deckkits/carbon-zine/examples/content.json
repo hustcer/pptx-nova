@@ -1,0 +1,296 @@
+{
+  "meta": {
+    "deckkit": "carbon-zine",
+    "photoMode": "placeholder"
+  },
+  "slides": [
+    {
+      "type": "carbonCoverSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ANNUAL",
+        "issue": "NO.09 · DEC 2026 · 夜行档案",
+        "year": "2026",
+        "title": "NOCTURNE TRANSIT\nANNUAL ARCHIVE",
+        "subtitle": "After-midnight corridors: once dormant rails, now measurable civic infrastructure.",
+        "metaLine1": "12 METRO LINES · 184 NIGHT DEPOTS",
+        "metaLine2": "SYNTHETIC EDITORIAL STUDY · 2026"
+      }
+    },
+    {
+      "type": "carbonIndexSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ISSUE 09 · DEC 2026",
+        "issueStamp": "09",
+        "title": "480M NIGHT TRIPS LOGGED,\nPRICED BY SERVICE WINDOW",
+        "mixLine": "FY2026 RIDERSHIP MIX: RAIL 56% / NIGHT BUS 28% / DEPOT SHUTTLE 16%",
+        "indexLabel": "CHAPTER INDEX · 专题目录",
+        "rows": [
+          { "topic": "VIADUCT QUIET CORRIDORS", "metric": "11% → 22%", "ref": "P.03" },
+          { "topic": "RAIN-LIT PLATFORM SHELTERS", "metric": "14% → 29%", "ref": "P.04" },
+          { "topic": "TERMINAL CONCOURSE NODES", "metric": "48% vs 33%", "ref": "P.05" },
+          { "topic": "SILENT CARRIAGE PRICING", "metric": "USD 4.20 / TRIP", "ref": "P.06" },
+          { "topic": "DEPOT TURNAROUND LOOPS", "metric": "DISPATCH +54%", "ref": "P.07" }
+        ],
+        "stripLabel": "FIELD SITES · FOUR NOCTURNAL CORRIDORS (DETAILS)",
+        "leadKpi": {
+          "label": "FY2026 VERIFIED NIGHT RIDERS",
+          "value": "480",
+          "unit": "M TRIPS"
+        },
+        "secondaryKpis": [
+          { "value": "+29%", "label": "YOY LATE-HOUR VOLUME GROWTH" },
+          { "value": "184 DEPOTS", "label": "12 METRO LINES · 365 NIGHTS" }
+        ]
+      }
+    },
+    {
+      "type": "carbonFeatureSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ISSUE 09 · DEC 2026",
+        "issueStamp": "09",
+        "eyebrow": "CHAPTER 01 / 05 · 高架静廊",
+        "title": "VIADUCT QUIET CORRIDORS",
+        "subtitle": "Operators budget for acoustic rail dampers",
+        "shift": "11% → 22%",
+        "context": "Acoustic-damped elevated track · 2025→2026 · 74 spans",
+        "colLeft": "Of 44 retrofits: truss dampers 21, viaduct parapets 14, yard barriers 9.",
+        "colRight": "Night freight leads adoption; quieter spans unlock late schedules.",
+        "tags": ["LOW NOISE", "VIADUCT", "ACOUSTIC", "RAIL"]
+      }
+    },
+    {
+      "type": "carbonFullbleedSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ISSUE 09 · DEC 2026",
+        "issueStamp": "09",
+        "eyebrow": "CHAPTER 02 / 05 · 雨夜站台",
+        "title": "RAIN-LIT PLATFORM SHELTERS",
+        "subtitle": "Glazed canopies double late-night boarding retention",
+        "shift": "14% → 29%",
+        "context": "Late-evening boarding retention on exposed stops · 2025/2026 · 32 stations",
+        "body": "32 rebuilt shelters tested three glazing depths: wind-baffled canopies 14, heated bench bays 11, and acoustic glass screens 7. Median wait tolerance rose from 6.1 to 11.4 minutes.",
+        "tags": ["GLAZED BAY", "WARM LUX", "WEATHER", "SHELTER"]
+      }
+    },
+    {
+      "type": "carbonMosaicSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ISSUE 09 · DEC 2026",
+        "issueStamp": "09",
+        "eyebrow": "CHAPTER 03 / 05 · 换乘大厅",
+        "title": "TERMINAL CONCOURSE NODES",
+        "subtitle": "Wayfinding pylons lift late transfer completion by 15 pts",
+        "leadLabel": "COMPLETION",
+        "leadValue": "48%",
+        "leadBaseline": "vs 33%",
+        "context": "Illuminated concourse pylons vs baseline signs · 12 months · 58 hubs",
+        "comparisons": [
+          { "label": "TRANSFER SPEED", "value": "8.2 min", "baseline": "vs 11.6 min" },
+          { "label": "FIRST-TRY WAYFINDING", "value": "74%", "baseline": "vs 55% (n=1,400)" }
+        ],
+        "breakdown": "HUBS: RAIL 22 / BUS 18 / FERRY 10 / AIRPORT 8",
+        "takeaway": "Clear illuminated sightlines eliminate midnight hesitation without adding floor staff."
+      }
+    },
+    {
+      "type": "carbonFunnelSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ISSUE 09 · DEC 2026",
+        "issueStamp": "09",
+        "eyebrow": "CHAPTER 04 / 05 · 静音车厢",
+        "title": "SILENT CARRIAGE PRICING",
+        "subtitle": "Low-decibel seats command a predictable night premium",
+        "heroValue": "USD 4.20",
+        "heroUnit": "PER LATE TRIP",
+        "benchmark": "2.4× STANDARD NIGHT FARE · 26 CORRIDORS · SYNTHETIC AUDIT",
+        "funnelLabel": "ACOUSTIC SCREENING FUNNEL · STEPWISE",
+        "tiers": [
+          { "count": 160, "label": "CANDIDATE CARS" },
+          { "count": 64, "label": "PASSED FLOOR-NOISE QA" },
+          { "count": 22, "label": "CERTIFIED SILENT CARS" }
+        ],
+        "rationale": "WHY: HVAC hum and door seals disqualify 86% of older rolling stock before quiet certification.",
+        "tags": ["<42 DB", "NO PA", "SEALED", "CERTIFIED"]
+      }
+    },
+    {
+      "type": "carbonProcessSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ISSUE 09 · DEC 2026",
+        "issueStamp": "09",
+        "eyebrow": "CHAPTER 05 / 05 · 车库周转",
+        "title": "DEPOT TURNAROUND LOOPS",
+        "subtitle": "One overnight inspection loop frees four morning departures",
+        "deltaValue": "+54%",
+        "deltaContext": "NIGHT DISPATCH CAPACITY · FY2026 BENCHMARK",
+        "flowLabel": "TURNAROUND FLOW · FOUR STEPS",
+        "steps": [
+          {
+            "heading": "01  LOG ARRIVAL TELEMETRY",
+            "detail": "Brake heat, door cycles, and cabin power logged automatically"
+          },
+          {
+            "heading": "02  RUN SENSOR DIAGNOSTICS",
+            "detail": "Average scan completes in 11 minutes per six-car consist"
+          },
+          {
+            "heading": "03  STAGE NIGHT CLEANING CREW",
+            "detail": "Tasks sequenced car-by-car directly from depot dispatch board"
+          },
+          {
+            "heading": "04  SIGN OFF MORNING SLOT",
+            "detail": "Verified fleet cleared for 05:10 peak launch with 99.2% readiness"
+          }
+        ],
+        "tags": ["AUTOMATED", "11 MIN QA", "SYNCED", "READY"]
+      }
+    },
+    {
+      "type": "carbonChartSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ISSUE 09 · DEC 2026",
+        "issueStamp": "09",
+        "eyebrow": "EVIDENCE 01 / QUARTERLY VOLUME · 季度夜班客流",
+        "title": "NIGHT RIDERSHIP ACCELERATED EVERY QUARTER",
+        "subtitle": "Verified trips per quarter (millions) · Synthetic 2026 transit archive",
+        "kind": "column",
+        "seriesName": "Night Trips (M)",
+        "points": [
+          { "label": "Q1 26", "value": 92 },
+          { "label": "Q2 26", "value": 114 },
+          { "label": "Q3 26", "value": 131 },
+          { "label": "Q4 26", "value": 143 }
+        ],
+        "railKpi": "+55%",
+        "railLabel": "Q1 TO Q4 TRIP EXPANSION",
+        "notes": [
+          {
+            "heading": "01  SUMMER SERVICE EXTENSIONS",
+            "body": "Adding 01:00–02:30 loops lifted Q3 ridership by 17M trips without expanding peak rolling stock."
+          },
+          {
+            "heading": "02  WINTER RETENTION HELD",
+            "body": "Glazed shelters and silent carriages sustained Q4 growth even through cold-weather weeks."
+          }
+        ],
+        "source": "Unit: million verified trips · Synthetic editorial study · 2026 archive"
+      }
+    },
+    {
+      "type": "carbonMixSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ISSUE 09 · DEC 2026",
+        "issueStamp": "09",
+        "eyebrow": "EVIDENCE 02 / PASSENGER SHARE · 客群构成",
+        "title": "SHIFT WORKERS ANCHOR MORE THAN HALF OF VOLUME",
+        "subtitle": "Share of FY2026 midnight-to-05:00 boardings by passenger cohort (%)",
+        "centerValue": "100%",
+        "centerLabel": "480M TRIPS",
+        "seriesName": "Share (%)",
+        "parts": [
+          {
+            "label": "Hospital & Utility Shift",
+            "value": 42,
+            "note": "Consistent weekday 00:30–04:30 commuter base"
+          },
+          {
+            "label": "Logistics & Depot Crew",
+            "value": 27,
+            "note": "Concentrated on ring lines and freight spurs"
+          },
+          {
+            "label": "Hospitality & Venue Staff",
+            "value": 19,
+            "note": "Peaks Thursday through Sunday 01:00–03:00"
+          },
+          {
+            "label": "Airport & Late Leisure",
+            "value": 12,
+            "note": "Highest share of silent-carriage upgrades"
+          }
+        ],
+        "source": "Unit: % of verified boardings · Synthetic editorial study · 2026 archive"
+      }
+    },
+    {
+      "type": "carbonLedgerSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ISSUE 09 · DEC 2026",
+        "issueStamp": "09",
+        "eyebrow": "EVIDENCE 03 / CORRIDOR LEDGER · 线路台账",
+        "title": "FIVE NIGHT CORRIDORS COVER 74% OF LATE DEMAND",
+        "subtitle": "Operational scorecard across flagship midnight-to-05:00 lines · Synthetic 2026 audit",
+        "headers": ["CORRIDOR", "NIGHT TRIPS", "ON-TIME", "HEADWAY", "SILENT CARS"],
+        "rows": [
+          ["Line 02 · Ring Express", "118M", "98.4%", "8 min", "8 cars"],
+          ["Line 05 · Harbor Viaduct", "86M", "97.9%", "10 min", "6 cars"],
+          ["Line 08 · Hospital Spine", "74M", "99.1%", "7 min", "4 cars"],
+          ["Line 11 · Airport Link", "46M", "98.8%", "12 min", "4 cars"],
+          ["Line 14 · Depot Loop", "31M", "97.2%", "15 min", "0 cars"]
+        ],
+        "takeaway": "TAKEAWAY: Concentrating silent carriages and 8-minute headways on Lines 02, 05, and 08 yields the highest reliability per operating dollar.",
+        "source": "Synthetic editorial study · 2026 corridor register · All cells native editable"
+      }
+    },
+    {
+      "type": "carbonStatementSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ISSUE 09 · DEC 2026",
+        "issueStamp": "09",
+        "eyebrow": "EDITORIAL NOTE / INFRASTRUCTURE THESIS · 编辑观察",
+        "statement": "NIGHT TRANSIT IS NOT SPARE CAPACITY—\nIT IS THE SECOND SHIFT OF THE CITY.",
+        "notes": [
+          {
+            "heading": "01  DESIGN FOR LOW LUX",
+            "body": "High-contrast wayfinding and glare-free canopies outperform floodlighting at half the power draw."
+          },
+          {
+            "heading": "02  PRICE PREDICTABILITY",
+            "body": "Silent carriages prove riders pay for calm consistency rather than decorative lounge amenities."
+          },
+          {
+            "heading": "03  MEASURE EVERY WINDOW",
+            "body": "Interval telemetry turns overnight maintenance from guesswork into scheduled fleet availability."
+          }
+        ],
+        "source": "Nocturne Press editorial synthesis · Synthetic 2026 archive"
+      }
+    },
+    {
+      "type": "carbonRoadmapSlide",
+      "data": {
+        "masthead": "NOCTURNE PRESS / NIGHT INFRASTRUCTURE / ISSUE 09 · DEC 2026",
+        "issueStamp": "09",
+        "eyebrow": "NEXT YEAR · 2027 ROADMAP · 路线图",
+        "title": "FROM PILOT CORRIDORS TO CITY GRID",
+        "lead": "Upgrade pilot night loops into a permanent nocturnal network: 3 waves · USD 14.2M capital plan · 620M trip capacity target.",
+        "waves": [
+          {
+            "date": "2027 · Q1",
+            "milestone": "EXTEND SILENT FLEET",
+            "deliverable": "ADD 36 CERTIFIED CARS"
+          },
+          {
+            "date": "2027 · Q2",
+            "milestone": "UNIFIED NIGHT PASS",
+            "deliverable": "GO LIVE · MULTI-MODE FARE"
+          },
+          {
+            "date": "2027 · Q4",
+            "milestone": "AUTOMATED DEPOT GRID",
+            "deliverable": "12 LINES · 99.5% READINESS"
+          }
+        ],
+        "budgetLine": "FY27 BUDGET USD 14.2M = ROLLING STOCK 6.8M + SHELTERS 4.5M + TELEMETRY 2.9M",
+        "actionsLabel": "ACTION ITEMS · THREE",
+        "actions": [
+          { "code": "01", "text": "LOCK Q1 ACOUSTIC RETROFIT SCHEDULE" },
+          { "code": "02", "text": "PUBLISH OPEN NIGHT-HEADWAY API" },
+          { "code": "03", "text": "RESERVE MULTI-OPERATOR FARE CLEARING" }
+        ],
+        "contactLabel": "PARTNERSHIPS · CONTACT",
+        "contact": "archive@nocturnepress.example"
+      }
+    }
+  ]
+}

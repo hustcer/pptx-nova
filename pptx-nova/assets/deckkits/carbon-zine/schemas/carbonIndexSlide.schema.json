@@ -1,0 +1,218 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "carbonIndexSlide",
+  "type": "object",
+  "properties": {
+    "masthead": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 9.5,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "issueStamp": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 0.42,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 24,
+        "widthIn": 7.45,
+        "heightIn": 1.05,
+        "lineHeight": 1.06,
+        "maxLines": 2
+      }
+    },
+    "mixLine": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 7.45,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "indexLabel": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 4.2,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 13.5,
+              "widthIn": 3.6,
+              "heightIn": 0.34,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "metric": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 13.5,
+              "widthIn": 2.75,
+              "heightIn": 0.34,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 0.85,
+              "heightIn": 0.28,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          }
+        },
+        "required": ["topic", "metric", "ref"],
+        "additionalProperties": false
+      }
+    },
+    "stripLabel": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 5.4,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "leadKpi": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "x-slotBudget": {
+            "fontPt": 11,
+            "widthIn": 3.5,
+            "heightIn": 0.26,
+            "lineHeight": 1.06,
+            "maxLines": 1
+          }
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "x-slotBudget": {
+            "fontPt": 44,
+            "widthIn": 1.25,
+            "heightIn": 0.9,
+            "lineHeight": 1.06,
+            "maxLines": 1
+          }
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "x-slotBudget": {
+            "fontPt": 15,
+            "widthIn": 2.2399999999999998,
+            "heightIn": 0.38,
+            "lineHeight": 1.06,
+            "maxLines": 1
+          }
+        }
+      },
+      "required": ["label", "value", "unit"],
+      "additionalProperties": false
+    },
+    "secondaryKpis": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 34,
+              "widthIn": 3.55,
+              "heightIn": 0.66,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 3.55,
+              "heightIn": 0.28,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          }
+        },
+        "required": ["value", "label"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "masthead",
+    "issueStamp",
+    "title",
+    "mixLine",
+    "indexLabel",
+    "rows",
+    "stripLabel",
+    "leadKpi",
+    "secondaryKpis"
+  ],
+  "additionalProperties": false
+}

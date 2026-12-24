@@ -2609,6 +2609,105 @@
         "changedLowSamples": [],
         "resolvedLowSamples": []
       }
+    },
+    {
+      "id": "carbon-zine",
+      "deckkit": "carbon-zine",
+      "caseId": "carbon-zine.golden-nocturne",
+      "kind": "golden",
+      "readiness": "candidate",
+      "version": "0.1.0",
+      "title": "NOCTURNE TRANSIT ANNUAL ARCHIVE",
+      "bestFor": [
+        "brand annual review",
+        "campaign retrospective",
+        "urban editorial zine",
+        "品牌趋势年报",
+        "视觉画报"
+      ],
+      "defaultFor": [],
+      "files": {
+        "deck": {
+          "path": "carbon-zine/deck.pptx",
+          "bytes": 46066,
+          "sha256": "eb48366fdbf06a2a4d94bba3840e8a8f28b31cb0d50f04e793be09616fc79972"
+        },
+        "contactSheet": {
+          "path": "carbon-zine/contact-sheet.webp",
+          "bytes": 192712,
+          "sha256": "8c0e4e01898b786bc05da96330facd3d480bba0544888d3325ad5a26a6160ce2",
+          "quality": 85
+        },
+        "content": {
+          "path": "carbon-zine/content.json",
+          "bytes": 12794,
+          "sha256": "050e3af349d5c17e5aa50c6f50d0f9b566a5c47dec180e12eb05caade62de0ec"
+        },
+        "brief": {
+          "path": "carbon-zine/brief.md",
+          "bytes": 726,
+          "sha256": "389c26859aeee6fe9359fc1cc3f6e95f7f4a38d7b979960c40ba9d5d1acd83ea"
+        },
+        "summary": {
+          "path": "carbon-zine/summary.json",
+          "bytes": 2706,
+          "sha256": "c3ef23c3b298bd1fb6f9f07c062702925ab290e7b8cd94a04dd8d40cf6c204db"
+        }
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0,
+        "fitDiagnostics": 0,
+        "blockingFitDiagnostics": 0
+      },
+      "patch": {
+        "schemaVersion": "pptx-patch/v1",
+        "ops": 1463
+      },
+      "vision": {
+        "status": "success",
+        "slideCount": 12,
+        "issueCount": 0,
+        "autoFixable": 0,
+        "bySeverity": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "lowBuckets": {
+          "total": 0,
+          "styleAllowed": 0,
+          "baselineKnown": 0,
+          "new": 0,
+          "changed": 0,
+          "resolved": 0,
+          "reviewable": 0,
+          "baselineUnavailable": true,
+          "baselineUpdated": false
+        },
+        "lowByFamily": {},
+        "newLowByFamily": {},
+        "changedLowByFamily": {},
+        "baseline": {
+          "schemaVersion": "",
+          "fingerprintVersion": "",
+          "path": "pptx-nova/benchmarks/visual/baselines/carbon-zine.golden-nocturne.vision-baseline.json",
+          "available": false,
+          "issueCount": 0
+        },
+        "stylePolicy": {
+          "schemaVersion": "pptx-nova-vision-style-policy/v1",
+          "source": "catalog.qualityProfile",
+          "minFontPt": 10.5,
+          "labelFontPt": 10.5,
+          "sourceFontPt": 10.5,
+          "note": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+        },
+        "newLowSamples": [],
+        "changedLowSamples": [],
+        "resolvedLowSamples": []
+      }
     }
   ]
 }

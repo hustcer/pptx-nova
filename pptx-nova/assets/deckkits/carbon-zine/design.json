@@ -1,0 +1,420 @@
+{
+  "schemaVersion": "pptx-nova-design/v1",
+  "id": "carbon-zine",
+  "version": "0.1.0",
+  "canvas": {
+    "widthIn": 13.333,
+    "heightIn": 7.5
+  },
+  "fonts": {
+    "display": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "body": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "numeral": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    }
+  },
+  "colors": {
+    "carbon": "000101",
+    "white": "FFFFFF",
+    "silver": "C2C5CC",
+    "ash": "969AA4",
+    "rule": "4B4F58",
+    "hairline": "2F333A",
+    "crimson": "EF1722",
+    "rose": "F2184B",
+    "cerise": "F51873",
+    "pink": "F8199C",
+    "orchid": "FA1AC5",
+    "magenta": "FD1AEE",
+    "noir": "0C0D10",
+    "slate": "17191F",
+    "graphite": "232730",
+    "pewter": "353A46",
+    "fog": "505766",
+    "glint": "7B8394"
+  },
+  "textFrame": {
+    "marginLeft": "0in",
+    "marginRight": "0in",
+    "marginTop": "0in",
+    "marginBottom": "0in"
+  },
+  "roles": {
+    "surface": "carbon",
+    "text": "white",
+    "rule": "rule",
+    "series": "white",
+    "focus": "crimson"
+  },
+  "theme": {
+    "colors": {
+      "lt1": "carbon",
+      "dk1": "white",
+      "lt2": "noir",
+      "dk2": "silver",
+      "accent1": "white",
+      "accent2": "crimson",
+      "accent3": "magenta",
+      "accent4": "ash",
+      "accent5": "rule",
+      "accent6": "pewter",
+      "hlink": "white",
+      "folHlink": "silver"
+    },
+    "fonts": {
+      "major": "display",
+      "minor": "body"
+    }
+  },
+  "refurbish": {
+    "palette": {
+      "background": "carbon",
+      "text": "white",
+      "muted": "silver",
+      "accent": "crimson",
+      "line": "rule",
+      "surface": "noir"
+    },
+    "fonts": {
+      "display": "display",
+      "body": "body",
+      "cjk": "body"
+    }
+  },
+  "rules": [
+    {
+      "id": "palette",
+      "check": "allowed-colors"
+    },
+    {
+      "id": "fonts",
+      "check": "allowed-fonts"
+    },
+    {
+      "id": "effects",
+      "check": "forbidden-effects",
+      "values": ["shadow", "glow", "reflection", "softEdge"]
+    },
+    {
+      "id": "bounds",
+      "check": "bounds"
+    },
+    {
+      "id": "readable",
+      "check": "font-floor",
+      "minPt": 10.5
+    },
+    {
+      "id": "carbon-language",
+      "check": "carbon-language"
+    }
+  ],
+  "carbon": {
+    "family": "carbon-zine/v1",
+    "typeScale": {
+      "cover": 38,
+      "year": 26,
+      "title": 24,
+      "statement": 32,
+      "subtitle": 13.5,
+      "hero": 44,
+      "kpi": 34,
+      "shift": 36,
+      "body": 12.5,
+      "row": 13.5,
+      "label": 11,
+      "meta": 11,
+      "table": 12,
+      "chart": 11.5
+    },
+    "rulePt": 0.9,
+    "families": {
+      "carbonCoverSlide": {
+        "role": "cover",
+        "variants": {
+          "split-left": {
+            "regions": {
+              "photo": [0, 0, 6.5, 7.5],
+              "panel": [7.0, 0.42, 5.75, 6.5],
+              "burst": [10.85, 5.58, 1.85, 1.32]
+            }
+          },
+          "split-right": {
+            "regions": {
+              "panel": [0.55, 0.42, 5.75, 6.5],
+              "burst": [4.45, 5.58, 1.85, 1.32],
+              "photo": [6.833, 0, 6.5, 7.5]
+            }
+          }
+        },
+        "capacity": {}
+      },
+      "carbonIndexSlide": {
+        "role": "index",
+        "variants": {
+          "index-left": {
+            "regions": {
+              "index": [0.55, 0.84, 7.45, 5.78],
+              "kpis": [8.8, 1.56, 3.55, 4.5]
+            }
+          },
+          "kpi-left": {
+            "regions": {
+              "kpis": [0.55, 1.56, 3.55, 4.5],
+              "index": [4.88, 0.84, 7.45, 5.78]
+            }
+          }
+        },
+        "capacity": {
+          "rows": [3, 5],
+          "secondaryKpis": [2, 2]
+        }
+      },
+      "carbonFeatureSlide": {
+        "role": "feature",
+        "variants": {
+          "hero-left": {
+            "regions": {
+              "hero": [0, 0, 7.05, 7.5],
+              "diptych": [7.48, 0.78, 4.96, 1.64],
+              "copy": [7.48, 2.64, 4.96, 4.1]
+            }
+          },
+          "hero-right": {
+            "regions": {
+              "diptych": [0.55, 0.78, 4.96, 1.64],
+              "copy": [0.55, 2.64, 4.96, 4.1],
+              "hero": [6.283, 0, 7.05, 7.5]
+            }
+          }
+        },
+        "capacity": {
+          "tags": [2, 4]
+        }
+      },
+      "carbonFullbleedSlide": {
+        "role": "fullbleed",
+        "variants": {
+          "overlay-left": {
+            "regions": {
+              "scene": [0, 0, 13.333, 7.5],
+              "copy": [0.75, 1.82, 6.1, 4.6]
+            }
+          },
+          "overlay-right": {
+            "regions": {
+              "scene": [0, 0, 13.333, 7.5],
+              "copy": [6.25, 1.82, 6.1, 4.6]
+            }
+          }
+        },
+        "capacity": {
+          "tags": [2, 4]
+        }
+      },
+      "carbonMosaicSlide": {
+        "role": "mosaic",
+        "variants": {
+          "mosaic-left": {
+            "regions": {
+              "wall": [0, 0, 5.7, 7.5],
+              "metrics": [6.25, 1.1, 6.08, 5.6]
+            }
+          },
+          "mosaic-right": {
+            "regions": {
+              "metrics": [0.55, 1.1, 6.08, 5.6],
+              "wall": [7.633, 0, 5.7, 7.5]
+            }
+          }
+        },
+        "capacity": {
+          "comparisons": [2, 3]
+        }
+      },
+      "carbonFunnelSlide": {
+        "role": "funnel",
+        "variants": {
+          "funnel-left": {
+            "regions": {
+              "funnel": [0.55, 0.88, 6.45, 5.74],
+              "photo": [7.35, 0, 5.983, 7.5]
+            }
+          },
+          "funnel-right": {
+            "regions": {
+              "photo": [0, 0, 5.983, 7.5],
+              "funnel": [6.35, 0.88, 6.05, 5.74]
+            }
+          }
+        },
+        "capacity": {
+          "tiers": [3, 4],
+          "tags": [2, 4]
+        }
+      },
+      "carbonProcessSlide": {
+        "role": "process",
+        "variants": {
+          "triptych-right": {
+            "regions": {
+              "flow": [0.55, 0.86, 6.75, 5.76],
+              "triptych": [7.6, 0.62, 4.82, 5.52]
+            }
+          },
+          "triptych-left": {
+            "regions": {
+              "triptych": [0.55, 0.62, 4.82, 5.52],
+              "flow": [5.75, 0.86, 6.6, 5.76]
+            }
+          }
+        },
+        "capacity": {
+          "steps": [3, 4],
+          "tags": [2, 4]
+        }
+      },
+      "carbonChartSlide": {
+        "role": "chart",
+        "variants": {
+          "chart-left": {
+            "regions": {
+              "plot": [0.55, 2.3, 7.55, 4.15],
+              "rail": [8.78, 2.3, 3.55, 4.15]
+            }
+          },
+          "chart-right": {
+            "regions": {
+              "rail": [0.55, 2.3, 3.55, 4.15],
+              "plot": [4.78, 2.3, 7.55, 4.15]
+            }
+          }
+        },
+        "capacity": {
+          "points": [3, 6],
+          "notes": [2, 2]
+        }
+      },
+      "carbonMixSlide": {
+        "role": "mix",
+        "variants": {
+          "ring-left": {
+            "regions": {
+              "ring": [0.65, 2.3, 4.15, 4.15],
+              "breakdown": [5.35, 2.34, 6.95, 4.1]
+            }
+          },
+          "ring-right": {
+            "regions": {
+              "breakdown": [0.55, 2.34, 6.95, 4.1],
+              "ring": [8.15, 2.3, 4.15, 4.15]
+            }
+          }
+        },
+        "capacity": {
+          "parts": [4, 5]
+        }
+      },
+      "carbonLedgerSlide": {
+        "role": "ledger",
+        "variants": {
+          "ledger-wide": {
+            "regions": {
+              "table": [0.55, 2.32, 11.75, 3.44],
+              "takeaway": [0.55, 5.96, 11.75, 0.62]
+            }
+          },
+          "ledger-rail": {
+            "regions": {
+              "table": [0.55, 2.32, 8.2, 4.1],
+              "takeaway": [9.15, 2.32, 3.15, 4.1]
+            }
+          }
+        },
+        "capacity": {
+          "headers": [4, 5],
+          "rows": [3, 6],
+          "rows[]": [4, 5]
+        }
+      },
+      "carbonStatementSlide": {
+        "role": "statement",
+        "variants": {
+          "manifesto-band": {
+            "regions": {
+              "statement": [0.55, 1.28, 11.7, 1.5],
+              "notes": [0.55, 3.18, 11.75, 1.32],
+              "cinema": [0.55, 4.68, 11.75, 1.92]
+            }
+          },
+          "contrast-split": {
+            "regions": {
+              "statement": [0.55, 1.36, 6.1, 2.55],
+              "cinema": [0.55, 4.24, 6.1, 2.3],
+              "notes": [7.1, 1.36, 5.2, 5.18]
+            }
+          }
+        },
+        "capacity": {
+          "notes": [3, 3]
+        }
+      },
+      "carbonRoadmapSlide": {
+        "role": "roadmap",
+        "variants": {
+          "roadmap-right-photo": {
+            "regions": {
+              "photo": [7.78, 0, 5.553, 7.5],
+              "header": [0.55, 0.84, 6.95, 1.6],
+              "timeline": [0.55, 2.64, 11.75, 1.24],
+              "actions": [0.55, 4.24, 6.95, 2.25],
+              "contact": [8.55, 6.08, 3.95, 0.78]
+            }
+          },
+          "roadmap-top-photo": {
+            "regions": {
+              "photo": [0.55, 0.78, 11.75, 1.12],
+              "header": [0.55, 2.02, 11.75, 1.24],
+              "timeline": [0.55, 3.44, 11.75, 1.2],
+              "actions": [0.55, 4.82, 7.2, 1.85],
+              "contact": [8.15, 4.82, 4.15, 1.85]
+            }
+          }
+        },
+        "capacity": {
+          "waves": [3, 4],
+          "actions": [3, 3]
+        }
+      }
+    }
+  },
+  "semanticIcons": {
+    "bindings": [
+      {
+        "slideType": "carbonProcessSlide",
+        "items": "steps",
+        "target": "StepHead{i}",
+        "placement": "inset",
+        "color": "white",
+        "sizeIn": 0.22,
+        "gapIn": 0.08
+      },
+      {
+        "slideType": "carbonStatementSlide",
+        "items": "notes",
+        "target": "NoteHead{i}",
+        "placement": "inset",
+        "color": "white",
+        "sizeIn": 0.22,
+        "gapIn": 0.08
+      }
+    ]
+  }
+}

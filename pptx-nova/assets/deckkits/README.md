@@ -136,17 +136,18 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 
 下列展示稿使用 `meta.photoMode: "placeholder"`。点击 PowerPoint 编辑视图中图框中央的插图控件，插入后检查主体和边缘。图框内标注的是矩形图框宽高比。弧线、书页和窗格都是可编辑的底图。
 
-| 示例输入                                                               | 版本  | 展示稿位置                       | 构图       |
-| ---------------------------------------------------------------------- | ----- | -------------------------------- | ---------- |
-| [Aqua Civic](aqua-civic/examples/content.json)                         | 1.0.0 | 封面（第 1 页）、双图（第 4 页） | 水岸弧线   |
-| [Broadside](broadside/examples/placeholder-content.json)               | 2.2.0 | 图文分栏（第 4 页）              | 橙黑海报   |
-| [Cartesian](cartesian/examples/placeholder-content.json)               | 2.2.0 | 图文统计（第 5 页）              | 同心取景环 |
-| [Midnight Pulse](midnight-pulse/examples/placeholder-content.json)     | 0.3.0 | 封面（第 1 页）                  | 青蓝弧光   |
-| [Warm Clay](warm-clay/examples/placeholder-content.json)               | 0.3.0 | 封面（第 1 页）                  | 陶器与拱窗 |
-| [Editorial Forest](editorial-forest/examples/placeholder-content.json) | 0.3.0 | 特写（第 4 页）                  | 三片叶形   |
-| [Paper Scholar](paper-scholar/examples/placeholder-content.json)       | 1.2.0 | 案例（第 7 页）                  | 书页与书签 |
-| [Monochrome](monochrome/examples/placeholder-content.json)             | 0.3.0 | 图文分栏（第 4 页）              | 明暗窗格   |
-| [Teal Journal](teal-journal/examples/placeholder-content.json)         | 1.4.0 | 封面（第 1 页）、样本（第 6 页） | 水岸手记   |
+| 示例输入                                                               | 版本  | 展示稿位置                                                           | 构图       |
+| ---------------------------------------------------------------------- | ----- | -------------------------------------------------------------------- | ---------- |
+| [Aqua Civic](aqua-civic/examples/content.json)                         | 1.0.0 | 封面（第 1 页）、双图（第 4 页）                                     | 水岸弧线   |
+| [Broadside](broadside/examples/placeholder-content.json)               | 2.2.0 | 图文分栏（第 4 页）                                                  | 橙黑海报   |
+| [Cartesian](cartesian/examples/placeholder-content.json)               | 2.2.0 | 图文统计（第 5 页）                                                  | 同心取景环 |
+| [Midnight Pulse](midnight-pulse/examples/placeholder-content.json)     | 0.3.0 | 封面（第 1 页）                                                      | 青蓝弧光   |
+| [Warm Clay](warm-clay/examples/placeholder-content.json)               | 0.3.0 | 封面（第 1 页）                                                      | 陶器与拱窗 |
+| [Editorial Forest](editorial-forest/examples/placeholder-content.json) | 0.3.0 | 特写（第 4 页）                                                      | 三片叶形   |
+| [Paper Scholar](paper-scholar/examples/placeholder-content.json)       | 1.2.0 | 案例（第 7 页）                                                      | 书页与书签 |
+| [Monochrome](monochrome/examples/placeholder-content.json)             | 0.3.0 | 图文分栏（第 4 页）                                                  | 明暗窗格   |
+| [Teal Journal](teal-journal/examples/placeholder-content.json)         | 1.4.0 | 封面（第 1 页）、样本（第 6 页）                                     | 水岸手记   |
+| [Carbon Zine](carbon-zine/examples/content.json)                       | 0.1.0 | 封面、目录、特写、全幅、拼图、漏斗、三联、陈述、路线（9 页 20 图位） | 暗房光束   |
 
 不透明图片能覆盖底图和比例。透明图片或留白会露出底图，可在选择窗格中隐藏同页 `S…_Picture1` 后带有后缀的底图和 `Guide`，保留无后缀的图片控件。图注独立可改。
 
@@ -376,3 +377,10 @@ promotion。
 指标椭圆链、蓝阶矩阵、差异桥、数值短条、时间节点、递升阶段与证据结论。当前为 production，
 可参与自动交付选择；能力与同步边界见 [intent](blue-research/intent.md)，验收范围见
 [benchmark review](../../benchmarks/visual/cases/blue-research/golden-learning/review.md)。
+
+`carbon-zine` 0.1.0 为炭黑底高对比编辑画报套件（`carbon-zine/v1`），提供 12 种页面职责、
+24 种注册构图；以纯炭黑（`#000101`）、纯白层级、封面专属红至品红 11 柱均衡条、描边胶囊标签、
+阶梯筛测漏斗、错位三联图、单色原生柱图/环图及开放细线原生表格组织叙事，支持中文、英文与混排。
+图位默认由暗房单色原生矢量与透明可填图矩形（`*_Fill_*`）构成，可在 PowerPoint 中直接“形状填充 → 图片”换图。
+当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](carbon-zine/intent.md) 及
+[benchmark review](../../benchmarks/visual/cases/carbon-zine/golden-nocturne/review.md)。

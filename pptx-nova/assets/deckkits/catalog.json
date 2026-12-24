@@ -10890,6 +10890,465 @@
       ],
       "examples": ["stone-folio/examples/content.json"],
       "designContract": "stone-folio/design.json"
+    },
+    {
+      "id": "carbon-zine",
+      "version": "0.1.0",
+      "path": "carbon-zine/carbon-zine.kit.mjs",
+      "primitiveDependency": "core-primitives@0.1.0",
+      "readiness": "candidate",
+      "qualityProfile": {
+        "minFontPt": 10.5,
+        "labelFontPt": 10.5,
+        "sourceFontPt": 10.5,
+        "baseline": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+      },
+      "defaultFor": [],
+      "bestFor": [
+        "brand annual review",
+        "campaign retrospective",
+        "urban editorial zine",
+        "品牌趋势年报",
+        "视觉画报"
+      ],
+      "coverage": {
+        "languages": ["zh", "en", "mixed"],
+        "density": ["normal", "dense"],
+        "slideTypes": [
+          "carbonCoverSlide",
+          "carbonIndexSlide",
+          "carbonFeatureSlide",
+          "carbonFullbleedSlide",
+          "carbonMosaicSlide",
+          "carbonFunnelSlide",
+          "carbonProcessSlide",
+          "carbonChartSlide",
+          "carbonMixSlide",
+          "carbonLedgerSlide",
+          "carbonStatementSlide",
+          "carbonRoadmapSlide"
+        ]
+      },
+      "supportedSlideTypes": [
+        "carbonCoverSlide",
+        "carbonIndexSlide",
+        "carbonFeatureSlide",
+        "carbonFullbleedSlide",
+        "carbonMosaicSlide",
+        "carbonFunnelSlide",
+        "carbonProcessSlide",
+        "carbonChartSlide",
+        "carbonMixSlide",
+        "carbonLedgerSlide",
+        "carbonStatementSlide",
+        "carbonRoadmapSlide"
+      ],
+      "visualGrammar": {
+        "schemaVersion": "pptx-nova-visual-grammar/v1",
+        "positioning": "Carbon-black pictorial editorial zine with crisp white typography, darkroom picture guides, outlined attribute capsules, and a cover-only crimson-to-magenta equalizer burst.",
+        "mood": ["editorial", "nocturnal", "cinematic", "high-contrast"],
+        "layoutPrinciples": [
+          "Anchor every slide on pure carbon black (#000101) with crisp white type and fine hairlines.",
+          "Confine the 11-bar crimson-to-magenta equalizer burst strictly to the cover slide.",
+          "Alternate hard-edged photographic splits with monochrome native charts, open hairline ledgers, and typographic manifesto breathers."
+        ],
+        "signatureElements": [
+          "cover-only 11-bar crimson-to-magenta equalizer burst",
+          "outlined pill attribute capsules with transparent fill",
+          "stepwise screening funnel (hollow upper tiers, solid white final tier)",
+          "staggered 3-frame vertical triptych and 5-frame hard-edged mosaic",
+          "right-edge rotated two-digit issue stamp",
+          "inverted solid white closing contact bar"
+        ],
+        "typography": {
+          "display": "Inter Bold and Noto Sans SC",
+          "body": "Inter Regular and Noto Sans SC",
+          "numeric": "Upright Inter Bold"
+        },
+        "colorSystem": {
+          "background": ["carbon black (#000101)"],
+          "primary": ["pure white (#FFFFFF)", "silver (#C2C5CC)", "ash (#969AA4)"],
+          "accent": ["cover-only crimson (#EF1722) to magenta (#FD1AEE) spectrum"],
+          "semantic": [
+            "monochrome darkroom tones reserved for editable picture guides and grayscale charts"
+          ]
+        },
+        "compositionRules": [
+          "Use sharp 90-degree crops for all picture guides with zero rounded corners or shadows.",
+          "Reserve outlined capsules for concise metadata tags along a dedicated lower band.",
+          "Keep native tables open with horizontal hairlines only and zero icons."
+        ],
+        "avoid": [
+          "cards",
+          "drop shadows",
+          "gradients",
+          "colored body-slide fills",
+          "rounded photographs",
+          "rainbow charts"
+        ],
+        "slideRhythm": {
+          "anchor": ["carbonCoverSlide", "carbonRoadmapSlide"],
+          "editorial": [
+            "carbonIndexSlide",
+            "carbonFeatureSlide",
+            "carbonFullbleedSlide",
+            "carbonStatementSlide"
+          ],
+          "visual": ["carbonMosaicSlide", "carbonFunnelSlide", "carbonProcessSlide"],
+          "evidence": ["carbonChartSlide", "carbonMixSlide", "carbonLedgerSlide"]
+        }
+      },
+      "layoutContract": {
+        "schemaVersion": "pptx-nova-layout-contract/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "customOps": {
+          "allowed": false,
+          "severity": "warning",
+          "deliverySeverity": "error"
+        },
+        "slideTypes": {
+          "carbonCoverSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issue",
+              "data.year",
+              "data.title",
+              "data.subtitle",
+              "data.metaLine1",
+              "data.metaLine2"
+            ],
+            "allowedLayoutIds": ["auto", "split-left", "split-right"],
+            "semanticIconSlots": []
+          },
+          "carbonIndexSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issueStamp",
+              "data.title",
+              "data.mixLine",
+              "data.indexLabel",
+              "data.rows",
+              "data.stripLabel",
+              "data.leadKpi",
+              "data.secondaryKpis"
+            ],
+            "allowedLayoutIds": ["auto", "index-left", "kpi-left"],
+            "semanticIconSlots": []
+          },
+          "carbonFeatureSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issueStamp",
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.shift",
+              "data.context",
+              "data.colLeft",
+              "data.colRight",
+              "data.tags"
+            ],
+            "allowedLayoutIds": ["auto", "hero-left", "hero-right"],
+            "semanticIconSlots": []
+          },
+          "carbonFullbleedSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issueStamp",
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.shift",
+              "data.context",
+              "data.body",
+              "data.tags"
+            ],
+            "allowedLayoutIds": ["auto", "overlay-left", "overlay-right"],
+            "semanticIconSlots": []
+          },
+          "carbonMosaicSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issueStamp",
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.leadLabel",
+              "data.leadValue",
+              "data.leadBaseline",
+              "data.context",
+              "data.comparisons",
+              "data.breakdown",
+              "data.takeaway"
+            ],
+            "allowedLayoutIds": ["auto", "mosaic-left", "mosaic-right"],
+            "semanticIconSlots": []
+          },
+          "carbonFunnelSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issueStamp",
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.heroValue",
+              "data.heroUnit",
+              "data.benchmark",
+              "data.funnelLabel",
+              "data.tiers",
+              "data.rationale",
+              "data.tags"
+            ],
+            "allowedLayoutIds": ["auto", "funnel-left", "funnel-right"],
+            "semanticIconSlots": []
+          },
+          "carbonProcessSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issueStamp",
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.deltaValue",
+              "data.deltaContext",
+              "data.flowLabel",
+              "data.steps",
+              "data.tags"
+            ],
+            "allowedLayoutIds": ["auto", "triptych-right", "triptych-left"],
+            "semanticIconSlots": [
+              {
+                "path": "data.steps[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "carbonChartSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issueStamp",
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.kind",
+              "data.seriesName",
+              "data.points",
+              "data.railKpi",
+              "data.railLabel",
+              "data.notes",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "chart-left", "chart-right"],
+            "semanticIconSlots": []
+          },
+          "carbonMixSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issueStamp",
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.centerValue",
+              "data.centerLabel",
+              "data.seriesName",
+              "data.parts",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "ring-left", "ring-right"],
+            "semanticIconSlots": []
+          },
+          "carbonLedgerSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issueStamp",
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.headers",
+              "data.rows",
+              "data.takeaway",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "ledger-wide", "ledger-rail"],
+            "semanticIconSlots": []
+          },
+          "carbonStatementSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issueStamp",
+              "data.eyebrow",
+              "data.statement",
+              "data.notes",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "manifesto-band", "contrast-split"],
+            "semanticIconSlots": [
+              {
+                "path": "data.notes[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "carbonRoadmapSlide": {
+            "requiredSlots": [
+              "data.masthead",
+              "data.issueStamp",
+              "data.eyebrow",
+              "data.title",
+              "data.lead",
+              "data.waves",
+              "data.budgetLine",
+              "data.actionsLabel",
+              "data.actions",
+              "data.contactLabel",
+              "data.contact"
+            ],
+            "allowedLayoutIds": ["auto", "roadmap-right-photo", "roadmap-top-photo"],
+            "semanticIconSlots": []
+          }
+        }
+      },
+      "diversityGate": {
+        "schemaVersion": "pptx-nova-layout-diversity/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "maxConsecutiveSameGroup": 5,
+        "groups": {
+          "anchor": ["carbonCoverSlide", "carbonRoadmapSlide"],
+          "editorial": [
+            "carbonIndexSlide",
+            "carbonFeatureSlide",
+            "carbonFullbleedSlide",
+            "carbonStatementSlide"
+          ],
+          "visual": ["carbonMosaicSlide", "carbonFunnelSlide", "carbonProcessSlide"],
+          "evidence": ["carbonChartSlide", "carbonMixSlide", "carbonLedgerSlide"]
+        },
+        "thresholds": []
+      },
+      "density": {
+        "soft": {
+          "titleMaxChars": 75
+        },
+        "hard": {
+          "titleMaxChars": 120
+        }
+      },
+      "validatedWith": {
+        "xdoc": "0.39.0 (d00d3b52)",
+        "report": "carbon-zine/intent.md"
+      },
+      "quality": {
+        "knownBlockingLimits": [],
+        "lastBenchmark": "2026-12-24",
+        "vision": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "lowBuckets": {
+            "total": 0,
+            "styleAllowed": 0,
+            "baselineKnown": 0,
+            "new": 0,
+            "changed": 0,
+            "resolved": 0,
+            "reviewable": 0,
+            "baselineUnavailableCases": 1,
+            "baselineUpdatedCases": 0
+          }
+        },
+        "manualHardDefects": 0,
+        "benchmark": {
+          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
+          "date": "2026-12-24",
+          "source": {
+            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
+            "out": ".tmp/deckkit-carbon-zine/benchmark/01"
+          },
+          "minimumRequiredKinds": ["golden"],
+          "requiredKinds": ["golden"],
+          "gatedKinds": ["golden"],
+          "passed": true,
+          "vision": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "lowBuckets": {
+              "total": 0,
+              "styleAllowed": 0,
+              "baselineKnown": 0,
+              "new": 0,
+              "changed": 0,
+              "resolved": 0,
+              "reviewable": 0,
+              "baselineUnavailableCases": 1,
+              "baselineUpdatedCases": 0
+            }
+          },
+          "cases": [
+            {
+              "caseId": "carbon-zine.golden-nocturne",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-carbon-zine/benchmark/01/carbon-zine/golden-nocturne/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/carbon-zine/golden-nocturne/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 0,
+                "lowBuckets": {
+                  "total": 0,
+                  "styleAllowed": 0,
+                  "baselineKnown": 0,
+                  "new": 0,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 0,
+                  "baselineUnavailable": true,
+                  "baselineUpdated": false
+                }
+              },
+              "previews": {
+                "count": 12,
+                "expectedCount": 12,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 362369
+              },
+              "patchOps": 1463,
+              "p50TotalMs": 144.9
+            }
+          ],
+          "blockers": []
+        }
+      },
+      "knownLimits": [
+        "Based on pine-soot-pictorial/design.md and pine-soot-pictorial.jpg (migrated to 16:9 and expanded to 12 roles with 24 registered layouts).",
+        "Use PowerPoint Shape Fill on named *_Fill_* rectangles in the Selection Pane to insert photos; imageSlots manifest binding is not registered.",
+        "Data-derived funnel widths and independent doughnut labels do not auto-sync on manual PowerPoint edits; regenerate from content.json to synchronize.",
+        "Inter and Noto Sans SC fonts are not embedded; hosts without them will substitute and require visual recheck."
+      ],
+      "examples": ["carbon-zine/examples/content.json"],
+      "designContract": "carbon-zine/design.json"
     }
   ]
 }

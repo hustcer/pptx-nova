@@ -2,8 +2,13 @@
 
 Read this reference when a selected catalog entry has `designContract`. Other DeckKits keep their
 existing workflow. [Aqua Civic](../../assets/deckkits/aqua-civic/intent.md) supports documentary comparisons, editable picture guides, ordered site diagrams and an editable composition ring. Registered designs include `biennale-yellow`, `cartesian`, `broadside`, `long-table`,
-`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger` and `monochrome`; this is a pptx-nova
+`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio` and `carbon-zine`; this is a pptx-nova
 extension, not a new xdoc format.
+
+`carbon-zine` (`carbon-zine/v1`) provides twelve editorial pictorial responsibilities and twenty-four
+layouts on a pure carbon-black ground with monochrome native charts/tables, outlined capsules,
+stepwise funnels, cover-only crimson-to-magenta bars, and editable `pictureFill` darkroom guides.
+Read its [intent](../../assets/deckkits/carbon-zine/intent.md) for capacities, fonts and editing boundaries.
 
 `monochrome` provides twelve public responsibilities and twenty-six layouts, including open columns,
 native columns/doughnuts, dated timelines, cycles and ordinal tiers. Read its

@@ -1,0 +1,25 @@
+# Carbon Zine golden review
+
+Reviewed with xdoc `0.39.0 (d00d3b52)` (SHA256 `530d4b13e5824d604755de3a339e7db1788edc11b964a0b5c1a0ab128da1f454`), frozen field date `2026-12-24` (version `0.1.0`). The 12-page Create visual audit (`--visual-mode create --rendered-contrast standard`) returned `proceed` with 0 high, 0 medium, and 0 low findings (259 rendered contrast samples measured, 0 evidence gaps), `design-readback` passed, `check-reuse --picture-inspect` verified all 20 transparent `pictureFill` rectangles, and the output PPTX size is 45 KB.
+
+## Page review (canonical PNGs + zoomed crops + macOS PowerPoint native export)
+
+1. **Cover (`split-left`)**: Left 49% darkroom atrium guide frames bottom-left `01 / 12` cleanly on noir basin; right carbon field holds bilingual issue line (`NO.09 · DEC 2026 · 夜行档案`), two-line stacked bold display title, subtitle, bottom hairline + metadata, and the cover-only 11-bar crimson-to-magenta (`#EF1722`→`#FD1AEE`) equalizer burst.
+2. **Index (`index-left`)**: Five open hairline rows, four-frame horizontal darkroom storyboard, vertical divider, and right 3-tier KPI stack (`480 M TRIPS`, `+29%`, `184 DEPOTS`); rotated `09` stamp clears the right edge margin.
+3. **Feature (`hero-left`)**: Left tall corridor hero pairs with right 2-frame diptych, `11% → 22%` shift numeral, 2-column body copy, and four centered outlined pill capsules (`LOW NOISE`, `VIADUCT`, `ACOUSTIC`, `RAIL`) cleanly cleared below body copy (zoomed crop verified).
+4. **Fullbleed (`overlay-left`)**: Full-bleed atmospheric rain-window guide keeps the left reading zone dark for white/silver copy and four outlined capsules (`GLAZED BAY`, `WARM LUX`, `WEATHER`, `SHELTER`).
+5. **Mosaic (`mosaic-left`)**: Five unequal sharp-edged darkroom plates separated by carbon hairlines clear the top-left masthead without tick interference; right comparative stack displays `COMPLETION 48% vs 33%` and two hairline-separated comparison rows.
+6. **Funnel (`funnel-left`)**: `USD 4.20 PER LATE TRIP` leads a 3-tier proportional screening funnel (hollow white outlined upper bars for 160 and 64; solid white final tier with carbon ink for `22 CERTIFIED SILENT CARS`), rationale note, and four capsules (zoomed crop verified).
+7. **Process (`triptych-right`)**: Staggered 3-frame vertical triptych on the right balances a 4-step turnaround spine on the left; the vertical hairline terminates exactly at Node 04 center with zero stray tail, above four capsules.
+8. **Chart (`chart-left`)**: Native monochrome column chart on `#000101` with crisp white bars, clean integer data labels (`92`, `114`, `131`, `143`, no trailing decimals in canonical or PowerPoint), subtle gray category axis, and right editorial rail (`+55%` and two hairline notes).
+9. **Mix (`ring-left`)**: Native monochrome doughnut ring with 4 grayscale segments and carbon seams, centered `100% / 480M TRIPS`, and right open hairline breakdown (`42% / 27% / 19% / 12%`) (zoomed crop verified).
+10. **Ledger (`ledger-wide`)**: Open hairline native table (`5 × 6`, zero banding, zero vertical rules, zero icons) with full-width `TAKEAWAY` cleanly spaced below the final rule.
+11. **Statement (`manifesto-band`)**: Two-line monumental manifesto statement, three open numbered columns, and bottom anamorphic cinema strip.
+12. **Roadmap (`roadmap-right-photo`)**: Spanning 3-wave horizontal timeline with square nodes across carbon and right atmospheric darkroom panel, budget line, three numbered actions, and dead-centered inverted white contact bar (`archive@nocturnepress.example`, zoomed crop verified).
+
+## Additional Verification Coverage
+
+- **Alternate Layouts (`alt-layouts`)**: All 12 slides explicitly switched to their second registered `layoutId` (`split-right`, `kpi-left`, `hero-right`, `overlay-right`, `mosaic-right`, `funnel-right`, `triptych-left`, `chart-right`, `ring-right`, `ledger-rail`, `contrast-split`, `roadmap-top-photo`) returned `canonical=proceed`, 0 high/medium/low vision findings, and `readback=pass`.
+- **Stress Density (`stress-density`)**: Maximum item boundaries across all roles (4 funnel tiers, 6-category horizontal bar chart, 5-part doughnut ring, 6-row table, 4 roadmap waves, plus optional Tabler semantic icons on Process and Statement) returned `canonical=proceed`, 0 high/medium/low vision findings, and `readback=pass`.
+- **Mixed-Language & Non-Reference Topic (`mixed-language`)**: 12-slide Chinese/English Deep-Sea Acoustics Lab deck returned `vision: 0/0/0`, `readback=pass`, and `content-leak-audit`: `ok: true` (235 texts checked, 0 matches against reference denylist). Five thin silver CJK text samples returned `rendered-contrast-unverified` review notes and were confirmed visually crisp in canonical PNGs.
+- **Native Microsoft PowerPoint & Opaque Picture-Fill Swap**: Opened and exported Slides 1, 3, 6, 8, 9, 10, 12 via `powerpoint-snapshot.nu` on macOS with zero repair dialogs and crisp parity; opaque PNG fill applied to `S0_Picture1_Fill_0.87x1` (cover) and `S4_Picture3_Fill_1.50x1` (single mosaic plate) rendered cleanly in both canonical xdoc and macOS PowerPoint without displacing foreground text or neighboring plates.

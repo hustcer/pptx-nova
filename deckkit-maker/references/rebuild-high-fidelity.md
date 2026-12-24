@@ -156,6 +156,9 @@ visual element。若发现新增形态，回到 Phase 0 扩大 rebuild set。
 - 旧版 text layout 补偿在新 runtime 可能造成多余留白或折行；先看实际字体、body margin、
   autofit、CJK/RTL/rich text 输出，再改高度或 slot budget，不能只更新静态估算。
 - freeform 使用显式 frame + 整数 `path`；group 几何须按最终 slide 坐标核对，不能比较局部坐标。
+- `add-shape.cornerRadius` 必须传带单位的长度字符串（如 `"0.17in"`），传无单位小数会被 dry-run 拒绝。
+- 贴边页眉、页码与边缘旋转期号等微排 chrome 须距画布四边 ≥0.40in，避免批量触发 `medium text-edge-margin`。
+- 原生表格 `set-table` 计算行高时保留完整数值精度（避免对每行提前 `.toFixed(3)` 舍入），防止多行累计偏差超过 `design-readback` 的 `0.002in` 几何容差。
 - 图标：`p.icon(s, nm(s,'Xxx'), '<tabler-name>', x, y, w, h, { color, strokeWidth })`；
   名字必须先用 `<skill-root>/scripts/cli/assets/icons.mjs search` 确认存在。
 - 调试图片槽位时只记录尺寸、角色和来源；`generate.mjs` 默认用占位框或语义相关原生元素，

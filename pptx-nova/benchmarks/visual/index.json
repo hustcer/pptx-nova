@@ -356,6 +356,15 @@
       "buildPath": "../../assets/deckkits/stone-folio/examples/build.mjs",
       "expectedPath": "cases/stone-folio/golden-hall/expected.json",
       "reviewPath": "cases/stone-folio/golden-hall/review.md"
+    },
+    {
+      "id": "carbon-zine.golden-nocturne",
+      "deckkit": "carbon-zine",
+      "kind": "golden",
+      "contentPath": "../../assets/deckkits/carbon-zine/examples/content.json",
+      "buildPath": "../../assets/deckkits/carbon-zine/examples/build.mjs",
+      "expectedPath": "cases/carbon-zine/golden-nocturne/expected.json",
+      "reviewPath": "cases/carbon-zine/golden-nocturne/review.md"
     }
   ]
 }

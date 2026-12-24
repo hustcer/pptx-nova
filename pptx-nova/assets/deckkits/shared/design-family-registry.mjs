@@ -21,7 +21,9 @@ import { CONSULTING_FAMILY } from '../consulting-dark/registry.mjs'
 import { IMPACT_FAMILY } from '../clear-impact/registry.mjs'
 import { CLAY_FAMILY } from '../warm-clay/registry.mjs'
 import { FOLIO_FAMILY } from '../stone-folio/registry.mjs'
+import { CARBON_FAMILY } from '../carbon-zine/registry.mjs'
 export const DESIGN_FAMILIES = [
+  CARBON_FAMILY,
   FOLIO_FAMILY,
   PHOTO_FAMILY,
   MONOCHROME_FAMILY,

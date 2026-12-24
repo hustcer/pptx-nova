@@ -277,6 +277,36 @@
       "required": ["family", "families", "typeScale", "rulePt"],
       "additionalProperties": false
     },
+    "carbon": {
+      "type": "object",
+      "properties": {
+        "family": { "const": "carbon-zine/v1" },
+        "typeScale": {
+          "type": "object",
+          "required": [
+            "cover",
+            "year",
+            "title",
+            "statement",
+            "subtitle",
+            "hero",
+            "kpi",
+            "shift",
+            "body",
+            "row",
+            "label",
+            "meta",
+            "table",
+            "chart"
+          ],
+          "additionalProperties": { "type": "number", "minimum": 10.5 }
+        },
+        "rulePt": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "families": { "$ref": "#/$defs/regionFamilies" }
+      },
+      "required": ["family", "families", "typeScale", "rulePt"],
+      "additionalProperties": false
+    },
     "aqua": {
       "type": "object",
       "properties": {

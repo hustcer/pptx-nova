@@ -344,7 +344,19 @@
               "photoGridSlide",
               "photoStatementSlide",
               "photoChartSlide",
-              "photoTableSlide"
+              "photoTableSlide",
+              "carbonCoverSlide",
+              "carbonIndexSlide",
+              "carbonFeatureSlide",
+              "carbonFullbleedSlide",
+              "carbonMosaicSlide",
+              "carbonFunnelSlide",
+              "carbonProcessSlide",
+              "carbonChartSlide",
+              "carbonMixSlide",
+              "carbonLedgerSlide",
+              "carbonStatementSlide",
+              "carbonRoadmapSlide"
             ]
           },
           "data": {

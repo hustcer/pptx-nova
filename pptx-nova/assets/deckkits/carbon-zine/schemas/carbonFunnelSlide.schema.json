@@ -1,0 +1,190 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "carbonFunnelSlide",
+  "type": "object",
+  "properties": {
+    "masthead": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 9.5,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "issueStamp": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 0.42,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "eyebrow": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 6.05,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 22,
+        "widthIn": 6.05,
+        "heightIn": 0.56,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13.5,
+        "widthIn": 6.05,
+        "heightIn": 0.34,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "heroValue": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 44,
+        "widthIn": 2,
+        "heightIn": 0.86,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "heroUnit": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 15,
+        "widthIn": 3.9499999999999997,
+        "heightIn": 0.38,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "benchmark": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 6.05,
+        "heightIn": 0.3,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "funnelLabel": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 6.05,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "tiers": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 999999,
+            "multipleOf": 1,
+            "x-slotProbeValue": 100
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11.5,
+              "widthIn": 2.36,
+              "heightIn": 0.34,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          }
+        },
+        "required": ["count", "label"],
+        "additionalProperties": false
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12.5,
+        "widthIn": 6.05,
+        "heightIn": 0.56,
+        "lineHeight": 1.06,
+        "maxLines": 2
+      }
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "x-slotBudget": {
+          "fontPt": 11,
+          "widthIn": 0.84,
+          "heightIn": 0.34,
+          "lineHeight": 1.06,
+          "maxLines": 1
+        }
+      }
+    }
+  },
+  "required": [
+    "masthead",
+    "issueStamp",
+    "eyebrow",
+    "title",
+    "subtitle",
+    "heroValue",
+    "heroUnit",
+    "benchmark",
+    "funnelLabel",
+    "tiers",
+    "rationale",
+    "tags"
+  ],
+  "additionalProperties": false
+}

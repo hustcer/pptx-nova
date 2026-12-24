@@ -27,6 +27,7 @@ export function validateDeckkitContent(content, options = {}) {
         'aqua-civic',
         'stone-folio',
         'swiss-grid',
+        'carbon-zine',
       ].includes(options.deckkit || content.meta.deckkit)
     )
       throw Error('photoMode requires a DeckKit with native picture guides')

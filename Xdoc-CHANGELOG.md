@@ -4,6 +4,44 @@ Each tagged release is compared with the preceding `v*.*.*` version tag. Tagged 
 
 For current Agent workflows, use the installed executable's `xdoc schema` and `xdoc pptx <action> --help` to discover its actual contract. Names and examples below describe each historical release; follow later migration entries when upgrading. These notes highlight migrations, new operations, report changes, and failure boundaries. PDF rendering fixes also affect PPTX PNG previews produced through the PDF pipeline; static previews do not verify animation playback or PowerPoint fidelity.
 
+## v0.39.0 - 2026/12/24
+
+Compared with `v0.38.0` (`820f58f6f`), through tag `v0.39.0` (`81bec861d`).
+
+### Patch write risks and static vision checks
+
+- **Untouched default empty shape exemption (`text-formatting-discarded`):** Creating an empty shape via `add-shape` (without initial `text`, `font`, or `format`) or `add-freeform` and writing its first text with `set-text-frame` no longer emits a false-positive `text-formatting-discarded` risk from the constructor's default centered paragraph (`<a:pPr algn="ctr"/>`). Tracking is scoped by slide part name and shape ID, stays intact across frame-only `set-text-frame` edits (without `text` or `font`), `move-slide`, `remove-slide`, `duplicate-shape`, and `duplicate-slide`, and rolls back if a `try` branch fails. Any text or paragraph/run styling edit (`set-paragraph`, `add-paragraph`, `add-run`, `set-run`, `replace-paragraph-text`, `replace-paragraph-text-range`, `fit-text`, `set-text-frame` with `text` or `font`, or raw `patch-ooxml`), as well as shapes already present in an input deck or duplicated from them, remain conservatively checked and still report `text-formatting-discarded`. **Agent guidance:** You no longer need workarounds for spurious `text-formatting-discarded` risks on the first `set-text-frame` write to newly created or duplicated empty shapes; continue using `set-run.text` or `preserveFormatting: true` when rewriting existing or styled shapes.
+- **Unpainted picture placeholders in static overlap checks (`geometry-overlap`):** `xdoc pptx vision-check` and bounded static checks now treat empty picture placeholder slots (`p:sp` with `p:ph type="pic"`, no `useBgFill`, no `<p:style>`, and explicit local `<a:noFill/>` plus `<a:ln><a:noFill/></a:ln>`) as having no painted decoration area above guide text, removing false-positive `geometry-overlap` findings. Actual pictures (`p:pic`), placeholders with inherited styles or effects, text-against-text collisions, and off-slide bounds checks (`shape-out-of-bounds`) remain enforced. **Agent guidance:** Unpainted template picture slots no longer require manual filtering when triaging `geometry-overlap` findings, while filled/styled placeholders and off-slide bounds remain actionable.
+
+### Authorization contract and schema discovery
+
+- **Updated authorization registry (`authContract` `2026.12.23`):** Updated `xdoc schema`'s `authContract.version` from `2026.12.20` to `2026.12.23` to reflect the updated SDK profiles published in the shared authorization registry:
+  - `converter-markdown-export-v3` now publishes `freeMaxInputBytes: null` and `freeQuotaSubjects: []` (unmetered commercial Markdown export in the Converter SDK, while signed restriction policies and resource budgets remain enforced).
+  - `writer-pptx-export-v2` (`freeQuotaSubjects: ["final-output"]`) and `writer-pptx-basic-export-v1` (`features: ["pptx-basic-export"]`, `freeQuotaSubjects: ["final-output", "read-only-input"]`) replace `writer-pptx-export-v1` and add `writer_watermark_inherited` under the `writer` reason group.
+  - Restriction-policy evaluation now strictly preserves `Deny` output dispositions so `forceWatermark` or inherited-watermark paths cannot downgrade a policy denial.
+  - **Agent guidance:** Look up `authContract.profiles` by profile ID and `product` rather than assuming a four-entry array or a non-null `freeMaxInputBytes`. These changes update the shared Converter and Writer SDK profiles advertised in `xdoc schema`; native `xdoc` CLI Free limits and task authorization rules are unchanged.
+
+### PDF and PPTX PNG preview rendering
+
+- **Charts (classic, 3D, and ChartEx):**
+  - Added category Pareto chart rendering (ranked columns and cumulative percentage line on distinct scales) and improved composite pie (`ofPieChart`) split pies/bars, point identities, overall percentages, connectors, and subtotal labels.
+  - Updated treemap rendering to treat `"none"` or hidden outlines as invisible, separate leaves geometrically when outlines are hidden, and align PDF leaf gaps with overlapping mode; resolved ChartEx label colors and automatic axis, label, and legend sizes for waterfall, histogram, and treemap charts.
+  - Improved pie callout and manual label placement with displaced leaders; aligned line, scatter, and radar marker paint, borders, spoke/tick layering, and radar label clearance; and corrected 2D/3D bar automatic ticks, bottom margins, automatic strokes, 3D line ribbon outlines, top-view surface series axes, and 3D depth-label placement outside the plot.
+- **Text layout, decorations, and math:**
+  - Aligned text decoration geometry with Office: underlines now stop at visible text on soft line wraps without dropping spaces or splitting links; percentage superscript/subscript sizes and signed offsets are quantized consistently in points, preserving single-strikethrough position and thickness alongside underlines and hyperlinks.
+  - Improved vertical text layout (guarding upright East Asian column iteration, selecting translated vertical stops from font metrics, and refining mixed-script wrapping), canonical Latin accent composition across equivalent runs, and upright text/link geometry independent of shape rotation and flips.
+  - Aligned Office math layout by removing excess display-math magnification, restoring inline fraction scale and clearance in paragraphs and tables, defaulting uncolored math runs to black, preserving repeated OMML spaces, prescripts, and vector accents, and stretching group braces across their base.
+- **Shapes, strokes, fills, SmartArt, tables, and images:**
+  - Preserved compound stroke profiles, sharp `rightArrow` miter joins, exact round/bevel/square stroke bounds, gradient stroke clips, straight-RGB DrawingML gradient interpolation for nonzero-alpha stops, 96-DPI Office pattern-fill lattices, and projected fill/stroke bounds for shape reflections.
+  - Improved SmartArt bound-pyramid cache preservation vs. host-mismatch reflow, hyphenated compound-label fitting, local EMU path offsets, pentagon and custom-guide text frames, and adjusted connector curves.
+  - Corrected table rendering (independent diagonal cell borders across merged cells, shared border resolution and crossing joints, RTL grid span mapping, and vertical headers) and image handling (bounded first-frame GIF decoding with end-of-image handling, picture bullets resolved from their declaring part, ordered color-key/biLevel/luminance recolor effects, and EMF cosmetic dash scaling).
+  - **Agent guidance:** Because these rendering fixes affect `xdoc convert --to pdf`, `xdoc pptx preview`, and `xdoc pptx visual-audit`, regenerate affected PDFs and PNG previews before comparing pixels against pre-`v0.39.0` baselines or carrying forward manual chart/layout workarounds.
+
+### Runtime, daemon, and CLI maintenance
+
+- **Hardened daemon apply and dispatch:** Typed daemon apply outcomes (`Committed`, `DryRun`, `UncommittedFailure`, `PartialPublish`) and publish plans (`DryRun` vs. `Publish`) to keep sidecar identity freezing ahead of overwrite checks and tighten failure cleanup, and short-circuited `remove-slide` empty-shape tracking cleanup when no default empty shapes are tracked.
+- **Unified patch-apply input loading and internal cleanup:** Consolidated repeated missing-argument and patch-builder error mapping across `xdoc pptx` patch-apply actions (`apply`, `template-fill`, `apply-brand`, `swap-theme`, `swap-style`, `remap-theme`), moved static patch and recipe schema examples to declarative JSON, separated synchronous phases from async CLI/daemon drivers, and deduplicated internal parser, renderer, and generator helpers with no changes to CLI flags, exit codes, or error contracts.
+
 ## v0.38.0 - 2026/12/20
 
 Compared with `v0.37.0` (`9b2516fa9`), through tag `v0.38.0` (`820f58f6f`).

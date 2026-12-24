@@ -29793,12 +29793,12 @@
               "schemaVersion": "pptx-recipe/v1",
               "ops": [
                 {
+                  "op": "add-slide",
                   "recipe": {
+                    "kind": "title",
                     "title": "Board Update",
-                    "subtitle": "May 2026",
-                    "kind": "title"
-                  },
-                  "op": "add-slide"
+                    "subtitle": "May 2026"
+                  }
                 }
               ]
             }
@@ -29809,7 +29809,9 @@
               "schemaVersion": "pptx-recipe/v1",
               "ops": [
                 {
+                  "op": "add-slide",
                   "recipe": {
+                    "kind": "two-column",
                     "title": "Plan",
                     "left": {
                       "heading": "Now",
@@ -29818,10 +29820,8 @@
                     "right": {
                       "heading": "Next",
                       "bullets": ["Add exports", "Grow templates"]
-                    },
-                    "kind": "two-column"
-                  },
-                  "op": "add-slide"
+                    }
+                  }
                 }
               ]
             }
@@ -29832,12 +29832,12 @@
               "schemaVersion": "pptx-recipe/v1",
               "ops": [
                 {
+                  "op": "add-slide",
                   "recipe": {
+                    "kind": "section",
                     "title": "Roadmap",
-                    "eyebrow": "Part 2",
-                    "kind": "section"
-                  },
-                  "op": "add-slide"
+                    "eyebrow": "Part 2"
+                  }
                 }
               ]
             }
@@ -29848,16 +29848,16 @@
               "schemaVersion": "pptx-recipe/v1",
               "ops": [
                 {
+                  "op": "add-slide",
                   "recipe": {
+                    "kind": "image-caption",
                     "title": "Architecture",
                     "image": {
                       "bytesBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
                       "mimeType": "image/png"
                     },
-                    "caption": "Current deployment",
-                    "kind": "image-caption"
-                  },
-                  "op": "add-slide"
+                    "caption": "Current deployment"
+                  }
                 }
               ]
             }
@@ -29868,7 +29868,9 @@
               "schemaVersion": "pptx-recipe/v1",
               "ops": [
                 {
+                  "op": "add-slide",
                   "recipe": {
+                    "kind": "kpi-grid",
                     "title": "Key metrics",
                     "items": [
                       {
@@ -29880,10 +29882,8 @@
                         "label": "Margin",
                         "value": "31%"
                       }
-                    ],
-                    "kind": "kpi-grid"
-                  },
-                  "op": "add-slide"
+                    ]
+                  }
                 }
               ]
             }
@@ -29894,16 +29894,16 @@
               "schemaVersion": "pptx-recipe/v1",
               "ops": [
                 {
+                  "op": "add-slide",
                   "recipe": {
+                    "kind": "comparison-table",
                     "title": "Options",
                     "headers": ["Criteria", "Build", "Buy"],
                     "rows": [
                       ["Cost", "High", "Medium"],
                       ["Speed", "Slow", "Fast"]
-                    ],
-                    "kind": "comparison-table"
-                  },
-                  "op": "add-slide"
+                    ]
+                  }
                 }
               ]
             }
@@ -29914,7 +29914,9 @@
               "schemaVersion": "pptx-recipe/v1",
               "ops": [
                 {
+                  "op": "add-slide",
                   "recipe": {
+                    "kind": "timeline",
                     "title": "Milestones",
                     "items": [
                       {
@@ -29925,13 +29927,13 @@
                         "date": "Q2",
                         "label": "Beta"
                       }
-                    ],
-                    "kind": "timeline"
-                  },
-                  "op": "add-slide"
+                    ]
+                  }
                 },
                 {
+                  "op": "add-slide",
                   "recipe": {
+                    "kind": "process-flow",
                     "title": "Sales process",
                     "steps": [
                       {
@@ -29943,10 +29945,8 @@
                       {
                         "label": "Close"
                       }
-                    ],
-                    "kind": "process-flow"
-                  },
-                  "op": "add-slide"
+                    ]
+                  }
                 }
               ]
             }
@@ -40865,12 +40865,12 @@
             "schemaVersion": "pptx-recipe/v1",
             "ops": [
               {
+                "op": "add-slide",
                 "recipe": {
+                  "kind": "title",
                   "title": "Board Update",
-                  "subtitle": "May 2026",
-                  "kind": "title"
-                },
-                "op": "add-slide"
+                  "subtitle": "May 2026"
+                }
               }
             ]
           }
@@ -40881,7 +40881,9 @@
             "schemaVersion": "pptx-recipe/v1",
             "ops": [
               {
+                "op": "add-slide",
                 "recipe": {
+                  "kind": "two-column",
                   "title": "Plan",
                   "left": {
                     "heading": "Now",
@@ -40890,10 +40892,8 @@
                   "right": {
                     "heading": "Next",
                     "bullets": ["Add exports", "Grow templates"]
-                  },
-                  "kind": "two-column"
-                },
-                "op": "add-slide"
+                  }
+                }
               }
             ]
           }
@@ -40904,12 +40904,12 @@
             "schemaVersion": "pptx-recipe/v1",
             "ops": [
               {
+                "op": "add-slide",
                 "recipe": {
+                  "kind": "section",
                   "title": "Roadmap",
-                  "eyebrow": "Part 2",
-                  "kind": "section"
-                },
-                "op": "add-slide"
+                  "eyebrow": "Part 2"
+                }
               }
             ]
           }
@@ -40920,16 +40920,16 @@
             "schemaVersion": "pptx-recipe/v1",
             "ops": [
               {
+                "op": "add-slide",
                 "recipe": {
+                  "kind": "image-caption",
                   "title": "Architecture",
                   "image": {
                     "bytesBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
                     "mimeType": "image/png"
                   },
-                  "caption": "Current deployment",
-                  "kind": "image-caption"
-                },
-                "op": "add-slide"
+                  "caption": "Current deployment"
+                }
               }
             ]
           }
@@ -40940,7 +40940,9 @@
             "schemaVersion": "pptx-recipe/v1",
             "ops": [
               {
+                "op": "add-slide",
                 "recipe": {
+                  "kind": "kpi-grid",
                   "title": "Key metrics",
                   "items": [
                     {
@@ -40952,10 +40954,8 @@
                       "label": "Margin",
                       "value": "31%"
                     }
-                  ],
-                  "kind": "kpi-grid"
-                },
-                "op": "add-slide"
+                  ]
+                }
               }
             ]
           }
@@ -40966,16 +40966,16 @@
             "schemaVersion": "pptx-recipe/v1",
             "ops": [
               {
+                "op": "add-slide",
                 "recipe": {
+                  "kind": "comparison-table",
                   "title": "Options",
                   "headers": ["Criteria", "Build", "Buy"],
                   "rows": [
                     ["Cost", "High", "Medium"],
                     ["Speed", "Slow", "Fast"]
-                  ],
-                  "kind": "comparison-table"
-                },
-                "op": "add-slide"
+                  ]
+                }
               }
             ]
           }
@@ -40986,7 +40986,9 @@
             "schemaVersion": "pptx-recipe/v1",
             "ops": [
               {
+                "op": "add-slide",
                 "recipe": {
+                  "kind": "timeline",
                   "title": "Milestones",
                   "items": [
                     {
@@ -40997,13 +40999,13 @@
                       "date": "Q2",
                       "label": "Beta"
                     }
-                  ],
-                  "kind": "timeline"
-                },
-                "op": "add-slide"
+                  ]
+                }
               },
               {
+                "op": "add-slide",
                 "recipe": {
+                  "kind": "process-flow",
                   "title": "Sales process",
                   "steps": [
                     {
@@ -41015,10 +41017,8 @@
                     {
                       "label": "Close"
                     }
-                  ],
-                  "kind": "process-flow"
-                },
-                "op": "add-slide"
+                  ]
+                }
               }
             ]
           }
@@ -51979,6 +51979,7 @@
           },
           {
             "title": "Merge an inspected animation",
+            "requiresInput": true,
             "patch": {
               "schemaVersion": "pptx-patch/v1",
               "ops": [
@@ -51997,11 +51998,11 @@
                   "op": "set-slide-animations"
                 }
               ]
-            },
-            "requiresInput": true
+            }
           },
           {
             "title": "Remove notes and replace structured paragraph text",
+            "requiresInput": true,
             "patch": {
               "schemaVersion": "pptx-patch/v1",
               "ops": [
@@ -52034,8 +52035,7 @@
                   "op": "replace-paragraph-text"
                 }
               ]
-            },
-            "requiresInput": true
+            }
           },
           {
             "title": "Replace a token split across text runs",
@@ -52989,6 +52989,7 @@
           },
           {
             "title": "Media assets from --asset-root paths",
+            "requiresInput": true,
             "patch": {
               "schemaVersion": "pptx-patch/v1",
               "ops": [
@@ -53059,8 +53060,7 @@
                   "op": "add-ole-object"
                 }
               ]
-            },
-            "requiresInput": true
+            }
           },
           {
             "title": "Tables and charts",
@@ -53848,6 +53848,7 @@
           },
           {
             "title": "Insert layout placeholder from an existing layout",
+            "requiresInput": true,
             "patch": {
               "schemaVersion": "pptx-patch/v1",
               "ops": [
@@ -53863,11 +53864,11 @@
                   "op": "add-placeholder"
                 }
               ]
-            },
-            "requiresInput": true
+            }
           },
           {
             "title": "Create a slide from an existing title layout",
+            "requiresInput": true,
             "patch": {
               "schemaVersion": "pptx-patch/v1",
               "ops": [
@@ -53878,8 +53879,7 @@
                   "op": "add-slide"
                 }
               ]
-            },
-            "requiresInput": true
+            }
           },
           {
             "title": "Control flow with if foreach try-catch and macros",
@@ -53987,6 +53987,7 @@
           },
           {
             "title": "Raw OOXML escape hatch",
+            "requiresInput": true,
             "patch": {
               "schemaVersion": "pptx-patch/v1",
               "ops": [
@@ -53998,8 +53999,7 @@
                   "op": "patch-ooxml"
                 }
               ]
-            },
-            "requiresInput": true
+            }
           }
         ],
         "sharedFieldShapes": {
@@ -127568,7 +127568,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.38.0 (820f58f6)",
+  "version": "0.39.0 (81bec861)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {

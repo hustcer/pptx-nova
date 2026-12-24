@@ -2,7 +2,7 @@ import { renderNativeEvidencePlan } from '../shared/native-evidence-plan.mjs'
 
 // Keep the native table's rendered style in sync with its fitted cell plan.
 export function renderVioletPlan(design, layouts) {
-  const patch = renderNativeEvidencePlan(design, layouts, design.violet)
+  const patch = renderNativeEvidencePlan(design, layouts, design.violet, { inlineOwnedText: true })
   for (const op of patch.ops) {
     if (op.op !== 'set-table') continue
     const table = layouts[op.slide].components.find(

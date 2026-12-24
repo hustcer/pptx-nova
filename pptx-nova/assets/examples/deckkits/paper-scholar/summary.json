@@ -48,27 +48,25 @@
   "vision": {
     "status": "success",
     "slideCount": 8,
-    "issueCount": 1,
+    "issueCount": 0,
     "autoFixable": 0,
     "bySeverity": {
       "high": 0,
       "medium": 0,
-      "low": 1
+      "low": 0
     },
     "lowBuckets": {
-      "total": 1,
+      "total": 0,
       "styleAllowed": 0,
-      "baselineKnown": 1,
+      "baselineKnown": 0,
       "new": 0,
       "changed": 0,
-      "resolved": 0,
+      "resolved": 1,
       "reviewable": 0,
       "baselineUnavailable": false,
       "baselineUpdated": false
     },
-    "lowByFamily": {
-      "overlap": 1
-    },
+    "lowByFamily": {},
     "newLowByFamily": {},
     "changedLowByFamily": {},
     "baseline": {
@@ -88,22 +86,31 @@
     },
     "newLowSamples": [],
     "changedLowSamples": [],
-    "resolvedLowSamples": []
+    "resolvedLowSamples": [
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 6,
+        "target": "S6_Picture1",
+        "fingerprint": "356f2334c72554fdc4fb"
+      }
+    ]
   },
   "contactSheet": {
     "format": "webp",
-    "quality": 86,
+    "quality": 85,
     "encoder": {
       "tool": "cwebp",
-      "command": "cwebp -quiet -q 86 -m 6 <png> -o <webp>"
+      "command": "cwebp -quiet -q 85 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 1297962,
-      "sha256": "1b3b7bfe25fb7cf598aedcaae64ae7a6fe540ee0ebc68ba0827a7093449b48b0"
+      "bytes": 225310,
+      "sha256": "657e2b6e7dc456afef0f6d2ea4e577ed8ca0bfc68da224d6bca4546d588bb65f"
     },
     "webp": {
-      "bytes": 543716,
-      "sha256": "1211c7e15982d7d599399412f35b3d41fde5c242aa507fee9959c04d7427c702"
+      "bytes": 123050,
+      "sha256": "567eaa990a8e4056d3f7972ad2edd614db49ee5f0eb7c2ef44d44b34b92e0c5b"
     }
   }
 }

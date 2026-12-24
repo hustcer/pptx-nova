@@ -28,7 +28,15 @@ export function renderMckPlan(design, layouts) {
     }
     const text = (name, f, v, st, own = false) => {
       if (!own) p.textbox(s, name, ...f)
-      p.setText(s, name, v)
+      if (own)
+        p.ops.push({
+          op: 'set-text-frame',
+          slide: s,
+          shape: { name },
+          text: v,
+          preserveFormatting: true,
+        })
+      else p.setText(s, name, v)
       v.split(/\r\n|\r|\n/).forEach((_, i) => {
         p.runFont(s, name, font(st), i)
         p.ops.push({

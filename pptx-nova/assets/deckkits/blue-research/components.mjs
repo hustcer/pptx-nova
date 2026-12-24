@@ -3,7 +3,9 @@ import { renderNativeEvidencePlan } from '../shared/native-evidence-plan.mjs'
 // Reuse the shared native evidence executor. Only research-specific chart/table
 // styling and inline highlight semantics are compiled here.
 export function renderResearchPlan(design, layouts) {
-  const patch = renderNativeEvidencePlan(design, layouts, design.research),
+  const patch = renderNativeEvidencePlan(design, layouts, design.research, {
+      inlineOwnedText: true,
+    }),
     C = design.colors
   for (const op of patch.ops) {
     const name = op.name ?? op.shape?.name

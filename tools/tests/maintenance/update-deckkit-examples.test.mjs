@@ -26,6 +26,17 @@ test('DeckKit examples updater accepts -d as a DeckKit filter alias', () => {
 
   assert.equal(args.mode, 'write')
   assert.equal(args.deckkit, 'broadside')
+  assert.equal(args.webpQuality, 85)
+  assert.equal(args.contactCols, 3)
+  assert.equal(args.contactThumb, '640x360')
+})
+
+test('DeckKit examples updater validates contact-cols and contact-thumb options', () => {
+  const args = parseDeckkitExampleArgs(['--contact-cols', '2', '--contact-thumb', '800x450'])
+  assert.equal(args.contactCols, 2)
+  assert.equal(args.contactThumb, '800x450')
+  assert.throws(() => parseDeckkitExampleArgs(['--contact-cols', '0']), /--contact-cols/)
+  assert.throws(() => parseDeckkitExampleArgs(['--contact-thumb', 'bad']), /--contact-thumb/)
 })
 
 test('DeckKit examples updater preserves other manifest entries for one DeckKit update', () => {

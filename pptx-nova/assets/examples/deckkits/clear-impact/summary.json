@@ -90,18 +90,18 @@
   },
   "contactSheet": {
     "format": "webp",
-    "quality": 86,
+    "quality": 85,
     "encoder": {
       "tool": "cwebp",
-      "command": "cwebp -quiet -q 86 -m 6 <png> -o <webp>"
+      "command": "cwebp -quiet -q 85 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 1505795,
-      "sha256": "2fb6699e3767748aac45ffa77c7d86be96641095c437462002b02c87f9945930"
+      "bytes": 249041,
+      "sha256": "8bc57f6d9ab83b2b7be0dca1276f3963502f7797d8237137fdf59467c17bc8ed"
     },
     "webp": {
-      "bytes": 697094,
-      "sha256": "777e509e4401e6528fb85820f0a84069f8f9ef9382e0b92336a2e33eee0b68cf"
+      "bytes": 158490,
+      "sha256": "07e53c4c15e5be3818e1a2121d3a37464c94fe81d7c32151562c48c820c80174"
     }
   }
 }

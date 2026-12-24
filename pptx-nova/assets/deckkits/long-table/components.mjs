@@ -32,8 +32,18 @@ export function createLongTableDeck(design, content) {
   for (const [s] of content.slides.entries()) {
     p.addSlide(s, color('paper'))
     const text = (name, frame, value, style, owned = false, inset = 0) => {
-      if (!owned) p.textbox(s, name, ...frame)
-      p.setText(s, name, value)
+      if (!owned) {
+        p.textbox(s, name, ...frame)
+        p.setText(s, name, value)
+      } else {
+        p.ops.push({
+          op: 'set-text-frame',
+          slide: s,
+          shape: { name },
+          text: value,
+          preserveFormatting: true,
+        })
+      }
       const { role, sizePt, color: token, lineHeight, alignment, verticalAnchor, ...extra } = style
       value.split(/\r\n|\r|\n/).forEach((_, i) => {
         p.runFont(s, name, designFont(design, role, sizePt, { color: color(token), ...extra }), i)

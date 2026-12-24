@@ -19,13 +19,13 @@
   },
   "patch": {
     "schemaVersion": "pptx-patch/v1",
-    "ops": 1368
+    "ops": 1352
   },
   "dryRun": {
     "status": "success",
     "warnings": 0,
     "changedParts": 38,
-    "opResults": 1368,
+    "opResults": 1352,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -37,7 +37,7 @@
     "status": "success",
     "warnings": 0,
     "changedParts": 38,
-    "opResults": 1368,
+    "opResults": 1352,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -90,18 +90,18 @@
   },
   "contactSheet": {
     "format": "webp",
-    "quality": 86,
+    "quality": 85,
     "encoder": {
       "tool": "cwebp",
-      "command": "cwebp -quiet -q 86 -m 6 <png> -o <webp>"
+      "command": "cwebp -quiet -q 85 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 1722500,
-      "sha256": "d0be771d05d1dfa07232358d2f8a35287c631344af9a4ed98f49166e6a262857"
+      "bytes": 290968,
+      "sha256": "1620d02319fadb3712089a4216a1bacc4b4acb85cc237df0d0c4249071b30595"
     },
     "webp": {
-      "bytes": 828684,
-      "sha256": "fc6043c443abda23c4b3bde2997e3ae9798784791503160e4840c7147b95f913"
+      "bytes": 195148,
+      "sha256": "6fa421f5f369cc9d163a14411498bf9d1f7df3b860ec4e5fe3e3d62edac9ecdc"
     }
   }
 }

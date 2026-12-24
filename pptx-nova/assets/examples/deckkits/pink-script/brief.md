@@ -4,7 +4,7 @@ DeckKit: `pink-script`
 Showcase case: `pink-script.golden-editorial`
 Readiness: `production`
 Slides: 9
-Patch ops: 1467
+Patch ops: 1464
 Title: After
 
 ## Best For

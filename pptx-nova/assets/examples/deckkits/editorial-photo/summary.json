@@ -48,26 +48,26 @@
   "vision": {
     "status": "success",
     "slideCount": 15,
-    "issueCount": 13,
+    "issueCount": 1,
     "autoFixable": 0,
     "bySeverity": {
       "high": 0,
       "medium": 0,
-      "low": 13
+      "low": 1
     },
     "lowBuckets": {
-      "total": 13,
+      "total": 1,
       "styleAllowed": 0,
-      "baselineKnown": 13,
+      "baselineKnown": 1,
       "new": 0,
       "changed": 0,
-      "resolved": 0,
+      "resolved": 12,
       "reviewable": 0,
       "baselineUnavailable": false,
       "baselineUpdated": false
     },
     "lowByFamily": {
-      "overlap": 13
+      "overlap": 1
     },
     "newLowByFamily": {},
     "changedLowByFamily": {},
@@ -88,22 +88,119 @@
     },
     "newLowSamples": [],
     "changedLowSamples": [],
-    "resolvedLowSamples": []
+    "resolvedLowSamples": [
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 2,
+        "target": "S2_Picture1",
+        "fingerprint": "cad792822aad019ace96"
+      },
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 4,
+        "target": "S4_Picture1",
+        "fingerprint": "9c77067523fb3593ab98"
+      },
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 5,
+        "target": "S5_Picture1",
+        "fingerprint": "33b8f6a431ff580acaef"
+      },
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 7,
+        "target": "S7_Picture1",
+        "fingerprint": "cf4d818b179a0b8542ab"
+      },
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 7,
+        "target": "S7_Picture2",
+        "fingerprint": "a7fe32f4b261c645e5f3"
+      },
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 8,
+        "target": "S8_Picture1",
+        "fingerprint": "77b675ec27e70bfbdee6"
+      },
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 9,
+        "target": "S9_Picture1",
+        "fingerprint": "d8eaaa210589ab0155b4"
+      },
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 10,
+        "target": "S10_Picture1",
+        "fingerprint": "ad8f3141abdac2180cdc"
+      },
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 12,
+        "target": "S12_Picture1",
+        "fingerprint": "90e01fcea1a3f5d69a12"
+      },
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 12,
+        "target": "S12_Picture2",
+        "fingerprint": "32b05c86dac4f1a06f76"
+      },
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 12,
+        "target": "S12_Picture3",
+        "fingerprint": "3bea9a73cdfc1f91ad08"
+      },
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 14,
+        "target": "S14_Picture1",
+        "fingerprint": "0756cf29566835f68afc"
+      }
+    ]
   },
   "contactSheet": {
     "format": "webp",
-    "quality": 86,
+    "quality": 85,
     "encoder": {
       "tool": "cwebp",
-      "command": "cwebp -quiet -q 86 -m 6 <png> -o <webp>"
+      "command": "cwebp -quiet -q 85 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 1572754,
-      "sha256": "3c5c2b0d4e8d29edc7a23d999efe92e0a6cf019941a42b2af2a4d5162d69f12f"
+      "bytes": 271485,
+      "sha256": "00438264562ba46d8dd9e52485c98f3feca98a038cdbc0a73529acf9ca35d68c"
     },
     "webp": {
-      "bytes": 516194,
-      "sha256": "eb0e6ef629f5a5498578b292bc5457f355198db0054e138c03e6c72dc08fbb2e"
+      "bytes": 138128,
+      "sha256": "eed8b1e584be45192c78e7671463019f39aada8df7148911c5f675131bf309c5"
     }
   }
 }

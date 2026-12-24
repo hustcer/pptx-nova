@@ -344,6 +344,7 @@ export function createStrategyDeck(design, content) {
         slide: s,
         shape: { name: nm('Tab') },
         text: d.label,
+        preserveFormatting: true,
         font: designFont(design, 'body', t.label, { color: c.text, bold: true }),
         frame: {
           marginLeft: '0.12in',
@@ -444,6 +445,7 @@ export function createStrategyDeck(design, content) {
             slide: s,
             shape: { name: nm(`PhaseBand${j}`) },
             text: `${ph.label}\n${numeric(cumulative)} ${d.unit}`,
+            preserveFormatting: true,
             font: designFont(design, 'body', t.body, { color: c.text, bold: true }),
             frame: {
               marginLeft: '0.12in',
@@ -452,6 +454,15 @@ export function createStrategyDeck(design, content) {
               marginBottom: '0.08in',
             },
           })
+          for (let pi = 0; pi < 2; pi++) {
+            p.ops.push({
+              op: 'set-paragraph',
+              slide: s,
+              shape: { name: nm(`PhaseBand${j}`) },
+              paragraph: pi,
+              format: { alignment: 'left' },
+            })
+          }
           tx(`Gate${j}`, [xx + 0.12, gateY, pw - 0.28, e.roadmap.gateHeight], ph.gate, t.label, {
             color: c.focus,
           })
@@ -499,6 +510,7 @@ export function createStrategyDeck(design, content) {
             slide: s,
             shape: { name: nm(`StepNode${i}`) },
             text: String(i + 1),
+            preserveFormatting: true,
             font: designFont(design, 'body', t.label, { color: c.text, bold: true }),
             frame: {
               marginLeft: '0in',

@@ -9,7 +9,7 @@
   },
   "contactSheet": {
     "format": "webp",
-    "quality": 86,
+    "quality": 85,
     "source": "xdoc contact-sheet.png converted with cwebp or ImageMagick"
   },
   "examples": [
@@ -33,14 +33,14 @@
       "files": {
         "deck": {
           "path": "consulting-dark/deck.pptx",
-          "bytes": 34627,
-          "sha256": "05d6c2c0ce87421112ad538cb4fadee3294fb6c1dffff56033652fc27b105bd0"
+          "bytes": 33492,
+          "sha256": "1dda03aeb91fa605536d816ccf75222a1b53b8712286a0672ecf254f8b550266"
         },
         "contactSheet": {
           "path": "consulting-dark/contact-sheet.webp",
-          "bytes": 608160,
-          "sha256": "eccc5673f08bb6dba5cd130276f6d78d98842f9d9d2937c6e268a7e70b0fa509",
-          "quality": 86
+          "bytes": 136556,
+          "sha256": "41f713926a065eb8d0c2bc9222f188c24531ca1ef7d773eb9be52e67bf7c0e75",
+          "quality": 85
         },
         "content": {
           "path": "consulting-dark/content.json",
@@ -54,8 +54,8 @@
         },
         "summary": {
           "path": "consulting-dark/summary.json",
-          "bytes": 2786,
-          "sha256": "32e992a74accd856b67e8f20c1770f8345afe9e44e175c192d4d151f54f68e30"
+          "bytes": 2785,
+          "sha256": "87b23d60a37b77129d51cd5d52a0c0983d3ea5a11d1b8857b7ccb28f8cbed6d2"
         }
       },
       "validation": {
@@ -135,14 +135,14 @@
       "files": {
         "deck": {
           "path": "mckinsey-blue/deck.pptx",
-          "bytes": 52739,
-          "sha256": "fc4a1df3657e4bb78f9efc5ce3bcad37c17b9e1a6eb9414f78acadf7789fdfdc"
+          "bytes": 50291,
+          "sha256": "1c734d8fae9ffcea31d64e95d228ce0e970a4bf293d5c4b15bc7450a3832fadd"
         },
         "contactSheet": {
           "path": "mckinsey-blue/contact-sheet.webp",
-          "bytes": 799726,
-          "sha256": "2ecc6811c3b9a7f2806da1326be328e4754eda4bfedda711d65c77d46a0e70fb",
-          "quality": 86
+          "bytes": 179036,
+          "sha256": "5195b5c4843cd49e8bfb19781db3ba19ea8c44b3cf78e75145f63fb37f5b9145",
+          "quality": 85
         },
         "content": {
           "path": "mckinsey-blue/content.json",
@@ -156,8 +156,8 @@
         },
         "summary": {
           "path": "mckinsey-blue/summary.json",
-          "bytes": 2770,
-          "sha256": "e0728450bb987e54712a20ebbcfde6f316cc52df88a07abb409434cf4203e3cc"
+          "bytes": 2769,
+          "sha256": "9ea9e964008674cdd46224b487aef2e3ee0031208102cb760584a871afe67119"
         }
       },
       "validation": {
@@ -240,9 +240,9 @@
         },
         "contactSheet": {
           "path": "swiss-grid/contact-sheet.webp",
-          "bytes": 724214,
-          "sha256": "7cac5e19e415b890793b3948d843f8cc225035a05b63d681fbe418eb5888a7ba",
-          "quality": 86
+          "bytes": 168908,
+          "sha256": "0cb848b3c6f1d2c2234423e6e53e59f27e95250d8bfb0159ef1911ce75d180fb",
+          "quality": 85
         },
         "content": {
           "path": "swiss-grid/content.json",
@@ -256,8 +256,8 @@
         },
         "summary": {
           "path": "swiss-grid/summary.json",
-          "bytes": 2742,
-          "sha256": "e5118c9865582cb7f48691dfcf81c5af82a32610d2b5620c4f9299c630c1367d"
+          "bytes": 2741,
+          "sha256": "40e357494849313872eb8c2fd3c2715b9fe6e023ef69ef311c38ae354189a484"
         }
       },
       "validation": {
@@ -341,9 +341,9 @@
         },
         "contactSheet": {
           "path": "broadside/contact-sheet.webp",
-          "bytes": 555696,
-          "sha256": "26eb92bed757a4e6b705293162b23fc1c6314171a05bc11bf44a81bc40073792",
-          "quality": 86
+          "bytes": 143878,
+          "sha256": "cb74c7b53a03dc598fee8f253be7a3a4f51729fcb573ee8a40d5f6687894be9d",
+          "quality": 85
         },
         "content": {
           "path": "broadside/content.json",
@@ -357,8 +357,8 @@
         },
         "summary": {
           "path": "broadside/summary.json",
-          "bytes": 2761,
-          "sha256": "ce2e85dbdcaabf9ef615f10432f282f00d70924fb46462164c5ea1761d019950"
+          "bytes": 2953,
+          "sha256": "81444b19450293b43b6322759d80e774af01512503eaa86171b19cb77ba5dc0c"
         }
       },
       "validation": {
@@ -375,27 +375,25 @@
       "vision": {
         "status": "success",
         "slideCount": 16,
-        "issueCount": 1,
+        "issueCount": 0,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 1
+          "low": 0
         },
         "lowBuckets": {
-          "total": 1,
+          "total": 0,
           "styleAllowed": 0,
-          "baselineKnown": 1,
+          "baselineKnown": 0,
           "new": 0,
           "changed": 0,
-          "resolved": 0,
+          "resolved": 1,
           "reviewable": 0,
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {
-          "overlap": 1
-        },
+        "lowByFamily": {},
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -415,7 +413,16 @@
         },
         "newLowSamples": [],
         "changedLowSamples": [],
-        "resolvedLowSamples": []
+        "resolvedLowSamples": [
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 3,
+            "target": "S3_Picture1",
+            "fingerprint": "71ee957cdecfe0886935"
+          }
+        ]
       }
     },
     {
@@ -442,9 +449,9 @@
         },
         "contactSheet": {
           "path": "cartesian/contact-sheet.webp",
-          "bytes": 308950,
-          "sha256": "49ae6511a1d5bb58b008978416678c8f6778441d77ee0b4fadefcc2377a6e127",
-          "quality": 86
+          "bytes": 76528,
+          "sha256": "8f9778367c8f77dabcc740adc00c5e20ed8512557af8e6bd176f5e0cacf910b3",
+          "quality": 85
         },
         "content": {
           "path": "cartesian/content.json",
@@ -458,8 +465,8 @@
         },
         "summary": {
           "path": "cartesian/summary.json",
-          "bytes": 2745,
-          "sha256": "7c1830ad2457cb41bbc12e65ecda6c87d93f9751876fdffbad9ff35ec6cf9293"
+          "bytes": 2936,
+          "sha256": "969b38e4480d283a6afce464c0e38cb89b5d2a8c1d458bd3b1958ef2de372eab"
         }
       },
       "validation": {
@@ -476,27 +483,25 @@
       "vision": {
         "status": "success",
         "slideCount": 10,
-        "issueCount": 1,
+        "issueCount": 0,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 1
+          "low": 0
         },
         "lowBuckets": {
-          "total": 1,
+          "total": 0,
           "styleAllowed": 0,
-          "baselineKnown": 1,
+          "baselineKnown": 0,
           "new": 0,
           "changed": 0,
-          "resolved": 0,
+          "resolved": 1,
           "reviewable": 0,
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {
-          "overlap": 1
-        },
+        "lowByFamily": {},
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -516,7 +521,16 @@
         },
         "newLowSamples": [],
         "changedLowSamples": [],
-        "resolvedLowSamples": []
+        "resolvedLowSamples": [
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 4,
+            "target": "S4_Picture1",
+            "fingerprint": "33b81f4ede387253cf31"
+          }
+        ]
       }
     },
     {
@@ -538,14 +552,14 @@
       "files": {
         "deck": {
           "path": "long-table/deck.pptx",
-          "bytes": 25550,
-          "sha256": "16ca7ed71de521d916489de91c97c7dec317cbb4c384963eb0527ff433cc5a5d"
+          "bytes": 24646,
+          "sha256": "186248aa4d31135f4ce935bda35e83ff4daf25efb7d3f08e4ac3544876ea0301"
         },
         "contactSheet": {
           "path": "long-table/contact-sheet.webp",
-          "bytes": 484542,
-          "sha256": "31b8615271bc190ddbd3fd8c622369a18df2d41f3b1366bf65dbafab89f3f067",
-          "quality": 86
+          "bytes": 112790,
+          "sha256": "45a491b811c135a30f8012e3b75c7467d9f4daf50e5750e51f12e6a5e0a1e378",
+          "quality": 85
         },
         "content": {
           "path": "long-table/content.json",
@@ -559,8 +573,8 @@
         },
         "summary": {
           "path": "long-table/summary.json",
-          "bytes": 2715,
-          "sha256": "dc3313fcb71cbe01d2b70e21b2d2f1f03a0136f71a7d3b1cf19f822c08dad103"
+          "bytes": 2714,
+          "sha256": "4c30c9efde9fd65b4a18d6547f7ca7b9090fe0652327b559c062c8258b20b54f"
         }
       },
       "validation": {
@@ -637,14 +651,14 @@
       "files": {
         "deck": {
           "path": "biennale-yellow/deck.pptx",
-          "bytes": 32666,
-          "sha256": "24c4be54e21d6acbd3af5d4833993fea2646b7b3548c6e07ddfeedc3f0831a37"
+          "bytes": 31718,
+          "sha256": "68037a1653689d958f526947818493938c5bc72a0e499b9955374da78f7dabaa"
         },
         "contactSheet": {
           "path": "biennale-yellow/contact-sheet.webp",
-          "bytes": 529348,
-          "sha256": "fe387cdbe61a86d715904e9903087a90f2d4a46ba58d94d78fcab2508ed4c894",
-          "quality": 86
+          "bytes": 121498,
+          "sha256": "a842ead162d16b7439cb915bb05d92787bec0ce0abf457a0f372196061f07a7e",
+          "quality": 85
         },
         "content": {
           "path": "biennale-yellow/content.json",
@@ -658,8 +672,8 @@
         },
         "summary": {
           "path": "biennale-yellow/summary.json",
-          "bytes": 2751,
-          "sha256": "b80a19ea9570998bc3aab1bf4b1238d43a02d1678ff498a7176339ef51b95688"
+          "bytes": 2750,
+          "sha256": "a670030a85eeae4c65deb179eebf8bf278fc34db4ade80a3f7769bb4910d71ae"
         }
       },
       "validation": {
@@ -730,14 +744,14 @@
       "files": {
         "deck": {
           "path": "black-gold/deck.pptx",
-          "bytes": 43766,
-          "sha256": "f9e4ba243468df74e33d9f14f2aa786d706078d5d5d89895458c45d056baa814"
+          "bytes": 42662,
+          "sha256": "5d78e16b852e33024fc08eed3ddb26b44e8f09bf6907ef6c239743a96953725d"
         },
         "contactSheet": {
           "path": "black-gold/contact-sheet.webp",
-          "bytes": 457988,
-          "sha256": "69a1c1bb3222d3515daaecf928b8b626d747b3f503f17c447dd98f66e8317aa0",
-          "quality": 86
+          "bytes": 109318,
+          "sha256": "ad066a02301c1d2f7fcfcd5c5a954af22a6ef5a0c0f0d658b08f1bea2d08e6bf",
+          "quality": 85
         },
         "content": {
           "path": "black-gold/content.json",
@@ -751,8 +765,8 @@
         },
         "summary": {
           "path": "black-gold/summary.json",
-          "bytes": 2754,
-          "sha256": "201b04e1201d2b3687b514020c6cb8b20c5285ba7dfcaa5273df732d63ff2870"
+          "bytes": 2753,
+          "sha256": "649c35896b8400f9570635621612d20a3ffed6850091d334dda12f3fb24ffe6a"
         }
       },
       "validation": {
@@ -828,14 +842,14 @@
       "files": {
         "deck": {
           "path": "green-slate/deck.pptx",
-          "bytes": 44638,
-          "sha256": "edf00e4b49e4fe0386e095a2f668a1516a3c2852729e1922353e441d7feb0b73"
+          "bytes": 42998,
+          "sha256": "152fb8ef62a08ec657c0da13e55971753056f478e7465c60a58ee9d9cd2bf703"
         },
         "contactSheet": {
           "path": "green-slate/contact-sheet.webp",
-          "bytes": 605132,
-          "sha256": "f1ab869ad34d3750ed5631e7c9bd545c5e184b8645df24d42028f79508dc7bc4",
-          "quality": 86
+          "bytes": 145384,
+          "sha256": "7695aca69232976ec8d365a373d9f6e9822d8d08d32ea7e7f68170ecd3164f16",
+          "quality": 85
         },
         "content": {
           "path": "green-slate/content.json",
@@ -845,12 +859,12 @@
         "brief": {
           "path": "green-slate/brief.md",
           "bytes": 746,
-          "sha256": "16b7240a31331c3273ff4896ffa416bab6745bcbeed379444b98f03c926b46f5"
+          "sha256": "ee8e6a82fb6a8ac24e94bf31c15e67fb659d69a009cd1b56e7c1fac9ae9c2c9d"
         },
         "summary": {
           "path": "green-slate/summary.json",
-          "bytes": 2763,
-          "sha256": "d9a85fcbeafc10b01d26c794149cb2e3f220272724699b623306571885affbe4"
+          "bytes": 2762,
+          "sha256": "fa5511744eb3887ebbb9746391805debed8f05daa3d20f68fe3148065a1ed607"
         }
       },
       "validation": {
@@ -862,7 +876,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 922
+        "ops": 928
       },
       "vision": {
         "status": "success",
@@ -925,14 +939,14 @@
       "files": {
         "deck": {
           "path": "clear-value/deck.pptx",
-          "bytes": 59053,
-          "sha256": "addbac49090f2cca30bf607a216454bc88b225a46d6ec12fc255748c63aa4175"
+          "bytes": 57277,
+          "sha256": "afe64824e62d3b2126789563c4ee2c77777df137ad4cdb561c0332ca68132c72"
         },
         "contactSheet": {
           "path": "clear-value/contact-sheet.webp",
-          "bytes": 757620,
-          "sha256": "d0ca45d79fee8329ac8ee34aa054cbdb3416ebc077dea3cdc6d8b651810f2aa2",
-          "quality": 86
+          "bytes": 178228,
+          "sha256": "0a4b69b6a3bc5abc0a6d4cb688d526fa8f2ba7f26dbcbb245f56c8acfd51293c",
+          "quality": 85
         },
         "content": {
           "path": "clear-value/content.json",
@@ -946,8 +960,8 @@
         },
         "summary": {
           "path": "clear-value/summary.json",
-          "bytes": 2756,
-          "sha256": "8ad8115922283ac537f6517589ff4828a2bc69c927d85ca1c96b616fbadbb2c5"
+          "bytes": 2755,
+          "sha256": "637eb4f05fe53ffb5de64057ea10b6312a1b1c943b998ba3f2ea50c0254b240b"
         }
       },
       "validation": {
@@ -1018,14 +1032,14 @@
       "files": {
         "deck": {
           "path": "clear-impact/deck.pptx",
-          "bytes": 40449,
-          "sha256": "1ec143bddf0b409d570c46e5eb423bf5ba8b38800fc76589b33126f56e905ab8"
+          "bytes": 39034,
+          "sha256": "795807c63bd4bec8785671f535391dc6e30cb2a1d73de33cca508b0afc1105a6"
         },
         "contactSheet": {
           "path": "clear-impact/contact-sheet.webp",
-          "bytes": 697094,
-          "sha256": "777e509e4401e6528fb85820f0a84069f8f9ef9382e0b92336a2e33eee0b68cf",
-          "quality": 86
+          "bytes": 158490,
+          "sha256": "07e53c4c15e5be3818e1a2121d3a37464c94fe81d7c32151562c48c820c80174",
+          "quality": 85
         },
         "content": {
           "path": "clear-impact/content.json",
@@ -1039,8 +1053,8 @@
         },
         "summary": {
           "path": "clear-impact/summary.json",
-          "bytes": 2748,
-          "sha256": "e08636f670418399baa6aded58819673d625a198ffa8070754d4c7d38f8fa61a"
+          "bytes": 2747,
+          "sha256": "9a6667bdf769d1ea0b832e82a6a76c865619efe1299ff5295709762da75dc061"
         }
       },
       "validation": {
@@ -1116,9 +1130,9 @@
         },
         "contactSheet": {
           "path": "warm-clay/contact-sheet.webp",
-          "bytes": 420702,
-          "sha256": "d15e01fc69743211995af04351ea43d4295051a8b573edfb93a11737810b26e9",
-          "quality": 86
+          "bytes": 94320,
+          "sha256": "d2be6007433b142b68041684e8d985cfffe34ecc597ddf876feee298a4ac6d50",
+          "quality": 85
         },
         "content": {
           "path": "warm-clay/content.json",
@@ -1132,8 +1146,8 @@
         },
         "summary": {
           "path": "warm-clay/summary.json",
-          "bytes": 2793,
-          "sha256": "e0491fddd5db5cc2dac6b67824da334f55ded98f3fe621dec750366d965ecbfa"
+          "bytes": 2984,
+          "sha256": "2ecc851a71ac09a25146ab51db2d57e8405ed68b5f39bc1bd12599d937df6940"
         }
       },
       "validation": {
@@ -1150,27 +1164,25 @@
       "vision": {
         "status": "success",
         "slideCount": 8,
-        "issueCount": 1,
+        "issueCount": 0,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 1
+          "low": 0
         },
         "lowBuckets": {
-          "total": 1,
+          "total": 0,
           "styleAllowed": 0,
-          "baselineKnown": 1,
+          "baselineKnown": 0,
           "new": 0,
           "changed": 0,
-          "resolved": 0,
+          "resolved": 1,
           "reviewable": 0,
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {
-          "overlap": 1
-        },
+        "lowByFamily": {},
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -1190,7 +1202,16 @@
         },
         "newLowSamples": [],
         "changedLowSamples": [],
-        "resolvedLowSamples": []
+        "resolvedLowSamples": [
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 0,
+            "target": "S0_Picture1",
+            "fingerprint": "55f7f004cc4d41d721e6"
+          }
+        ]
       }
     },
     {
@@ -1212,14 +1233,14 @@
       "files": {
         "deck": {
           "path": "amber-ledger/deck.pptx",
-          "bytes": 37681,
-          "sha256": "425c8f8f6b2003cbd6f6674a335eb3cff859d71138c1e36429b67201636b7891"
+          "bytes": 36481,
+          "sha256": "8f971c42a4590f54f81f42bf8d77c2517fcfae2194cd6a04448f1fb1411dfc98"
         },
         "contactSheet": {
           "path": "amber-ledger/contact-sheet.webp",
-          "bytes": 500234,
-          "sha256": "3d4c33575110926c206d55ef46d7c3d2b51d1b5f9aa5306a8b415d6ff949992b",
-          "quality": 86
+          "bytes": 121346,
+          "sha256": "b1461c0132a04ec668beeb0e444866fb2e1181d4750d95189df9b89c8b1a27f6",
+          "quality": 85
         },
         "content": {
           "path": "amber-ledger/content.json",
@@ -1233,8 +1254,8 @@
         },
         "summary": {
           "path": "amber-ledger/summary.json",
-          "bytes": 2767,
-          "sha256": "5c03ea85ab76c2f69dfbb59a9b37facb430e6a1d9d5e4ec21b212869f97746b4"
+          "bytes": 2766,
+          "sha256": "5b06d0045e228d77de917b3a8d08853580a15db25423f32582b36126398ce79e"
         }
       },
       "validation": {
@@ -1316,9 +1337,9 @@
         },
         "contactSheet": {
           "path": "midnight-pulse/contact-sheet.webp",
-          "bytes": 479590,
-          "sha256": "f7604d3315708f050beb821f4b1882a046d7960f499cef84dc4c60ef33abf75e",
-          "quality": 86
+          "bytes": 117212,
+          "sha256": "3e1855bf284f37000a121941db5a673fbc3772e72c92ebce856c39e701990c10",
+          "quality": 85
         },
         "content": {
           "path": "midnight-pulse/content.json",
@@ -1332,8 +1353,8 @@
         },
         "summary": {
           "path": "midnight-pulse/summary.json",
-          "bytes": 2831,
-          "sha256": "d2dcecd01bf763689902cb5e75580a049cc28258a42eaecad96c7b7e3ad95515"
+          "bytes": 3023,
+          "sha256": "f82c2ab7215ac07bb04c45d52843d987ab45d777157b0757394ce435473f826f"
         }
       },
       "validation": {
@@ -1350,27 +1371,25 @@
       "vision": {
         "status": "success",
         "slideCount": 8,
-        "issueCount": 1,
+        "issueCount": 0,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 1
+          "low": 0
         },
         "lowBuckets": {
-          "total": 1,
+          "total": 0,
           "styleAllowed": 0,
-          "baselineKnown": 1,
+          "baselineKnown": 0,
           "new": 0,
           "changed": 0,
-          "resolved": 0,
+          "resolved": 1,
           "reviewable": 0,
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {
-          "overlap": 1
-        },
+        "lowByFamily": {},
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -1390,7 +1409,16 @@
         },
         "newLowSamples": [],
         "changedLowSamples": [],
-        "resolvedLowSamples": []
+        "resolvedLowSamples": [
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 0,
+            "target": "S0_Picture1",
+            "fingerprint": "990b1ecbfc2eabcf9dff"
+          }
+        ]
       }
     },
     {
@@ -1413,14 +1441,14 @@
       "files": {
         "deck": {
           "path": "sky-compass/deck.pptx",
-          "bytes": 46528,
-          "sha256": "0fe7e5eadcc204f86746a54b35323caf24846e6a2cf324d63ecfa77c672c9827"
+          "bytes": 44485,
+          "sha256": "6f69b311c0dcaba7f8d1836832a006fb6ed96472b5bb6324adc4864e62472ef8"
         },
         "contactSheet": {
           "path": "sky-compass/contact-sheet.webp",
-          "bytes": 828684,
-          "sha256": "fc6043c443abda23c4b3bde2997e3ae9798784791503160e4840c7147b95f913",
-          "quality": 86
+          "bytes": 195148,
+          "sha256": "6fa421f5f369cc9d163a14411498bf9d1f7df3b860ec4e5fe3e3d62edac9ecdc",
+          "quality": 85
         },
         "content": {
           "path": "sky-compass/content.json",
@@ -1430,12 +1458,12 @@
         "brief": {
           "path": "sky-compass/brief.md",
           "bytes": 730,
-          "sha256": "d5736e93649555531d53053c58e25e614184bb9966a88c357965ceb50ebeb8b5"
+          "sha256": "ff5933ca295f9506f6e9f23908a7183e88767af740ccad68e16d25bdde40163e"
         },
         "summary": {
           "path": "sky-compass/summary.json",
-          "bytes": 2776,
-          "sha256": "2c3ba5dc07095a271de638cb2384d8e446234dfa690e3ae93def90beb836a45c"
+          "bytes": 2775,
+          "sha256": "848b7df63c4a3abe5791ea28a3c36ed53819c142ccbb719f55377e2b4075d7e6"
         }
       },
       "validation": {
@@ -1447,7 +1475,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1368
+        "ops": 1352
       },
       "vision": {
         "status": "success",
@@ -1511,14 +1539,14 @@
       "files": {
         "deck": {
           "path": "violet-momentum/deck.pptx",
-          "bytes": 36504,
-          "sha256": "956d642d876ed7c05ab80b77700f94bb6deb1aaf522ad564b2d92049e0210ea6"
+          "bytes": 34586,
+          "sha256": "39f5d906e33274197e8c71e5d05c46a4acac021dcd06b0162067deca4c42e3e3"
         },
         "contactSheet": {
           "path": "violet-momentum/contact-sheet.webp",
-          "bytes": 526398,
-          "sha256": "d064e020fe6797fe4c2464b6b9b2442cd5f99a632c3a0140051a14ed861b095d",
-          "quality": 86
+          "bytes": 136126,
+          "sha256": "6a419f44aa8cd6638cf7d2bf02319057ba3f1914dd5fa2e78cf0c42871347abf",
+          "quality": 85
         },
         "content": {
           "path": "violet-momentum/content.json",
@@ -1528,12 +1556,12 @@
         "brief": {
           "path": "violet-momentum/brief.md",
           "bytes": 743,
-          "sha256": "82685861ac3ad716b7fd4f76ac4f8f3288086290019dbeef54933b9e83b45a9f"
+          "sha256": "ae63b81aa3e7daafe34e8ccd0b7cf26d2fe13085c2efa0781a4b5befbef845a6"
         },
         "summary": {
           "path": "violet-momentum/summary.json",
-          "bytes": 2816,
-          "sha256": "4e2f69fadae2549293333fccbdca55a035714c61449820e0a5c9f4ea0a66de09"
+          "bytes": 2815,
+          "sha256": "16c2e00e1c5afed97c0ada947caddbba4c613cdad944c9e795bf54d961240771"
         }
       },
       "validation": {
@@ -1545,7 +1573,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1023
+        "ops": 1022
       },
       "vision": {
         "status": "success",
@@ -1616,9 +1644,9 @@
         },
         "contactSheet": {
           "path": "teal-journal/contact-sheet.webp",
-          "bytes": 593472,
-          "sha256": "bde7200ac42754d91369ff2689fda99192ee9a99831bac4b178900af229271e3",
-          "quality": 86
+          "bytes": 132822,
+          "sha256": "8bea9dfb33d002d8f4915fc17fbabc39688e0c9af73df0a85fe02d9d44da3b80",
+          "quality": 85
         },
         "content": {
           "path": "teal-journal/content.json",
@@ -1632,8 +1660,8 @@
         },
         "summary": {
           "path": "teal-journal/summary.json",
-          "bytes": 2780,
-          "sha256": "5fc927f8491f910721dcf11714242849acaae137ffa12ba9f3a531550836d12b"
+          "bytes": 2779,
+          "sha256": "56cb7f2ce7346b3e5424fb94227541fb3a0ca33408e388bbd0d3d649f2c1e815"
         }
       },
       "validation": {
@@ -1710,14 +1738,14 @@
       "files": {
         "deck": {
           "path": "blue-research/deck.pptx",
-          "bytes": 41462,
-          "sha256": "506f61f4c897054a88c4666384e9d779663f754472d834a2b2b081da45bf556f"
+          "bytes": 39288,
+          "sha256": "b4cf79f7c098cb82ba40c40e036f99ce462908a81c4dca283e0d14646aa9f552"
         },
         "contactSheet": {
           "path": "blue-research/contact-sheet.webp",
-          "bytes": 766954,
-          "sha256": "4cc655119993aecf0864628b9e4df74c3ad502be72406bfebd2d7640bb5f7294",
-          "quality": 86
+          "bytes": 174364,
+          "sha256": "b0f87a7662140dc7214cc856f0f1cad37e52c51789231245b931ecdbcf7d9e0b",
+          "quality": 85
         },
         "content": {
           "path": "blue-research/content.json",
@@ -1727,12 +1755,12 @@
         "brief": {
           "path": "blue-research/brief.md",
           "bytes": 736,
-          "sha256": "a780d6297b52b71519e843dcae058af28ce64b8948421ce42a46a7780d9d89ea"
+          "sha256": "9a1314ec6a8fd2af46f3084b944b9ebb66be05efb1aae378694c951d4c4dce0b"
         },
         "summary": {
           "path": "blue-research/summary.json",
-          "bytes": 2789,
-          "sha256": "661d94f0986b6393a52abdff05ba5d24f3d5a8af464eeb5d77584397b5955a84"
+          "bytes": 2788,
+          "sha256": "6c20fb4e6c447509cae80fa0612fb88798228fe1b910c90eaf09124f2761f841"
         }
       },
       "validation": {
@@ -1744,7 +1772,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1236
+        "ops": 1213
       },
       "vision": {
         "status": "success",
@@ -1809,14 +1837,14 @@
       "files": {
         "deck": {
           "path": "pink-script/deck.pptx",
-          "bytes": 38848,
-          "sha256": "ff4c34ee12e7a0f5d717add82a0ac75eeea7f1820fd33613eb48e9568d13ef61"
+          "bytes": 40171,
+          "sha256": "0e3280979b35349c46157b9b90d276b26e040ae4f2fe4241fe14254cd7e40a4c"
         },
         "contactSheet": {
           "path": "pink-script/contact-sheet.webp",
-          "bytes": 459086,
-          "sha256": "f1f47734b0394757f14bd498ea65e51af1c559bbc86a91cdd6ba4b713bb3a071",
-          "quality": 86
+          "bytes": 123224,
+          "sha256": "24c8cf664c01eeaa0802c300468e044f28c22ae87ceba1d1f325c897696ef2a5",
+          "quality": 85
         },
         "content": {
           "path": "pink-script/content.json",
@@ -1826,12 +1854,12 @@
         "brief": {
           "path": "pink-script/brief.md",
           "bytes": 690,
-          "sha256": "62c658384ebb69839e6a84c9f4b5e9eb4319b2696e92430c09e682ae160813f1"
+          "sha256": "19bba4162be55e0317f2cf99e2a7f4c2dfe3a469413db238eb36a440c58d3a1c"
         },
         "summary": {
           "path": "pink-script/summary.json",
-          "bytes": 2742,
-          "sha256": "a2d4a08382222f2608d5efaeb44e9c872e2fddbd34e4ebe249b93f6308a91bd7"
+          "bytes": 2741,
+          "sha256": "bdfc65d16936c385639653363e6479bf59e2744de8d775bfbe3f3d4d360c96a6"
         }
       },
       "validation": {
@@ -1843,7 +1871,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1467
+        "ops": 1464
       },
       "vision": {
         "status": "success",
@@ -1914,9 +1942,9 @@
         },
         "contactSheet": {
           "path": "paper-scholar/contact-sheet.webp",
-          "bytes": 543716,
-          "sha256": "1211c7e15982d7d599399412f35b3d41fde5c242aa507fee9959c04d7427c702",
-          "quality": 86
+          "bytes": 123050,
+          "sha256": "567eaa990a8e4056d3f7972ad2edd614db49ee5f0eb7c2ef44d44b34b92e0c5b",
+          "quality": 85
         },
         "content": {
           "path": "paper-scholar/content.json",
@@ -1930,8 +1958,8 @@
         },
         "summary": {
           "path": "paper-scholar/summary.json",
-          "bytes": 2814,
-          "sha256": "2a2e7c8f4f60c1872729f8dcb8868f538c383aeb772f894ec5799f225d9d7037"
+          "bytes": 3006,
+          "sha256": "3d24173e9f31a0ee43e15cfda99d51695cd82889cbcd846cb62ba79e3f712f66"
         }
       },
       "validation": {
@@ -1948,27 +1976,25 @@
       "vision": {
         "status": "success",
         "slideCount": 8,
-        "issueCount": 1,
+        "issueCount": 0,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 1
+          "low": 0
         },
         "lowBuckets": {
-          "total": 1,
+          "total": 0,
           "styleAllowed": 0,
-          "baselineKnown": 1,
+          "baselineKnown": 0,
           "new": 0,
           "changed": 0,
-          "resolved": 0,
+          "resolved": 1,
           "reviewable": 0,
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {
-          "overlap": 1
-        },
+        "lowByFamily": {},
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -1988,7 +2014,16 @@
         },
         "newLowSamples": [],
         "changedLowSamples": [],
-        "resolvedLowSamples": []
+        "resolvedLowSamples": [
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 6,
+            "target": "S6_Picture1",
+            "fingerprint": "356f2334c72554fdc4fb"
+          }
+        ]
       }
     },
     {
@@ -2009,9 +2044,9 @@
         },
         "contactSheet": {
           "path": "editorial-forest/contact-sheet.webp",
-          "bytes": 449758,
-          "sha256": "a7173777e763b1a1ecd7ded692a9b8c540c72290540300b833ec0cee90430b43",
-          "quality": 86
+          "bytes": 119020,
+          "sha256": "0a453609818a7edb78f13907338adfe93286db1f5d451974fc3c4f8f5485c5b5",
+          "quality": 85
         },
         "content": {
           "path": "editorial-forest/content.json",
@@ -2025,8 +2060,8 @@
         },
         "summary": {
           "path": "editorial-forest/summary.json",
-          "bytes": 2813,
-          "sha256": "54fd8177898981fc79074605549e855926cdfd446b1968ac3b5bff5e18e54a4e"
+          "bytes": 3005,
+          "sha256": "0628fc84e1571bd37754dd18c0fff02703742dd6afff9c0b45ec303349625528"
         }
       },
       "validation": {
@@ -2043,27 +2078,25 @@
       "vision": {
         "status": "success",
         "slideCount": 9,
-        "issueCount": 1,
+        "issueCount": 0,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 1
+          "low": 0
         },
         "lowBuckets": {
-          "total": 1,
+          "total": 0,
           "styleAllowed": 0,
-          "baselineKnown": 1,
+          "baselineKnown": 0,
           "new": 0,
           "changed": 0,
-          "resolved": 0,
+          "resolved": 1,
           "reviewable": 0,
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {
-          "overlap": 1
-        },
+        "lowByFamily": {},
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -2083,7 +2116,16 @@
         },
         "newLowSamples": [],
         "changedLowSamples": [],
-        "resolvedLowSamples": []
+        "resolvedLowSamples": [
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 3,
+            "target": "S3_Picture1",
+            "fingerprint": "9caba431fa6bd1349723"
+          }
+        ]
       }
     },
     {
@@ -2104,9 +2146,9 @@
         },
         "contactSheet": {
           "path": "monochrome/contact-sheet.webp",
-          "bytes": 463254,
-          "sha256": "411db2423481b6e56bc6ee3c408f5ca28fe81dcd8b727e1a51e5e2a4394debf1",
-          "quality": 86
+          "bytes": 108628,
+          "sha256": "6c10a200e0d2b1d3d824ebd68797433a1804b57bde2e757b98dfeecb96d86121",
+          "quality": 85
         },
         "content": {
           "path": "monochrome/content.json",
@@ -2120,8 +2162,8 @@
         },
         "summary": {
           "path": "monochrome/summary.json",
-          "bytes": 2820,
-          "sha256": "143e384c37f1c9cd782c5edcbc14041eff7c9d83f56e1dbef5f7e2b27c4b7c2a"
+          "bytes": 3016,
+          "sha256": "4e41344502d1ebe1753cf58b05916fdcb9ad92962eb54762619e2cf2b353ac1f"
         }
       },
       "validation": {
@@ -2138,26 +2180,25 @@
       "vision": {
         "status": "success",
         "slideCount": 16,
-        "issueCount": 3,
+        "issueCount": 2,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 3
+          "low": 2
         },
         "lowBuckets": {
-          "total": 3,
+          "total": 2,
           "styleAllowed": 0,
-          "baselineKnown": 3,
+          "baselineKnown": 2,
           "new": 0,
           "changed": 0,
-          "resolved": 0,
+          "resolved": 1,
           "reviewable": 0,
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
         "lowByFamily": {
-          "overlap": 1,
           "composition": 2
         },
         "newLowByFamily": {},
@@ -2179,7 +2220,16 @@
         },
         "newLowSamples": [],
         "changedLowSamples": [],
-        "resolvedLowSamples": []
+        "resolvedLowSamples": [
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 3,
+            "target": "S3_Picture1",
+            "fingerprint": "ee1ad57f417b0f3af6c7"
+          }
+        ]
       }
     },
     {
@@ -2200,9 +2250,9 @@
         },
         "contactSheet": {
           "path": "editorial-photo/contact-sheet.webp",
-          "bytes": 516194,
-          "sha256": "eb0e6ef629f5a5498578b292bc5457f355198db0054e138c03e6c72dc08fbb2e",
-          "quality": 86
+          "bytes": 138128,
+          "sha256": "eed8b1e584be45192c78e7671463019f39aada8df7148911c5f675131bf309c5",
+          "quality": 85
         },
         "content": {
           "path": "editorial-photo/content.json",
@@ -2216,8 +2266,8 @@
         },
         "summary": {
           "path": "editorial-photo/summary.json",
-          "bytes": 2814,
-          "sha256": "0aa924935dc3d6bc6ebec157b348a8ca69c801e20fc851e813a59d1fef4a9cbe"
+          "bytes": 5379,
+          "sha256": "d035b6fd191d2f7d81a489047809f514b48dbb970eff16d29d2af507adf382c5"
         }
       },
       "validation": {
@@ -2234,26 +2284,26 @@
       "vision": {
         "status": "success",
         "slideCount": 15,
-        "issueCount": 13,
+        "issueCount": 1,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 13
+          "low": 1
         },
         "lowBuckets": {
-          "total": 13,
+          "total": 1,
           "styleAllowed": 0,
-          "baselineKnown": 13,
+          "baselineKnown": 1,
           "new": 0,
           "changed": 0,
-          "resolved": 0,
+          "resolved": 12,
           "reviewable": 0,
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
         "lowByFamily": {
-          "overlap": 13
+          "overlap": 1
         },
         "newLowByFamily": {},
         "changedLowByFamily": {},
@@ -2274,7 +2324,104 @@
         },
         "newLowSamples": [],
         "changedLowSamples": [],
-        "resolvedLowSamples": []
+        "resolvedLowSamples": [
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 2,
+            "target": "S2_Picture1",
+            "fingerprint": "cad792822aad019ace96"
+          },
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 4,
+            "target": "S4_Picture1",
+            "fingerprint": "9c77067523fb3593ab98"
+          },
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 5,
+            "target": "S5_Picture1",
+            "fingerprint": "33b8f6a431ff580acaef"
+          },
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 7,
+            "target": "S7_Picture1",
+            "fingerprint": "cf4d818b179a0b8542ab"
+          },
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 7,
+            "target": "S7_Picture2",
+            "fingerprint": "a7fe32f4b261c645e5f3"
+          },
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 8,
+            "target": "S8_Picture1",
+            "fingerprint": "77b675ec27e70bfbdee6"
+          },
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 9,
+            "target": "S9_Picture1",
+            "fingerprint": "d8eaaa210589ab0155b4"
+          },
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 10,
+            "target": "S10_Picture1",
+            "fingerprint": "ad8f3141abdac2180cdc"
+          },
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 12,
+            "target": "S12_Picture1",
+            "fingerprint": "90e01fcea1a3f5d69a12"
+          },
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 12,
+            "target": "S12_Picture2",
+            "fingerprint": "32b05c86dac4f1a06f76"
+          },
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 12,
+            "target": "S12_Picture3",
+            "fingerprint": "3bea9a73cdfc1f91ad08"
+          },
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 14,
+            "target": "S14_Picture1",
+            "fingerprint": "0756cf29566835f68afc"
+          }
+        ]
       }
     }
   ]

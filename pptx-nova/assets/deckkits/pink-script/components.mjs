@@ -8,7 +8,7 @@ export function renderPinkPlan(design, layouts, content, options = {}) {
     ...l,
     components: l.components.filter((c) => c.kind !== 'image'),
   }))
-  const patch = renderNativeEvidencePlan(design, filtered, design.pink),
+  const patch = renderNativeEvidencePlan(design, filtered, design.pink, { inlineOwnedText: true }),
     C = design.colors,
     ops = []
   const component = (op) =>

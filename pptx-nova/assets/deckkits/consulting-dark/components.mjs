@@ -20,8 +20,18 @@ export function renderConsultingPlan(design, layouts) {
       const name = `S${s}_${c.owner ?? c.name}`,
         [x, y, w, h] = c.frame
       if (c.kind === 'text') {
-        if (!c.owner) p.textbox(s, name, x, y, w, h)
-        p.setText(s, name, c.text)
+        if (!c.owner) {
+          p.textbox(s, name, x, y, w, h)
+          p.setText(s, name, c.text)
+        } else {
+          p.ops.push({
+            op: 'set-text-frame',
+            slide: s,
+            shape: { name },
+            text: c.text,
+            preserveFormatting: true,
+          })
+        }
         c.text.split(/\r\n|\r|\n/).forEach((_, i) => {
           p.runFont(s, name, font({ ...c.style, ...c.paragraphStyles?.[i] }), i)
           p.ops.push({

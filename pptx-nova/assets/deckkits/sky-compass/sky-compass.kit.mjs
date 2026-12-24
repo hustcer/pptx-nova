@@ -11,7 +11,7 @@ export function createDeck(content) {
     ...finishDesign(
       DESIGN,
       content,
-      renderNativeEvidencePlan(DESIGN, result.layouts, DESIGN.sky),
+      renderNativeEvidencePlan(DESIGN, result.layouts, DESIGN.sky, { inlineOwnedText: true }),
       result.layouts,
     ),
     warnings: result.warnings,

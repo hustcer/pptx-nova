@@ -34,7 +34,8 @@ Options:
   --no-render-previews        Skip PNG preview and contact-sheet rendering
   --contact-sheet             Render PNG previews and contact sheet. Default
   --no-contact-sheet          Skip contact sheet while keeping per-slide previews
-  --contact-thumb <WxH>        Contact sheet thumbnail size. Defaults to 640x360
+  --contact-cols <n>          Contact sheet grid columns. Defaults to 2
+  --contact-thumb <WxH>       Contact sheet thumbnail size. Defaults to 640x360
   --update-baseline           Accept current low vision issues as reviewed visual baselines
   --xdoc-bin <path>           xdoc binary path. Defaults to xdoc
   --clean                     Remove each case output directory before running
@@ -53,6 +54,7 @@ function parseArgs(argv) {
     failOnVision: 'medium',
     renderPreviews: true,
     contactSheet: true,
+    contactCols: 2,
     contactThumb: '640x360',
     updateBaseline: false,
     xdocBin: '',
@@ -81,6 +83,9 @@ function parseArgs(argv) {
       args.contactSheet = true
     } else if (arg === '--no-contact-sheet') {
       args.contactSheet = false
+    } else if (arg === '--contact-cols') {
+      args.contactCols = Number.parseInt(valueAfter(argv, i, arg), 10)
+      i += 1
     } else if (arg === '--contact-thumb') {
       args.contactThumb = valueAfter(argv, i, arg)
       i += 1
@@ -118,8 +123,11 @@ function parseArgs(argv) {
   if (!Number.isInteger(args.repeat) || args.repeat < 1) {
     throw new Error('--repeat must be a positive integer')
   }
+  if (!Number.isInteger(args.contactCols) || args.contactCols < 1) {
+    throw new Error('--contact-cols must be a positive integer')
+  }
   if (!/^[1-9]\d*x[1-9]\d*$/.test(args.contactThumb)) {
-    throw new Error('--contact-thumb must be a positive WxH size, e.g. 1920x1080')
+    throw new Error('--contact-thumb must be a positive WxH size, e.g. 640x360')
   }
   if (!['none', 'error', 'warning'].includes(args.failOnFit)) {
     throw new Error('--fail-on-fit must be one of none|error|warning')
@@ -452,6 +460,8 @@ function runPreviewStages({ args, deckPath, outDir, expectedCount }) {
   if (args.contactSheet) {
     commandArgs.push(
       '--contact-sheet',
+      '--contact-cols',
+      String(args.contactCols),
       '--contact-thumb',
       args.contactThumb,
       '--contact-output',

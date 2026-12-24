@@ -13,9 +13,10 @@ const VISUAL_INDEX = join(SKILL_ROOT, 'benchmarks/visual/index.json')
 const DECKKIT_CATALOG = join(SKILL_ROOT, 'assets/deckkits/catalog.json')
 const EXAMPLES_ROOT = join(SKILL_ROOT, 'assets/examples/deckkits')
 const DEFAULT_TMP = join(REPO_ROOT, '.tmp/pptx-nova-deckkit-examples')
-const DEFAULT_WEBP_QUALITY = 86
-// Preserve the native 144 DPI slide previews so small text remains readable when zoomed.
-const CONTACT_THUMB = '1920x1080'
+const DEFAULT_WEBP_QUALITY = 85
+// Compact 3-column contact sheets keep visual hierarchy, palette, and rhythm clear for selection without bloating the skill.
+const CONTACT_THUMB = '640x360'
+const CONTACT_COLS = 3
 
 const usage = `Usage:
   node tools/update-pptx-nova-deckkit-examples.mjs [options]
@@ -25,7 +26,9 @@ Options:
   --check                   Regenerate and fail if committed examples differ
   --deckkit, -d <id>        Update/check one DeckKit id
   --tmp <dir>               Temporary output root. Defaults to .tmp/pptx-nova-deckkit-examples
-  --webp-quality <n>        WebP quality for contact-sheet.webp. Defaults to 95
+  --webp-quality <n>        WebP quality for contact-sheet.webp. Defaults to 85
+  --contact-cols <n>        Contact sheet grid columns. Defaults to 3
+  --contact-thumb <WxH>     Contact sheet thumbnail size. Defaults to 640x360
   --xdoc-bin <path>         xdoc binary path passed to benchmark CLI. Defaults to xdoc
   --cwebp-bin <path>        cwebp binary path. Defaults to cwebp when available
   --no-clean                Do not remove the temporary output root before running
@@ -39,6 +42,8 @@ export function parseArgs(argv) {
     deckkit: '',
     tmp: DEFAULT_TMP,
     webpQuality: DEFAULT_WEBP_QUALITY,
+    contactCols: CONTACT_COLS,
+    contactThumb: CONTACT_THUMB,
     xdocBin: '',
     cwebpBin: 'cwebp',
     clean: true,
@@ -67,6 +72,12 @@ export function parseArgs(argv) {
     } else if (arg === '--webp-quality') {
       args.webpQuality = Number.parseInt(valueAfter(argv, i, arg), 10)
       i += 1
+    } else if (arg === '--contact-cols') {
+      args.contactCols = Number.parseInt(valueAfter(argv, i, arg), 10)
+      i += 1
+    } else if (arg === '--contact-thumb') {
+      args.contactThumb = valueAfter(argv, i, arg)
+      i += 1
     } else if (arg === '--xdoc-bin') {
       args.xdocBin = valueAfter(argv, i, arg)
       i += 1
@@ -83,6 +94,12 @@ export function parseArgs(argv) {
   }
   if (!Number.isInteger(args.webpQuality) || args.webpQuality < 1 || args.webpQuality > 100) {
     throw new Error('--webp-quality must be an integer between 1 and 100')
+  }
+  if (!Number.isInteger(args.contactCols) || args.contactCols < 1) {
+    throw new Error('--contact-cols must be a positive integer')
+  }
+  if (!/^[1-9]\d*x[1-9]\d*$/.test(args.contactThumb)) {
+    throw new Error('--contact-thumb must be a positive WxH size, e.g. 640x360')
   }
   return args
 }
@@ -405,8 +422,10 @@ function runBenchmarkCase({ benchCase, args }) {
     args.tmp,
     '--repeat',
     '1',
+    '--contact-cols',
+    String(args.contactCols),
     '--contact-thumb',
-    CONTACT_THUMB,
+    args.contactThumb,
     '--clean',
   ]
   if (args.xdocBin) commandArgs.push('--xdoc-bin', args.xdocBin)
@@ -425,8 +444,8 @@ function makeReadme() {
     'Each subdirectory is named after a DeckKit id and includes a native editable',
     '`deck.pptx`, a compact `contact-sheet.webp`, the source `content.json`,',
     'a short `brief.md`, and a stable `summary.json`.',
-    'Contact sheets preserve 1920×1080 pixels per slide at WebP quality 86 by default;',
-    'open the image and zoom in to read small text.',
+    `Contact sheets use ${CONTACT_THUMB.replace('x', '×')} pixels per slide in a ${CONTACT_COLS}-column grid at WebP quality ${DEFAULT_WEBP_QUALITY} by default;`,
+    'they provide compact visual references for layout, hierarchy, palette, and deck rhythm.',
     '',
     'Bundled examples are synthetic, generated showcase materials created for this',
     'skill and are intended to be redistributable with the repository.',

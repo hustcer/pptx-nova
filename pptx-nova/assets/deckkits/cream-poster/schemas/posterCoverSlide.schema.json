@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "posterCoverSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "organizer",
+    "venue",
+    "dateBadge",
+    "titleLine1",
+    "titleLine2",
+    "subtitle",
+    "stats",
+    "presenter"
+  ],
+  "properties": {
+    "organizer": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13.5,
+        "widthIn": 3.6,
+        "heightIn": 0.34,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "venue": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13.5,
+        "widthIn": 5,
+        "heightIn": 0.34,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "dateBadge": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13.5,
+        "widthIn": 1.83,
+        "heightIn": 0.48,
+        "lineHeight": 1.04,
+        "maxLines": 1
+      }
+    },
+    "titleLine1": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 52,
+        "widthIn": 7.2,
+        "heightIn": 0.96,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "titleLine2": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 52,
+        "widthIn": 7.2,
+        "heightIn": 0.98,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 14,
+        "widthIn": 7,
+        "heightIn": 0.78,
+        "lineHeight": 1.06,
+        "maxLines": 2
+      }
+    },
+    "stats": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "label"],
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 16.5,
+              "widthIn": 1.1,
+              "heightIn": 0.4,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12,
+              "widthIn": 1.5,
+              "heightIn": 0.4,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          }
+        }
+      }
+    },
+    "presenter": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 8.2,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "motto": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    }
+  }
+}

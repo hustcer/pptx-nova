@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "posterCasebookSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "subtitle", "cases"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 25,
+        "widthIn": 11.97,
+        "heightIn": 0.54,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13.5,
+        "widthIn": 11.97,
+        "heightIn": 0.44,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tag", "title", "metric", "context", "action", "implication"],
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 2.2,
+              "heightIn": 0.26,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 14.5,
+              "widthIn": 3.6,
+              "heightIn": 0.36,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "metric": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 16,
+              "widthIn": 2.5,
+              "heightIn": 0.38,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "context": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 3.823,
+              "heightIn": 0.48,
+              "lineHeight": 1.06,
+              "maxLines": 2
+            }
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 3.823,
+              "heightIn": 0.48,
+              "lineHeight": 1.06,
+              "maxLines": 2
+            }
+          },
+          "implication": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 3.823,
+              "heightIn": 0.5,
+              "lineHeight": 1.06,
+              "maxLines": 2
+            }
+          },
+          "art": {
+            "type": "string",
+            "enum": ["kiln", "loom", "harbor"],
+            "x-slotRole": "control"
+          }
+        }
+      }
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "implication": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

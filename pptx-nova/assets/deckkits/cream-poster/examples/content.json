@@ -1,0 +1,468 @@
+{
+  "meta": {
+    "deckkit": "cream-poster",
+    "photoMode": "placeholder"
+  },
+  "slides": [
+    {
+      "type": "posterCoverSlide",
+      "layoutId": "collage-right",
+      "data": {
+        "organizer": "Harbor Craft Guild",
+        "venue": "Pier 9 Waterfront Pavilion · 港湾手作周",
+        "dateBadge": "09.14—09.20",
+        "titleLine1": "Harbor",
+        "titleLine2": "Makers Week",
+        "subtitle": "Seven days of open kilns, coastal looms, and studio benches.\nMeet the makers shaping the bay.",
+        "stats": [
+          { "value": "94k", "label": "studio visits" },
+          { "value": "58", "label": "hands-on labs" },
+          { "value": "16k", "label": "seats" }
+        ],
+        "motto": "Studios open. Come build.",
+        "presenter": "Presented by · Harbor Craft Guild · 2027 Annual Festival (synthetic demo)"
+      }
+    },
+    {
+      "type": "posterGapSlide",
+      "layoutId": "bars-left",
+      "data": {
+        "title": "740k pier visits — only 16% join studio workshops",
+        "subtitle": "Waterfront foot traffic is steady, yet young adults rarely cross into working benches — one focused week closes the gap.",
+        "leftEyebrow": "Waterfront district annual visitor mix",
+        "heroValue": "740k",
+        "heroUnit": "visits / year",
+        "bars": [
+          { "label": "Ages 18–34 studio share", "pct": 16, "note": "(same scale)" },
+          { "label": "Metro age-group share", "pct": 33, "note": "(citywide)" }
+        ],
+        "gapHighlight": "17-point gap",
+        "gapNote": "young adults visit the waterfront, not the workshops",
+        "chartEyebrow": "Residents' monthly craft time · hrs",
+        "seriesName": "Monthly craft hours",
+        "unit": "hrs",
+        "points": [
+          { "label": "2024", "value": 48 },
+          { "label": "2025", "value": 39 },
+          { "label": "2026", "value": 29 }
+        ],
+        "chartCaption": "Down 3 years running: 48 → 39 → 29 hrs",
+        "takeaway": "Forecast: ~94k harbor visitors this autumn, near a 6-year peak. Seven-day target: lift youth share to 28% (p.7).",
+        "source": "Source: Synthetic Harbor District Footfall & Guild Survey (2024–2026, n = 4,120)."
+      }
+    },
+    {
+      "type": "posterBlocksSlide",
+      "layoutId": "four-up",
+      "data": {
+        "title": "58 limited labs, four craft tracks along the pier",
+        "subtitle": "Every bench is capped — smaller cohorts, deeper hands-on practice.",
+        "blocks": [
+          {
+            "value": "32",
+            "unit": "labs",
+            "title": "Kiln & clay",
+            "body": "Wheel throwing, slip glaze, and firing notes.\n24 makers / session",
+            "tag": "Shape",
+            "tone": "vermilion"
+          },
+          {
+            "value": "14",
+            "unit": "labs",
+            "title": "Indigo dye lab",
+            "body": "Botanical vat dipping and stitched resist cloth.\n28 makers / session",
+            "tag": "Dye",
+            "tone": "cobalt"
+          },
+          {
+            "value": "6",
+            "unit": "salons",
+            "title": "Night acoustics",
+            "body": "Timber instruments, pier wind, and live sets.\n110 seats / session",
+            "tag": "Listen",
+            "tone": "ink"
+          },
+          {
+            "value": "28",
+            "unit": "booths",
+            "title": "Makers market",
+            "body": "Small-batch ceramics, zines, and woven tools.\nNo booking required",
+            "tag": "Trade",
+            "tone": "vermilion"
+          }
+        ],
+        "takeaway": "Four tracks total 2,480 seats · real-name booking · first come, first served"
+      }
+    },
+    {
+      "type": "posterPathwaySlide",
+      "layoutId": "cobalt-columns",
+      "data": {
+        "title": "Three entry pathways built for distinct studio goals",
+        "subtitle": "Cobalt columns frame clear choices — pick one track or combine across the week.",
+        "pathways": [
+          {
+            "num": "01",
+            "title": "First-time explorer",
+            "body1": "Try two guided 90-minute intro benches with all tools supplied at the pier.",
+            "body2": "Leave with one glazed cup and a printed studio map for neighborhood visits.",
+            "meta": "1,240 seats · Ages 12+",
+            "icon": "compass"
+          },
+          {
+            "num": "02",
+            "title": "Studio practitioner",
+            "body1": "Join deep kiln-loading and natural dye chemistry clinics led by resident fellows.",
+            "body2": "Benchmark glaze logs, test raw clay bodies, and share peer critiques.",
+            "meta": "760 seats · Portfolio optional",
+            "icon": "flame"
+          },
+          {
+            "num": "03",
+            "title": "Civic & trade buyer",
+            "body1": "Walk curated booth previews and direct wholesale tables with 28 coastal studios.",
+            "body2": "Establish seasonal stockist runs and commission site-specific civic fixtures.",
+            "meta": "480 passes · Trade desk",
+            "icon": "building-store"
+          }
+        ]
+      }
+    },
+    {
+      "type": "posterPaceSlide",
+      "layoutId": "proportional-bars",
+      "data": {
+        "title": "Three themed routes: pick your own studio pace",
+        "subtitle": "Half-day, full-day, or evening — three commitment levels matched to real calendars.",
+        "routes": [
+          {
+            "title": "Family clay walk",
+            "durationLabel": "Half-day · 3.5 hours",
+            "durationValue": 3.5,
+            "action": "Core action · task card + guided wheel intro",
+            "capacity": "Capacity · 6/day × 24 (32 kiln labs on p.3)",
+            "audience": "First-time families, ages 6–12",
+            "tone": "vermilion"
+          },
+          {
+            "title": "Full studio immersion",
+            "durationLabel": "Full-day · 7.0 hours",
+            "durationValue": 7.0,
+            "action": "Core action · glaze notebook + indigo dye clinic",
+            "capacity": "Capacity · 28/session (14 dye labs)",
+            "audience": "Dedicated makers",
+            "tone": "ink"
+          },
+          {
+            "title": "Harbor dusk salon",
+            "durationLabel": "Evening · 2.5 hours",
+            "durationValue": 2.5,
+            "action": "Core action · acoustic showcase + night market walk",
+            "capacity": "Capacity · 6 salons × 110 seats · nights only",
+            "audience": "Urban young adults",
+            "tone": "cobalt"
+          }
+        ],
+        "footnote": "Route capacities stay separate; all seats roll into the 2,480 bookings on p.3. Switch routes on the booking page (p.12)."
+      }
+    },
+    {
+      "type": "posterTimelineSlide",
+      "layoutId": "single-line",
+      "data": {
+        "title": "Seven-day rhythm: three peak dates anchor attendance",
+        "subtitle": "Not every day carries equal load — three high-capacity waves concentrate press and public energy.",
+        "nodes": [
+          {
+            "date": "09.14",
+            "label": "Opening kiln fire",
+            "detail": "Limit 320",
+            "highlight": "vermilion"
+          },
+          { "date": "09.15", "label": "Family clay day", "highlight": "none" },
+          { "date": "09.16", "label": "Dye vat field day", "highlight": "none" },
+          {
+            "date": "09.17",
+            "label": "Open bench swap",
+            "detail": "6 studios open",
+            "highlight": "none"
+          },
+          { "date": "09.18", "label": "Youth night salon", "highlight": "none" },
+          {
+            "date": "09.19",
+            "label": "Double lab day",
+            "detail": "6 extra · 190 seats",
+            "highlight": "cobalt"
+          },
+          {
+            "date": "09.20",
+            "label": "Closing concert",
+            "detail": "Finale · 150 seats",
+            "highlight": "vermilion"
+          }
+        ],
+        "takeaway": "Three tidal peaks drive 58% of bookings; midweek days keep studio headroom and prep buffers."
+      }
+    },
+    {
+      "type": "posterKpiSlide",
+      "layoutId": "grid-left",
+      "data": {
+        "title": "Passes cost a museum ticket; 25% of seats stay free",
+        "subtitle": "Keep entry accessible and studios safe — capping daily benches at 2,800 protects craft quality.",
+        "kpis": [
+          {
+            "eyebrow": "Entry · day pass",
+            "value": "45 / 20",
+            "unit": "USD",
+            "caption": "Adults $45 · students $20 — priced for repeat visits",
+            "tone": "ink"
+          },
+          {
+            "eyebrow": "Capacity · daily / total",
+            "value": "2,800 / 16k",
+            "caption": "2,800/day × 7 days × 82% = 16k studio visits",
+            "tone": "vermilion"
+          },
+          {
+            "eyebrow": "Projected lift · youth share",
+            "value": "28%",
+            "caption": "From 16% on p.2 to 28% = 4,480 young-adult visits",
+            "tone": "cobalt"
+          },
+          {
+            "eyebrow": "Projected lift · guild members",
+            "value": "3,600",
+            "unit": "makers",
+            "caption": "3,600 new guild cards on an existing base of 11k",
+            "tone": "ink"
+          }
+        ],
+        "proportionEyebrow": "Seats · free / paid",
+        "segments": [
+          { "label": "Free seats", "pct": 25, "detail": "4,000" },
+          { "label": "Paid seats", "pct": 75, "detail": "12,000" }
+        ],
+        "proportionNote": "Of 16k visits; paid adult:student split = 6:4",
+        "estimateEyebrow": "Pass revenue estimate",
+        "estimateBody": "12,000 paid seats at a 6:4 adult/student mix yields $430k pass revenue.",
+        "takeaway": "Passes $430k + sponsors $290k + civic grant $180k = covers full $900k festival budget"
+      }
+    },
+    {
+      "type": "posterCasebookSlide",
+      "layoutId": "triptych-top",
+      "data": {
+        "title": "Three flagship activations anchor the waterfront route",
+        "subtitle": "Consistent proof fields compare context, intervention, audited output, and next-year implication.",
+        "cases": [
+          {
+            "tag": "01 · CERAMICS",
+            "title": "Pier 9 Kiln Yard",
+            "metric": "1,420 pieces",
+            "context": "Unused dry-dock apron with high footfall but zero seating.",
+            "action": "Built four mobile gas kilns and hourly throwing demos.",
+            "implication": "Converted 42% of onlookers into same-week workshop bookings.",
+            "art": "kiln"
+          },
+          {
+            "tag": "02 · TEXTILES",
+            "title": "Tidal Indigo Shed",
+            "metric": "88% completion",
+            "context": "Long dye wait times previously caused afternoon drop-off.",
+            "action": "Paired 45-minute vats with stitched resist stations.",
+            "implication": "Lifted net satisfaction to 4.9/5 and doubled kit take-home.",
+            "art": "loom"
+          },
+          {
+            "tag": "03 · ACOUSTICS",
+            "title": "Timber Sound Stage",
+            "metric": "660 night seats",
+            "context": "Waterfront went quiet after 18:00 despite commuter traffic.",
+            "action": "Staged luthier talks and twilight acoustic trios on Pier 7.",
+            "implication": "Brought 64% ages 18–34 share — highest youth mix on site.",
+            "art": "harbor"
+          }
+        ]
+      }
+    },
+    {
+      "type": "posterChartSlide",
+      "layoutId": "chart-left",
+      "data": {
+        "title": "Outcomes beat reach: hands-on labs drive 3× return",
+        "subtitle": "Comparing 90-day return-visit rate across five touchpoints separates true retention from passive impressions.",
+        "chartEyebrow": "90-day return-visit rate by first touchpoint · % (audited sample n = 4,120)",
+        "kind": "column",
+        "seriesName": "Return-visit rate (%)",
+        "unit": "%",
+        "valueSuffix": "%",
+        "points": [
+          { "label": "Poster", "value": 11, "tone": "ink" },
+          { "label": "Social", "value": 18, "tone": "ink" },
+          { "label": "Market", "value": 29, "tone": "cobalt" },
+          { "label": "Demo", "value": 44, "tone": "cobalt" },
+          { "label": "Lab", "value": 62, "tone": "vermilion" }
+        ],
+        "notes": [
+          {
+            "value": "62%",
+            "heading": "Lab alumni return rate",
+            "body": "Over 3× higher than social-only discovery; studio time builds lasting neighborhood habit.",
+            "tone": "vermilion"
+          },
+          {
+            "value": "2.4×",
+            "heading": "Average dwell multiplier",
+            "body": "Visitors who start at a live kiln demo stay 2.4× longer and spend across 2.1 booths.",
+            "tone": "cobalt"
+          },
+          {
+            "value": "38%",
+            "heading": "First-time buyer share",
+            "body": "Market conversions peak when booths sit directly outside active bench exits.",
+            "tone": "ink"
+          }
+        ],
+        "source": "Source: Synthetic Harbor Craft post-event panel (Oct–Dec 2026, n = 4,120 verified ticket holders)."
+      }
+    },
+    {
+      "type": "posterLedgerSlide",
+      "layoutId": "ledger-wide",
+      "data": {
+        "title": "Channel allocation invests 60% directly in live craft",
+        "subtitle": "Open hairline ledger separates audited outcomes from raw outputs; every row carries a 90-day owner.",
+        "headers": ["Channel", "Primary format", "Window", "Target outcome", "Budget"],
+        "rows": [
+          [
+            "Studio labs",
+            "58 capped benches + material kits",
+            "09.14–09.20",
+            "2,480 seats · 62% return",
+            "42%"
+          ],
+          [
+            "Pier market",
+            "28 independent craft booths",
+            "09.14–09.20",
+            "9,200 transactions",
+            "18%"
+          ],
+          [
+            "Transit posters",
+            "320 waterfront & metro frames",
+            "08.25–09.19",
+            "3.8M audited views",
+            "16%"
+          ],
+          [
+            "Social & zines",
+            "Maker reels + printed field guide",
+            "09.01–09.20",
+            "220k visits · 3.4% CVR",
+            "14%"
+          ],
+          [
+            "Night salons",
+            "6 acoustic sets + luthier talks",
+            "09.14–09.20",
+            "660 youth-led seats",
+            "10%"
+          ]
+        ],
+        "highlightRow": 0,
+        "synthesis": "Physical studio & market programming holds 60% of the $900k budget; media channels exist solely to fill benches.",
+        "source": "Source: Synthetic 2027 Festival Operating Budget ($900k total allocation, illustrative)."
+      }
+    },
+    {
+      "type": "posterActionSlide",
+      "layoutId": "checklist-left",
+      "data": {
+        "title": "Turn the open brief into a dated rollout plan",
+        "subtitle": "Studios and press each get an audited checklist; the comms funnel closes at 16k sign-ups.",
+        "tasks": [
+          {
+            "role": "Host",
+            "roleTone": "muted",
+            "title": "Asset kit: key visual, pier posters, studio map",
+            "detail": "Four-item pack, print-ready · Owner: Harbor Craft Guild",
+            "deadline": "Release · 08.25",
+            "circled": false
+          },
+          {
+            "role": "Studios",
+            "roleTone": "vermilion",
+            "title": "Join 28-booth market or co-run 6 supply stations",
+            "detail": "Bench plan + glaze sheets · Owners: studios × market lead",
+            "urgency": "Assets due · no late additions",
+            "deadline": "08.30",
+            "circled": true,
+            "stampTone": "vermilion"
+          },
+          {
+            "role": "Crew",
+            "roleTone": "ink",
+            "title": "Recruit 110 docents for kiln safety & wayfinding",
+            "detail": "Shifts + briefings · Owner: volunteer desk",
+            "deadline": "Deadline · 09.05",
+            "circled": false
+          },
+          {
+            "role": "Press",
+            "roleTone": "cobalt",
+            "title": "Press kit: festival brief, roster, shoot schedule",
+            "detail": "Final copy + photo index · Owner: media team",
+            "deadline": "09.08",
+            "circled": true,
+            "stampTone": "cobalt"
+          }
+        ],
+        "funnelEyebrow": "Comms funnel · 3-step close",
+        "funnelSteps": [
+          { "label": "Total reach 6.4M", "share": 100 },
+          { "label": "Visits ≥ 220k", "share": 64 },
+          { "label": "Sign-ups 16k", "share": 36 }
+        ],
+        "funnelReachNote": "Warm-up 4.0M (08.25–09.13) + week 2.4M",
+        "funnelConversions": ["↓ site conversion 3.4%", "↓ booking conversion 7.3%"],
+        "funnelFootnote": "Widths illustrative; labels show audited ratios"
+      }
+    },
+    {
+      "type": "posterClosingSlide",
+      "layoutId": "cream-grid",
+      "data": {
+        "title": "Register, Submit, Contact, Show Up",
+        "subtitle": "Four audiences, one immediate action — every track builds toward next year's dual-harbor edition.",
+        "audiences": [
+          {
+            "num": "01 Visitors",
+            "action": "Register",
+            "detail": "Harbor Pass app: 58 labs; first come, first served; QR check-in."
+          },
+          {
+            "num": "02 Studios",
+            "action": "Submit",
+            "detail": "Booth & kit specs: makers@harborcraft-demo.example · Aug 30."
+          },
+          {
+            "num": "03 Press",
+            "action": "Contact",
+            "detail": "Release Sept 8; kiln preview Sept 14; salon shoots Sept 19."
+          },
+          {
+            "num": "04 Crew",
+            "action": "Show Up",
+            "detail": "Recruit 110 docents for pier flow & safety; apply by Sept 5."
+          }
+        ],
+        "tagline": "Before the kilns cool, reserve your bench by the bay.",
+        "ctaLabel": "Register now",
+        "nextYear": "2028",
+        "nextDirection": "Expand to two harbors · 28k seats · $1.4M"
+      }
+    }
+  ]
+}

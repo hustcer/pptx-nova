@@ -368,7 +368,19 @@
               "citronLedgerSlide",
               "citronTimelineSlide",
               "citronPlaybookSlide",
-              "citronOutlookSlide"
+              "citronOutlookSlide",
+              "posterCoverSlide",
+              "posterGapSlide",
+              "posterBlocksSlide",
+              "posterPathwaySlide",
+              "posterPaceSlide",
+              "posterTimelineSlide",
+              "posterKpiSlide",
+              "posterCasebookSlide",
+              "posterChartSlide",
+              "posterLedgerSlide",
+              "posterActionSlide",
+              "posterClosingSlide"
             ]
           },
           "data": {

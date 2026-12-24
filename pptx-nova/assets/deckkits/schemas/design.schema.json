@@ -335,6 +335,33 @@
       "required": ["family", "families", "typeScale", "rulePt"],
       "additionalProperties": false
     },
+    "poster": {
+      "type": "object",
+      "properties": {
+        "family": { "const": "cream-poster/v1" },
+        "typeScale": {
+          "type": "object",
+          "required": [
+            "cover",
+            "hero",
+            "kpi",
+            "title",
+            "subhead",
+            "subtitle",
+            "body",
+            "table",
+            "chart",
+            "label",
+            "meta"
+          ],
+          "additionalProperties": { "type": "number", "minimum": 10.5 }
+        },
+        "rulePt": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "families": { "$ref": "#/$defs/regionFamilies" }
+      },
+      "required": ["family", "families", "typeScale", "rulePt"],
+      "additionalProperties": false
+    },
     "aqua": {
       "type": "object",
       "properties": {

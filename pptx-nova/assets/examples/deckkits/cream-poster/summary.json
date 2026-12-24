@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "pptx-nova-example-summary/v1",
+  "deckkit": "cream-poster",
+  "caseId": "cream-poster.golden-harbor",
+  "kind": "golden",
+  "title": "",
+  "source": {
+    "content": "pptx-nova/assets/deckkits/cream-poster/examples/content.json",
+    "build": "pptx-nova/assets/deckkits/cream-poster/examples/build.mjs",
+    "expected": "pptx-nova/benchmarks/visual/cases/cream-poster/golden-harbor/expected.json",
+    "benchmarkIndex": "pptx-nova/benchmarks/visual/index.json"
+  },
+  "validation": {
+    "valid": true,
+    "errors": 0,
+    "warnings": 0,
+    "fitDiagnostics": 0,
+    "blockingFitDiagnostics": 0
+  },
+  "patch": {
+    "schemaVersion": "pptx-patch/v1",
+    "ops": 1159
+  },
+  "dryRun": {
+    "status": "success",
+    "warnings": 0,
+    "changedParts": 37,
+    "opResults": 1159,
+    "visualRisks": {
+      "high": 0,
+      "medium": 0,
+      "low": 2,
+      "total": 2
+    }
+  },
+  "apply": {
+    "status": "success",
+    "warnings": 0,
+    "changedParts": 37,
+    "opResults": 1159,
+    "visualRisks": {
+      "high": 0,
+      "medium": 0,
+      "low": 2,
+      "total": 2
+    }
+  },
+  "vision": {
+    "status": "success",
+    "slideCount": 12,
+    "issueCount": 6,
+    "autoFixable": 0,
+    "bySeverity": {
+      "high": 0,
+      "medium": 0,
+      "low": 6
+    },
+    "lowBuckets": {
+      "total": 6,
+      "styleAllowed": 0,
+      "baselineKnown": 0,
+      "new": 6,
+      "changed": 0,
+      "resolved": 0,
+      "reviewable": 6,
+      "baselineUnavailable": true,
+      "baselineUpdated": false
+    },
+    "lowByFamily": {
+      "composition": 6
+    },
+    "newLowByFamily": {
+      "composition": 6
+    },
+    "changedLowByFamily": {},
+    "baseline": {
+      "schemaVersion": "",
+      "fingerprintVersion": "",
+      "path": "pptx-nova/benchmarks/visual/baselines/cream-poster.golden-harbor.vision-baseline.json",
+      "available": false,
+      "issueCount": 0
+    },
+    "stylePolicy": {
+      "schemaVersion": "pptx-nova-vision-style-policy/v1",
+      "source": "catalog.qualityProfile",
+      "minFontPt": 10.5,
+      "labelFontPt": 10.5,
+      "sourceFontPt": 10.5,
+      "note": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+    },
+    "newLowSamples": [
+      {
+        "severity": "low",
+        "family": "composition",
+        "kind": "arrangement-imbalance",
+        "slideIndex": 4,
+        "target": "S4_RouteSeg1_0",
+        "metrics": {
+          "deltaEmu": 128016,
+          "rowSize": 6
+        },
+        "identity": "c83d8b384842bd49e3b2",
+        "fingerprint": "ccb8222e6ac2123b4c23"
+      },
+      {
+        "severity": "low",
+        "family": "composition",
+        "kind": "arrangement-imbalance",
+        "slideIndex": 4,
+        "target": "S4_RouteSeg1_1",
+        "metrics": {
+          "deltaEmu": 128016,
+          "rowSize": 6
+        },
+        "identity": "96b78766d83236b09bf7",
+        "fingerprint": "a955c5e536ac2e9473c6"
+      },
+      {
+        "severity": "low",
+        "family": "composition",
+        "kind": "arrangement-imbalance",
+        "slideIndex": 4,
+        "target": "S4_RouteSeg1_2",
+        "metrics": {
+          "deltaEmu": 128016,
+          "rowSize": 6
+        },
+        "identity": "60fb87ea238def072af4",
+        "fingerprint": "51649ed62b4b544ddade"
+      },
+      {
+        "severity": "low",
+        "family": "composition",
+        "kind": "arrangement-imbalance",
+        "slideIndex": 4,
+        "target": "S4_RouteTip1",
+        "metrics": {
+          "deltaEmu": 128016,
+          "rowSize": 6
+        },
+        "identity": "85d0479b3bca60975d90",
+        "fingerprint": "0ba87e6bee5784d5f7ec"
+      },
+      {
+        "severity": "low",
+        "family": "composition",
+        "kind": "arrangement-imbalance",
+        "slideIndex": 4,
+        "target": "S4_RouteAud1",
+        "metrics": {
+          "deltaEmu": 128016,
+          "rowSize": 6
+        },
+        "identity": "be77383df2819e5fcee2",
+        "fingerprint": "9486e4b7cc079c483d81"
+      },
+      {
+        "severity": "low",
+        "family": "composition",
+        "kind": "arrangement-imbalance",
+        "slideIndex": 6,
+        "target": "S6_PropNote",
+        "metrics": {
+          "deltaEmu": 201168,
+          "rowSize": 3
+        },
+        "identity": "3555b92cbca59da56010",
+        "fingerprint": "c373dd8df7d2fb6238a8"
+      }
+    ],
+    "changedLowSamples": [],
+    "resolvedLowSamples": []
+  },
+  "contactSheet": {
+    "format": "webp",
+    "quality": 85,
+    "encoder": {
+      "tool": "cwebp",
+      "command": "cwebp -quiet -q 85 -m 6 <png> -o <webp>"
+    },
+    "sourcePng": {
+      "bytes": 355349,
+      "sha256": "0addbdfada9ea91c228cb0ec98091c744bb9eeac22f30ecb92fb6b14de27eae2"
+    },
+    "webp": {
+      "bytes": 223536,
+      "sha256": "16d85099f1187cad57c3d31100086aad989766b58f25a010dd5a3a6ed445b6df"
+    }
+  }
+}

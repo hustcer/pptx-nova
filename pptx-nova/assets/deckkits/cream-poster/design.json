@@ -1,0 +1,403 @@
+{
+  "schemaVersion": "pptx-nova-design/v1",
+  "id": "cream-poster",
+  "version": "0.1.0",
+  "canvas": {
+    "widthIn": 13.333,
+    "heightIn": 7.5
+  },
+  "fonts": {
+    "display": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "body": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "numeral": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    }
+  },
+  "colors": {
+    "paper": "F3E8D4",
+    "creamTint": "E8DAC0",
+    "ink": "171717",
+    "muted": "595246",
+    "rule": "C8B9A0",
+    "ruleDark": "3A3733",
+    "white": "FFFFFF",
+    "vermilion": "F05A39",
+    "vermilionBlock": "C93E22",
+    "vermilionInk": "B83319",
+    "cobalt": "2657D7",
+    "cobaltDeep": "1B41A8",
+    "chartreuse": "D9F04A",
+    "pink": "E9A7B3",
+    "darkMuted": "C9C3B8"
+  },
+  "textFrame": {
+    "marginLeft": "0in",
+    "marginRight": "0in",
+    "marginTop": "0in",
+    "marginBottom": "0in"
+  },
+  "roles": {
+    "surface": "paper",
+    "text": "ink",
+    "rule": "rule",
+    "series": "cobalt",
+    "focus": "vermilion"
+  },
+  "theme": {
+    "colors": {
+      "lt1": "paper",
+      "dk1": "ink",
+      "lt2": "white",
+      "dk2": "muted",
+      "accent1": "vermilion",
+      "accent2": "cobalt",
+      "accent3": "vermilionBlock",
+      "accent4": "chartreuse",
+      "accent5": "pink",
+      "accent6": "creamTint",
+      "hlink": "cobalt",
+      "folHlink": "muted"
+    },
+    "fonts": {
+      "major": "display",
+      "minor": "body"
+    }
+  },
+  "refurbish": {
+    "palette": {
+      "background": "paper",
+      "text": "ink",
+      "muted": "muted",
+      "accent": "vermilion",
+      "line": "rule",
+      "surface": "creamTint"
+    },
+    "fonts": {
+      "display": "display",
+      "body": "body",
+      "cjk": "body"
+    }
+  },
+  "rules": [
+    {
+      "id": "palette",
+      "check": "allowed-colors"
+    },
+    {
+      "id": "fonts",
+      "check": "allowed-fonts"
+    },
+    {
+      "id": "effects",
+      "check": "forbidden-effects",
+      "values": ["shadow", "glow", "reflection", "softEdge"]
+    },
+    {
+      "id": "bounds",
+      "check": "bounds"
+    },
+    {
+      "id": "readable",
+      "check": "font-floor",
+      "minPt": 10.5
+    },
+    {
+      "id": "poster-language",
+      "check": "poster-language"
+    }
+  ],
+  "poster": {
+    "family": "cream-poster/v1",
+    "typeScale": {
+      "cover": 52,
+      "hero": 44,
+      "kpi": 34,
+      "title": 25,
+      "subhead": 16,
+      "subtitle": 13.5,
+      "body": 11.5,
+      "table": 11.5,
+      "chart": 11.5,
+      "label": 11,
+      "meta": 10.5
+    },
+    "rulePt": 1.0,
+    "families": {
+      "posterCoverSlide": {
+        "role": "cover",
+        "variants": {
+          "collage-right": {
+            "regions": {
+              "title": [0.68, 1.48, 7.2, 4.4],
+              "collage": [8.35, 1.38, 4.3, 4.42]
+            }
+          },
+          "collage-left": {
+            "regions": {
+              "collage": [0.68, 1.38, 4.3, 4.42],
+              "title": [5.45, 1.48, 7.2, 4.4]
+            }
+          }
+        },
+        "capacity": {
+          "stats": [2, 3]
+        }
+      },
+      "posterGapSlide": {
+        "role": "gap",
+        "variants": {
+          "bars-left": {
+            "regions": {
+              "bars": [0.68, 1.88, 7.45, 3.56],
+              "chart": [8.6, 1.88, 4.05, 3.56],
+              "band": [0.68, 5.96, 11.97, 0.64]
+            }
+          },
+          "chart-left": {
+            "regions": {
+              "chart": [0.68, 1.88, 4.25, 3.56],
+              "bars": [5.38, 1.88, 7.27, 3.56],
+              "band": [0.68, 5.96, 11.97, 0.64]
+            }
+          }
+        },
+        "capacity": {
+          "bars": [2, 2],
+          "points": [3, 5]
+        }
+      },
+      "posterBlocksSlide": {
+        "role": "blocks",
+        "variants": {
+          "four-up": {
+            "regions": {
+              "blocks": [0.68, 1.94, 11.97, 3.74],
+              "band": [0.68, 5.96, 11.97, 0.64]
+            }
+          },
+          "staggered-grid": {
+            "regions": {
+              "blocks": [0.68, 1.94, 8.2, 4.66],
+              "band": [9.22, 1.94, 3.43, 4.66]
+            }
+          }
+        },
+        "capacity": {
+          "blocks": [3, 4]
+        }
+      },
+      "posterPathwaySlide": {
+        "role": "pathway",
+        "variants": {
+          "cobalt-columns": {
+            "regions": {
+              "panels": [0.68, 1.92, 11.97, 4.56]
+            }
+          },
+          "banded-rows": {
+            "regions": {
+              "panels": [0.68, 1.92, 11.97, 4.64]
+            }
+          }
+        },
+        "capacity": {
+          "pathways": [2, 3]
+        }
+      },
+      "posterPaceSlide": {
+        "role": "pace",
+        "variants": {
+          "proportional-bars": {
+            "regions": {
+              "tracks": [0.68, 1.96, 11.97, 4.1],
+              "note": [0.68, 6.22, 11.0, 0.48]
+            }
+          },
+          "summary-rail": {
+            "regions": {
+              "tracks": [0.68, 1.96, 8.25, 4.56],
+              "note": [9.28, 1.96, 3.37, 4.56]
+            }
+          }
+        },
+        "capacity": {
+          "routes": [3, 4]
+        }
+      },
+      "posterTimelineSlide": {
+        "role": "timeline",
+        "variants": {
+          "single-line": {
+            "regions": {
+              "axis": [0.68, 2.34, 11.97, 3.1],
+              "band": [0.68, 5.96, 11.97, 0.64]
+            }
+          },
+          "staggered-band": {
+            "regions": {
+              "band": [0.68, 1.88, 11.97, 0.6],
+              "axis": [0.68, 2.94, 11.97, 3.36]
+            }
+          }
+        },
+        "capacity": {
+          "nodes": [4, 7]
+        }
+      },
+      "posterKpiSlide": {
+        "role": "kpi",
+        "variants": {
+          "grid-left": {
+            "regions": {
+              "kpis": [0.68, 2.02, 8.2, 3.66],
+              "proportion": [9.28, 2.02, 3.37, 3.66],
+              "band": [0.68, 5.96, 11.97, 0.64]
+            }
+          },
+          "bar-top": {
+            "regions": {
+              "proportion": [0.68, 1.9, 11.97, 1.62],
+              "kpis": [0.68, 3.74, 11.97, 1.98],
+              "band": [0.68, 5.96, 11.97, 0.64]
+            }
+          }
+        },
+        "capacity": {
+          "kpis": [4, 4],
+          "segments": [2, 2]
+        }
+      },
+      "posterCasebookSlide": {
+        "role": "casebook",
+        "variants": {
+          "triptych-top": {
+            "regions": {
+              "gallery": [0.68, 1.88, 11.97, 4.78]
+            }
+          },
+          "feature-split": {
+            "regions": {
+              "gallery": [0.68, 1.88, 11.97, 4.78]
+            }
+          }
+        },
+        "capacity": {
+          "cases": [2, 3]
+        }
+      },
+      "posterChartSlide": {
+        "role": "chart",
+        "variants": {
+          "chart-left": {
+            "regions": {
+              "plot": [0.68, 1.9, 7.45, 4.54],
+              "rail": [8.65, 1.96, 4.0, 4.54]
+            }
+          },
+          "chart-right": {
+            "regions": {
+              "rail": [0.68, 1.96, 4.0, 4.54],
+              "plot": [5.2, 1.9, 7.45, 4.54]
+            }
+          }
+        },
+        "capacity": {
+          "points": [3, 6],
+          "notes": [2, 3]
+        }
+      },
+      "posterLedgerSlide": {
+        "role": "ledger",
+        "variants": {
+          "ledger-wide": {
+            "regions": {
+              "table": [0.68, 1.96, 11.97, 3.64],
+              "synthesis": [0.68, 5.96, 11.97, 0.64]
+            }
+          },
+          "ledger-rail": {
+            "regions": {
+              "table": [0.68, 1.96, 8.32, 4.4],
+              "synthesis": [9.36, 1.96, 3.29, 4.4]
+            }
+          }
+        },
+        "capacity": {
+          "headers": [4, 5],
+          "rows": [3, 6],
+          "rows[]": [4, 5]
+        }
+      },
+      "posterActionSlide": {
+        "role": "action",
+        "variants": {
+          "checklist-left": {
+            "regions": {
+              "checklist": [0.68, 1.94, 7.65, 4.64],
+              "funnel": [8.95, 1.94, 3.7, 4.64]
+            }
+          },
+          "funnel-left": {
+            "regions": {
+              "funnel": [0.68, 1.94, 3.7, 4.64],
+              "checklist": [4.95, 1.94, 7.7, 4.64]
+            }
+          }
+        },
+        "capacity": {
+          "tasks": [3, 4],
+          "funnelSteps": [3, 3]
+        }
+      },
+      "posterClosingSlide": {
+        "role": "closing",
+        "variants": {
+          "cream-grid": {
+            "regions": {
+              "grid": [0.68, 2.02, 11.97, 3.16],
+              "cta": [0.68, 5.48, 11.97, 1.32]
+            }
+          },
+          "dark-cta": {
+            "regions": {
+              "grid": [0.68, 2.02, 11.97, 3.1],
+              "cta": [0.68, 5.42, 11.97, 1.34]
+            }
+          }
+        },
+        "capacity": {
+          "audiences": [4, 4]
+        }
+      }
+    }
+  },
+  "semanticIcons": {
+    "bindings": [
+      {
+        "slideType": "posterPathwaySlide",
+        "items": "pathways",
+        "target": "PathTitle{i}",
+        "placement": "inset",
+        "color": "white",
+        "sizeIn": 0.24,
+        "gapIn": 0.08
+      },
+      {
+        "slideType": "posterBlocksSlide",
+        "items": "blocks",
+        "target": "BlockTitle{i}",
+        "placement": "inset",
+        "color": "white",
+        "sizeIn": 0.22,
+        "gapIn": 0.08
+      }
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "posterChartSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "subtitle",
+    "chartEyebrow",
+    "kind",
+    "seriesName",
+    "unit",
+    "points",
+    "notes",
+    "source"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 25,
+        "widthIn": 11.97,
+        "heightIn": 0.54,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13.5,
+        "widthIn": 11.97,
+        "heightIn": 0.44,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "chartEyebrow": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 7.45,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["column", "bar"],
+      "x-slotRole": "control"
+    },
+    "seriesName": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotRole": "control"
+    },
+    "valueSuffix": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotRole": "control",
+      "x-slotProbeValue": "%"
+    },
+    "points": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "value"],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "value": {
+            "type": "number",
+            "x-slotProbeValue": 28
+          },
+          "tone": {
+            "type": "string",
+            "enum": ["ink", "cobalt", "vermilion"],
+            "x-slotRole": "control"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "heading", "body"],
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 28,
+              "widthIn": 4,
+              "heightIn": 0.52,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12.5,
+              "widthIn": 4,
+              "heightIn": 0.3,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 4,
+              "heightIn": 0.4866666666666666,
+              "lineHeight": 1.06,
+              "maxLines": 2
+            }
+          },
+          "tone": {
+            "type": "string",
+            "enum": ["vermilion", "cobalt", "ink"],
+            "x-slotRole": "control"
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 7.45,
+        "heightIn": 0.48,
+        "lineHeight": 1.06,
+        "maxLines": 2
+      }
+    }
+  }
+}

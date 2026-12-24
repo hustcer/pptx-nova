@@ -2,8 +2,21 @@
 
 Read this reference when a selected catalog entry has `designContract`. Other DeckKits keep their
 existing workflow. [Aqua Civic](../../assets/deckkits/aqua-civic/intent.md) supports documentary comparisons, editable picture guides, ordered site diagrams and an editable composition ring. Registered designs include `biennale-yellow`, `cartesian`, `broadside`, `long-table`,
-`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine` and `citron-press`; this is a pptx-nova
+`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine`, `citron-press` and `cream-poster`; this is a pptx-nova
 extension, not a new xdoc format.
+
+`cream-poster` (`cream-poster/v1`) provides twelve hard-edged poster and campaign promotion
+responsibilities with twenty-four registered layouts grounded in continuous warm cream paper
+(`#F3E8D4`), charcoal ink (`#171717`), tomato vermilion (`#F05A39` / `#C93E22` / `#B83319`), and
+cobalt blue (`#2657D7`), reserving fluorescent chartreuse (`#D9F04A`) strictly for the cover date
+badge and the dark-closing CTA bar. It unifies tilted cut-paper cover headers, solid hard-edged
+color blocks, three-column cobalt pathways with optional semantic Tabler icons, proportional
+segmented arrow bars, seven-node milestone timelines, card-free KPI arrays with proportion bars,
+native single-series column/bar charts, open hairline native tables (zero default icons), circled
+deadline checklists with conversion funnels, dual cream/dark closing variants, and lightweight
+editable `pictureFill` cut-paper collage plates. Read its
+[intent](../../assets/deckkits/cream-poster/intent.md) for capacities, contrast tokens, and
+manual-edit sync boundaries.
 
 `citron-press` (`citron-press/v1`) provides twelve magazine-campaign editorial responsibilities and
 twenty-four registered layouts grounded in warm stone paper (`#E5E3DD`), pure black structural

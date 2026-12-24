@@ -11793,6 +11793,396 @@
       ],
       "examples": ["citron-press/examples/content.json"],
       "designContract": "citron-press/design.json"
+    },
+    {
+      "id": "cream-poster",
+      "version": "0.1.0",
+      "path": "cream-poster/cream-poster.kit.mjs",
+      "primitiveDependency": "core-primitives@0.1.0",
+      "readiness": "candidate",
+      "qualityProfile": {
+        "minFontPt": 10.5,
+        "labelFontPt": 10.5,
+        "sourceFontPt": 10.5,
+        "baseline": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+      },
+      "defaultFor": [],
+      "bestFor": [
+        "brand campaign deck",
+        "festival or event launch",
+        "destination promotion",
+        "品牌活动推广",
+        "文化节策划与复盘"
+      ],
+      "coverage": {
+        "languages": ["zh", "en", "mixed"],
+        "density": ["normal", "dense"],
+        "slideTypes": [
+          "posterCoverSlide",
+          "posterGapSlide",
+          "posterBlocksSlide",
+          "posterPathwaySlide",
+          "posterPaceSlide",
+          "posterTimelineSlide",
+          "posterKpiSlide",
+          "posterCasebookSlide",
+          "posterChartSlide",
+          "posterLedgerSlide",
+          "posterActionSlide",
+          "posterClosingSlide"
+        ]
+      },
+      "supportedSlideTypes": [
+        "posterCoverSlide",
+        "posterGapSlide",
+        "posterBlocksSlide",
+        "posterPathwaySlide",
+        "posterPaceSlide",
+        "posterTimelineSlide",
+        "posterKpiSlide",
+        "posterCasebookSlide",
+        "posterChartSlide",
+        "posterLedgerSlide",
+        "posterActionSlide",
+        "posterClosingSlide"
+      ],
+      "visualGrammar": {
+        "schemaVersion": "pptx-nova-visual-grammar/v1",
+        "positioning": "Hard-edged cream-paper editorial poster and campaign promotion system grounded in warm cream (#F3E8D4), charcoal ink (#171717), tomato vermilion (#F05A39 / #C93E22 / #B83319), cobalt blue (#2657D7), and restrained chartreuse (#D9F04A) cover/CTA accents.",
+        "mood": ["editorial", "poster", "bold", "contemporary"],
+        "layoutPrinciples": [
+          "Anchor all content slides on continuous warm cream paper (#F3E8D4) with generous breathing room and zero rounded cards.",
+          "Separate hierarchy via hard-edged solid color fields, crisp horizontal hairlines, short colored accent rules, and full-width near-black (#171717) bottom takeaway bands.",
+          "Alternate oversized card-free typographic figures with structured native charts, open-hairline tables, segmented duration bars, and editable cut-paper collage picture plates."
+        ],
+        "signatureElements": [
+          "cover with tilted tomato-vermilion cut-paper highlight strip behind line 2, chartreuse (#D9F04A) date badge, cobalt header underline, and editable cobalt/vermilion/pink cut-paper collage plate",
+          "four hard-edged borderless solid color blocks (vermilionBlock / cobalt / ink) above a full-width dark takeaway band",
+          "three hard-edged cobalt entry columns carrying oversized warm-cream sequence numerals (01/02/03)",
+          "data-derived proportional segmented horizontal arrow bars for multi-route pacing",
+          "seven-node single-line horizontal milestone timeline with enlarged vermilion/cobalt peak circles",
+          "action-deadline checklist with circled deadline stamps paired with a three-step conversion funnel",
+          "dual-mood closing supporting both cream four-audience grid and near-black chartreuse-CTA action close"
+        ],
+        "typography": {
+          "display": "Inter Bold and Noto Sans SC",
+          "body": "Inter Regular and Noto Sans SC",
+          "numeric": "Upright Inter Regular and Bold"
+        },
+        "colorSystem": {
+          "background": [
+            "continuous warm cream paper (#F3E8D4)",
+            "near-black charcoal (#171717) reserved strictly for dark-cta closing variant"
+          ],
+          "primary": [
+            "charcoal ink (#171717)",
+            "warm muted taupe (#595246)",
+            "crisp white (#FFFFFF) on dark/saturated blocks"
+          ],
+          "accent": [
+            "tomato vermilion (#F05A39 graphic fill, #C93E22 text-bearing block, #B83319 paper ink)",
+            "cobalt blue (#2657D7)"
+          ],
+          "semantic": [
+            "fluorescent chartreuse (#D9F04A) reserved strictly for cover date badge and dark-closing CTA",
+            "soft pink (#E9A7B3) reserved strictly for cut-paper collage corner accents"
+          ]
+        },
+        "compositionRules": [
+          "Keep all containers, color blocks, CTA bars, and collage plates razor-sharp (0in corners); allow ellipses strictly for timeline dots and circled deadline stamps.",
+          "Keep native charts single-series on transparent backgrounds with direct outside-end labels and ink/cobalt/vermilion discipline.",
+          "Keep native ledger tables open with horizontal hairlines only, zero vertical borders, zero banding, and zero default icons."
+        ],
+        "avoid": [
+          "rounded cards or pill badges",
+          "drop shadows, gradients, or glow effects",
+          "propagating chartreuse or pink into body slides",
+          "full-slide red/blue backgrounds on ordinary content slides",
+          "table banding or vertical borders"
+        ],
+        "slideRhythm": {
+          "anchor": ["posterCoverSlide", "posterClosingSlide"],
+          "editorial": ["posterBlocksSlide", "posterPathwaySlide", "posterCasebookSlide"],
+          "evidence": ["posterGapSlide", "posterKpiSlide", "posterChartSlide", "posterLedgerSlide"],
+          "action": ["posterPaceSlide", "posterTimelineSlide", "posterActionSlide"]
+        }
+      },
+      "layoutContract": {
+        "schemaVersion": "pptx-nova-layout-contract/v1",
+        "slideTypes": {
+          "posterCoverSlide": {
+            "requiredSlots": [
+              "data.organizer",
+              "data.venue",
+              "data.dateBadge",
+              "data.titleLine1",
+              "data.titleLine2",
+              "data.subtitle",
+              "data.stats",
+              "data.presenter"
+            ],
+            "allowedLayoutIds": ["auto", "collage-right", "collage-left"],
+            "semanticIconSlots": []
+          },
+          "posterGapSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.leftEyebrow",
+              "data.heroValue",
+              "data.heroUnit",
+              "data.bars",
+              "data.gapHighlight",
+              "data.gapNote",
+              "data.chartEyebrow",
+              "data.seriesName",
+              "data.unit",
+              "data.points",
+              "data.chartCaption",
+              "data.takeaway",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "bars-left", "chart-left"],
+            "semanticIconSlots": []
+          },
+          "posterBlocksSlide": {
+            "requiredSlots": ["data.title", "data.subtitle", "data.blocks", "data.takeaway"],
+            "allowedLayoutIds": ["auto", "four-up", "staggered-grid"],
+            "semanticIconSlots": [
+              {
+                "path": "data.blocks[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "posterPathwaySlide": {
+            "requiredSlots": ["data.title", "data.subtitle", "data.pathways"],
+            "allowedLayoutIds": ["auto", "cobalt-columns", "banded-rows"],
+            "semanticIconSlots": [
+              {
+                "path": "data.pathways[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "posterPaceSlide": {
+            "requiredSlots": ["data.title", "data.subtitle", "data.routes", "data.footnote"],
+            "allowedLayoutIds": ["auto", "proportional-bars", "summary-rail"],
+            "semanticIconSlots": []
+          },
+          "posterTimelineSlide": {
+            "requiredSlots": ["data.title", "data.subtitle", "data.nodes", "data.takeaway"],
+            "allowedLayoutIds": ["auto", "single-line", "staggered-band"],
+            "semanticIconSlots": []
+          },
+          "posterKpiSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.kpis",
+              "data.proportionEyebrow",
+              "data.segments",
+              "data.proportionNote",
+              "data.estimateEyebrow",
+              "data.estimateBody",
+              "data.takeaway"
+            ],
+            "allowedLayoutIds": ["auto", "grid-left", "bar-top"],
+            "semanticIconSlots": []
+          },
+          "posterCasebookSlide": {
+            "requiredSlots": ["data.title", "data.subtitle", "data.cases"],
+            "allowedLayoutIds": ["auto", "triptych-top", "feature-split"],
+            "semanticIconSlots": []
+          },
+          "posterChartSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.chartEyebrow",
+              "data.kind",
+              "data.seriesName",
+              "data.unit",
+              "data.points",
+              "data.notes",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "chart-left", "chart-right"],
+            "semanticIconSlots": []
+          },
+          "posterLedgerSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.headers",
+              "data.rows",
+              "data.synthesis"
+            ],
+            "allowedLayoutIds": ["auto", "ledger-wide", "ledger-rail"],
+            "semanticIconSlots": []
+          },
+          "posterActionSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.tasks",
+              "data.funnelEyebrow",
+              "data.funnelSteps",
+              "data.funnelFootnote"
+            ],
+            "allowedLayoutIds": ["auto", "checklist-left", "funnel-left"],
+            "semanticIconSlots": []
+          },
+          "posterClosingSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.audiences",
+              "data.tagline",
+              "data.ctaLabel",
+              "data.nextYear",
+              "data.nextDirection"
+            ],
+            "allowedLayoutIds": ["auto", "cream-grid", "dark-cta"],
+            "semanticIconSlots": []
+          }
+        }
+      },
+      "diversityGate": {
+        "schemaVersion": "pptx-nova-layout-diversity/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "maxConsecutiveSameGroup": 5,
+        "groups": {
+          "anchor": ["posterCoverSlide", "posterClosingSlide"],
+          "editorial": ["posterBlocksSlide", "posterPathwaySlide", "posterCasebookSlide"],
+          "evidence": ["posterGapSlide", "posterKpiSlide", "posterChartSlide", "posterLedgerSlide"],
+          "action": ["posterPaceSlide", "posterTimelineSlide", "posterActionSlide"]
+        },
+        "thresholds": []
+      },
+      "density": {
+        "soft": {
+          "titleMaxChars": 75
+        },
+        "hard": {
+          "titleMaxChars": 120
+        }
+      },
+      "validatedWith": {
+        "xdoc": "0.39.0 (a819d06c-dirty)",
+        "report": "cream-poster/intent.md"
+      },
+      "quality": {
+        "knownBlockingLimits": [],
+        "lastBenchmark": "2026-12-24",
+        "vision": {
+          "high": 0,
+          "medium": 0,
+          "low": 6,
+          "lowBuckets": {
+            "total": 6,
+            "styleAllowed": 0,
+            "baselineKnown": 0,
+            "new": 6,
+            "changed": 0,
+            "resolved": 0,
+            "reviewable": 6,
+            "baselineUnavailableCases": 1,
+            "baselineUpdatedCases": 0
+          }
+        },
+        "manualHardDefects": 0,
+        "benchmark": {
+          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
+          "date": "2026-12-24",
+          "source": {
+            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
+            "out": ".tmp/deckkit-cream-poster/benchmark/02"
+          },
+          "minimumRequiredKinds": ["golden"],
+          "requiredKinds": ["golden"],
+          "gatedKinds": ["golden"],
+          "passed": true,
+          "vision": {
+            "high": 0,
+            "medium": 0,
+            "low": 6,
+            "lowBuckets": {
+              "total": 6,
+              "styleAllowed": 0,
+              "baselineKnown": 0,
+              "new": 6,
+              "changed": 0,
+              "resolved": 0,
+              "reviewable": 6,
+              "baselineUnavailableCases": 1,
+              "baselineUpdatedCases": 0
+            }
+          },
+          "cases": [
+            {
+              "caseId": "cream-poster.golden-harbor",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-cream-poster/benchmark/02/cream-poster/golden-harbor/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/cream-poster/golden-harbor/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 6,
+                "lowBuckets": {
+                  "total": 6,
+                  "styleAllowed": 0,
+                  "baselineKnown": 0,
+                  "new": 6,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 6,
+                  "baselineUnavailable": true,
+                  "baselineUpdated": false
+                }
+              },
+              "previews": {
+                "count": 12,
+                "expectedCount": 12,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 358039
+              },
+              "patchOps": 1159,
+              "p50TotalMs": 214.57
+            }
+          ],
+          "blockers": []
+        }
+      },
+      "knownLimits": [
+        "Based on cream-collage/design.md and cream-collage.jpg (16:9 canvas, unified 8 reference panels + design.md three-path cobalt columns and dark closing variant, expanded to 12 roles / 24 registered layouts).",
+        "Use PowerPoint Shape Fill on named *_Fill_* rectangles in the Selection Pane to insert photos; imageSlots manifest binding is not registered.",
+        "Data-derived scale bars, segmented duration arrow bars, proportion bar splits, and funnel step widths do not auto-sync on manual PowerPoint edits; regenerate from content.json to synchronize.",
+        "Inter and Noto Sans SC fonts are not embedded; hosts without them will substitute and require visual recheck."
+      ],
+      "examples": ["cream-poster/examples/content.json"],
+      "designContract": "cream-poster/design.json"
     }
   ]
 }

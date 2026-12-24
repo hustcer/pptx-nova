@@ -92,7 +92,7 @@ callout 和缺失图片时的隐藏/占位策略。
 替换/标题留白策略、尺寸及颜色写在 `design.json`，由共享编译步骤在设计检查和回读计划冻结前执行。
 字段只接受内置图标名称；默认描边 1.2，上限 1.5。新字段可选，省略时须验证旧 patch 保持一致。
 旧编号若作为可被图标替换的标记，应标为 control，并提供合法短探针值；字符串列表使用等长图标数组。
-覆盖每个注册变体，尤其是标题被合并为多段的布局；标题留白必须重新检查实际容量。保留原有无图标
+覆盖每个注册变体，尤其是标题被合并为多段的布局；标题留白必须重新检查实际容量（`placement: "inset"` 会在布局解析后从目标标题宽度扣除 `sizeIn + gapIn`，通常为 `0.30–0.32in`，设计标题框宽与示例标题长度时须提前预留该余量）。保留原有无图标
 契约测试，并另测图标字段、非法名称/字节、尺寸、可见文本和实际 PPTX/PNG，不能把位图禁止断言直接删掉。
 运行投影生成器同步版本和 `semanticIconSlots`，再刷新展示稿，使后续 Agent 能发现并使用新增入口。
 实操混排探针须检查实际标题字段包含目标语言，不能只给样例标注 mixed；字段名可能是 ask、request、
@@ -154,8 +154,12 @@ knownLimits / examples / refurbishProfile`（`refurbishProfile` 可用
 示例路径为 `<id>/examples/content.json`，同时在 `scripts/lib/deckkits/load-deckkit.mjs` 中登记该 kit 的静态导入条目（`runtime` 测试会校验两者 1:1 对齐）。套件模块、schema 和示例必须遵循入口 SKILL
 的正式文件目录约定；不要恢复全局 examples/schema 子目录或根目录专属模块。
 `examples/build.mjs` 不传参数时须从自身目录读取 `content.json`，不能依赖调用 cwd。
-调用 `loadContent` 时用 `await loadContent(fileURLToPath(new URL('./content.json', import.meta.url)))`（注意 `loadContent` 是异步函数）；
-直接调用 `readFileSync` 时可以传入 URL 对象。跨 cwd 的 CLI 回归由目录规范测试覆盖。
+调用 `loadContent` 时用 `await loadContent(fileURLToPath(new URL('./content.json', import.meta.url)))`（注意 `loadContent` 是异步函数，且 `core-primitives.kit.mjs` 不导出 `writePatchStdout`，输出 patch 直接使用 `console.log(JSON.stringify(patch, null, 2))`）；
+直接调用 `readFileSync` 时可以传入 URL 对象。注意 `content.json` 的 `meta` 对象启用严格字段校验，不接受未登记的 `meta.title` 等字段。跨 cwd 的 CLI 回归由目录规范测试覆盖。
+
+**`fitTextPlan` 高度下限与混排字号 `richText` 预算**：`shared/text-layout.mjs` 的单行高度估算为
+`(lines * sizePt * (sizePt >= 23 ? 1.18 : 1.5)) / 72 + 0.025`（例如 `10.5pt` 单行需 `>=0.25in`，`14.5pt` 单行需 `>=0.33in`，`10.5pt` 两行需 `>=0.47in`）。
+当同一 `richText` 含一大一小两个 run（如 `40pt` 数字 + `13pt` 单位）时，切勿把整段拼接字符串按最大字号 `40pt` 直接传给 `fitTextPlan`，否则小字号单位会被按 `40pt` 宽度高估并触发误报溢出；应按各 run 实际字号累加行宽并配合 `bindings` 分别记录单字段预算。单测调用设计检查器时使用 `shared/design-contract.mjs` 导出的 `checkDesignPatch(design, patch)`。
 
 **新注册视觉族接入清单**（除 `<id>/` 内部文件外，须同步更新）：
 

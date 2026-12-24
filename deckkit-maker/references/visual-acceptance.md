@@ -156,7 +156,7 @@ node deckkit-maker/scripts/review-ledger.mjs --manifest "$MANIFEST" --candidate 
 2. 在 `observation` 记录该页实际对象、位置和判断，例如“第 4 行单位与右边线分离，末行来源仍可读”。
    需要局部放大时在 `detail` 写检查区域、发现及局部证据位置。不要预填通过或用同一句话批量代替观察。
 3. 未看用 `pending`，发现问题用 `fix`，核验后才能用 `pass`。不要修改绑定、页序、路径或哈希。
-   检查返回 1 表示有待审、待修、缺少记录或机器决策未放行，2 表示输入错误或证据过期。
+   检查返回 1 表示有待审、待修、缺少记录或机器决策为 `require-human-confirmation`（例如数据编码图形留有良性 `arrangement-imbalance` low 时，即使 `unfinished: []` 与 `missing: []` 也会返回 `complete: false`，此时核对 `unfinished`/`missing` 为空并人工复核保留 low，切勿为凑 `complete: true` 强行改坏数据图形），返回 2 表示输入错误或证据过期。
    新候选用新的记录文件。若缺少对应的 Create manifest，按支持的兼容流程留证并写明工具未覆盖。
 
 工具复用正式证据绑定，复算候选、manifest、PDF 和逐页 PNG 的身份。它只检查记录完整性，

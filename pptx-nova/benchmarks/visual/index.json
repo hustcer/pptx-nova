@@ -374,6 +374,15 @@
       "buildPath": "../../assets/deckkits/citron-press/examples/build.mjs",
       "expectedPath": "cases/citron-press/golden-almanac/expected.json",
       "reviewPath": "cases/citron-press/golden-almanac/review.md"
+    },
+    {
+      "id": "cream-poster.golden-harbor",
+      "deckkit": "cream-poster",
+      "kind": "golden",
+      "contentPath": "../../assets/deckkits/cream-poster/examples/content.json",
+      "buildPath": "../../assets/deckkits/cream-poster/examples/build.mjs",
+      "expectedPath": "cases/cream-poster/golden-harbor/expected.json",
+      "reviewPath": "cases/cream-poster/golden-harbor/review.md"
     }
   ]
 }

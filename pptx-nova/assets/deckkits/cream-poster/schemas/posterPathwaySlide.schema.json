@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "posterPathwaySlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "subtitle", "pathways"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 25,
+        "widthIn": 11.97,
+        "heightIn": 0.54,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13.5,
+        "widthIn": 11.97,
+        "heightIn": 0.44,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "pathways": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["num", "title", "body1", "body2", "meta"],
+        "properties": {
+          "num": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 40,
+              "widthIn": 1.05,
+              "heightIn": 0.8,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 16.5,
+              "widthIn": 3.1,
+              "heightIn": 0.42,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "body1": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11.5,
+              "widthIn": 3.283,
+              "heightIn": 0.92,
+              "lineHeight": 1.06,
+              "maxLines": 3
+            }
+          },
+          "body2": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11.5,
+              "widthIn": 3.283,
+              "heightIn": 0.92,
+              "lineHeight": 1.06,
+              "maxLines": 3
+            }
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 3.1,
+              "heightIn": 0.28,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "icon": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9-]+$",
+            "x-slotRole": "control",
+            "x-slotProbeValue": "compass"
+          }
+        }
+      }
+    }
+  }
+}

@@ -149,6 +149,7 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 | [Teal Journal](teal-journal/examples/placeholder-content.json)         | 1.4.0 | 封面（第 1 页）、样本（第 6 页）                                     | 水岸手记   |
 | [Carbon Zine](carbon-zine/examples/content.json)                       | 0.1.0 | 封面、目录、特写、全幅、拼图、漏斗、三联、陈述、路线（9 页 20 图位） | 暗房光束   |
 | [Citron Press](citron-press/examples/content.json)                     | 0.1.0 | 封面、指标、案例三联、主理人访谈、展望收束（5 页 7 图位）            | 暖灰半调   |
+| [Cream Poster](cream-poster/examples/content.json)                     | 0.1.0 | 封面、案例三联（2 页 4 图位）                                        | 剪纸拼贴   |
 
 不透明图片能覆盖底图和比例。透明图片或留白会露出底图，可在选择窗格中隐藏同页 `S…_Picture1` 后带有后缀的底图和 `Guide`，保留无后缀的图片控件。图注独立可改。
 
@@ -393,3 +394,11 @@ promotion。
 图位采用暖炭黑半调原生矢量与透明可填图矩形（`*_Fill_*`），可在 PowerPoint 中直接“形状填充 → 图片”换图。
 当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](citron-press/intent.md) 及
 [benchmark review](../../benchmarks/visual/cases/citron-press/golden-almanac/review.md)。
+
+`cream-poster` 0.1.0 为奶油纸底与番茄红／钴蓝硬边拼贴海报套件（`cream-poster/v1`），提供 12 种页面职责、
+24 种注册构图；以连续暖奶油纸（`#F3E8D4`）、炭黑墨色（`#171717`）、番茄红（`#F05A39`/`#C93E22`/`#B83319`）与
+钴蓝（`#2657D7`）平涂硬边几何组织叙事，保留封面斜切红条与荧光黄绿日期签（`#D9F04A`）、对比比例条、四色块矩阵、
+三栏钴蓝编号路径、分段箭头时长条、七日单线时间轴、无卡片 KPI 阵列、圈注截止清单与三步漏斗，以及奶油/暗底荧光绿 CTA 双模式收尾，
+并扩展原生单系列柱/条图、开放细线原生表（默认无图标）与可编辑剪纸拼贴图位（`*_Fill_*`），支持中文、英文与混排。
+当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](cream-poster/intent.md) 及
+[benchmark review](../../benchmarks/visual/cases/cream-poster/golden-harbor/review.md)。

@@ -1,0 +1,183 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "posterActionSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "subtitle", "tasks", "funnelEyebrow", "funnelSteps", "funnelFootnote"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 25,
+        "widthIn": 11.97,
+        "heightIn": 0.54,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13.5,
+        "widthIn": 11.97,
+        "heightIn": 0.44,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "title", "detail", "deadline"],
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12,
+              "widthIn": 0.94,
+              "heightIn": 0.3,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "roleTone": {
+            "type": "string",
+            "enum": ["muted", "vermilion", "ink", "cobalt"],
+            "x-slotRole": "control"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12.5,
+              "widthIn": 4.93,
+              "heightIn": 0.36,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 4.93,
+              "heightIn": 0.28,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "urgency": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "deadline": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12,
+              "widthIn": 1.66,
+              "heightIn": 0.3,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "circled": {
+            "type": "boolean",
+            "x-slotRole": "control",
+            "x-slotProbeValue": false
+          },
+          "stampTone": {
+            "type": "string",
+            "enum": ["vermilion", "cobalt"],
+            "x-slotRole": "control"
+          }
+        }
+      }
+    },
+    "funnelEyebrow": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 3.7,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "funnelSteps": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "share"],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 13.5,
+              "widthIn": 2.08,
+              "heightIn": 0.66,
+              "lineHeight": 1.06,
+              "maxLines": 2
+            }
+          },
+          "share": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 100,
+            "x-slotRole": "control",
+            "x-slotProbeSequence": [100, 65, 36]
+          }
+        }
+      }
+    },
+    "funnelReachNote": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "funnelConversions": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "funnelFootnote": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 3.7,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    }
+  }
+}

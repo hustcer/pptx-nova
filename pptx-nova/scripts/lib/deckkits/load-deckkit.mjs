@@ -25,6 +25,7 @@ import * as violetMomentum from '../../../assets/deckkits/violet-momentum/violet
 import * as warmClay from '../../../assets/deckkits/warm-clay/warm-clay.kit.mjs'
 import * as carbonZine from '../../../assets/deckkits/carbon-zine/carbon-zine.kit.mjs'
 import * as citronPress from '../../../assets/deckkits/citron-press/citron-press.kit.mjs'
+import * as creamPoster from '../../../assets/deckkits/cream-poster/cream-poster.kit.mjs'
 import { deckkitModulePath } from './module-path.mjs'
 
 // Static registry of bundled DeckKit modules so runtime code never performs
@@ -57,6 +58,7 @@ const BUNDLED_DECKKIT_MODULES = new Map([
   ['warm-clay', warmClay],
   ['carbon-zine', carbonZine],
   ['citron-press', citronPress],
+  ['cream-poster', creamPoster],
 ])
 
 export function bundledDeckkitIds() {

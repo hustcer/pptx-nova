@@ -248,6 +248,11 @@ HTML 模板遵循 [浏览器采集和静态迁移](references/html-template-refe
   node -e 'const fs=require("fs"); const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); const xs=(r.issues||[]).filter(i=>["high","medium"].includes(i.severity)); console.log(xs.map(i=>`${i.severity}\tslide ${(i.slideIndex??-1)+1}\t${i.shapeName||i.shapeId}\t${i.kind||""}\t${i.message||""}`).join("\n")||"vision high/medium: 0"); process.exit(xs.length?1:0)' "$VISION_JSON"
   ```
 
+- **修复套件时按当前等级选择 readiness 目标**：`candidate` 用 `--target candidate`，`production` 和 `default` 用
+  `--target delivery`。candidate 因等级未达到 delivery 要求而被拦截，不能据此判定本次改动引入了回归。
+- **逐例复核 low 回归**：即使 candidate 检查通过，也要在相同 runtime 和冻结日期下对照改动前后的 benchmark，
+  逐例检查 `vision.lowBuckets`。若 `baselineUnavailable` 为 true，先查明基线缺失原因并恢复可比证据。
+  即使 low 总数不变，也要逐条复核新增（`new`）和变化（`changed`）的告警。基线不可用或任一计数非零时，delivery 检查会阻断交付。
 - **candidate readiness warning 是预期状态**：新 kit 推到 `candidate` 时，
   `validate-content --mode delivery` 可能仍提示 readiness 相关 warning。只要没有 schema、
   slot 或 content-contract error，并且 benchmark/readiness audit 通过，不要把这类 warning
@@ -287,6 +292,8 @@ benchmark 覆盖；最终 catalog 必须把未覆盖内容写入 `knownLimits` �
 图片主导页也计入约定范围。保留图文比例、主体方向、裁切、边框、标注和图注关系。
 分开记录版式还原、授权素材实测和原生缺图方案。素材不可用时记录未验证项，
 不可因没有原图就直接跳过整页。缩减页数遵循上方范围决策。
+
+佐证类图位（案例、站点、证据）的画面要弱于同页标题和指标，按[佐证类图位](references/picture-guides.md#佐证类图位要弱于标题和指标)做内容相关、降层和缩略图复核。
 
 替代元素必须和原页表达含义相关；禁止为填充画面而塞入无关图标、装饰或抽象形状。参考 deck
 提取出的图片不得写入 `.kit.mjs`，默认也不得进入 DeckKit examples/assets；只有授权明确、

@@ -1,7 +1,8 @@
 {
   "meta": {
     "deckkit": "swiss-grid",
-    "designScope": "complete"
+    "designScope": "complete",
+    "photoMode": "placeholder"
   },
   "slides": [
     {

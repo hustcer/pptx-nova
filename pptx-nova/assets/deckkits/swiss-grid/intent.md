@@ -75,3 +75,7 @@ for Mac 16.114 原生打开、保存、关闭重开及对象回读；标题、�
 ## Semantic concept icons (2.1.0)
 
 Optional bundled Tabler outline icons are supported in `swissPrinciplesSlide: data.items[].icon`; `swissColumnSlide: data.items[].icon`. Choose symbols for the actual concepts. The registered marker compiler uses the kit's existing palette and layout owners, with a 1.2 stroke. Omitted icons retain the previous output and capacity. An explicit icon replaces the peer marker where registered; edition numbers, metrics, dates, status and references remain separate. Inset headings are rechecked at their available width; split or choose a fitting layout instead of shrinking text. Review the actual PNGs, including alternative layouts and mixed-language content.
+
+## Native picture guides (2.2.0)
+
+Opt in with `meta.photoMode: "placeholder"` to turn the four grid-type frames on `swissGridTypesSlide` (`grid.1`–`grid.4`) and the measured diagram frame on `swissSystemSlide` (`system.diagram`, both `annotated` and `reversed`) into transparent native `pic` placeholders backed by Swiss International Typographic Style vector artwork and aspect-ratio badges. Omitting `meta.photoMode` or setting `"auto"` preserves the default schematic diagrams and all other slides unchanged.

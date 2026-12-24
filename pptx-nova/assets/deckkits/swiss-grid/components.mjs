@@ -1,5 +1,6 @@
 import { createOps } from '../shared/core-primitives.kit.mjs'
 import { designTheme, finishDesign } from '../shared/design-contract.mjs'
+import { addPictureSlide, drawPicture } from '../shared/picture-guides.mjs'
 import { resolveSwissDeck } from './layouts.mjs'
 
 function renderSwissPlan(design, layouts) {
@@ -8,7 +9,7 @@ function renderSwissPlan(design, layouts) {
     C = design.colors
   p.ops.push(designTheme(design))
   for (const [s, l] of layouts.entries()) {
-    p.addSlide(s, C.paper)
+    addPictureSlide(p, s, l, C.paper)
     const font = (style) => ({
       name: design.fonts[style.role].latin,
       eastAsian: design.fonts[style.role].eastAsian,
@@ -168,6 +169,7 @@ function renderSwissPlan(design, layouts) {
           color: C[c.color],
         })
       else if (c.kind === 'diagram') diagram(name, c.frame, c.diagram, c.color)
+      else if (c.kind === 'placeholder' && c.slotId) drawPicture(p, design, s, c)
       else if (c.kind === 'table') {
         p.ops.push({
           op: 'add-table',

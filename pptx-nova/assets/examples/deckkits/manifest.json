@@ -221,7 +221,7 @@
       "caseId": "swiss-grid.golden-lecture",
       "kind": "golden",
       "readiness": "production",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "title": "网格系统",
       "bestFor": [
         "design education",
@@ -235,29 +235,29 @@
       "files": {
         "deck": {
           "path": "swiss-grid/deck.pptx",
-          "bytes": 53217,
-          "sha256": "9a02fdcdf541c37f8ed413ae6de40aabbcde43679cfe8caf72cb4c7a84b26b0e"
+          "bytes": 53204,
+          "sha256": "90ab51f5f1cae184f2cc400979f27c614c08b2b43473b1dba4ab7726e5de5a92"
         },
         "contactSheet": {
           "path": "swiss-grid/contact-sheet.webp",
-          "bytes": 725156,
-          "sha256": "c554b714e8f4fa29f5f80969d9611471e76fda23a95e690f1d378125a72d4627",
+          "bytes": 724214,
+          "sha256": "7cac5e19e415b890793b3948d843f8cc225035a05b63d681fbe418eb5888a7ba",
           "quality": 86
         },
         "content": {
           "path": "swiss-grid/content.json",
-          "bytes": 18533,
-          "sha256": "888abb74bf3d1913c1f267e750eb0e33cb23555971fbfae7db3f9679421c2ca8"
+          "bytes": 18565,
+          "sha256": "b63398e96acbffe625666111c9bc515720e64ab6c19789727474ae9afc63f09b"
         },
         "brief": {
           "path": "swiss-grid/brief.md",
           "bytes": 736,
-          "sha256": "d9f07b8e6114c9791b46be3f364e597c74bf21dcef1dba01754ab58ef79b6efb"
+          "sha256": "b20f66fd4d0544de87b5a7c993328db3bedfc650421eb57bdbd6e049524f0a4d"
         },
         "summary": {
           "path": "swiss-grid/summary.json",
-          "bytes": 2730,
-          "sha256": "03f0cdf8290831ae3232147d2786c62621ac39f96a3e652a93fc03ccc52cf0d0"
+          "bytes": 2742,
+          "sha256": "e5118c9865582cb7f48691dfcf81c5af82a32610d2b5620c4f9299c630c1367d"
         }
       },
       "validation": {
@@ -269,7 +269,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1912
+        "ops": 1947
       },
       "vision": {
         "status": "success",

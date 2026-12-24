@@ -15,6 +15,13 @@ const kits = {
     ['cover.field', 'angular', 'inset'],
     ['sample.image', 'center', 'offset'],
   ],
+  'swiss-grid': [
+    ['grid.1', 'quadrants'],
+    ['grid.2', 'quadrants'],
+    ['grid.3', 'quadrants'],
+    ['grid.4', 'quadrants'],
+    ['system.diagram', 'annotated', 'reversed'],
+  ],
 }
 
 for (const [id, entries] of Object.entries(kits)) {
@@ -61,6 +68,7 @@ for (const [id, entries] of Object.entries(kits)) {
         const key = ['imageLabel', 'assetLabel', 'assetCaption'].find((k) => slide.data[k])
         if (key) slide.data[key] = '茶园 Tea'
         else if (slide.data.sample?.imageCaption) slide.data.sample.imageCaption = '茶园 Tea'
+        else if (slide.data.subtitle) slide.data.subtitle = '茶园 Tea'
         for (const layoutId of ['auto', ...variants]) {
           slide.layoutId = layoutId
           const { patch, designPlan } = createDeck(c)
@@ -73,7 +81,7 @@ for (const [id, entries] of Object.entries(kits)) {
             assert.ok(label.requiredHeight <= label.frame[3])
           }
           const [{ frame, idx }] = layout.components.filter((o) => o.slotId === slotId)
-          const slot = slots(patch).find((o) => o.layout === `Picture ${s + 1}`)
+          const slot = slots(patch).find((o) => o.layout === `Picture ${s + 1}` && o.idx === idx)
           assert.equal(slot.type, 'pic')
           assert.equal(slot.idx, idx)
           assert.deepEqual([slot.x, slot.y, slot.w, slot.h].map(parseFloat), frame)

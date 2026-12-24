@@ -50,7 +50,7 @@ const strings = (v, k = '') =>
 test('Swiss Grid has one deterministic registered plan for every public responsibility', () => {
   const a = createDeck(fixture),
     b = createDeck(fixture)
-  assert.equal(DESIGN.version, '2.1.0')
+  assert.equal(DESIGN.version, '2.2.0')
   assert.equal(a.designCheck.status, 'pass')
   assert.equal(a.designPlan.layouts.length, 15)
   assert.equal(designHash(a.patch), designHash(b.patch))

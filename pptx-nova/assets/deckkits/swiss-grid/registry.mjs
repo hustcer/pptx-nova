@@ -104,7 +104,10 @@ function assertSwiss(design, { assertFrame }) {
   for (const [k, f] of Object.entries(b.chrome)) assertFrame(design, f, `swiss.chrome.${k}`)
 }
 function checkSwiss(design, op, fail) {
-  if (['add-chart', 'add-group', 'add-freeform'].includes(op.op))
+  if (
+    ['add-chart', 'add-group'].includes(op.op) ||
+    (op.op === 'add-freeform' && !/^S\d+_Picture\d+/.test(op.name ?? ''))
+  )
     fail('No registered Swiss chart/group/freeform component')
   if (op.op === 'add-shape' && !['oval', 'rectangle'].includes(op.kind))
     fail('Unregistered Swiss shape')

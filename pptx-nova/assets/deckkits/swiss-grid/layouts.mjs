@@ -3,6 +3,65 @@ import { readFileSync } from 'node:fs'
 import { assertDesignValue, designHash, selectDesignLayout } from '../shared/design-contract.mjs'
 import { hasTablerIcon } from '../shared/icon-assets.kit.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
+import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
+
+const GRID_ART = {
+  manuscript: [
+    ['Sheet', 'paper', 'rectangle', 0.1, 0.24, 0.8, 0.68],
+    ['Field', 'panel', 'rectangle', 0.18, 0.35, 0.64, 0.37],
+    ['LineA', 'rule', 'rectangle', 0.18, 0.77, 0.42, 0.025],
+    ['Arc', 'rule', 'path', [560, 920], [560, 740, 700, 620, 900, 620], [900, 920]],
+    ['Accent', 'red', 'rectangle', 0.18, 0.3, 0.2, 0.024],
+    ['Dot', 'red', 'circle', 0.82, 0.14, 0.07],
+  ],
+  columns: [
+    ['Sheet', 'paper', 'rectangle', 0.1, 0.24, 0.8, 0.68],
+    ['ColA', 'panel', 'rectangle', 0.16, 0.32, 0.19, 0.52],
+    ['ColB', 'panel', 'rectangle', 0.405, 0.32, 0.19, 0.52],
+    ['ColC', 'panel', 'rectangle', 0.65, 0.32, 0.19, 0.52],
+    ['CapA', 'rule', 'rectangle', 0.16, 0.32, 0.19, 0.14],
+    ['CapB', 'rule', 'rectangle', 0.405, 0.46, 0.19, 0.16],
+    ['Slice', 'redTint', 'path', [650, 840], [840, 560], [840, 840]],
+    ['Accent', 'red', 'rectangle', 0.65, 0.32, 0.19, 0.028],
+  ],
+  modular: [
+    ['Sheet', 'paper', 'rectangle', 0.1, 0.24, 0.8, 0.68],
+    ['ModA', 'redTint', 'rectangle', 0.16, 0.31, 0.31, 0.24],
+    ['ModB', 'panel', 'rectangle', 0.53, 0.31, 0.31, 0.24],
+    ['ModC', 'panel', 'rectangle', 0.16, 0.61, 0.31, 0.24],
+    ['ModD', 'rule', 'rectangle', 0.53, 0.61, 0.31, 0.24],
+    ['Arc', 'rule', 'path', [160, 850], [160, 690, 290, 610, 470, 610], [470, 850]],
+    ['Accent', 'red', 'rectangle', 0.16, 0.31, 0.11, 0.09],
+  ],
+  hierarchical: [
+    ['Sheet', 'paper', 'rectangle', 0.1, 0.24, 0.8, 0.68],
+    ['Head', 'rule', 'rectangle', 0.16, 0.31, 0.68, 0.12],
+    ['Main', 'panel', 'rectangle', 0.16, 0.47, 0.42, 0.27],
+    ['SideA', 'rule', 'rectangle', 0.63, 0.47, 0.21, 0.12],
+    ['SideB', 'panel', 'rectangle', 0.63, 0.62, 0.21, 0.12],
+    ['FootA', 'rule', 'rectangle', 0.16, 0.78, 0.21, 0.08],
+    ['FootB', 'panel', 'rectangle', 0.42, 0.78, 0.42, 0.08],
+    ['Wedge', 'redTint', 'path', [160, 740], [580, 470], [580, 740]],
+    ['Accent', 'red', 'rectangle', 0.16, 0.31, 0.14, 0.12],
+  ],
+}
+
+const SYSTEM_ART = [
+  ['Sheet', 'paper', 'rectangle', 0.035, 0.12, 0.93, 0.81],
+  ['TopBand', 'panel', 'rectangle', 0.065, 0.17, 0.87, 0.14],
+  ['TopTick', 'red', 'rectangle', 0.065, 0.17, 0.08, 0.025],
+  ['LeftTop', 'panel', 'rectangle', 0.065, 0.35, 0.195, 0.15],
+  ['LeftBot', 'rule', 'rectangle', 0.065, 0.54, 0.195, 0.34],
+  ['Center', 'redTint', 'rectangle', 0.29, 0.35, 0.42, 0.36],
+  ['Arc', 'paper', 'path', [290, 710], [290, 440, 480, 350, 710, 350], [710, 710]],
+  ['ArcInner', 'panel', 'path', [450, 710], [450, 560, 560, 480, 710, 480], [710, 710]],
+  ['Focal', 'red', 'circle', 0.62, 0.59, 0.095],
+  ['BotMidA', 'panel', 'rectangle', 0.29, 0.75, 0.195, 0.13],
+  ['BotMidB', 'panel', 'rectangle', 0.515, 0.75, 0.195, 0.13],
+  ['RightTop', 'panel', 'rectangle', 0.74, 0.35, 0.195, 0.15],
+  ['RightMid', 'panel', 'rectangle', 0.74, 0.54, 0.195, 0.17],
+  ['RightBot', 'rule', 'rectangle', 0.74, 0.75, 0.195, 0.13],
+]
 
 const schemas = new Map()
 function inputSchema(type) {
@@ -50,7 +109,15 @@ export function fitText(value, frame, style, path) {
     requiredHeight,
   }
 }
-export function compileSwissLayout(design, family, layoutId, variant, d, path = 'data') {
+export function compileSwissLayout(
+  design,
+  family,
+  layoutId,
+  variant,
+  d,
+  path = 'data',
+  pictures = false,
+) {
   const role = family.role,
     r = variant.regions,
     b = design.swiss,
@@ -347,13 +414,26 @@ export function compileSwissLayout(design, family, layoutId, variant, d, path = 
       })
       tx(`GridSubtitle${i}`, [x, y + 0.9, tw, 0.35], a.subtitle, 'label', `${p}.subtitle`)
       tx(`GridBody${i}`, [x, y + 1.35, tw, h - 1.35], a.body, 'small', `${p}.body`)
-      cs.push({
-        kind: 'diagram',
-        name: `Diagram${i}`,
-        frame: [dx, dy, dw, dh],
-        diagram: a.diagram,
-        color: col(a),
-      })
+      if (pictures)
+        cs.push(
+          pictureSlot(
+            `grid.${i + 1}`,
+            [dx, dy, dw, dh],
+            a.focus ? 'redTint' : 'panel',
+            'ink',
+            GRID_ART[a.diagram],
+            false,
+            i + 1,
+          ),
+        )
+      else
+        cs.push({
+          kind: 'diagram',
+          name: `Diagram${i}`,
+          frame: [dx, dy, dw, dh],
+          diagram: a.diagram,
+          color: col(a),
+        })
     })
   } else if (role === 'system') {
     head()
@@ -382,48 +462,67 @@ export function compileSwissLayout(design, family, layoutId, variant, d, path = 
       ),
     )
     tx('Callout', [x, y + 3.75, w, 0.55], d.callout, 'small', 'callout')
-    const [dx, dy, dw, dh] = r.diagram,
-      cols = model.columns,
-      rows = model.rows,
-      gap = model.gapUnits,
-      unitsW = cols * model.columnUnits + (cols - 1) * gap,
-      unitsH = rows * model.rowUnits + (rows - 1) * gap,
-      cw = (dw * model.columnUnits) / unitsW,
-      ch = ((dh - 0.5) * model.rowUnits) / unitsH,
-      gx = (dw * gap) / unitsW,
-      gy = ((dh - 0.5) * gap) / unitsH,
-      ty = dy + 0.5
-    for (let i = 0; i < cols; i++) {
-      tx(
-        `Measure${i}`,
-        [dx + i * (cw + gx), dy, cw, 0.3],
-        format(base * model.columnUnits),
-        'label',
-        'model.columnUnits',
-        { alignment: 'center' },
+    if (pictures) {
+      cs.push(
+        pictureSlot(
+          'system.diagram',
+          r.diagram,
+          'panel',
+          'ink',
+          SYSTEM_ART,
+          layoutId === 'reversed',
+          1,
+        ),
       )
-      rule(`MeasureRule${i}`, dx + i * (cw + gx), dy + 0.34, cw)
-    }
-    for (let j = 0; j < rows; j++)
+    } else {
+      const [dx, dy, dw, dh] = r.diagram,
+        cols = model.columns,
+        rows = model.rows,
+        gap = model.gapUnits,
+        unitsW = cols * model.columnUnits + (cols - 1) * gap,
+        unitsH = rows * model.rowUnits + (rows - 1) * gap,
+        cw = (dw * model.columnUnits) / unitsW,
+        ch = ((dh - 0.5) * model.rowUnits) / unitsH,
+        gx = (dw * gap) / unitsW,
+        gy = ((dh - 0.5) * gap) / unitsH,
+        ty = dy + 0.5
       for (let i = 0; i < cols; i++) {
-        if (j === 0 || (j >= 1 && j <= 2 && i >= 1 && i <= 2) || (j >= 3 && j <= 4 && i === 0))
-          continue
-        panel(`SystemCell${i}_${j}`, [dx + i * (cw + gx), ty + j * (ch + gy), cw, ch], null, 'rule')
+        tx(
+          `Measure${i}`,
+          [dx + i * (cw + gx), dy, cw, 0.3],
+          format(base * model.columnUnits),
+          'label',
+          'model.columnUnits',
+          { alignment: 'center' },
+        )
+        rule(`MeasureRule${i}`, dx + i * (cw + gx), dy + 0.34, cw)
       }
-    const own = (name, frame, field, fill) => {
-      const c = tx(
-        name,
-        [frame[0] + 0.05, frame[1], frame[2] - 0.1, frame[3]],
-        d.labels[field],
-        'label',
-        `labels.${field}`,
-        { color: 'ink', alignment: 'center', verticalAnchor: 'middle' },
-      )
-      Object.assign(c, { kind: 'owned', frame, fill, inset: 0.05 })
+      for (let j = 0; j < rows; j++)
+        for (let i = 0; i < cols; i++) {
+          if (j === 0 || (j >= 1 && j <= 2 && i >= 1 && i <= 2) || (j >= 3 && j <= 4 && i === 0))
+            continue
+          panel(
+            `SystemCell${i}_${j}`,
+            [dx + i * (cw + gx), ty + j * (ch + gy), cw, ch],
+            null,
+            'rule',
+          )
+        }
+      const own = (name, frame, field, fill) => {
+        const c = tx(
+          name,
+          [frame[0] + 0.05, frame[1], frame[2] - 0.1, frame[3]],
+          d.labels[field],
+          'label',
+          `labels.${field}`,
+          { color: 'ink', alignment: 'center', verticalAnchor: 'middle' },
+        )
+        Object.assign(c, { kind: 'owned', frame, fill, inset: 0.05 })
+      }
+      own('SystemHeadline', [dx, ty, dw, ch], 'headline', 'panel')
+      own('SystemImage', [dx + cw + gx, ty + ch + gy, 2 * cw + gx, 2 * ch + gy], 'image', 'redTint')
+      own('SystemText', [dx, ty + 3 * (ch + gy), cw, 2 * ch + gy], 'text', 'panel')
     }
-    own('SystemHeadline', [dx, ty, dw, ch], 'headline', 'panel')
-    own('SystemImage', [dx + cw + gx, ty + ch + gy, 2 * cw + gx, 2 * ch + gy], 'image', 'redTint')
-    own('SystemText', [dx, ty + 3 * (ch + gy), cw, 2 * ch + gy], 'text', 'panel')
   } else if (role === 'statement') {
     tx('Label', r.label, d.label, 'label', 'label')
     rule('StatementMark', r.label[0] - 0.16, r.label[1], 0.62, 'red', true)
@@ -491,6 +590,7 @@ export function resolveSwissDeck(design, content) {
   if (content.meta?.deckkit !== 'swiss-grid') throw Error('meta.deckkit must be swiss-grid')
   if (!Array.isArray(content.slides) || !content.slides.length)
     throw Error('slides must be nonempty')
+  const pictures = pictureMode(content)
   if (content.meta?.designScope && !['complete', 'excerpt'].includes(content.meta.designScope))
     throw Error('Unknown designScope')
   const full =
@@ -552,7 +652,7 @@ export function resolveSwissDeck(design, content) {
     const failures = [],
       candidates = Object.entries(family.variants).flatMap(([layoutId, v]) => {
         try {
-          const components = compileSwissLayout(design, family, layoutId, v, d, path)
+          const components = compileSwissLayout(design, family, layoutId, v, d, path, pictures)
           components.push({
             ...fitText(
               `${String(s + 1).padStart(2, '0')} / ${String(content.slides.length).padStart(2, '0')}`,

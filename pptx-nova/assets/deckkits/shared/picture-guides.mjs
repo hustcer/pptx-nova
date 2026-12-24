@@ -10,20 +10,30 @@ export function pictureMode(content) {
 }
 
 // Template art lives in frame-local coordinates. Geometry and colors belong to the suite.
-export function pictureSlot(slotId, frame, mat, ink, layers, mirror = false) {
-  return { kind: 'placeholder', name: 'Picture1', idx: 1, slotId, frame, mat, ink, layers, mirror }
+export function pictureSlot(slotId, frame, mat, ink, layers, mirror = false, idx = 1) {
+  return {
+    kind: 'placeholder',
+    name: 'Picture' + idx,
+    idx,
+    slotId,
+    frame,
+    mat,
+    ink,
+    layers,
+    mirror,
+  }
 }
 
 export function addPictureSlide(p, s, layout, background) {
-  const slot = layout.components.find((c) => c.kind === 'placeholder' && c.slotId)
-  if (!slot) return p.addSlide(s, background)
-  // Each of these single-picture pages owns its layout, even for repeated variants
-  // with different caption heights. add-slide instantiates the empty control.
+  const slots = layout.components.filter((c) => c.kind === 'placeholder' && c.slotId)
+  if (!slots.length) return p.addSlide(s, background)
+  // Each of these picture pages owns its layout, even for repeated variants
+  // with different caption heights. add-slide instantiates the empty controls.
   const name = 'Picture ' + (s + 1)
-  const [x, y, w, h] = slot.frame.map((v) => v + 'in')
-  p.ops.push(
-    { op: 'add-layout', name, type: 'cust' },
-    {
+  p.ops.push({ op: 'add-layout', name, type: 'cust' })
+  for (const slot of slots) {
+    const [x, y, w, h] = slot.frame.map((v) => v + 'in')
+    p.ops.push({
       op: 'add-layout-placeholder',
       layout: name,
       name: slot.name,
@@ -33,7 +43,9 @@ export function addPictureSlide(p, s, layout, background) {
       y,
       w,
       h,
-    },
+    })
+  }
+  p.ops.push(
     { op: 'add-slide', layout: name },
     { op: 'set-slide-background', slide: s, fill: { type: 'solid', color: background } },
   )

@@ -1232,7 +1232,7 @@
     },
     {
       "id": "swiss-grid",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "path": "swiss-grid/swiss-grid.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",
@@ -1808,10 +1808,13 @@
         "Fonts are substituted with Helvetica, Arial Black and Arial Unicode MS; not embedded. Recheck other platforms.",
         "Tabler SVG icons remain vector pictures, not editable path nodes; brand substitutions are documented.",
         "Numeric system geometry and labels share one input model; manual edits do not synchronize other objects.",
-        "No chart, photo/screenshot slot or source-animation preservation capability is claimed.",
+        "No chart or source-animation preservation capability is claimed; opt-in native picture guides on swissGridTypesSlide and swissSystemSlide are enabled via meta.photoMode=placeholder.",
         "Candidate requires explicit selection; creation evidence does not establish lossless refurbishment."
       ],
-      "examples": ["swiss-grid/examples/content.json"],
+      "examples": [
+        "swiss-grid/examples/content.json",
+        "swiss-grid/examples/placeholder-content.json"
+      ],
       "designContract": "swiss-grid/design.json"
     },
     {

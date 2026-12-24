@@ -68,7 +68,7 @@
       "id": "swiss-grid.golden-lecture",
       "deckkit": "swiss-grid",
       "kind": "golden",
-      "contentPath": "../../assets/deckkits/swiss-grid/examples/content.json",
+      "contentPath": "../../assets/deckkits/swiss-grid/examples/placeholder-content.json",
       "buildPath": "../../assets/deckkits/swiss-grid/examples/build.mjs",
       "expectedPath": "cases/swiss-grid/golden-lecture/expected.json",
       "reviewPath": "cases/swiss-grid/golden-lecture/review.md"

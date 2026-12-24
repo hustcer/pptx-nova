@@ -4,7 +4,7 @@ DeckKit: `cream-poster`
 Showcase case: `cream-poster.golden-harbor`
 Readiness: `candidate`
 Slides: 12
-Patch ops: 1159
+Patch ops: 1216
 
 ## Best For
 

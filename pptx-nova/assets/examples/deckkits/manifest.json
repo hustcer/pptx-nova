@@ -2827,13 +2827,13 @@
       "files": {
         "deck": {
           "path": "cream-poster/deck.pptx",
-          "bytes": 42756,
-          "sha256": "00746b5171b88d5765b1233b26a3873f17b0251072846be59cf3e83862bca91b"
+          "bytes": 43217,
+          "sha256": "f47e917e33c4d272d32cf8a4b0bc88d44acdc84dbfa0d4a6624a3a778e2aab18"
         },
         "contactSheet": {
           "path": "cream-poster/contact-sheet.webp",
-          "bytes": 223536,
-          "sha256": "16d85099f1187cad57c3d31100086aad989766b58f25a010dd5a3a6ed445b6df",
+          "bytes": 221104,
+          "sha256": "e9bd77ea9d7bbf00e85d35ef65ec1d912a359efee1d80a1cdabb4d7994a29096",
           "quality": 85
         },
         "content": {
@@ -2844,12 +2844,12 @@
         "brief": {
           "path": "cream-poster/brief.md",
           "bytes": 703,
-          "sha256": "f6b661f82da1b1f308ae5bc95a9b6355e4e73f028dce08981fc5a58c26903f3a"
+          "sha256": "a93610eee8b23519e72907163730ae7c05dddd956c8719a2cbaa2cd26ad5e033"
         },
         "summary": {
           "path": "cream-poster/summary.json",
           "bytes": 4852,
-          "sha256": "0c3e6ec81c3bf35e70e6fb267dc2cb24f681545fd781a225130a988b06f1e54f"
+          "sha256": "219895974b9fff7278d855665b8ac9d18ee25d0022d9f9ace3c0e0eff8173780"
         }
       },
       "validation": {
@@ -2861,7 +2861,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1159
+        "ops": 1216
       },
       "vision": {
         "status": "success",

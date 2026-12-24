@@ -78,36 +78,79 @@ function collagePlate(frame, idx, preview, variant = 'cover', mirror = false) {
         [238, 142],
       ],
     ]
-  } else if (variant === 'kiln') {
-    layers = [
-      [
-        'Base',
-        'cobalt',
-        'path',
-        [0, 1000],
-        [0, 340],
-        [380, 140],
-        [740, 310],
-        [1000, 180],
-        [1000, 1000],
-      ],
-      ['Arch', 'vermilion', 'path', [180, 1000], [180, 460], [500, 280], [820, 460], [820, 1000]],
-      ['Door', 'ink', 'path', [380, 1000], [380, 600], [500, 500], [620, 600], [620, 1000]],
-      ['Strip', 'pink', 'path', [0, 120], [300, 120], [260, 220], [0, 220]],
-    ]
-  } else if (variant === 'loom') {
-    layers = [
-      ['Field', 'ink', 'path', [0, 0], [680, 0], [540, 1000], [0, 1000]],
-      ['Weave1', 'cobalt', 'path', [140, 180], [920, 180], [880, 340], [100, 340]],
-      ['Weave2', 'vermilion', 'path', [220, 460], [980, 460], [940, 620], [180, 620]],
-      ['Weave3', 'cobalt', 'path', [80, 740], [780, 740], [740, 880], [40, 880]],
-    ]
   } else {
-    layers = [
-      ['Hull', 'cobalt', 'path', [80, 220], [940, 120], [880, 760], [160, 860]],
-      ['Sail', 'vermilion', 'path', [240, 760], [520, 120], [760, 720]],
-      ['Stripe', 'ink', 'path', [0, 790], [1000, 680], [1000, 840], [0, 950]],
+    // Casebook evidence plates: small cut-paper scenes on the cream tint. Large masses use the
+    // quiet `rule` tan, ink appears only as hairlines, cobalt as one thin band or a few narrow
+    // strips and vermilion as a single small focal mark, so the case title and metric lead.
+    const ground = [
+      ['Ground', 'rule', 'path', [0, 820], [1000, 820], [1000, 1000], [0, 1000]],
+      ['GroundLine', 'ink', 'rectangle', 0, 0.82, 1, 0.008],
     ]
+    if (variant === 'kiln') {
+      // Kiln yard: two beehive kilns with chimneys beside the dock water.
+      layers = [
+        ['Water', 'cobalt', 'rectangle', 0, 0.7, 1, 0.12],
+        ...ground,
+        ['Chimney1', 'ink', 'rectangle', 0.4, 0.14, 0.012, 0.3],
+        ['Chimney2', 'ink', 'rectangle', 0.67, 0.3, 0.012, 0.22],
+        [
+          'KilnBig',
+          'rule',
+          'path',
+          [170, 820],
+          [170, 520],
+          [170, 330, 470, 330, 470, 520],
+          [470, 820],
+        ],
+        [
+          'KilnSmall',
+          'rule',
+          'path',
+          [540, 820],
+          [540, 600],
+          [540, 470, 740, 470, 740, 600],
+          [740, 820],
+        ],
+        [
+          'Firebox',
+          'vermilion',
+          'path',
+          [250, 820],
+          [250, 650],
+          [250, 580, 390, 580, 390, 650],
+          [390, 820],
+        ],
+      ]
+    } else if (variant === 'loom') {
+      // Dye shed: indigo cloth lengths hanging from a drying rail.
+      layers = [
+        ...ground,
+        ['PostL', 'ink', 'rectangle', 0.08, 0.18, 0.012, 0.64],
+        ['PostR', 'ink', 'rectangle', 0.9, 0.18, 0.012, 0.64],
+        ['Rail', 'ink', 'rectangle', 0.08, 0.18, 0.832, 0.012],
+        ['Cloth1', 'cobalt', 'rectangle', 0.16, 0.2, 0.1, 0.5],
+        ['Cloth2', 'rule', 'rectangle', 0.32, 0.2, 0.1, 0.36],
+        ['Cloth3', 'cobalt', 'rectangle', 0.48, 0.2, 0.1, 0.58],
+        ['Cloth4', 'rule', 'rectangle', 0.64, 0.2, 0.1, 0.44],
+        ['Cloth5', 'vermilion', 'rectangle', 0.8, 0.2, 0.06, 0.26],
+      ]
+    } else {
+      // Waterfront stage: timber deck on piles under a thin roof slab.
+      layers = [
+        ['Water', 'cobalt', 'rectangle', 0, 0.76, 1, 0.08],
+        ['Piles1', 'ink', 'rectangle', 0.27, 0.7, 0.008, 0.26],
+        ['Piles2', 'ink', 'rectangle', 0.43, 0.7, 0.008, 0.26],
+        ['Piles3', 'ink', 'rectangle', 0.59, 0.7, 0.008, 0.26],
+        ['Piles4', 'ink', 'rectangle', 0.75, 0.7, 0.008, 0.26],
+        ['Backdrop', 'paper', 'rectangle', 0.26, 0.28, 0.48, 0.3],
+        ['Deck', 'rule', 'rectangle', 0.2, 0.58, 0.6, 0.12],
+        ['DeckLine', 'ink', 'rectangle', 0.2, 0.58, 0.6, 0.01],
+        ['PostL', 'ink', 'rectangle', 0.22, 0.24, 0.012, 0.34],
+        ['PostR', 'ink', 'rectangle', 0.768, 0.24, 0.012, 0.34],
+        ['Roof', 'ink', 'rectangle', 0.18, 0.22, 0.64, 0.03],
+        ['Pendant', 'vermilion', 'rectangle', 0.47, 0.36, 0.06, 0.14],
+      ]
+    }
   }
   return {
     ...pictureSlot('collage' + idx, frame, mat, 'ink', layers, mirror, idx),

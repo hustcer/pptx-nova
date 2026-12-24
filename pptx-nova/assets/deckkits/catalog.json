@@ -1889,13 +1889,13 @@
         "signatureElements": [
           "fire-orange full-slide declarations",
           "near-black editorial evidence pages with cream type",
-          "massive upright Arial Black headlines with bold CJK display; optional lowercase poster declarations",
+          "massive upright Arial Black headlines with bold CJK display in sentence case",
           "Menlo catalogue numbers, labels, sources, and slash bullets",
           "orange payoff panel in comparison layouts",
           "fading stacked word list inspired by SPACE10 before/during/after treatments"
         ],
         "typography": {
-          "display": "Arial Black upright, poster-scale; sentence case for ordinary headings, optional lowercase for deliberate poster declarations",
+          "display": "Arial Black upright, poster-scale; sentence case across all English slide headings",
           "body": "Arial regular with short editorial paragraphs",
           "chrome": "Menlo uppercase labels and catalogue numbers",
           "cjk": "Noto Sans SC: explicit bold display and regular supporting text"
@@ -1932,8 +1932,8 @@
         },
         "compositionRules": [
           "Prefer short, punchy titles; move explanations to lead/body slots.",
-          "Default ordinary English headings to sentence case, including chart, comparison, process, timeline and hierarchy headings; a line break does not restart capitalization.",
-          "Allow deliberate lowercase on covers, chapter openers and short poster declarations; preserve proper names, acronyms and user or brand casing. The renderer never converts supplied casing.",
+          "Default English headings across all slide types to sentence case, including covers, chapter openers, statements, fading-word slogans, closing calls, chart, comparison, process, timeline and hierarchy headings; a line break does not restart capitalization.",
+          "Preserve proper names, acronyms and user or brand casing when supplied. The renderer never converts supplied casing.",
           "Use orange sparingly on dark slides except for full payoff panels and chart highlights.",
           "Keep bullet lists short; three slash bullets is the default rhythm."
         ],

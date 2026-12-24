@@ -66,7 +66,7 @@ for (const [type, family] of Object.entries(DESIGN.broadside.families)) {
     const built = createDeck(content)
     assert.doesNotMatch(
       JSON.stringify(built.patch),
-      /Field Studio|public ideas|market share|Internal finance|Series E|Author Name|App Store/,
+      /Field Studio|public ideas|market share|Internal finance|Series E|Author Name|App Store/i,
     )
     assert.match(text(built.patch), /x/)
     const maximum = broadsideProbeData(DESIGN, family)

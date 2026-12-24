@@ -322,7 +322,7 @@
       "kind": "golden",
       "readiness": "production",
       "version": "2.2.0",
-      "title": "public ideas made real",
+      "title": "Public ideas made real",
       "bestFor": [
         "brand manifesto",
         "founder vision deck",
@@ -336,29 +336,29 @@
       "files": {
         "deck": {
           "path": "broadside/deck.pptx",
-          "bytes": 42923,
-          "sha256": "2ef8855ef9bc4c0afc2b4d8f13785ebb29d8f5090fa215bdc27b7cbe1fdac6c6"
+          "bytes": 42922,
+          "sha256": "c8f65ecf68718b80e2b25ba268fc181974ff27ea191684b0c22021348f787f74"
         },
         "contactSheet": {
           "path": "broadside/contact-sheet.webp",
-          "bytes": 555562,
-          "sha256": "5c208cd7c78d668596f6d0b45735d2dcccfb727219ff0ba618e93ba6374dc3c0",
+          "bytes": 555696,
+          "sha256": "26eb92bed757a4e6b705293162b23fc1c6314171a05bc11bf44a81bc40073792",
           "quality": 86
         },
         "content": {
           "path": "broadside/content.json",
           "bytes": 10059,
-          "sha256": "c29395d6ba2a1c3aeb586bc3ed797be5e9ae00d7bae7de68b35dc202367c9958"
+          "sha256": "c9ac261e13d56ef74c643e86a944cea9ca167d9ed147e60ede811c5928406f06"
         },
         "brief": {
           "path": "broadside/brief.md",
           "bytes": 753,
-          "sha256": "fe3c186838ea86402d3c88d85bc367cfb6ccc9c1bb8f2dc32a094b10cd961c98"
+          "sha256": "8cd0fd4451a2915068ccfeff8fd3fbc3141452608cebdfc3984969309a923be5"
         },
         "summary": {
           "path": "broadside/summary.json",
           "bytes": 2761,
-          "sha256": "eb65081eedad0f5dfc7a3a4add8f7e853c4f0019eb3f60afceaf549031ba4717"
+          "sha256": "ce2e85dbdcaabf9ef615f10432f282f00d70924fb46462164c5ea1761d019950"
         }
       },
       "validation": {

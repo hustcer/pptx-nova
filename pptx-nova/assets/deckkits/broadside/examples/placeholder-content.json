@@ -11,7 +11,7 @@
       "data": {
         "number": "01",
         "label": "FIELD STUDIO",
-        "title": "public ideas\nmade real",
+        "title": "Public ideas\nmade real",
         "subtitle": "An illustrative programme for making civic services with the people who use them.",
         "author": "Field Studio · fictional example",
         "context": "SYNTHETIC PROGRAMME · 2026"
@@ -21,7 +21,7 @@
       "type": "broadsideChapterSlide",
       "data": {
         "number": "01 / PRINCIPLE",
-        "title": "start with\nreal needs",
+        "title": "Start with\nreal needs",
         "lead": "Research sets the question. Public participation makes the work accountable."
       }
     },
@@ -30,7 +30,7 @@
       "data": {
         "section": "The argument",
         "kicker": "Core principle",
-        "title": "a useful idea\nbelongs outside",
+        "title": "A useful idea\nbelongs outside",
         "page": "03",
         "footerRight": "ILLUSTRATIVE PROGRAMME · 2026"
       }
@@ -60,17 +60,17 @@
         "items": [
           {
             "value": "12",
-            "label": "public workshops in the test programme",
+            "label": "Public workshops in the test programme",
             "note": "Synthetic programme data"
           },
           {
             "value": "240",
-            "label": "participants in the illustrative dataset",
+            "label": "Participants in the illustrative dataset",
             "note": "Synthetic programme data"
           },
           {
             "value": "4",
-            "label": "districts represented in the pilot plan",
+            "label": "Districts represented in the pilot plan",
             "note": "Synthetic programme data"
           }
         ],
@@ -82,8 +82,8 @@
       "type": "broadsideFadeListSlide",
       "data": {
         "number": "06",
-        "items": ["listen", "make", "share"],
-        "title": "the\npractice",
+        "items": ["Listen", "Make", "Share"],
+        "title": "The\npractice",
         "author": "Field Studio · fictional example",
         "context": "SYNTHETIC PROGRAMME"
       }
@@ -302,7 +302,7 @@
       "type": "broadsideCycleSlide",
       "data": {
         "section": "The learning loop",
-        "title": "Listen · build · learn",
+        "title": "Listen · Build · Learn",
         "steps": [
           {
             "num": "01",
@@ -334,7 +334,7 @@
       "data": {
         "number": "16",
         "label": "NEXT CONVERSATION",
-        "title": "let's make\nit useful",
+        "title": "Let's make\nit useful",
         "contact": "hello@example.org · Field Studio",
         "author": "Field Studio · fictional example",
         "context": "SYNTHETIC PROGRAMME · 2026"

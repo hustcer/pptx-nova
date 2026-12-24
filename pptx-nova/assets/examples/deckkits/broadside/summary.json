@@ -3,7 +3,7 @@
   "deckkit": "broadside",
   "caseId": "broadside.golden-html",
   "kind": "golden",
-  "title": "public ideas made real",
+  "title": "Public ideas made real",
   "source": {
     "content": "pptx-nova/assets/deckkits/broadside/examples/placeholder-content.json",
     "build": "pptx-nova/assets/deckkits/broadside/examples/build.mjs",
@@ -98,12 +98,12 @@
       "command": "cwebp -quiet -q 86 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 1537810,
-      "sha256": "ac7f6c0ea14023ceda673d6331798061e67cb9904d41d1eb60baff9c672cd0de"
+      "bytes": 1539038,
+      "sha256": "858c441b851706220544788bc24fef46e3ced1dfdd93c7f25a8e205eb7c1449a"
     },
     "webp": {
-      "bytes": 555562,
-      "sha256": "5c208cd7c78d668596f6d0b45735d2dcccfb727219ff0ba618e93ba6374dc3c0"
+      "bytes": 555696,
+      "sha256": "26eb92bed757a4e6b705293162b23fc1c6314171a05bc11bf44a81bc40073792"
     }
   }
 }

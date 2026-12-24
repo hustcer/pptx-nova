@@ -10,7 +10,7 @@
       "data": {
         "number": "01",
         "label": "双语 Manifesto",
-        "title": "build in public\n公开构建",
+        "title": "Build in public\n公开构建",
         "subtitle": "A bilingual editorial system for sharp claims, short evidence, and visible momentum.",
         "author": "Open Studio",
         "context": "2026 · Shanghai"
@@ -36,7 +36,7 @@
       "data": {
         "section": "Process",
         "page": "03",
-        "title": "Discover · define · ship · learn",
+        "title": "Discover · Define · Ship · Learn",
         "steps": [
           {
             "num": "01",

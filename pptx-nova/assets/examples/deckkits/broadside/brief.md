@@ -5,7 +5,7 @@ Showcase case: `broadside.golden-html`
 Readiness: `production`
 Slides: 16
 Patch ops: 1186
-Title: public ideas made real
+Title: Public ideas made real
 
 ## Best For
 

@@ -338,6 +338,15 @@
       "buildPath": "../../assets/deckkits/editorial-photo/examples/build.mjs",
       "expectedPath": "cases/editorial-photo/golden-placeholder/expected.json",
       "reviewPath": "cases/editorial-photo/golden-placeholder/review.md"
+    },
+    {
+      "id": "aqua-civic.golden-river",
+      "deckkit": "aqua-civic",
+      "kind": "golden",
+      "contentPath": "../../assets/deckkits/aqua-civic/examples/content.json",
+      "buildPath": "../../assets/deckkits/aqua-civic/examples/build.mjs",
+      "expectedPath": "cases/aqua-civic/golden-river/expected.json",
+      "reviewPath": "cases/aqua-civic/golden-river/review.md"
     }
   ]
 }

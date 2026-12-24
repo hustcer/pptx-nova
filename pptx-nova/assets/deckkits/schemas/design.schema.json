@@ -262,6 +262,138 @@
     "violet": {
       "$ref": "#/$defs/violet"
     },
+    "aqua": {
+      "type": "object",
+      "properties": {
+        "limits": {
+          "type": "object",
+          "properties": {
+            "phaseWidthIn": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "ringShare": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "railShare": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "stripShare": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["phaseWidthIn", "ringShare", "railShare", "stripShare"],
+          "additionalProperties": false
+        },
+        "family": {
+          "const": "aqua-civic/v1"
+        },
+        "styles": {
+          "type": "object",
+          "required": [
+            "node",
+            "small",
+            "body",
+            "label",
+            "heading",
+            "title",
+            "value",
+            "hero",
+            "intro",
+            "year",
+            "band",
+            "caption",
+            "stage"
+          ],
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "role": { "type": "string" },
+              "sizePt": { "type": "number", "minimum": 10.5 },
+              "lineHeight": { "type": "number", "minimum": 1 },
+              "color": { "type": "string" },
+              "bold": { "type": "boolean" },
+              "alignment": { "enum": ["left", "center", "right"] }
+            },
+            "required": ["role", "sizePt", "lineHeight", "color", "bold", "alignment"],
+            "additionalProperties": false
+          }
+        },
+        "spacing": {
+          "type": "object",
+          "properties": {
+            "rulePt": {
+              "type": "number",
+              "minimum": 0.5
+            }
+          },
+          "required": ["rulePt"],
+          "additionalProperties": false
+        },
+        "chrome": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "$ref": "#/$defs/frame"
+            },
+            "source": {
+              "$ref": "#/$defs/frame"
+            },
+            "mat": {
+              "$ref": "#/$defs/frame"
+            }
+          },
+          "required": ["page", "source", "mat"],
+          "additionalProperties": false
+        },
+        "families": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "variants": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "regions": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "#/$defs/frame"
+                      }
+                    }
+                  },
+                  "required": ["regions"],
+                  "additionalProperties": false
+                }
+              },
+              "capacity": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 1
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            },
+            "required": ["role", "variants", "capacity"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["family", "limits", "styles", "spacing", "chrome", "families"],
+      "additionalProperties": false
+    },
     "journal": {
       "$ref": "#/$defs/journal"
     },

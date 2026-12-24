@@ -19,6 +19,7 @@ import * as pinkScript from '../../../assets/deckkits/pink-script/pink-script.ki
 import * as skyCompass from '../../../assets/deckkits/sky-compass/sky-compass.kit.mjs'
 import * as swissGrid from '../../../assets/deckkits/swiss-grid/swiss-grid.kit.mjs'
 import * as tealJournal from '../../../assets/deckkits/teal-journal/teal-journal.kit.mjs'
+import * as aquaCivic from '../../../assets/deckkits/aqua-civic/aqua-civic.kit.mjs'
 import * as violetMomentum from '../../../assets/deckkits/violet-momentum/violet-momentum.kit.mjs'
 import * as warmClay from '../../../assets/deckkits/warm-clay/warm-clay.kit.mjs'
 import { deckkitModulePath } from './module-path.mjs'
@@ -47,6 +48,7 @@ const BUNDLED_DECKKIT_MODULES = new Map([
   ['sky-compass', skyCompass],
   ['swiss-grid', swissGrid],
   ['teal-journal', tealJournal],
+  ['aqua-civic', aquaCivic],
   ['violet-momentum', violetMomentum],
   ['warm-clay', warmClay],
 ])

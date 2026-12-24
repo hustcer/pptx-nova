@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aquaCoverSlide",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "lineHeight": 1.06,
+        "widthIn": 6.6,
+        "heightIn": 0.35,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 48,
+        "lineHeight": 1.06,
+        "widthIn": 7.43,
+        "heightIn": 1.8,
+        "maxLines": 2
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 15,
+        "lineHeight": 1.06,
+        "widthIn": 7.35,
+        "heightIn": 0.72,
+        "maxLines": 2
+      }
+    },
+    "intro": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 30,
+        "lineHeight": 1.06,
+        "widthIn": 7.18,
+        "heightIn": 0.65,
+        "maxLines": 1
+      }
+    },
+    "year": {
+      "type": "number",
+      "multipleOf": 1,
+      "minimum": 1000,
+      "maximum": 9999
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 16,
+        "lineHeight": 1.06,
+        "widthIn": 13.213000000000001,
+        "heightIn": 0.7899999999999999,
+        "maxLines": 2
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "lineHeight": 1.06,
+        "widthIn": 11.7,
+        "heightIn": 0.28,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": ["label", "title", "subtitle", "intro", "year", "summary", "source"],
+  "additionalProperties": false
+}

@@ -1,7 +1,7 @@
 # Contract-driven DeckKits
 
 Read this reference when a selected catalog entry has `designContract`. Other DeckKits keep their
-existing workflow. Registered designs include `biennale-yellow`, `cartesian`, `broadside`, `long-table`,
+existing workflow. [Aqua Civic](../../assets/deckkits/aqua-civic/intent.md) supports documentary comparisons, editable picture guides, ordered site diagrams and an editable composition ring. Registered designs include `biennale-yellow`, `cartesian`, `broadside`, `long-table`,
 `black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger` and `monochrome`; this is a pptx-nova
 extension, not a new xdoc format.
 

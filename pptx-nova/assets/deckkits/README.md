@@ -134,10 +134,11 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 
 ## 可编辑图位
 
-下列展示稿使用 `meta.photoMode: "placeholder"`。点击 PowerPoint 编辑视图中图框中央的插图控件，插入后检查主体和边缘。左上角标的是矩形图框宽高比。弧线、书页和窗格都是可编辑的底图。
+下列展示稿使用 `meta.photoMode: "placeholder"`。点击 PowerPoint 编辑视图中图框中央的插图控件，插入后检查主体和边缘。图框内标注的是矩形图框宽高比。弧线、书页和窗格都是可编辑的底图。
 
 | 示例输入                                                               | 版本  | 展示稿位置                       | 构图       |
 | ---------------------------------------------------------------------- | ----- | -------------------------------- | ---------- |
+| [Aqua Civic](aqua-civic/examples/content.json)                         | 1.0.0 | 封面（第 1 页）、双图（第 4 页） | 水岸弧线   |
 | [Broadside](broadside/examples/placeholder-content.json)               | 2.2.0 | 图文分栏（第 4 页）              | 橙黑海报   |
 | [Cartesian](cartesian/examples/placeholder-content.json)               | 2.2.0 | 图文统计（第 5 页）              | 同心取景环 |
 | [Midnight Pulse](midnight-pulse/examples/placeholder-content.json)     | 0.3.0 | 封面（第 1 页）                  | 青蓝弧光   |

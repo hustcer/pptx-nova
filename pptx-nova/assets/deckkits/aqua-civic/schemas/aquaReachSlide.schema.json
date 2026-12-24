@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aquaReachSlide",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "lineHeight": 1.06,
+        "widthIn": 11.31,
+        "heightIn": 0.31,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 28,
+        "lineHeight": 1.06,
+        "widthIn": 11.8,
+        "heightIn": 0.56,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13,
+        "lineHeight": 1.06,
+        "widthIn": 11.75,
+        "heightIn": 0.34,
+        "maxLines": 1
+      }
+    },
+    "sites": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "x-slotBudget": {
+          "fontPt": 12,
+          "lineHeight": 1.06,
+          "widthIn": 1.42625,
+          "heightIn": 0.35,
+          "maxLines": 1
+        }
+      },
+      "minItems": 6,
+      "maxItems": 8
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12,
+              "lineHeight": 1.06,
+              "widthIn": 2.2824999999999998,
+              "heightIn": 0.32,
+              "maxLines": 1
+            }
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 13,
+              "lineHeight": 1.06,
+              "widthIn": 2.7125,
+              "heightIn": 1.09,
+              "maxLines": 3
+            }
+          }
+        },
+        "required": ["heading", "body"],
+        "additionalProperties": false
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "lineHeight": 1.06,
+        "widthIn": 10.56,
+        "heightIn": 0.27,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": ["label", "title", "subtitle", "sites", "notes", "source"],
+  "additionalProperties": false
+}

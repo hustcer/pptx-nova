@@ -10225,6 +10225,353 @@
         "photoChartSlide",
         "photoTableSlide"
       ]
+    },
+    {
+      "id": "aqua-civic",
+      "version": "1.0.0",
+      "path": "aqua-civic/aqua-civic.kit.mjs",
+      "primitiveDependency": "core-primitives@0.1.0",
+      "readiness": "candidate",
+      "qualityProfile": {
+        "minFontPt": 10.5,
+        "labelFontPt": 10.5,
+        "sourceFontPt": 10.5,
+        "baseline": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+      },
+      "defaultFor": [],
+      "bestFor": ["field report", "civic impact", "纪实年报", "公益报告", "行动复盘"],
+      "coverage": {
+        "languages": ["zh", "en", "mixed"],
+        "density": ["normal", "dense"],
+        "slideTypes": [
+          "aquaCoverSlide",
+          "aquaReachSlide",
+          "aquaPhasesSlide",
+          "aquaFieldSlide",
+          "aquaOutcomesSlide",
+          "aquaJourneySlide",
+          "aquaMixSlide",
+          "aquaPlanSlide"
+        ]
+      },
+      "supportedSlideTypes": [
+        "aquaCoverSlide",
+        "aquaReachSlide",
+        "aquaPhasesSlide",
+        "aquaFieldSlide",
+        "aquaOutcomesSlide",
+        "aquaJourneySlide",
+        "aquaMixSlide",
+        "aquaPlanSlide"
+      ],
+      "visualGrammar": {
+        "schemaVersion": "pptx-nova-visual-grammar/v1",
+        "positioning": "Gallery-mat field reports with an aqua arc and yellow editorial rules.",
+        "mood": ["documentary", "warm", "measured"],
+        "layoutPrinciples": [
+          "Use a single observation per page.",
+          "Pair location, baseline and follow-up with a source."
+        ],
+        "signatureElements": [
+          "single arc and vertical year",
+          "channel with elbow labels",
+          "paired photographs",
+          "native ring with yellow rail"
+        ],
+        "typography": {
+          "display": "Georgia and Songti SC",
+          "body": "Arial and Microsoft YaHei",
+          "numeric": "Upright serif metrics"
+        },
+        "colorSystem": {
+          "background": ["warm paper", "cream"],
+          "primary": ["ink", "blue"],
+          "accent": ["yellow"],
+          "semantic": ["No polarity in color"]
+        },
+        "compositionRules": ["Use the rail for a separate breakdown."],
+        "avoid": ["cards", "gradients", "3D"],
+        "slideRhythm": {
+          "anchor": ["aquaCoverSlide", "aquaPlanSlide"],
+          "evidence": ["aquaReachSlide", "aquaFieldSlide", "aquaOutcomesSlide", "aquaMixSlide"],
+          "process": ["aquaPhasesSlide", "aquaJourneySlide"]
+        }
+      },
+      "layoutContract": {
+        "schemaVersion": "pptx-nova-layout-contract/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "customOps": {
+          "allowed": false,
+          "severity": "warning",
+          "deliverySeverity": "error"
+        },
+        "slideTypes": {
+          "aquaCoverSlide": {
+            "assetSlots": {
+              "cover.photo": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "placeholderBehavior": "native-composition",
+                "note": "Approved independent photograph, or native composition when omitted."
+              }
+            },
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.subtitle",
+              "data.intro",
+              "data.year",
+              "data.summary",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "estuary"],
+            "semanticIconSlots": []
+          },
+          "aquaReachSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.subtitle",
+              "data.sites",
+              "data.notes",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "channel"],
+            "semanticIconSlots": []
+          },
+          "aquaPhasesSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.subtitle",
+              "data.unit",
+              "data.phases",
+              "data.closing",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "duration"],
+            "semanticIconSlots": []
+          },
+          "aquaFieldSlide": {
+            "assetSlots": {
+              "field.before": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "placeholderBehavior": "native-composition",
+                "note": "Approved independent photograph, or native composition when omitted."
+              },
+              "field.after": {
+                "kind": "image",
+                "acceptsAsset": true,
+                "placeholderBehavior": "native-composition",
+                "note": "Approved independent photograph, or native composition when omitted."
+              }
+            },
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.subtitle",
+              "data.views",
+              "data.facts",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "left", "right"],
+            "semanticIconSlots": []
+          },
+          "aquaOutcomesSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.subtitle",
+              "data.columns",
+              "data.rows",
+              "data.notes",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "ledger"],
+            "semanticIconSlots": []
+          },
+          "aquaJourneySlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.subtitle",
+              "data.steps",
+              "data.facts",
+              "data.closing",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "axis"],
+            "semanticIconSlots": []
+          },
+          "aquaMixSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.subtitle",
+              "data.unit",
+              "data.heading",
+              "data.parts",
+              "data.sources",
+              "data.closing",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "balance"],
+            "semanticIconSlots": []
+          },
+          "aquaPlanSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.subtitle",
+              "data.unit",
+              "data.steps",
+              "data.notes",
+              "data.parts",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "targets"],
+            "semanticIconSlots": [
+              {
+                "path": "data.notes[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          }
+        }
+      },
+      "diversityGate": {
+        "schemaVersion": "pptx-nova-layout-diversity/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "maxConsecutiveSameGroup": 5,
+        "groups": {
+          "anchor": ["aquaCoverSlide", "aquaPlanSlide"],
+          "evidence": ["aquaReachSlide", "aquaFieldSlide", "aquaOutcomesSlide", "aquaMixSlide"],
+          "process": ["aquaPhasesSlide", "aquaJourneySlide"]
+        },
+        "thresholds": []
+      },
+      "density": {
+        "soft": {
+          "titleMaxChars": 90
+        },
+        "hard": {
+          "titleMaxChars": 140
+        }
+      },
+      "validatedWith": {
+        "xdoc": "0.39.0 (1aa19811)",
+        "report": "aqua-civic/intent.md",
+        "powerPoint": "Mac 16.115.3. English and mixed native export reviewed. Guide, reading and photo copies saved and reopened with edited text, table cell and chart size. Windows and workbook editing not tested."
+      },
+      "quality": {
+        "knownBlockingLimits": [],
+        "lastBenchmark": "2026-12-24",
+        "vision": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "lowBuckets": {
+            "total": 0,
+            "styleAllowed": 0,
+            "baselineKnown": 0,
+            "new": 0,
+            "changed": 0,
+            "resolved": 0,
+            "reviewable": 0,
+            "baselineUnavailableCases": 0,
+            "baselineUpdatedCases": 1
+          }
+        },
+        "manualHardDefects": 0,
+        "benchmark": {
+          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
+          "date": "2026-12-24",
+          "source": {
+            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
+            "out": ".tmp/deckkit-aqua-civic-2412/benchmark/02"
+          },
+          "minimumRequiredKinds": ["golden"],
+          "requiredKinds": ["golden"],
+          "gatedKinds": ["golden"],
+          "passed": true,
+          "vision": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "lowBuckets": {
+              "total": 0,
+              "styleAllowed": 0,
+              "baselineKnown": 0,
+              "new": 0,
+              "changed": 0,
+              "resolved": 0,
+              "reviewable": 0,
+              "baselineUnavailableCases": 0,
+              "baselineUpdatedCases": 1
+            }
+          },
+          "cases": [
+            {
+              "caseId": "aqua-civic.golden-river",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-aqua-civic-2412/benchmark/02/aqua-civic/golden-river/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/aqua-civic/golden-river/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 0,
+                "lowBuckets": {
+                  "total": 0,
+                  "styleAllowed": 0,
+                  "baselineKnown": 0,
+                  "new": 0,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 0,
+                  "baselineUnavailable": false,
+                  "baselineUpdated": true
+                }
+              },
+              "previews": {
+                "count": 8,
+                "expectedCount": 8,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 191097
+              },
+              "patchOps": 1115,
+              "p50TotalMs": 177.45
+            }
+          ],
+          "blockers": []
+        }
+      },
+      "knownLimits": [
+        "Schematic ordered sites, not GIS. Four integer ring categories and three stack segments. Regenerate geometry and captions after edits.",
+        "Optional photography requires approved assets. No source-preserving refurbishment mapping."
+      ],
+      "examples": ["aqua-civic/examples/content.json"],
+      "designContract": "aqua-civic/design.json"
     }
   ]
 }

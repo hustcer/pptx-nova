@@ -1,0 +1,380 @@
+{
+  "schemaVersion": "pptx-nova-design/v1",
+  "id": "aqua-civic",
+  "version": "1.0.0",
+  "canvas": {
+    "widthIn": 13.333,
+    "heightIn": 7.5
+  },
+  "colors": {
+    "paper": "FAF7F0",
+    "ink": "222520",
+    "accent": "FFC907",
+    "blue": "5493D3",
+    "history": "98BEE5",
+    "pale": "CCDFF2",
+    "mist": "DDE9F6",
+    "cream": "F8EED3",
+    "white": "FFFFFF",
+    "rule": "999B96",
+    "muted": "535951",
+    "deep": "275B89",
+    "highlight": "FFE99C"
+  },
+  "fonts": {
+    "display": {
+      "latin": "Georgia",
+      "eastAsian": "Songti SC"
+    },
+    "body": {
+      "latin": "Arial",
+      "eastAsian": "Microsoft YaHei"
+    },
+    "numeral": {
+      "latin": "Georgia",
+      "eastAsian": "Songti SC"
+    }
+  },
+  "textFrame": {
+    "marginLeft": "0in",
+    "marginRight": "0in",
+    "marginTop": "0in",
+    "marginBottom": "0in"
+  },
+  "theme": {
+    "colors": {
+      "lt1": "paper",
+      "dk1": "ink",
+      "lt2": "highlight",
+      "dk2": "deep",
+      "accent1": "blue",
+      "accent2": "accent",
+      "accent3": "pale",
+      "accent4": "rule",
+      "accent5": "muted",
+      "accent6": "highlight",
+      "hlink": "ink",
+      "folHlink": "deep"
+    },
+    "fonts": {
+      "major": "display",
+      "minor": "body"
+    }
+  },
+  "roles": {
+    "surface": "paper",
+    "text": "ink",
+    "rule": "rule",
+    "series": "blue",
+    "focus": "accent"
+  },
+  "refurbish": {
+    "palette": {
+      "background": "paper",
+      "text": "ink",
+      "muted": "muted",
+      "accent": "accent",
+      "line": "rule",
+      "surface": "highlight"
+    },
+    "fonts": {
+      "display": "display",
+      "body": "body",
+      "cjk": "display"
+    }
+  },
+  "rules": [
+    {
+      "id": "palette",
+      "check": "allowed-colors"
+    },
+    {
+      "id": "fonts",
+      "check": "allowed-fonts"
+    },
+    {
+      "id": "effects",
+      "check": "forbidden-effects",
+      "values": ["shadow", "glow", "reflection", "softEdge"]
+    },
+    {
+      "id": "bounds",
+      "check": "bounds"
+    },
+    {
+      "id": "readable",
+      "check": "font-floor",
+      "minPt": 10.5
+    },
+    {
+      "id": "aqua-language",
+      "check": "aqua-language"
+    }
+  ],
+  "aqua": {
+    "family": "aqua-civic/v1",
+    "styles": {
+      "node": {
+        "sizePt": 12,
+        "role": "body",
+        "bold": true,
+        "color": "ink",
+        "lineHeight": 1.06,
+        "alignment": "center"
+      },
+      "small": {
+        "sizePt": 11,
+        "role": "body",
+        "bold": false,
+        "color": "muted",
+        "lineHeight": 1.06,
+        "alignment": "left"
+      },
+      "body": {
+        "sizePt": 13,
+        "role": "body",
+        "bold": false,
+        "color": "ink",
+        "lineHeight": 1.06,
+        "alignment": "left"
+      },
+      "label": {
+        "sizePt": 12,
+        "role": "body",
+        "bold": true,
+        "color": "ink",
+        "lineHeight": 1.06,
+        "alignment": "left"
+      },
+      "heading": {
+        "sizePt": 15,
+        "role": "body",
+        "bold": true,
+        "color": "ink",
+        "lineHeight": 1.06,
+        "alignment": "left"
+      },
+      "title": {
+        "sizePt": 28,
+        "role": "display",
+        "bold": false,
+        "color": "ink",
+        "lineHeight": 1.06,
+        "alignment": "left"
+      },
+      "value": {
+        "sizePt": 21,
+        "role": "display",
+        "bold": false,
+        "color": "ink",
+        "lineHeight": 1.06,
+        "alignment": "left"
+      },
+      "hero": {
+        "sizePt": 48,
+        "role": "display",
+        "bold": true,
+        "color": "ink",
+        "lineHeight": 1.06,
+        "alignment": "left"
+      },
+      "intro": {
+        "sizePt": 30,
+        "role": "display",
+        "bold": false,
+        "color": "deep",
+        "lineHeight": 1.06,
+        "alignment": "left"
+      },
+      "year": {
+        "sizePt": 26,
+        "role": "display",
+        "bold": false,
+        "color": "white",
+        "lineHeight": 1.06,
+        "alignment": "center"
+      },
+      "band": {
+        "sizePt": 16,
+        "role": "body",
+        "bold": true,
+        "color": "ink",
+        "lineHeight": 1.06,
+        "alignment": "center"
+      },
+      "caption": {
+        "sizePt": 12,
+        "role": "body",
+        "bold": true,
+        "color": "white",
+        "lineHeight": 1.06,
+        "alignment": "center"
+      },
+      "stage": {
+        "sizePt": 15,
+        "role": "body",
+        "bold": true,
+        "color": "ink",
+        "lineHeight": 1.06,
+        "alignment": "center"
+      }
+    },
+    "spacing": {
+      "rulePt": 0.65
+    },
+    "chrome": {
+      "page": [0.8, 6.81, 1.16, 0.27],
+      "source": [2, 6.81, 10.56, 0.27],
+      "mat": [0.17, 0.17, 12.993, 7.16]
+    },
+    "families": {
+      "aquaCoverSlide": {
+        "role": "cover",
+        "variants": {
+          "estuary": {
+            "regions": {
+              "photo": [8.15, 0, 5.183, 5.97],
+              "strip": [0, 5.97, 13.333, 0.83]
+            }
+          }
+        },
+        "capacity": {}
+      },
+      "aquaReachSlide": {
+        "role": "reach",
+        "variants": {
+          "channel": {
+            "regions": {
+              "channel": [0.8, 2.72, 11.73, 1.18],
+              "notes": [0.8, 5, 11.73, 1.62]
+            }
+          }
+        },
+        "capacity": {
+          "sites": [6, 8],
+          "notes": [4, 4]
+        }
+      },
+      "aquaPhasesSlide": {
+        "role": "phases",
+        "variants": {
+          "duration": {
+            "regions": {
+              "track": [0.8, 2.1, 11.73, 1],
+              "facts": [0.8, 3.55, 11.73, 2.3]
+            }
+          }
+        },
+        "capacity": {
+          "phases": [3, 3],
+          "phases[].facts": [3, 3]
+        }
+      },
+      "aquaFieldSlide": {
+        "role": "field",
+        "variants": {
+          "left": {
+            "regions": {
+              "photos": [0.5, 1.9, 6.94, 4.83],
+              "facts": [7.8, 1.93, 4.85, 4.8]
+            }
+          },
+          "right": {
+            "regions": {
+              "photos": [5.89, 1.9, 6.94, 4.83],
+              "facts": [0.68, 1.93, 4.85, 4.8]
+            }
+          }
+        },
+        "capacity": {
+          "views": [2, 2],
+          "facts": [3, 5]
+        }
+      },
+      "aquaOutcomesSlide": {
+        "role": "outcomes",
+        "variants": {
+          "ledger": {
+            "regions": {
+              "table": [0.8, 1.98, 8.51, 4.5],
+              "notes": [9.75, 2.14, 2.83, 4.45]
+            }
+          }
+        },
+        "capacity": {
+          "columns": [4, 4],
+          "rows": [2, 5],
+          "rows[]": [4, 4],
+          "notes": [2, 2]
+        }
+      },
+      "aquaJourneySlide": {
+        "role": "journey",
+        "variants": {
+          "axis": {
+            "regions": {
+              "steps": [0.8, 2.1, 8.05, 2.6],
+              "facts": [9.46, 2.1, 3.1, 4.58]
+            }
+          }
+        },
+        "capacity": {
+          "steps": [4, 4],
+          "facts": [3, 3]
+        }
+      },
+      "aquaMixSlide": {
+        "role": "mix",
+        "variants": {
+          "balance": {
+            "regions": {
+              "ring": [0.75, 2.2, 4.1, 4.1],
+              "list": [5.05, 2.32, 3.32, 4],
+              "rail": [8.78, 1.86, 4, 4.9]
+            }
+          }
+        },
+        "capacity": {
+          "parts": [4, 4],
+          "sources": [3, 3]
+        }
+      },
+      "aquaPlanSlide": {
+        "role": "plan",
+        "variants": {
+          "targets": {
+            "regions": {
+              "steps": [0.75, 2.42, 5.02, 2.65],
+              "notes": [6.18, 1.98, 6.35, 3.54],
+              "strip": [0.8, 6.34, 11.73, 0.31]
+            }
+          }
+        },
+        "capacity": {
+          "steps": [3, 3],
+          "notes": [3, 3],
+          "parts": [4, 4]
+        }
+      }
+    },
+    "limits": {
+      "phaseWidthIn": 2.47,
+      "ringShare": 0.06,
+      "railShare": 0.15,
+      "stripShare": 0.04
+    }
+  },
+  "semanticIcons": {
+    "bindings": [
+      {
+        "slideType": "aquaPlanSlide",
+        "items": "notes",
+        "target": "Heading{i}",
+        "placement": "inset",
+        "color": "deep",
+        "sizeIn": 0.25,
+        "gapIn": 0.1
+      }
+    ]
+  }
+}

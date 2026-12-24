@@ -24,6 +24,7 @@ export function validateDeckkitContent(content, options = {}) {
         'paper-scholar',
         'monochrome',
         'teal-journal',
+        'aqua-civic',
         'swiss-grid',
       ].includes(options.deckkit || content.meta.deckkit)
     )

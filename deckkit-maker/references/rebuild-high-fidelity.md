@@ -70,6 +70,7 @@ Phase 1 的高保真目标不包括复刻一次性图片素材。优先重建图
 ## 3. 重建循环
 
 每轮选择全新目录，以下命令在 run 根目录执行，`<YYYY-MM-DD>` 使用 Phase 0 冻结日期。
+下例按支持渲染对比度的 runtime 编写。先查能力，未披露时省略 `--rendered-contrast standard` 并记录限制。
 命令逐项执行并读报告；有阻塞先修，不盲目串行跑到底。op 数量只用于排查，不能作为质量或完整性阈值。
 
 ```bash
@@ -81,7 +82,7 @@ xdoc pptx apply -p iterations/01/patch.json -o iterations/01/out.pptx --daemon -
 xdoc pptx inspect iterations/01/out.pptx --daemon --json > iterations/01/inspect.json
 xdoc pptx vision-check iterations/01/out.pptx --json > iterations/01/vision.json
 node ../../deckkit-maker/scripts/check-build-evidence.mjs --dir iterations/01 > iterations/01/pre-render-gate.json && \
-xdoc pptx visual-audit --candidate iterations/01/out.pptx --visual-mode create --field-date <YYYY-MM-DD> --output-dir iterations/01/canonical --json > iterations/01/visual-audit.json
+xdoc pptx visual-audit --candidate iterations/01/out.pptx --visual-mode create --rendered-contrast standard --field-date <YYYY-MM-DD> --output-dir iterations/01/canonical --json > iterations/01/visual-audit.json
 ```
 
 上例在 run 根目录执行时，`check-build-evidence.mjs` 的相对路径是 `../../deckkit-maker/scripts/`；

@@ -318,11 +318,11 @@ benchmark 覆盖；最终 catalog 必须把未覆盖内容写入 `knownLimits` �
   现有 benchmark 的 vision/PNG 成功也不能代替 canonical PDF 最终布局检查。
   手动探索循环在完整渲染前运行 `deckkit-maker/scripts/check-build-evidence.mjs --dir <iteration>`，
   先拒绝缺失语义证据和已知 high/medium 风险，再调用 canonical；不要把命令顺序当作门禁判定。
-  至少对完整 golden 示例执行一次当前 runtime 的 canonical 检查。替换下例路径和冻结日期：
+  至少对完整 golden 示例执行一次当前 runtime 的 canonical 检查。替换下例路径和冻结日期。先核对当前 runtime 是否披露 `--rendered-contrast`。披露时显式使用下例的 `standard`，与标准 Create 的 auto 路线一致。裸 CLI 的默认值可能为 off，容易到组件化后才发现测量缺口。未披露时省略该参数并记录限制。
 
   ```sh
   xdoc pptx visual-audit --candidate ./deck.pptx \
-    --visual-mode create --field-date 2026-10-22 \
+    --visual-mode create --rendered-contrast standard --field-date 2026-10-22 \
     --output-dir ./iteration/canonical --json
   ```
 

@@ -4,6 +4,7 @@ import { MONOCHROME_FAMILY } from '../monochrome/registry.mjs'
 import { FOREST_FAMILY } from '../editorial-forest/registry.mjs'
 import { PINK_FAMILY } from '../pink-script/registry.mjs'
 import { JOURNAL_FAMILY } from '../teal-journal/registry.mjs'
+import { AQUA_FAMILY } from '../aqua-civic/registry.mjs'
 import { RESEARCH_FAMILY } from '../blue-research/registry.mjs'
 import { VIOLET_FAMILY } from '../violet-momentum/registry.mjs'
 import { SKY_FAMILY } from '../sky-compass/registry.mjs'
@@ -27,6 +28,7 @@ export const DESIGN_FAMILIES = [
   PINK_FAMILY,
   RESEARCH_FAMILY,
   JOURNAL_FAMILY,
+  AQUA_FAMILY,
   VIOLET_FAMILY,
   SKY_FAMILY,
   PULSE_FAMILY,

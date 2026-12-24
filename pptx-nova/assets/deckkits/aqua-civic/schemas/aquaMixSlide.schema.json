@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aquaMixSlide",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "lineHeight": 1.06,
+        "widthIn": 11.31,
+        "heightIn": 0.31,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 28,
+        "lineHeight": 1.06,
+        "widthIn": 11.8,
+        "heightIn": 0.56,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13,
+        "lineHeight": 1.06,
+        "widthIn": 11.75,
+        "heightIn": 0.34,
+        "maxLines": 1
+      }
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "lineHeight": 1.06,
+        "widthIn": 2.8600000000000003,
+        "heightIn": 1.0266666666666666,
+        "maxLines": 4
+      }
+    },
+    "heading": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 15,
+        "lineHeight": 1.06,
+        "widthIn": 3.42,
+        "heightIn": 0.39,
+        "maxLines": 1
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 15,
+              "lineHeight": 1.06,
+              "widthIn": 3,
+              "heightIn": 0.36,
+              "maxLines": 1
+            }
+          },
+          "value": {
+            "type": "number",
+            "multipleOf": 1,
+            "minimum": 1,
+            "maximum": 9999
+          }
+        },
+        "required": ["label", "value"],
+        "additionalProperties": false
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12,
+              "lineHeight": 1.06,
+              "widthIn": 2.8600000000000003,
+              "heightIn": 1.0266666666666666,
+              "maxLines": 4
+            }
+          },
+          "value": {
+            "type": "number",
+            "multipleOf": 1,
+            "minimum": 1,
+            "maximum": 9999
+          }
+        },
+        "required": ["label", "value"],
+        "additionalProperties": false
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "closing": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 15,
+        "lineHeight": 1.06,
+        "widthIn": 3.46,
+        "heightIn": 0.74,
+        "maxLines": 2
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "lineHeight": 1.06,
+        "widthIn": 10.56,
+        "heightIn": 0.27,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": [
+    "label",
+    "title",
+    "subtitle",
+    "unit",
+    "heading",
+    "parts",
+    "sources",
+    "closing",
+    "source"
+  ],
+  "additionalProperties": false
+}

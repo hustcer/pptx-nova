@@ -1,0 +1,296 @@
+{
+  "meta": {
+    "deckkit": "aqua-civic",
+    "designScope": "complete",
+    "photoMode": "placeholder"
+  },
+  "slides": [
+    {
+      "type": "aquaCoverSlide",
+      "data": {
+        "label": "FIELD REPORT     /     01",
+        "title": "Room to Roam",
+        "subtitle": "River access after one year",
+        "intro": "Living Rivers",
+        "year": 2026,
+        "summary": "6 survey sites        /        18 field visits        /        42 observers",
+        "source": "SYNTHETIC DATA     /     River survey log, 2026     ·     模拟记录"
+      }
+    },
+    {
+      "type": "aquaReachSlide",
+      "data": {
+        "label": "01    /    REACH",
+        "title": "Two breaks in the shallows",
+        "subtitle": "Read downstream from North Bridge. Spacing shows order, not distance.",
+        "sites": ["North Bridge", "East Bend", "Reed Flat", "South Dock", "Old Ferry", "Estuary"],
+        "notes": [
+          {
+            "heading": "Water",
+            "body": "Crews surveyed the waterline."
+          },
+          {
+            "heading": "Banks",
+            "body": "Two walls blocked the river path."
+          },
+          {
+            "heading": "Plants",
+            "body": "Crews checked twelve plots."
+          },
+          {
+            "heading": "Access",
+            "body": "Walkers traced the paths."
+          }
+        ],
+        "source": "SYNTHETIC DATA     /     River survey log, 2026     ·     模拟记录"
+      }
+    },
+    {
+      "type": "aquaPhasesSlide",
+      "data": {
+        "label": "02    /    SEASONS",
+        "title": "Six months to rebuild the banks",
+        "subtitle": "The same survey teams returned in winter to check the repaired sites.",
+        "unit": "months",
+        "phases": [
+          {
+            "heading": "Survey",
+            "duration": 3,
+            "facts": ["6 sites", "12 plots", "2 breaks"]
+          },
+          {
+            "heading": "Repair",
+            "duration": 6,
+            "facts": ["8 slopes", "24 shrubs", "3 footbridges"]
+          },
+          {
+            "heading": "Revisit",
+            "duration": 3,
+            "facts": ["18 visits", "42 observers", "12 plots"]
+          }
+        ],
+        "closing": "Crews kept the spring plot markers in place so they could repeat each measurement.",
+        "source": "SYNTHETIC DATA     /     River survey log, 2026     ·     模拟记录"
+      }
+    },
+    {
+      "type": "aquaFieldSlide",
+      "data": {
+        "label": "03    /    FIELD NOTES",
+        "title": "Walkers gained 1.6 km of river access",
+        "subtitle": "Crews retraced the spring route after construction and measured the bank accessible on foot.",
+        "views": [
+          {
+            "label": "SPRING",
+            "reading": "1.2 km"
+          },
+          {
+            "label": "WINTER",
+            "reading": "2.8 km"
+          }
+        ],
+        "facts": [
+          {
+            "value": "1.6 km",
+            "body": "Longer path"
+          },
+          {
+            "value": "8 slopes",
+            "body": "Steep edges graded for access"
+          },
+          {
+            "value": "24 shrubs",
+            "body": "Native plants added along the trail"
+          },
+          {
+            "value": "3 bridges",
+            "body": "Short crossings over wet ground"
+          },
+          {
+            "value": "2 sites",
+            "body": "Banks still prone to erosion"
+          }
+        ],
+        "source": "SYNTHETIC DATA     /     River survey log, 2026     ·     模拟记录"
+      }
+    },
+    {
+      "type": "aquaOutcomesSlide",
+      "data": {
+        "label": "04    /    OUTCOMES",
+        "title": "Native plants covered more ground",
+        "subtitle": "Crews repeated the spring survey in winter.",
+        "columns": ["Measure", "Spring", "Winter", "Change"],
+        "rows": [
+          ["Walkable bank", "1.2 km", "2.8 km", "+1.6 km"],
+          ["Native cover", "36%", "48%", "+12 points"],
+          ["Bird species", "14", "19", "+5 species"],
+          ["Bare patches", "7", "4", "3 fewer"]
+        ],
+        "notes": [
+          {
+            "heading": "Sample",
+            "body": "Two plots at each site gave crews a common baseline."
+          },
+          {
+            "heading": "Seasonal effects",
+            "body": "Bird counts vary with the season."
+          }
+        ],
+        "source": "SYNTHETIC DATA     /     River survey log, 2026     ·     模拟记录"
+      }
+    },
+    {
+      "type": "aquaJourneySlide",
+      "data": {
+        "label": "05    /    OBSERVERS",
+        "title": "One in seven applicants qualified",
+        "subtitle": "Each person counted once per stage, from registration to their first verified record.",
+        "steps": [
+          {
+            "value": "294",
+            "label": "Applied",
+            "body": "Open call"
+          },
+          {
+            "value": "168",
+            "label": "Joined",
+            "body": "Field walk"
+          },
+          {
+            "value": "84",
+            "label": "Sent",
+            "body": "First report"
+          },
+          {
+            "value": "42",
+            "label": "Passed",
+            "body": "Peer review"
+          }
+        ],
+        "facts": [
+          {
+            "value": "18 visits",
+            "body": "Full survey year"
+          },
+          {
+            "value": "126 reports",
+            "body": "Records that passed review"
+          },
+          {
+            "value": "3 reports",
+            "body": "Average per observer"
+          }
+        ],
+        "closing": "Next year, trainees will record species during a guided walk.",
+        "source": "SYNTHETIC DATA     /     River survey log, 2026     ·     模拟记录"
+      }
+    },
+    {
+      "type": "aquaMixSlide",
+      "data": {
+        "label": "06    /    RESOURCES",
+        "title": "Field repairs took over half the hours",
+        "subtitle": "The same hours are grouped by task on the left and by team on the right.",
+        "unit": "h",
+        "heading": "Hours by team",
+        "parts": [
+          {
+            "label": "Field repairs",
+            "value": 540
+          },
+          {
+            "label": "Monitoring",
+            "value": 240
+          },
+          {
+            "label": "Training",
+            "value": 150
+          },
+          {
+            "label": "Review",
+            "value": 70
+          }
+        ],
+        "sources": [
+          {
+            "label": "Staff",
+            "value": 500
+          },
+          {
+            "label": "Residents",
+            "value": 320
+          },
+          {
+            "label": "Students",
+            "value": 180
+          }
+        ],
+        "closing": "1,000 hours in all",
+        "source": "SYNTHETIC DATA     /     River survey log, 2026     ·     模拟记录"
+      }
+    },
+    {
+      "type": "aquaPlanSlide",
+      "data": {
+        "label": "07    /    NEXT YEAR",
+        "title": "Three new sites for the tributaries",
+        "subtitle": "Keep the original sites and test the new ones for a year before making them permanent.",
+        "unit": "h",
+        "steps": [
+          {
+            "value": "6",
+            "label": "Current",
+            "code": "A",
+            "body": "Main river"
+          },
+          {
+            "value": "+3",
+            "label": "Added",
+            "code": "+",
+            "body": "Tributaries"
+          },
+          {
+            "value": "9",
+            "label": "Goal",
+            "code": "B",
+            "body": "Joint survey"
+          }
+        ],
+        "notes": [
+          {
+            "heading": "Site selection",
+            "body": "Start where hard banks split the shallows."
+          },
+          {
+            "heading": "Staffing",
+            "body": "Assign two experienced observers to each new site."
+          },
+          {
+            "heading": "Follow-up",
+            "body": "Repeat each route at the same water level."
+          }
+        ],
+        "parts": [
+          {
+            "label": "Survey",
+            "value": 480
+          },
+          {
+            "label": "Repairs",
+            "value": 300
+          },
+          {
+            "label": "Training",
+            "value": 160
+          },
+          {
+            "label": "Review",
+            "value": 60
+          }
+        ],
+        "source": "SYNTHETIC DATA     /     River survey log, 2026     ·     模拟记录"
+      }
+    }
+  ]
+}

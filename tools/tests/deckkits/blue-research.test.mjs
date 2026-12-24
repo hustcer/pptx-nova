@@ -95,7 +95,46 @@ test('blue-research: native data retain negatives, zero, tiny values and every s
   const stacked = stackedBuild.patch.ops.find((o) => o.op === 'add-chart')
   assert.equal(stacked.variant, 'stacked')
   assert.equal(stacked.data.series.length, 2)
-  assert.equal(stackedBuild.patch.ops.find((o) => o.op === 'set-chart').plot.overlap, 100)
+  const style = stackedBuild.patch.ops.find((o) => o.op === 'set-chart')
+  assert.equal(style.plot.overlap, 100)
+  assert.ok(style.series.every((s) => s.line.noLine && !s.invertIfNegative))
+})
+test('blue-research: native table headers and emphasis respect each cell background', () => {
+  const slides = fixture().slides
+  slides[3].data.rows[0].cells[0].tone = 'deep'
+  const tables = createDeck(excerpt([slides[3], slides[5], slides[9]])).patch.ops.filter(
+    (op) => op.op === 'set-table',
+  )
+  assert.equal(tables.length, 3)
+  for (const table of tables) {
+    for (const { row, column, style } of table.cells) {
+      if (!row) assert.equal(style.fill.color, DESIGN.colors.navy)
+      const onDark = !row || style.fill.color === DESIGN.colors.deep
+      assert.equal(
+        style.font.color,
+        onDark ? DESIGN.colors.paper : column ? DESIGN.colors.body : DESIGN.colors.navy,
+      )
+      assert.equal(style.font.bold, !row || !column)
+    }
+  }
+})
+test('blue-research: both covers center the edition and mixed mastheads avoid Latin tracking', () => {
+  const [cover, overview] = fixture().slides
+  overview.data.reportTitle = '社区学习网络  /  SERVICE OUTLOOK'
+  for (const layoutId of ['spine', 'split']) {
+    const b = createDeck(excerpt([{ ...cover, layoutId }, overview]))
+    const frame = (name) => b.designPlan.layouts[0].components.find((c) => c.name === name).frame
+    const [x, , w] = frame('EditionPanel')
+    for (const name of ['CoverEdition', 'EditionLabel']) {
+      const [left, , width] = frame(name)
+      assert.ok(Math.abs(left + width / 2 - (x + w / 2)) < 1e-6)
+    }
+    const masthead = b.patch.ops.find(
+      (op) => op.op === 'set-run' && op.shape.name === 'S1_ReportMasthead',
+    )
+    assert.equal(masthead.font.bold, true)
+    assert.equal(masthead.font.letterSpacing, undefined)
+  }
 })
 test('blue-research: source identity depends on hierarchy and relative geometry', () => {
   const b = createDeck(fixture())

@@ -7912,7 +7912,7 @@
     },
     {
       "id": "blue-research",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "path": "blue-research/blue-research.kit.mjs",
       "designContract": "blue-research/design.json",
       "primitiveDependency": "core-primitives@0.1.0",

@@ -108,7 +108,7 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
           st = {
             ...b.styles.table,
             bold: i === 0 || j === 0,
-            color: tones?.[i]?.[j] === 'deep' ? 'paper' : 'ink',
+            color: i === 0 || tones?.[i]?.[j] === 'deep' ? 'paper' : j === 0 ? 'navy' : 'body',
           }
         const ps = (Array.isArray(paths(i, j)) ? paths(i, j) : [paths(i, j)]).map(
           (k) => `${path}.${k}`,
@@ -130,24 +130,32 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
       bindings,
       useBindingStyles: true,
       blueRules: true,
-      cellFills: tones,
+      cellFills: [columns.map(() => 'navy'), ...(tones?.slice(1) ?? [])],
     })
   }
   const role = family.role
   if (role !== 'cover') {
+    const [left, top, width, height] = b.chrome.eyebrow
     const masthead = tx(
       'ReportMasthead',
-      [0.6, 0.4, 9.5, 0.3],
+      [left, top, 9.5, height],
       d.reportTitle,
       'small',
       'reportTitle',
       { color: 'navy' },
     )
-    masthead.trackingPt = 0.85
-    tx('ChapterHeading', [10.35, 0.4, 2.38, 0.3], d.eyebrow, 'small', 'eyebrow', {
+    if (/\p{Script=Han}/u.test(d.reportTitle)) masthead.style.bold = true
+    else masthead.trackingPt = 0.5
+    tx('ChapterHeading', [left + width - 2.38, top, 2.38, height], d.eyebrow, 'small', 'eyebrow', {
       alignment: 'right',
+      color: 'accentText',
     })
-    tx('Title', b.chrome.title, d.title, 'title', 'title')
+    line('MastheadRule', left, top + height + 0.03, width)
+    box('ChapterTab', [left + width - 0.48, top + height, 0.48, 0.035], 'accent')
+    const title = tx('Title', b.chrome.title, d.title, 'title', 'title')
+    // Keep the original measure for long claims that need regular weight.
+    if (textUnits(d.title) * title.style.sizePt * 1.12 <= (title.frame[2] - 0.04) * 72)
+      title.style.bold = true
     tx('Subtitle', b.chrome.subtitle, `${d.subtitle} · ${d.period}`, 'small', [
       'subtitle',
       'period',
@@ -158,7 +166,8 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
   } else if (role === 'overview') {
     const f = r.claims,
       rows = cells(f, d.claims.length, true, 0.18)
-    line('MetricSpine', f[0] + 0.45, f[1] + 0.2, f[3] - 0.45, 'rule', true)
+    const center = rows[0][1] + 0.265
+    line('MetricSpine', f[0] + 0.45, center, rows.at(-1)[1] - rows[0][1], 'rule', true)
     rows.forEach(([x, y, w, h], i) => {
       const v = d.claims[i]
       owned(
@@ -177,7 +186,7 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
       )
       tx(
         'ClaimBody' + i,
-        [x + 1.13, y + 0.62, w - 1.13, h - 0.62],
+        [x + 1.13, y + 0.57, w - 1.13, h - 0.62],
         v.body,
         'body',
         `claims[${i}].body`,
@@ -185,6 +194,7 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
     })
     notes(r.notes, d.notes)
     const af = r.agenda
+    line('AgendaRule', af[0], af[1] - 0.13, af[2])
     cells(af, d.agenda.length, false, 0.18).forEach(([x, y, w, h], i) =>
       tx(
         'Agenda' + i,
@@ -509,7 +519,8 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
           'navy',
         )
         tx('EventLabel' + i, [xx, y + 1.13, ww, 0.75], v.label, 'heading', `events[${i}].label`)
-        tx('EventBody' + i, [xx, y + 2.01, ww, h - 2.7], v.body, 'body', `events[${i}].body`)
+        tx('EventBody' + i, [xx, y + 1.91, ww, h - 2.7], v.body, 'body', `events[${i}].body`)
+        line('GateRule' + i, xx, y + h - 0.67, ww * 0.72)
         tx('EventGate' + i, [xx, y + h - 0.57, ww, 0.55], v.gate, 'small', `events[${i}].gate`, {
           bold: true,
           color: 'navy',
@@ -519,13 +530,15 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
   } else throw Error('Unregistered research role')
   if (role !== 'cover') {
     box('SynthesisStrip', b.chrome.strip, 'surface')
+    const [sx, sy, sw, sh] = b.chrome.stripLabel
+    box('SynthesisTick', [sx + sw + 0.075, sy, 0.025, sh], 'accent')
     tx('SynthesisLabel', b.chrome.stripLabel, d.synthesisLabel, 'small', 'synthesisLabel', {
       color: 'accentText',
       bold: true,
     })
     tx('Synthesis', b.chrome.verdict, d.verdict, 'small', 'verdict', { bold: true, color: 'navy' })
   }
-  line('FooterRule', 0.6, 6.79, 12.13)
+  if (role === 'cover') line('FooterRule', 0.6, 6.79, 12.13)
   tx(
     'Source',
     role === 'cover'
@@ -572,7 +585,7 @@ export function resolveResearchDeck(design, content, { validateData } = {}) {
               ...fitTextPlan(
                 `${String(s + 1).padStart(2, '0')} / ${String(content.slides.length).padStart(2, '0')}`,
                 design.research.chrome.page,
-                design.research.styles.small,
+                { ...design.research.styles.small, alignment: 'right', color: 'navy', bold: true },
                 'structural.page',
               ),
               name: 'Page',
@@ -643,14 +656,26 @@ export function compileResearchSignature({
   cs,
 }) {
   if (role === 'cover') {
+    const [ex, ey, ew, eh] = r.edition
+    const bandLeft = ex - 0.16,
+      bandWidth = 13.333 - bandLeft,
+      labelX = bandLeft + (bandWidth - ew) / 2,
+      bandTop = 0.88,
+      bandBottom = ey + eh + 0.8
     box('CoverTopRule', [0, 0, 13.333, 0.06], 'accent')
+    box('EditionPanel', [bandLeft, bandTop, bandWidth, bandBottom - bandTop], 'navy')
+    box('EditionRule', [bandLeft, bandBottom, bandWidth, 0.06], 'accent')
     const masthead = tx('Masthead', [0.78, 0.46, 9.5, 0.3], d.masthead, 'small', 'masthead', {
       color: 'navy',
       bold: false,
     })
-    masthead.trackingPt = 1.1
-    tx('ReportDate', [10.35, 0.4, 2.38, 0.3], d.period, 'small', 'period', { alignment: 'right' })
-    line('MastheadRule', 0.78, 0.88, 11.77)
+    if (/\p{Script=Han}/u.test(d.masthead)) masthead.style.bold = true
+    else masthead.trackingPt = 0.7
+    tx('ReportDate', [10.35, 0.46, 2.38, 0.3], d.period, 'small', 'period', {
+      alignment: 'right',
+      color: 'navy',
+    })
+    line('MastheadRule', 0.78, bandTop, bandLeft - 0.78)
     tx(
       'CoverEyebrow',
       [r.hero[0], r.hero[1] - 0.34, r.hero[2], 0.3],
@@ -661,25 +686,37 @@ export function compileResearchSignature({
     )
     line('CoverSpine', r.hero[0] - 0.3, r.hero[1] - 0.3, r.hero[3] + 0.23, 'accent', true)
     cs.at(-1).linePt = 2
-    tx('CoverTitle', r.hero, d.title, 'hero', 'title')
-    tx('CoverEdition', r.edition, d.edition, 'edition', 'edition', { alignment: 'right' })
-    tx(
-      'EditionLabel',
-      [r.edition[0], r.edition[1] + r.edition[3] + 0.1, r.edition[2], 0.35],
-      d.editionLabel,
-      'small',
-      'editionLabel',
-      { alignment: 'right', color: 'navy', bold: true },
+    const hero = tx('CoverTitle', r.hero, d.title, 'hero', 'title')
+    if (
+      hero.text.includes('\n') &&
+      textUnits(hero.text.split('\n')[0]) * hero.style.sizePt * 1.12 < hero.frame[2] * 72
     )
-    tx('CoverAbstract', r.abstract, d.subtitle, 'body', 'subtitle')
-    tx('CoverDisclosure', [9.7, 6.85, 3.03, 0.25], d.disclosure, 'small', 'disclosure', {
-      alignment: 'right',
+      hero.paragraphStyles = [{ ...hero.style, bold: true }]
+    tx('CoverEdition', [labelX, ey, ew, eh], d.edition, 'edition', 'edition', {
+      alignment: 'center',
+      color: 'pale',
     })
+    tx('EditionLabel', [labelX, ey + eh + 0.1, ew, 0.35], d.editionLabel, 'small', 'editionLabel', {
+      alignment: 'center',
+      color: 'paper',
+      bold: true,
+    })
+    tx('CoverAbstract', r.abstract, d.subtitle, 'body', 'subtitle')
+    tx(
+      'CoverDisclosure',
+      [9.7, b.chrome.source[1], 3.03, 0.25],
+      d.disclosure,
+      'small',
+      'disclosure',
+      {
+        alignment: 'right',
+      },
+    )
     return
   }
   if (role === 'scorecard') {
     cells(r.goals, d.goals.length, false, 0.3).forEach(([x, y, w, h], i) => {
-      if (i) line('GoalSeparator' + i, x - 0.16, y + 0.08, 0.18, 'rule', true)
+      if (i) line('GoalSeparator' + i, x - 0.16, y, h - 0.22, 'rule', true)
       tx('GoalLabel' + i, [x, y, w, 0.28], d.goals[i].label, 'small', `goals[${i}].label`)
       const text = `${d.goals[i].baseline} → ${d.goals[i].target} ${d.goals[i].unit}`
       tx('GoalValue' + i, [x, y + 0.38, w, h - 0.38], text, 'figure', [
@@ -724,10 +761,9 @@ export function compileResearchSignature({
           bottom = y + h,
           tone = ['accent', 'deep', 'navy'][i]
         line('StageDependency' + i, xx + ww, axisY, top - axisY, 'muted', true)
+        line('StepLeft' + i, xx, top, bottom - top, 'rule', true)
         line('StepTop' + i, xx, top, ww, tone)
         cs.at(-1).linePt = 2
-        line('StepLeft' + i, xx, top, bottom - top, 'navy', true)
-        line('StepRight' + i, xx + ww, top, bottom - top, 'navy', true)
         owned(
           'StepNumber' + i,
           [xx + 0.15, top - 0.17, 0.34, 0.34],
@@ -754,6 +790,10 @@ export function compileResearchSignature({
           shapeKind: 'rectangle',
           color: 'paper',
           anchor: 'top',
+          paragraphGapPt: Math.max(
+            0,
+            Math.min(6, Math.floor(((c.frame[3] - c.requiredHeight) * 72) / strings.length)),
+          ),
           paragraphStyles: strings.map((_, j) =>
             j === 0
               ? b.styles.heading
@@ -824,13 +864,14 @@ export function compileResearchSignature({
     return
   }
   if (role === 'findings') {
-    box('FindingsField', r.items, 'surface')
-    const f = [r.items[0] + 0.22, r.items[1] + 0.17, r.items[2] - 0.44, r.items[3] - 0.34]
+    const compact = id === 'register',
+      inset = compact ? 0.1 : 0.17,
+      f = [r.items[0] + 0.22, r.items[1] + inset, r.items[2] - 0.44, r.items[3] - 2 * inset],
+      split = compact ? 0.34 : 0.39,
+      leadWidth = compact ? f[2] * split : 3.05
+    box('FindingsField', [r.items[0], r.items[1], leadWidth + 0.39, r.items[3]], 'surface')
     const row = (v, i, [x, y, w]) => {
-      const compact = id === 'register',
-        split = compact ? 0.34 : 0.39,
-        subY = compact ? 0.55 : 0.67
-      if (i) line('FindingDivider' + i, x, y - (compact ? 0.005 : 0.08), w, 'rule', false, true)
+      if (i) line('FindingDivider' + i, x, y - 0.08, w)
       owned(
         'FindingNumber' + i,
         [x, y + 0.04, 0.36, 0.36],
@@ -845,6 +886,14 @@ export function compileResearchSignature({
         'heading',
         `items[${i}].heading`,
       )
+      tx(
+        'FindingBody' + i,
+        [x + w * (split + 0.04), y, w * (0.96 - split), 0.54],
+        v.body,
+        'body',
+        `items[${i}].body`,
+      )
+      const subY = compact ? 0.55 : 0.67
       const emphasisWidth = Math.min(
         w * split - 0.58,
         Math.max(1.3, ((textUnits(v.emphasis) * b.styles.small.sizePt) / 72) * 1.14 + 0.18),
@@ -861,13 +910,6 @@ export function compileResearchSignature({
       )
       emphasis.allocatedFrame = [x + 0.58, y + subY, w * split - 0.58, 0.25]
       tx(
-        'FindingBody' + i,
-        [x + w * (split + 0.04), y, w * (0.96 - split), 0.54],
-        v.body,
-        'body',
-        `items[${i}].body`,
-      )
-      tx(
         'FindingEvidence' + i,
         [x + w * (split + 0.04), y + subY, w * (0.96 - split), 0.28],
         v.evidence,
@@ -876,11 +918,11 @@ export function compileResearchSignature({
         { color: 'navy', bold: true },
       )
     }
-    if (id === 'register')
-      cells(f, d.items.length, true, 0.02).forEach((frame, i) => row(d.items[i], i, frame))
+    if (compact)
+      cells(f, d.items.length, true, 0.16).forEach((frame, i) => row(d.items[i], i, frame))
     else {
       const lead = d.items[0],
-        left = [f[0], f[1], 3.05, f[3]],
+        left = [f[0], f[1], leadWidth, f[3]],
         right = [f[0] + 3.4, f[1], f[2] - 3.4, f[3]]
       owned('FindingNumber0', [left[0], left[1], 0.42, 0.42], '1', 'deep', 'structural.number')
       tx(

@@ -4,7 +4,7 @@ DeckKit: `blue-research`
 Showcase case: `blue-research.golden-learning`
 Readiness: `production`
 Slides: 10
-Patch ops: 1213
+Patch ops: 1277
 Title: Community Learning Service Network Outlook
 
 ## Best For

@@ -11,7 +11,11 @@ export function renderResearchPlan(design, layouts) {
     const name = op.name ?? op.shape?.name
     const c = layouts[op.slide]?.components.find((c) => `S${op.slide}_${c.name}` === name)
     if (!c) continue
-    if (op.op === 'set-run' && c.trackingPt) op.font.letterSpacing = c.trackingPt + 'pt'
+    if (op.op === 'set-run') {
+      if (c.trackingPt) op.font.letterSpacing = c.trackingPt + 'pt'
+      // Keep small text together for PDF contrast sampling.
+      if (parseFloat(op.font.size) < 14) op.font.kern = '14pt'
+    }
     if (op.op === 'set-paragraph' && c.paragraphGapPt)
       op.format.spaceAfter = c.paragraphGapPt + 'pt'
     if (op.op === 'set-text-frame' && op.frame && c.anchor) op.frame.verticalAnchor = c.anchor
@@ -20,13 +24,13 @@ export function renderResearchPlan(design, layouts) {
       const stacked = c.variant === 'stacked'
       if (stacked) op.plot.overlap = 100
       op.series = op.series.map((v, i) => {
+        if (c.chartKind === 'line') return { ...v, line: { color: C.deep, width: '1.8pt' } }
         const out = {
           ...v,
           fill: { type: 'solid', color: C[i ? 'pale' : 'accent'] },
-          line: { color: C.deep, width: '0pt' },
+          line: { noLine: true },
+          invertIfNegative: false,
         }
-        if (c.chartKind === 'line')
-          Object.assign(out, { line: { color: C.deep, width: '1.6pt' }, smooth: false })
         if (c.forecastFrom !== undefined)
           out.points = c.data.categories.map((_, j) => ({
             point: j,
@@ -46,15 +50,17 @@ export function renderResearchPlan(design, layouts) {
       op.axes[1].ticks.visible = true
       op.axes[1].ticks.numberFormat = c.numberFormat
     }
-    if (op.op === 'set-table' && c.cellFills) {
+    if (op.op === 'set-table') {
       op.cells.forEach((cell) => {
-        const tone = c.cellFills[cell.row]?.[cell.column] ?? 'paper'
+        const tone = c.cellFills?.[cell.row]?.[cell.column] ?? 'paper'
         cell.style.fill = { type: 'solid', color: C[tone] }
-        cell.style.font.color = C[tone === 'deep' ? 'paper' : 'ink']
+        const binding = c.bindings[cell.row * c.columns.length + cell.column]
+        cell.style.font.color = C[binding.style.color]
+        cell.style.font.bold = binding.style.bold
+        cell.style.font.kern = '14pt'
         cell.style.borders.bottom = {
           color: C[cell.row === 0 ? 'accent' : 'rule'],
-          width: '0.5pt',
-          ...(cell.row ? { dash: 'dash' } : {}),
+          width: cell.row === 0 ? '1pt' : '0.5pt',
         }
       })
     }

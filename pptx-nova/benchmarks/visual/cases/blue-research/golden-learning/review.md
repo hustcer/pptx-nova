@@ -1,5 +1,22 @@
 # Blue Research golden review
 
+## 0.2.1 visual refresh
+
+Reviewed with xdoc 0.39.0 (81bec861) and field date 2026-12-25. The golden Create
+candidate, benchmark and showcase share SHA-256
+`489669e1d1251b4a4c1e4ce913adedf96f467c6ca6c536154f2ae46078282c81`.
+Readback covered 296 objects, including one native chart and three native tables.
+The ten-page example passed with zero vision findings and 293 measured contrast
+samples without gaps. Delivery readiness passed against the fresh benchmark.
+
+Reviewed 43 canonical pages across the example, all ten alternative compositions,
+mixed Chinese and English, museum conservation, and three dense chart/table cases.
+Checked edition alignment, table and microbar contrast, timeline numbers, step
+spacing, and highlighted text clearance at full resolution. No blocking visual
+defects found. PowerPoint host checks below apply only to the earlier release.
+
+## Original review
+
 2026-10-25: version 0.1.0 accepted as candidate for explicit selection.
 
 Promoted to production on 2026-10-26. The golden benchmark passed again with vision high/medium/low 0/0/0 and an empty accepted vision baseline. All ten canonical PNGs and the contact sheet are byte-identical to the previously reviewed benchmark. Current benchmark evidence: `.tmp/deckkit-production-20261026-fBFdCq/blue-research/golden-learning/`.

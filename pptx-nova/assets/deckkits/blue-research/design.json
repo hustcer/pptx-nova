@@ -1,7 +1,7 @@
 {
   "schemaVersion": "pptx-nova-design/v1",
   "id": "blue-research",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "canvas": {
     "widthIn": 13.333,
     "heightIn": 7.5
@@ -14,11 +14,11 @@
     "accentText": "006B8C",
     "deep": "0064BC",
     "pale": "BEE0FF",
-    "history": "D5D6D9",
-    "surface": "F1F2F1",
-    "rule": "D5D6D9",
-    "muted": "53606E",
-    "body": "000000",
+    "history": "DCE4ED",
+    "surface": "F0F6FB",
+    "rule": "BDCEDF",
+    "muted": "475F76",
+    "body": "233D55",
     "orange": "F17E00",
     "highlight": "F2E292",
     "editionInk": "4B8AB8"
@@ -136,7 +136,7 @@
       "body": {
         "role": "body",
         "sizePt": 12,
-        "color": "ink",
+        "color": "body",
         "bold": false,
         "lineHeight": 1.1
       },
@@ -185,11 +185,11 @@
     },
     "chrome": {
       "eyebrow": [0.6, 0.4, 12.13, 0.3],
-      "title": [0.6, 0.7, 12.13, 0.85],
-      "subtitle": [0.6, 1.81, 12.13, 0.32],
-      "strip": [0, 6.35, 13.333, 0.4],
-      "stripLabel": [0.6, 6.41, 1.45, 0.27],
-      "verdict": [2.22, 6.41, 10.5, 0.27],
+      "title": [0.6, 0.84, 12.13, 0.85],
+      "subtitle": [0.6, 1.72, 12.13, 0.32],
+      "strip": [0, 6.35, 13.333, 0.43],
+      "stripLabel": [0.6, 6.44, 1.45, 0.27],
+      "verdict": [2.22, 6.44, 10.5, 0.27],
       "source": [0.6, 6.85, 10.9, 0.25],
       "page": [11.9, 6.85, 0.83, 0.25]
     },
@@ -346,14 +346,14 @@
         "variants": {
           "steps": {
             "regions": {
-              "goals": [0.6, 2.25, 12.13, 0.85],
+              "goals": [0.6, 2.16, 12.13, 0.85],
               "steps": [0.6, 3.2, 10.45, 2.95],
               "acceptance": [11.45, 3.2, 1.28, 2.95]
             }
           },
           "register": {
             "regions": {
-              "goals": [0.6, 2.25, 12.13, 0.85],
+              "goals": [0.6, 2.16, 12.13, 0.85],
               "steps": [0.6, 3.35, 10.45, 2.8],
               "acceptance": [11.45, 3.2, 1.28, 2.95]
             }

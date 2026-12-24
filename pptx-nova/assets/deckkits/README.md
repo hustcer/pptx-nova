@@ -151,6 +151,7 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 | [Citron Press](citron-press/examples/content.json)                     | 0.1.0 | 封面、指标、案例三联、主理人访谈、展望收束（5 页 7 图位）            | 暖灰半调   |
 | [Cream Poster](cream-poster/examples/content.json)                     | 0.1.0 | 封面、案例三联（2 页 4 图位）                                        | 剪纸拼贴   |
 | [Ivory Yearbook](ivory-yearbook/examples/content.json)                 | 0.1.0 | 封面、实地档案三联（2 页 4 图位）                                    | 阶梯纸雕   |
+| [Copper Memo](copper-memo/examples/content.json)                       | 0.1.0 | 封面（plate-right）、实地档案三联（2 页 4 图位）                     | 斜切铜版   |
 
 不透明图片能覆盖底图和比例。透明图片或留白会露出底图，可在选择窗格中隐藏同页 `S…_Picture1` 后带有后缀的底图和 `Guide`，保留无后缀的图片控件。图注独立可改。
 
@@ -411,3 +412,11 @@ promotion。
 可编辑阶梯纸雕图位（`*_Fill_*`），支持中文、英文与混排。
 当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](ivory-yearbook/intent.md) 及
 [benchmark review](../../benchmarks/visual/cases/ivory-yearbook/golden-rail/review.md)。
+
+`copper-memo` 0.1.0 为暖羊皮纸底与焦铜／深海军蓝结构的机构投委会备忘录套件（`copper-memo/v1`），提供 12 种页面职责、
+24 种注册构图；以连续暖羊皮纸（`#F4F0E7`）、全高左侧焦铜结构条（`#A9472C`）、4–5 段咬合式顶部箭头导航（`#22324B` 激活 / `#D5D1C9` 未激活）、
+焦铜观点标题与模块横带（`#B14E31`）、深海军蓝开放细线原生表（默认无图标、零竖线）、浅粉铜假设注记块（`#EBDDD4`）、原生环图／折线图／双系列柱图，
+以及数据派生的分段诊断板、现金流瀑布桥、足球场估值区间条、情景概率轨道与三组色条治理清单组织叙事，支持中文、英文与混排；
+`memoPropositionSlide` 与 `memoApprovalSlide` 支持可选 Tabler 语义图标，`memoDossierSlide` 与封面 `plate-right` 提供轻量可编辑斜切铜版图位（`*_Fill_*`），
+可在 PowerPoint 中直接“形状填充 → 图片”换图。当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](copper-memo/intent.md) 及
+[benchmark review](../../benchmarks/visual/cases/copper-memo/golden-northstar/review.md)。

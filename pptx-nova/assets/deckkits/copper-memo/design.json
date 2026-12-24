@@ -1,0 +1,423 @@
+{
+  "schemaVersion": "pptx-nova-design/v1",
+  "id": "copper-memo",
+  "version": "0.1.0",
+  "canvas": {
+    "widthIn": 13.333,
+    "heightIn": 7.5
+  },
+  "fonts": {
+    "display": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "body": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "numeral": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    }
+  },
+  "colors": {
+    "paper": "F4F0E7",
+    "white": "FFFFFF",
+    "rail": "A9472C",
+    "copper": "B14E31",
+    "copperInk": "9A3D22",
+    "terracotta": "D68162",
+    "blush": "EBDDD4",
+    "navy": "22324B",
+    "slate": "3E566E",
+    "steel": "6D8298",
+    "mist": "B2C0CC",
+    "chevron": "D5D1C9",
+    "ink": "2D3138",
+    "muted": "545A63",
+    "rule": "CCC7BE",
+    "green": "2D6A4F"
+  },
+  "textFrame": {
+    "marginLeft": "0in",
+    "marginRight": "0in",
+    "marginTop": "0in",
+    "marginBottom": "0in"
+  },
+  "roles": {
+    "surface": "paper",
+    "text": "ink",
+    "rule": "rule",
+    "series": "navy",
+    "focus": "copper"
+  },
+  "theme": {
+    "colors": {
+      "lt1": "paper",
+      "dk1": "navy",
+      "lt2": "blush",
+      "dk2": "muted",
+      "accent1": "copper",
+      "accent2": "navy",
+      "accent3": "slate",
+      "accent4": "steel",
+      "accent5": "terracotta",
+      "accent6": "green",
+      "hlink": "copperInk",
+      "folHlink": "muted"
+    },
+    "fonts": {
+      "major": "display",
+      "minor": "body"
+    }
+  },
+  "refurbish": {
+    "palette": {
+      "background": "paper",
+      "text": "ink",
+      "muted": "muted",
+      "accent": "copper",
+      "line": "rule",
+      "surface": "blush"
+    },
+    "fonts": {
+      "display": "display",
+      "body": "body",
+      "cjk": "body"
+    }
+  },
+  "rules": [
+    {
+      "id": "palette",
+      "check": "allowed-colors"
+    },
+    {
+      "id": "fonts",
+      "check": "allowed-fonts"
+    },
+    {
+      "id": "effects",
+      "check": "forbidden-effects",
+      "values": ["shadow", "glow", "reflection", "softEdge"]
+    },
+    {
+      "id": "bounds",
+      "check": "bounds"
+    },
+    {
+      "id": "readable",
+      "check": "font-floor",
+      "minPt": 10.5
+    },
+    {
+      "id": "memo-language",
+      "check": "memo-language"
+    }
+  ],
+  "memo": {
+    "family": "copper-memo/v1",
+    "typeScale": {
+      "cover": 42,
+      "sectionNum": 68,
+      "sectionTitle": 34,
+      "hero": 28,
+      "kpi": 23,
+      "title": 23,
+      "subhead": 13.5,
+      "subtitle": 11,
+      "body": 10.5,
+      "table": 10.5,
+      "chart": 10.5,
+      "label": 10.5,
+      "meta": 10.5
+    },
+    "rulePt": 0.85,
+    "families": {
+      "memoCoverSlide": {
+        "role": "cover",
+        "variants": {
+          "slash-right": {
+            "regions": {
+              "copy": [0.78, 0.52, 8.2, 6.58],
+              "accent": [9.02, 0.0, 4.313, 7.5]
+            }
+          },
+          "plate-right": {
+            "regions": {
+              "copy": [0.78, 0.52, 7.6, 6.58],
+              "accent": [8.68, 0.52, 4.06, 6.18]
+            }
+          }
+        },
+        "capacity": {}
+      },
+      "memoSummarySlide": {
+        "role": "summary",
+        "variants": {
+          "rail-right": {
+            "regions": {
+              "ledger": [0.58, 1.62, 9.5, 3.6],
+              "mix": [0.58, 5.34, 9.5, 1.28],
+              "rail": [10.56, 1.62, 2.18, 5.02]
+            }
+          },
+          "rail-left": {
+            "regions": {
+              "rail": [0.58, 1.62, 2.18, 5.02],
+              "ledger": [3.24, 1.62, 9.5, 3.6],
+              "mix": [3.24, 5.34, 9.5, 1.28]
+            }
+          }
+        },
+        "capacity": {
+          "rows": [3, 4],
+          "mix": [3, 3],
+          "rail.statuses": [3, 4]
+        }
+      },
+      "memoSectionSlide": {
+        "role": "section",
+        "variants": {
+          "slash-right": {
+            "regions": {
+              "hero": [0.78, 0.6, 8.2, 3.55],
+              "questions": [0.78, 4.44, 7.92, 2.1],
+              "accent": [9.45, 0.0, 3.883, 7.5]
+            }
+          },
+          "rail-index": {
+            "regions": {
+              "hero": [0.58, 0.6, 4.5, 6.0],
+              "questions": [5.52, 1.6, 7.22, 4.8],
+              "accent": [0.58, 0.6, 4.5, 6.0]
+            }
+          }
+        },
+        "capacity": {
+          "questions": [2, 3]
+        }
+      },
+      "memoCompositionSlide": {
+        "role": "composition",
+        "variants": {
+          "charts-left": {
+            "regions": {
+              "charts": [0.58, 1.62, 8.37, 3.56],
+              "split": [0.58, 5.36, 8.37, 1.18],
+              "rail": [9.46, 1.62, 3.28, 4.8]
+            }
+          },
+          "charts-right": {
+            "regions": {
+              "rail": [0.58, 1.62, 3.28, 4.8],
+              "charts": [4.37, 1.62, 8.37, 3.56],
+              "split": [4.37, 5.36, 8.37, 1.18]
+            }
+          }
+        },
+        "capacity": {
+          "donutSlices": [3, 4],
+          "linePoints": [3, 6],
+          "kpis": [2, 2]
+        }
+      },
+      "memoSegmentSlide": {
+        "role": "segment",
+        "variants": {
+          "matrix-top": {
+            "regions": {
+              "board": [0.58, 1.62, 12.16, 3.48],
+              "unit": [0.58, 5.3, 12.16, 1.28]
+            }
+          },
+          "economics-rail": {
+            "regions": {
+              "board": [0.58, 1.62, 8.5, 4.92],
+              "unit": [9.44, 1.62, 3.3, 4.92]
+            }
+          }
+        },
+        "capacity": {
+          "segments": [3, 4]
+        }
+      },
+      "memoBridgeSlide": {
+        "role": "bridge",
+        "variants": {
+          "stack-left": {
+            "regions": {
+              "trend": [0.58, 1.56, 7.55, 2.48],
+              "progression": [8.68, 1.56, 4.06, 2.48],
+              "bridge": [0.58, 4.18, 7.6, 2.5],
+              "notes": [8.68, 4.56, 4.06, 2.04]
+            }
+          },
+          "bridge-top": {
+            "regions": {
+              "bridge": [0.58, 1.56, 7.6, 2.52],
+              "notes": [8.68, 1.94, 4.06, 2.04],
+              "trend": [0.58, 4.22, 7.55, 2.46],
+              "progression": [8.68, 4.22, 4.06, 2.46]
+            }
+          }
+        },
+        "capacity": {
+          "trend.categories": [3, 5],
+          "bridge.items": [5, 7],
+          "bridge.notes": [3, 4]
+        }
+      },
+      "memoRiskSlide": {
+        "role": "risk",
+        "variants": {
+          "table-full": {
+            "regions": {
+              "table": [1.28, 1.66, 11.46, 4.3],
+              "synthesis": [0.8, 6.12, 11.94, 0.54]
+            }
+          },
+          "table-split": {
+            "regions": {
+              "table": [1.28, 1.66, 8.18, 4.86],
+              "synthesis": [9.74, 1.66, 3.0, 4.86]
+            }
+          }
+        },
+        "capacity": {
+          "rows": [3, 4],
+          "groups": [2, 2]
+        }
+      },
+      "memoValuationSlide": {
+        "role": "valuation",
+        "variants": {
+          "stack-classic": {
+            "regions": {
+              "range": [0.58, 1.56, 12.16, 1.72],
+              "scenarios": [0.58, 3.44, 12.16, 0.96],
+              "sensitivity": [0.58, 4.56, 5.94, 2.12],
+              "assumptions": [6.96, 4.92, 5.78, 1.56]
+            }
+          },
+          "matrix-left": {
+            "regions": {
+              "sensitivity": [0.58, 1.62, 5.66, 2.38],
+              "assumptions": [0.58, 4.24, 5.66, 2.26],
+              "range": [6.62, 1.62, 6.12, 2.48],
+              "scenarios": [6.62, 4.38, 6.12, 2.12]
+            }
+          }
+        },
+        "capacity": {
+          "scenarios": [3, 3],
+          "sensitivity.rows": [3, 3],
+          "sensitivity.colHeaders": [3, 3],
+          "assumptions": [3, 4]
+        }
+      },
+      "memoBenchmarkSlide": {
+        "role": "benchmark",
+        "variants": {
+          "chart-left": {
+            "regions": {
+              "chart": [0.58, 1.62, 5.65, 4.6],
+              "table": [6.56, 1.62, 6.18, 3.16],
+              "note": [6.56, 4.98, 6.18, 1.22]
+            }
+          },
+          "chart-top": {
+            "regions": {
+              "chart": [0.58, 1.62, 7.82, 2.46],
+              "note": [8.72, 1.98, 4.02, 2.1],
+              "table": [0.58, 4.26, 12.16, 2.32]
+            }
+          }
+        },
+        "capacity": {
+          "chart.categories": [3, 5],
+          "peers": [3, 4]
+        }
+      },
+      "memoPropositionSlide": {
+        "role": "proposition",
+        "variants": {
+          "pillar-left": {
+            "regions": {
+              "pillar": [0.58, 1.64, 3.32, 4.86],
+              "items": [4.24, 1.66, 8.5, 4.86]
+            }
+          },
+          "pillar-right": {
+            "regions": {
+              "items": [0.58, 1.66, 8.5, 4.86],
+              "pillar": [9.42, 1.64, 3.32, 4.86]
+            }
+          }
+        },
+        "capacity": {
+          "items": [4, 5]
+        }
+      },
+      "memoDossierSlide": {
+        "role": "dossier",
+        "variants": {
+          "triptych-plates": {
+            "regions": {
+              "gallery": [0.58, 1.64, 12.16, 4.84]
+            }
+          },
+          "feature-split": {
+            "regions": {
+              "gallery": [0.58, 1.64, 12.16, 4.84]
+            }
+          }
+        },
+        "capacity": {
+          "plates": [2, 3]
+        }
+      },
+      "memoApprovalSlide": {
+        "role": "approval",
+        "variants": {
+          "timeline-bottom": {
+            "regions": {
+              "groups": [0.58, 1.5, 12.16, 4.1],
+              "timeline": [0.78, 5.72, 11.96, 0.96]
+            }
+          },
+          "timeline-rail": {
+            "regions": {
+              "groups": [0.58, 1.5, 8.86, 5.1],
+              "timeline": [9.82, 1.56, 2.92, 5.04]
+            }
+          }
+        },
+        "capacity": {
+          "groups": [3, 3],
+          "milestones": [3, 4]
+        }
+      }
+    }
+  },
+  "semanticIcons": {
+    "bindings": [
+      {
+        "slideType": "memoPropositionSlide",
+        "items": "items",
+        "target": "PropNum{i}",
+        "placement": "replace",
+        "color": "copper",
+        "sizeIn": 0.34
+      },
+      {
+        "slideType": "memoApprovalSlide",
+        "items": "groups",
+        "target": "GrpTitle{i}",
+        "placement": "inset",
+        "color": "navy",
+        "sizeIn": 0.22,
+        "gapIn": 0.08
+      }
+    ]
+  }
+}

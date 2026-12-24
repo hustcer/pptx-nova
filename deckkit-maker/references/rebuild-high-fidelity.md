@@ -145,8 +145,8 @@ visual element。若发现新增形态，回到 Phase 0 扩大 rebuild set。
 - `pAlign` 类 helper 应使用 canonical `set-paragraph` 的 `format` 字段；
   不要再生成已移除的细粒度 paragraph-format op。
 - shape 引用必须双向走 `nm(s, base)`；裸名 selector 命不中。
-- enum 必须使用 canonical 值：`"bottom"` 不是 `"b"`，`"outside-end"` 不是 `"outEnd"`；
-  `titleStyle.bold` 被拒 → 放进 `font: { bold: true }`。
+- enum 必须使用 canonical 值：`"bottom"` 不是 `"b"`，`"outside-end"` 不是 `"outEnd"`，折线图 `dataLabels[].position` 用 `"above"` / `"below"`（不是 `"top"` / `"bottom"`）；
+  `titleStyle.bold` 被拒 → 放进 `font: { bold: true }`；`set-chart.series[].points[]` 的索引字段名为 `point`（不是 `index`），`marker.fill` 直接传 hex 字符串（不是 `{ type: "solid", color }`）。用 `xdoc schema --mode ops --ops a,b --fields ...` 查多条 op 时，若某个字段只存在于其中一条 op 会报错，字段集不同时须按单条 op 分别查询。
 - 短文本框宽度须考虑有效 inset 与真实字形宽度；静态 `text-unexpected-wrap` 能提示部分
   意外换行，但不能证明实际渲染没有折行，仍须检查 PNG。
 - 探索模板使用 `_txH(sizePt, lines)`（中文 1.5 系数，返回带单位字符串）；传给数值几何

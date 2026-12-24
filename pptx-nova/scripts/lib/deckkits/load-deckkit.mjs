@@ -27,6 +27,7 @@ import * as carbonZine from '../../../assets/deckkits/carbon-zine/carbon-zine.ki
 import * as citronPress from '../../../assets/deckkits/citron-press/citron-press.kit.mjs'
 import * as creamPoster from '../../../assets/deckkits/cream-poster/cream-poster.kit.mjs'
 import * as ivoryYearbook from '../../../assets/deckkits/ivory-yearbook/ivory-yearbook.kit.mjs'
+import * as copperMemo from '../../../assets/deckkits/copper-memo/copper-memo.kit.mjs'
 import { deckkitModulePath } from './module-path.mjs'
 
 // Static registry of bundled DeckKit modules so runtime code never performs
@@ -61,6 +62,7 @@ const BUNDLED_DECKKIT_MODULES = new Map([
   ['citron-press', citronPress],
   ['cream-poster', creamPoster],
   ['ivory-yearbook', ivoryYearbook],
+  ['copper-memo', copperMemo],
 ])
 
 export function bundledDeckkitIds() {

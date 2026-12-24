@@ -238,6 +238,26 @@
       "status": "available"
     },
     {
+      "id": "copper-memo-showcase",
+      "name": "copper-memo DeckKit Showcase",
+      "type": "deckkit-showcase",
+      "deckkit": "copper-memo",
+      "caseId": "copper-memo.golden-northstar",
+      "path": "../examples/deckkits/copper-memo/deck.pptx",
+      "preview": "../examples/deckkits/copper-memo/contact-sheet.webp",
+      "content": "../examples/deckkits/copper-memo/content.json",
+      "summary": "../examples/deckkits/copper-memo/summary.json",
+      "bestFor": [
+        "investment committee memo",
+        "due diligence report",
+        "financial valuation and risk review",
+        "board decision deck",
+        "投委会尽调备忘录",
+        "估值与风险评审报告"
+      ],
+      "status": "preview"
+    },
+    {
       "id": "cream-poster-showcase",
       "name": "cream-poster DeckKit Showcase",
       "type": "deckkit-showcase",

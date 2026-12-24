@@ -2,8 +2,24 @@
 
 Read this reference when a selected catalog entry has `designContract`. Other DeckKits keep their
 existing workflow. [Aqua Civic](../../assets/deckkits/aqua-civic/intent.md) supports documentary comparisons, editable picture guides, ordered site diagrams and an editable composition ring. Registered designs include `biennale-yellow`, `cartesian`, `broadside`, `long-table`,
-`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine`, `citron-press`, `cream-poster` and `ivory-yearbook`; this is a pptx-nova
+`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine`, `citron-press`, `cream-poster`, `ivory-yearbook` and `copper-memo`; this is a pptx-nova
 extension, not a new xdoc format.
+
+`copper-memo` (`copper-memo/v1`) provides twelve institutional investment-committee memo
+responsibilities with twenty-four registered layouts grounded in continuous warm parchment
+(`#F4F0E7`), a full-height left burnt-copper structural rail (`#A9472C`), interlocking 4–5 segment
+top chevron navigation (`#22324B` active / `#D5D1C9` inactive), burnt-copper assertion titles and
+section bands (`#B14E31` / `#9A3D22`), deep slate-navy headers (`#22324B`), cool steel-slate
+supporting bars (`#3E566E` / `#6D8298` / `#B2C0CC`), and soft blush assumption callouts
+(`#EBDDD4`). It combines native 2D doughnut, line, and clustered column charts, open hairline
+native tables (zero vertical borders, zero default icons), multi-metric segment diagnostic boards,
+reconciled waterfall cash bridges, football-field valuation strips, 3-point scenario tracks,
+grouped vertical-bar governance checklists with closing timelines, optional semantic Tabler outline
+icons on propositions and approval groups, and lightweight editable `pictureFill` architectural
+plates (`*_Fill_*`) on `memoDossierSlide` and `memoCoverSlide` (`plate-right`). Typography is
+strictly upright `Inter` + `Noto Sans SC` with a `10.5pt` floor. Read its
+[intent](../../assets/deckkits/copper-memo/intent.md) for capacities, contrast tokens, and
+manual-edit sync boundaries.
 
 `ivory-yearbook` (`ivory-yearbook/v1`) provides twelve institutional annual-yearbook and research
 responsibilities with twenty-four registered layouts grounded in warm rice paper (`#F2EFE6`), pure

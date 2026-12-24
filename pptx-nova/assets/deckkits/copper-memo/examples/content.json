@@ -1,0 +1,663 @@
+{
+  "meta": {
+    "deckkit": "copper-memo",
+    "photoMode": "placeholder",
+    "designScope": "complete"
+  },
+  "slides": [
+    {
+      "type": "memoCoverSlide",
+      "layoutId": "slash-right",
+      "data": {
+        "eyebrow": "NORTHSTAR MEMO / INVESTMENT COMMITTEE FINAL",
+        "projectTag": "PROJECT NORTHSTAR",
+        "sector": "Grid-Scale Battery & Thermal Storage Operator · 储能基础设施",
+        "title": "Asset Acquisition\nIC Final Review",
+        "subtitle": "Final View on Dispatch Contracts, Cash Collection & Valuation Limits",
+        "stance": "DECISION / CONDITIONAL APPROVAL",
+        "metadata": "Valuation Date 2026-06-30 · IC Date 2026-07-24 · NS-2026-V1.0",
+        "footer": "INFRASTRUCTURE CREDIT FUND · DUE DILIGENCE TEAM / SYNTHETIC EXAMPLE",
+        "rightTag": "NORTHSTAR / FINAL",
+        "heroLabel": "RECOMMENDED EV",
+        "heroValue": "USD 420m"
+      }
+    },
+    {
+      "type": "memoSummarySlide",
+      "layoutId": "rail-right",
+      "data": {
+        "nav": {
+          "steps": ["SUMMARY", "REVENUE", "CASH / RISK", "VALUATION", "APPROVAL"],
+          "active": 0
+        },
+        "title": "Proceed, but Cut Enterprise Value 11.5% from Seller Ask",
+        "subtitle": "Price basis: adjusted EV; seller ask USD 475m; 2026E EV/EBITDA uses USD 48.3m EBITDA (synthetic estimate)",
+        "columnHeaders": ["FINDINGS", "IMPLICATIONS", "DEAL RESPONSE"],
+        "rows": [
+          {
+            "finding": "2023–2025 revenue CAGR 19.2%; long-term tolling contracts were 79% of revenue (USD 182m in 2025)",
+            "implication": "High-quality, verifiable recurring base with strong dispatch visibility",
+            "response": "Core DCF base-case driver; supports proceeding at revised cap"
+          },
+          {
+            "finding": "Availability retention rose 89% -> 91% -> 93% over three operating years",
+            "implication": "Lower outage penalties directly reinforce contract duration",
+            "response": "Include 90% retention floor in the 10% earn-out, aligned with slide 12"
+          },
+          {
+            "finding": "Operating cash flow/EBITDA fell from 86% to 64% (2023->2025)",
+            "implication": "Profit and cash diverged; utility settlement lag drives value risk",
+            "response": "Cut price 11.5%; tie earn-out release to settlement collections"
+          },
+          {
+            "finding": "Merchant peaking sites: 108-day DSO and 24.5% gross margin—portfolio laggards",
+            "implication": "Underperformers dilute portfolio earnings and cash conversion quality",
+            "response": "Renegotiate or carve out; hold back full USD 5.4m retrofit reserve"
+          }
+        ],
+        "conclusion": "Conclusion: USD 420m with conditions is the minimum sufficient valuation covering all identified risks.",
+        "mixTitle": "PROPOSED MIX (100%)",
+        "mix": [
+          { "value": "75%", "label": "Cash consideration, paid at closing", "emphasis": false },
+          { "value": "15%", "label": "Seller rollover; retains site alignment", "emphasis": false },
+          { "value": "10%", "label": "Earn-out tied to uptime and collections", "emphasis": true }
+        ],
+        "rail": {
+          "heading": "RECOMMENDED EV (USD)",
+          "heroValue": "420m",
+          "metaLines": "Seller ask USD 475m\nDiscount 11.5%\nEV/EBITDA (2026E) 8.7x",
+          "statuses": [
+            { "label": "Proceed", "value": "19.2%", "tone": "positive" },
+            { "label": "Proceed", "value": "93%", "tone": "positive" },
+            { "label": "Conditional", "value": "64%", "tone": "conditional" },
+            { "label": "Conditional", "value": "108 days", "tone": "conditional" }
+          ],
+          "note": "Status: Proceed = supports price; Conditional = must enter closing terms."
+        },
+        "source": "Sources: synthetic diligence ledger (2023–2025). Deal mix is illustrative; earn-out aligns with slide 12.",
+        "docCode": "Project Northstar · NS-2026-V1.0"
+      }
+    },
+    {
+      "type": "memoSectionSlide",
+      "layoutId": "slash-right",
+      "data": {
+        "kicker": "SECTION 02 · REVENUE & CONTRACT QUALITY · 营收与合约质量",
+        "number": "02",
+        "title": "Revenue Durability &\nContract Escalation",
+        "questions": [
+          {
+            "index": "01",
+            "text": "Does contracted tolling capacity anchor base-case cash visibility?"
+          },
+          {
+            "index": "02",
+            "text": "Which regional dispatch clusters lag on collections and pass-through?"
+          },
+          {
+            "index": "03",
+            "text": "What escalation and minimum-dispatch clauses close exposure pre-deal?"
+          }
+        ],
+        "footer": "Synthetic diligence walkthrough · Section 02 scope"
+      }
+    },
+    {
+      "type": "memoCompositionSlide",
+      "layoutId": "charts-left",
+      "data": {
+        "nav": {
+          "steps": ["SUMMARY", "REVENUE", "CASH / RISK", "VALUATION", "APPROVAL"],
+          "active": 1
+        },
+        "title": "Contracted Tolling Near 79%; Tenor and Renewals Support Visibility",
+        "subtitle": "2025 audited basis; remaining term is revenue-weighted; concentration based on 2025 revenue; all amounts in USD",
+        "donutTitle": "REVENUE MIX (2025; USD 230m)",
+        "donutSeriesName": "Mix",
+        "donutCenter": "Tolling\n79%",
+        "donutSlices": [
+          { "label": "Tolling 79%", "value": 79 },
+          { "label": "Ancillary 13%", "value": 13 },
+          { "label": "Services 8%", "value": 8 }
+        ],
+        "donutCaption": "USD m: Tolling 181.7 · Ancillary 29.9 · Services 18.4; total 230.0.",
+        "lineTitle": "RENEWAL RATE (2023–2025, %)",
+        "lineSeriesName": "Renewal %",
+        "lineYMin": 85,
+        "lineYMax": 97,
+        "linePoints": [
+          { "label": "2023", "value": 89 },
+          { "label": "2024", "value": 91 },
+          { "label": "2025", "value": 93 }
+        ],
+        "lineCaption": "Renewals rose each year as outage churn fell; earn-out sets a 90% floor.",
+        "splitBar": {
+          "title": "CONTRACT TENOR / ESCALATORS (64)",
+          "rightMetric": "Wtd. term 5.8 yrs",
+          "leftCount": 45,
+          "rightCount": 19,
+          "leftLabel": "Annual escalators: 45 · 70%",
+          "rightLabel": "No escalator: 19 · 23%",
+          "caption": "64 storage sites · revenue-weighted remaining term 5.8 years; bar widths reflect site count."
+        },
+        "kpis": [
+          {
+            "label": "PRICE ESCALATION COVERAGE",
+            "value": "45 / 64 sites (70%)",
+            "detail": "45 sites carry annual CPI escalators. The 19 without them represent 23% of revenue and cannot pass through grid fees."
+          },
+          {
+            "label": "OFFTAKER CONCENTRATION",
+            "value": "31% top-five share",
+            "detail": "Largest offtaker is 8.5%; loss of any single utility caps revenue impact below 9%. No single-point dependency."
+          }
+        ],
+        "verdict": "High visibility, but 19 contracts / 23% of revenue lack escalation protection.",
+        "crossRef": "Cross-ref: 19 sites lack escalators; auxiliary power inflation cannot pass through. See closing condition 1 on slide 7.",
+        "source": "Sources: synthetic 2025 contract ledger; 64-site sample. Renewal rate covers 2023–2025 expirations.",
+        "docCode": "Project Northstar · NS-2026-V1.0"
+      }
+    },
+    {
+      "type": "memoSegmentSlide",
+      "layoutId": "matrix-top",
+      "data": {
+        "nav": {
+          "steps": ["SUMMARY", "REVENUE", "CASH / RISK", "VALUATION", "APPROVAL"],
+          "active": 1
+        },
+        "title": "Grid Hubs Lead; Peaking Sites Lag on Collections and Grid Fees",
+        "subtitle": "2025 segment accounts; three segments total USD 230m; unit economics use 820 GWh dispatched (synthetic estimate)",
+        "columnHeaders": [
+          "SITE TYPE",
+          "REVENUE BASE (USD m)",
+          "GROSS %",
+          "UPTIME",
+          "DSO",
+          "ACTION"
+        ],
+        "segments": [
+          {
+            "name": "Regional Hubs",
+            "revenue": 112,
+            "revenueLabel": "112",
+            "grossPct": 31,
+            "grossEmphasis": false,
+            "retentionPct": 94,
+            "cycleLabel": "74 days",
+            "alert": false,
+            "actionLabel": "RETAIN",
+            "actionTone": "positive"
+          },
+          {
+            "name": "Peaking Sites",
+            "revenue": 68,
+            "revenueLabel": "68",
+            "grossPct": 24.5,
+            "grossEmphasis": false,
+            "retentionPct": 89,
+            "cycleLabel": "108 days",
+            "alert": true,
+            "actionLabel": "RENEGOTIATE",
+            "actionTone": "alert"
+          },
+          {
+            "name": "Data Centers",
+            "revenue": 50,
+            "revenueLabel": "50",
+            "grossPct": 38,
+            "grossEmphasis": true,
+            "retentionPct": 96,
+            "cycleLabel": "69 days",
+            "alert": false,
+            "actionLabel": "RETAIN",
+            "actionTone": "positive"
+          }
+        ],
+        "callout": "Peaking sites: 108-day DSO + grid fee inflation cannot pass through, compressing gross margin to 24.5% — see conditions 1 & 4.",
+        "unitEconomics": {
+          "title": "UNIT ECONOMICS (USD/MWh, 2025) · 820 GWh · 95.8% UTIL.",
+          "heroValue": "280 USD/MWh",
+          "heroCaption": "Avg. dispatch revenue",
+          "costPct": 69.2,
+          "costLabel": "Direct cost USD 194 (69.2%)",
+          "marginLabel": "GP USD 86",
+          "summaryHeadline": "Rev.-weighted gross margin ~ 30.8%",
+          "reconciliation": "820 GWh x USD 280/MWh = USD 230m; reconciles to the slide 6 cash bridge."
+        },
+        "source": "Sources: synthetic 2025 segment accounts; dispatch meter logs. DSO = receivables / revenue x 365.",
+        "docCode": "Project Northstar · NS-2026-V1.0"
+      }
+    },
+    {
+      "type": "memoBridgeSlide",
+      "layoutId": "stack-left",
+      "data": {
+        "nav": {
+          "steps": ["SUMMARY", "REVENUE", "CASH / RISK", "VALUATION", "APPROVAL"],
+          "active": 2
+        },
+        "title": "Profit Is Stable; Slower Settlements Cut FCF Conversion to 47%",
+        "subtitle": "2023–2025 audited history; 2025 cash bridge on a cash basis (synthetic estimate); no forecasts on this slide",
+        "trend": {
+          "title": "3-YEAR TREND: MARGIN & CASH CONVERSION (%)",
+          "categories": ["2023", "2024", "2025"],
+          "series": [
+            { "name": "EBITDA Margin (%)", "values": [22.4, 22.9, 21.8] },
+            { "name": "Cash Conversion (%)", "values": [86.0, 77.0, 64.0] }
+          ]
+        },
+        "progression": {
+          "firstLabel": "RECEIVABLE DAYS (2023 -> 2025)",
+          "firstValue": "66 -> 78 -> 92 days",
+          "secondLabel": "OPERATING CASH FLOW / EBITDA",
+          "secondValue": "86% -> 77% -> 64%",
+          "summary": "P&L stable; cash flow under pressure — settlements are the primary deal value driver.",
+          "note": "DSO = year-end receivables / annual revenue x 365; synthetic 2023–2025 history."
+        },
+        "bridge": {
+          "title": "2025 CASH BRIDGE (USD m): EBITDA 50.1 -> FCF 23.6",
+          "items": [
+            { "label": "EBITDA", "value": 50.1, "kind": "total" },
+            { "label": "Cash taxes", "value": -6.2, "kind": "step" },
+            { "label": "Working cap.", "value": -7.4, "kind": "step" },
+            { "label": "Other opex", "value": -4.4, "kind": "step" },
+            { "label": "Operating CF", "value": 32.1, "kind": "total" },
+            { "label": "Maint. capex", "value": -8.5, "kind": "step" },
+            { "label": "Free CF", "value": 23.6, "kind": "total" }
+          ],
+          "reconciliation": "Reconciliation: 50.1 - 6.2 - 7.4 - 4.4 = 32.1  |  32.1 - 8.5 = 23.6",
+          "notes": [
+            "Cash taxes -6.2: income and surtaxes paid",
+            "Working capital -7.4: driven by 92-day DSO",
+            "Other opex -4.4: grid standby & fee adjustments",
+            "Maint. capex -8.5: existing cell replacements"
+          ],
+          "takeaway": "FCF USD 23.6m ~ 47% of EBITDA",
+          "legendKey": "Copper = totals; slate = deductions"
+        },
+        "source": "Sources: synthetic statements (2023–2025). Working capital reflects receivables & payables.",
+        "docCode": "Project Northstar · NS-2026-V1.0"
+      }
+    },
+    {
+      "type": "memoRiskSlide",
+      "layoutId": "table-full",
+      "data": {
+        "nav": {
+          "steps": ["SUMMARY", "REVENUE", "CASH / RISK", "VALUATION", "APPROVAL"],
+          "active": 2
+        },
+        "title": "Make Escalation, Settlements & Dispatch Closing Conditions",
+        "subtitle": "Gap basis: 2025 revenue and receivables at 2026-06-30; cash impact is synthetic estimate; status reflects pre-IC terms",
+        "headers": [
+          "CONTRACT GAP",
+          "QUANTIFIED EVIDENCE",
+          "CASH IMPACT",
+          "CLOSING CONDITION",
+          "OWNER",
+          "STATUS"
+        ],
+        "groups": [
+          { "label": "TERMS", "tone": "navy", "rowCount": 2 },
+          { "label": "CASH", "tone": "steel", "rowCount": 2 }
+        ],
+        "rows": [
+          {
+            "gap": "1. No annual CPI escalator",
+            "evidence": "19 sites · 23% of revenue",
+            "impact": "~USD 52.9m revenue exposed: auxiliary power cost cannot pass through",
+            "condition": "Add CPI escalation clause pre-close, or price compensation",
+            "owner": "Legal + Comm.",
+            "status": "NEGOTIATING",
+            "statusTone": "alert"
+          },
+          {
+            "gap": "2. No minimum dispatch floor",
+            "evidence": "13 sites · 16% of revenue",
+            "impact": "~USD 36.8m revenue exposed: curtailment raises unit cost",
+            "condition": "Add minimum availability or fixed capacity fee floor",
+            "owner": "Commercial",
+            "status": "NEGOTIATING",
+            "statusTone": "alert"
+          },
+          {
+            "gap": "3. Receivables >120 days past due",
+            "evidence": "USD 18.4m · 17% of receivables",
+            "impact": "USD 18.4m direct settlement collection risk",
+            "condition": "Seller guarantees 90% collection and covers any shortfall",
+            "owner": "Seller Finance",
+            "status": "CLOSABLE",
+            "statusTone": "neutral"
+          },
+          {
+            "gap": "4. Peaking-site thermal retrofit",
+            "evidence": "3 sites · est. cost USD 5.4m",
+            "impact": "USD 5.4m cash outflow reduces pre-close value",
+            "condition": "Hold back full USD 5.4m; release post-acceptance",
+            "owner": "Seller + EHS",
+            "status": "CLOSABLE",
+            "statusTone": "neutral"
+          }
+        ],
+        "synthesisTitle": "RISK SYNTHESIS",
+        "synthesis": "The two contract gaps leave ~39% of revenue unprotected (23% + 16%). The cash items — USD 18.4m receivables and USD 5.4m retrofit — are covered by a 90% collection guarantee and price holdback. All four are quantifiable and closable pre-close.",
+        "source": "Sources: synthetic 64-contract register; receivables aging at 2026-06-30; EHS site diagnostic.",
+        "docCode": "Project Northstar · NS-2026-V1.0"
+      }
+    },
+    {
+      "type": "memoValuationSlide",
+      "layoutId": "stack-classic",
+      "data": {
+        "nav": {
+          "steps": ["SUMMARY", "REVENUE", "CASH / RISK", "VALUATION", "APPROVAL"],
+          "active": 3
+        },
+        "title": "USD 420m Matches Base DCF and Mid-Range Peer Multiples",
+        "subtitle": "Valuation date 2026-06-30; comparable multiples and DCF are synthetic estimates; multiples use 2026E EBITDA of USD 48.3m",
+        "range": {
+          "title": "COMPS: 2026E EV/EBITDA 7.5–10.5x",
+          "formula": "USD m: 2026E EBITDA 48.3 x multiple = EV 362–507",
+          "axisMin": 320,
+          "low": 362,
+          "recommended": 420,
+          "ask": 475,
+          "high": 507,
+          "axisMax": 540,
+          "lowLabel": "362",
+          "highLabel": "507",
+          "recommendedLabel": "Recommended 420 · 8.7x (mid-range)",
+          "askLabel": "Seller ask 475 · 9.8x\nNear top of range"
+        },
+        "scenariosTitle": "DCF SCENARIOS (USD m) · SLIDE 6 BASIS",
+        "scenarios": [
+          { "label": "Downside", "valueText": "365", "probability": 25, "focus": false },
+          { "label": "Base", "valueText": "420", "probability": 50, "focus": true },
+          { "label": "Upside", "valueText": "495", "probability": 25, "focus": false }
+        ],
+        "weightedLabel": "Prob.-wtd. (USD m)",
+        "weightedValue": "~ 425",
+        "sensitivity": {
+          "title": "SENSITIVITY (USD m): CAGR x 2029E EBITDA MARGIN",
+          "cornerHeader": "2026–2029E CAGR",
+          "colHeaders": ["Margin 19%", "Margin 22%", "Margin 25%"],
+          "rows": [
+            { "label": "8%", "values": ["345", "378", "412"] },
+            { "label": "12% (Base)", "values": ["386", "420", "461"] },
+            { "label": "16%", "values": ["428", "470", "514"] }
+          ],
+          "baseRow": 1,
+          "baseCol": 1,
+          "footnote": "Center cell (12% x 22%) = USD 420m; base case and recommended cap."
+        },
+        "assumptionsTitle": "SCENARIO ASSUMPTIONS (SYNTHETIC; SLIDE 6 BASIS)",
+        "assumptions": [
+          "Downside (25%): slow settlements & churn; CAGR 8%, margin 19%.",
+          "Base (50%): renewals hold near 92%; CAGR 12%, margin 22%.",
+          "Upside (25%): all CPI escalators signed; CAGR 16%, margin 25%.",
+          "Weighted EV ~ USD 425m; downside floor USD 365m."
+        ],
+        "source": "Sources: synthetic comparable transactions (2026E); DCF model. All values are illustrative estimates.",
+        "docCode": "Project Northstar · NS-2026-V1.0"
+      }
+    },
+    {
+      "type": "memoBenchmarkSlide",
+      "layoutId": "chart-left",
+      "data": {
+        "nav": {
+          "steps": ["SUMMARY", "REVENUE", "CASH / RISK", "VALUATION", "APPROVAL"],
+          "active": 3
+        },
+        "title": "Target Margins Trail Peers by 4.2pp on Unhedged Peaking Sites",
+        "subtitle": "2025 peer benchmark; four synthetic infrastructure operators normalized to IFRS EBITDA and cash conversion",
+        "chart": {
+          "title": "OPERATING COMPARISON: TARGET VS. PEER MEDIAN (%)",
+          "categories": ["Gross Margin", "EBITDA %", "Cash Conv.", "Uptime"],
+          "series": [
+            { "name": "Target (2025)", "values": [30.8, 21.8, 64.0, 93.0] },
+            { "name": "Peer Median", "values": [35.0, 25.4, 78.0, 94.5] }
+          ],
+          "caption": "Closing the 19 escalation gaps narrows gross margin gap from 4.2pp to ~1.5pp within 18 months."
+        },
+        "tableTitle": "COMPARABLE OPERATORS (2026E MULTIPLES)",
+        "tableHeaders": ["OPERATOR", "EV (USD m)", "EV/EBITDA", "DSO"],
+        "peers": [
+          {
+            "name": "Target (Recommended)",
+            "metric1": "420",
+            "metric2": "8.7x",
+            "metric3": "92d",
+            "focus": true
+          },
+          {
+            "name": "Helios Grid Corp.",
+            "metric1": "640",
+            "metric2": "9.6x",
+            "metric3": "68d",
+            "focus": false
+          },
+          {
+            "name": "Vanguard Storage LP",
+            "metric1": "510",
+            "metric2": "9.1x",
+            "metric3": "71d",
+            "focus": false
+          },
+          {
+            "name": "Pacific Thermal Trust",
+            "metric1": "390",
+            "metric2": "7.9x",
+            "metric3": "84d",
+            "focus": false
+          }
+        ],
+        "noteTitle": "BENCHMARK TAKEAWAY",
+        "noteBody": "At 8.7x EV/EBITDA, the revised offer prices a 0.7x discount to contracted peers to offset the 14pp cash conversion gap and 92-day receivables cycle.",
+        "source": "Sources: synthetic peer filings (2025). Multiples reflect enterprise value / 2026E EBITDA.",
+        "docCode": "Project Northstar · NS-2026-V1.0"
+      }
+    },
+    {
+      "type": "memoPropositionSlide",
+      "layoutId": "pillar-left",
+      "data": {
+        "nav": {
+          "steps": ["SUMMARY", "REVENUE", "CASH / RISK", "VALUATION", "APPROVAL"],
+          "active": 4
+        },
+        "title": "Five Contractual Protections Lock Down Downside Before Funding",
+        "subtitle": "Sequenced investment thesis; each protection directly links a diligence finding to an enforceable closing mechanism",
+        "pillar": {
+          "tag": "CORE THESIS PILLAR",
+          "heading": "Downside Protected\nBefore First Dollar\nLeaves Escrow",
+          "body": "Rather than relying on post-close operational turnarounds, every material cash and margin risk is priced or cured prior to transfer.",
+          "metricLabel": "VALUE PROTECTED",
+          "metricValue": "USD 55m",
+          "metricCaption": "11.5% ask reduction + holdbacks"
+        },
+        "items": [
+          {
+            "index": "01",
+            "heading": "Reprice EV cap to USD 420m",
+            "detail": "Captures the 11.5% valuation discount required to match 8.7x risk-adjusted peer multiple.",
+            "tag": "PRICE CAP"
+          },
+          {
+            "index": "02",
+            "heading": "Link 10% earn-out to cash & uptime",
+            "detail": "Releases deferred consideration only if 90% retention and 72% OCF/EBITDA are achieved.",
+            "tag": "EARN-OUT"
+          },
+          {
+            "index": "03",
+            "heading": "Mandate CPI escalation on 19 sites",
+            "detail": "Eliminates unhedged auxiliary grid fee exposure covering 23% of portfolio revenue.",
+            "tag": "ESCALATION"
+          },
+          {
+            "index": "04",
+            "heading": "Require 90% receivables guarantee",
+            "detail": "Transfers USD 18.4m past-due settlement collection risk back to seller balance sheet.",
+            "tag": "GUARANTEE"
+          },
+          {
+            "index": "05",
+            "heading": "Escrow USD 5.4m retrofit reserve",
+            "detail": "Funds peaking-site thermal upgrades directly from closing proceeds pending EHS sign-off.",
+            "tag": "HOLDBACK"
+          }
+        ],
+        "source": "Sources: synthetic legal and commercial diligence workstreams; aligns with approval items on slide 12.",
+        "docCode": "Project Northstar · NS-2026-V1.0"
+      }
+    },
+    {
+      "type": "memoDossierSlide",
+      "layoutId": "triptych-plates",
+      "data": {
+        "nav": {
+          "steps": ["SUMMARY", "REVENUE", "CASH / RISK", "VALUATION", "APPROVAL"],
+          "active": 1
+        },
+        "title": "Site Inspections Confirm Hub Readiness and Scope Three Retrofits",
+        "subtitle": "Editable architectural plate slots (Shape Fill -> Picture in PowerPoint); field specs from synthetic technical audit",
+        "plates": [
+          {
+            "bandTitle": "SITE 01 · WEST VALLEY HUB",
+            "metric": "96.2% Uptime · 180 MWh",
+            "detail": "Dual-feed substation and liquid-cooled enclosures pass thermal audit with zero capex backlog.",
+            "emphasis": false
+          },
+          {
+            "bandTitle": "SITE 02 · HARBOR INTERCONNECT",
+            "metric": "94.1% Uptime · 140 MWh",
+            "detail": "Long-term tolling agreement runs through 2033; annual CPI escalator active since commissioning.",
+            "emphasis": false
+          },
+          {
+            "bandTitle": "SITE 03 · RIDGE PEAKING UNIT",
+            "metric": "88.4% Uptime · USD 5.4m Capex",
+            "detail": "Requires HVAC manifold retrofit and settlement metering upgrade prior to holdback release.",
+            "emphasis": true
+          }
+        ],
+        "source": "Sources: synthetic engineering logs (2026-06). *_Fill_* frames accept Shape Fill pictures.",
+        "docCode": "Project Northstar · NS-2026-V1.0"
+      }
+    },
+    {
+      "type": "memoApprovalSlide",
+      "layoutId": "timeline-bottom",
+      "data": {
+        "nav": {
+          "steps": ["SUMMARY", "REVENUE", "CASH / RISK", "VALUATION", "APPROVAL"],
+          "active": 4
+        },
+        "title": "Approve USD 420m with Four Conditions; Tie Earn-Out to Collections",
+        "subtitle": "Resolution basis: adjusted enterprise value; remediation and guarantees are closing conditions; dates are in 2026",
+        "columnHeaders": ["STATE", "DUE", "OWNER"],
+        "groups": [
+          {
+            "title": "I. APPROVAL ITEMS",
+            "tone": "navy",
+            "rows": [
+              {
+                "text": "1. Approve adjusted EV cap of USD 420m (11.5% below seller ask)",
+                "state": "FOR VOTE",
+                "due": "—",
+                "owner": "IC",
+                "statusTone": "navy"
+              },
+              {
+                "text": "2. Deal structure: 75% cash / 15% seller rollover / 10% earn-out",
+                "state": "TERMS SET",
+                "due": "—",
+                "owner": "Deal Team",
+                "statusTone": "positive"
+              },
+              {
+                "text": "3. Seller guarantees 90% collection of USD 18.4m overdue receivables",
+                "state": "IN TALKS",
+                "due": "—",
+                "owner": "Seller Fin.",
+                "statusTone": "alert"
+              },
+              {
+                "text": "4. Hold back full USD 5.4m peaking-site thermal retrofit reserve",
+                "state": "IN PRINC.",
+                "due": "—",
+                "owner": "Seller + EHS",
+                "statusTone": "positive"
+              }
+            ]
+          },
+          {
+            "title": "II. PRE-CLOSE REMEDIATION (CONDITIONS PRECEDENT)",
+            "tone": "steel",
+            "rows": [
+              {
+                "text": "5. Add annual CPI escalators or compensation to 19 contracts",
+                "state": "—",
+                "due": "By Aug 25",
+                "owner": "Legal",
+                "statusTone": "muted"
+              },
+              {
+                "text": "6. Add minimum dispatch or capacity fee floor to 13 sites",
+                "state": "—",
+                "due": "By Aug 25",
+                "owner": "Commercial",
+                "statusTone": "muted"
+              },
+              {
+                "text": "7. Complete thermal retrofit audit at three peaking sites",
+                "state": "—",
+                "due": "By Sep 10",
+                "owner": "Seller + EHS",
+                "statusTone": "muted"
+              }
+            ]
+          },
+          {
+            "title": "III. STOP CONDITIONS (ANY TRIGGER PAUSES DEAL; IC REVIEW)",
+            "tone": "copper",
+            "rows": [
+              {
+                "text": "8. Availability retention below 90% (same earn-out floor)",
+                "state": "MONITORING",
+                "due": "—",
+                "owner": "Risk Team",
+                "statusTone": "alert"
+              },
+              {
+                "text": "9. 1H 2026 operating cash flow/EBITDA below 58%",
+                "state": "MONITORING",
+                "due": "—",
+                "owner": "Risk Team",
+                "statusTone": "alert"
+              },
+              {
+                "text": "10. Any material safety retrofit fails final acceptance",
+                "state": "PENDING",
+                "due": "—",
+                "owner": "EHS",
+                "statusTone": "alert"
+              }
+            ]
+          }
+        ],
+        "timelineTitle": "CLOSING TIMELINE (2026; ALIGNED TO ITEMS ABOVE)",
+        "milestones": [
+          { "date": "Jul 31", "label": "Price & terms set" },
+          { "date": "Aug 25", "label": "Contract fixes (5–6)" },
+          { "date": "Sep 10", "label": "Retrofit OK (7)" },
+          { "date": "Oct 15", "label": "Close when all met" }
+        ],
+        "source": "Sources: slides 2–11 summary. Timeline reflects agreed plan; stop triggers match earn-out.",
+        "docCode": "Project Northstar · NS-2026-V1.0"
+      }
+    }
+  ]
+}

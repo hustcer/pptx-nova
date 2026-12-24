@@ -392,7 +392,19 @@
               "yearbookSectionSlide",
               "yearbookTimelineSlide",
               "yearbookSpotlightSlide",
-              "yearbookDecisionSlide"
+              "yearbookDecisionSlide",
+              "memoCoverSlide",
+              "memoSummarySlide",
+              "memoSectionSlide",
+              "memoCompositionSlide",
+              "memoSegmentSlide",
+              "memoBridgeSlide",
+              "memoRiskSlide",
+              "memoValuationSlide",
+              "memoBenchmarkSlide",
+              "memoPropositionSlide",
+              "memoDossierSlide",
+              "memoApprovalSlide"
             ]
           },
           "data": {

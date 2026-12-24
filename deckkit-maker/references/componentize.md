@@ -158,7 +158,8 @@ knownLimits / examples / refurbishProfile`（`refurbishProfile` 可用
 直接调用 `readFileSync` 时可以传入 URL 对象。注意 `content.json` 的 `meta` 对象启用严格字段校验，不接受未登记的 `meta.title` 等字段。跨 cwd 的 CLI 回归由目录规范测试覆盖。
 
 **`fitTextPlan` 高度下限、对象展开顺序与混排字号 `richText` 预算**：`shared/text-layout.mjs` 的单行高度估算为
-`(lines * sizePt * (sizePt >= 23 ? 1.18 : 1.5)) / 72 + 0.025`（例如 `10.5pt` 单行需 `>=0.25in`，`14.5pt` 单行需 `>=0.33in`，`10.5pt` 两行需 `>=0.47in`）。
+`(lines * sizePt * (sizePt >= 23 ? 1.18 : 1.5)) / 72 + 0.025`（例如 `10.5pt` 单行需 `>=0.25in`，`14.5pt` 单行需 `>=0.33in`，`10.5pt` 两行需 `>=0.47in`；注意 `23pt` 是展示行高分界线——`22.5pt` 按 `1.5` 系数算需 `0.494in`，而 `23pt` 按 `1.18` 系数仅需 `0.402in`，标题与大号 KPI 宜取 `>=23pt` 或按 `1.5` 系数预留盒高）。
+`design.json` 各页型的 `capacity` 键名必须与对应 schema 的精确点分路径一致（例如 `rail.statuses`、`trend.categories`），否则 `generate-pptx-design-projections.mjs` 无法定位目标数组 schema。
 注意 `fitTextPlan()` 的返回值自带 `{ kind: 'text', frame, allocatedFrame, ... }`；在 `layouts.mjs` 中封装 `shapeText()` 或按合同上限重写 `allocatedFrame` 的动态伸缩标签时，务必把 `...fit` 写在最前面（`{ ...fit, kind: 'shapeText', frame, allocatedFrame, ... }`），切勿把 `...fit` 展开在末尾，否则会静默把带底色形状退化成透明文本框并覆盖 `allocatedFrame`。
 当同一 `richText` 含一大一小两个 run（如 `40pt` 数字 + `13pt` 单位）时，切勿把整段拼接字符串按最大字号 `40pt` 直接传给 `fitTextPlan`，否则小字号单位会被按 `40pt` 宽度高估并触发误报溢出；应按各 run 实际字号累加行宽并配合 `bindings` 分别记录单字段预算。单测调用设计检查器时使用 `shared/design-contract.mjs` 导出的 `checkDesignPatch(design, patch)`。
 

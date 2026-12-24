@@ -392,6 +392,15 @@
       "buildPath": "../../assets/deckkits/ivory-yearbook/examples/build.mjs",
       "expectedPath": "cases/ivory-yearbook/golden-rail/expected.json",
       "reviewPath": "cases/ivory-yearbook/golden-rail/review.md"
+    },
+    {
+      "id": "copper-memo.golden-northstar",
+      "deckkit": "copper-memo",
+      "kind": "golden",
+      "contentPath": "../../assets/deckkits/copper-memo/examples/content.json",
+      "buildPath": "../../assets/deckkits/copper-memo/examples/build.mjs",
+      "expectedPath": "cases/copper-memo/golden-northstar/expected.json",
+      "reviewPath": "cases/copper-memo/golden-northstar/review.md"
     }
   ]
 }

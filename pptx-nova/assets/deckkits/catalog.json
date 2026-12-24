@@ -12650,6 +12650,495 @@
       ],
       "examples": ["ivory-yearbook/examples/content.json"],
       "designContract": "ivory-yearbook/design.json"
+    },
+    {
+      "id": "copper-memo",
+      "version": "0.1.0",
+      "path": "copper-memo/copper-memo.kit.mjs",
+      "primitiveDependency": "core-primitives@0.1.0",
+      "readiness": "candidate",
+      "qualityProfile": {
+        "minFontPt": 10.5,
+        "labelFontPt": 10.5,
+        "sourceFontPt": 10.5,
+        "baseline": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+      },
+      "defaultFor": [],
+      "bestFor": [
+        "investment committee memo",
+        "due diligence report",
+        "financial valuation and risk review",
+        "board decision deck",
+        "投委会尽调备忘录",
+        "估值与风险评审报告"
+      ],
+      "coverage": {
+        "languages": ["zh", "en", "mixed"],
+        "density": ["normal", "dense"],
+        "slideTypes": [
+          "memoCoverSlide",
+          "memoSummarySlide",
+          "memoSectionSlide",
+          "memoCompositionSlide",
+          "memoSegmentSlide",
+          "memoBridgeSlide",
+          "memoRiskSlide",
+          "memoValuationSlide",
+          "memoBenchmarkSlide",
+          "memoPropositionSlide",
+          "memoDossierSlide",
+          "memoApprovalSlide"
+        ]
+      },
+      "supportedSlideTypes": [
+        "memoCoverSlide",
+        "memoSummarySlide",
+        "memoSectionSlide",
+        "memoCompositionSlide",
+        "memoSegmentSlide",
+        "memoBridgeSlide",
+        "memoRiskSlide",
+        "memoValuationSlide",
+        "memoBenchmarkSlide",
+        "memoPropositionSlide",
+        "memoDossierSlide",
+        "memoApprovalSlide"
+      ],
+      "visualGrammar": {
+        "schemaVersion": "pptx-nova-visual-grammar/v1",
+        "positioning": "Warm parchment institutional investment-committee memo combining a full-height burnt-copper left rail, interlocking deep-navy chevron navigation, sharp copper section bands, open hairline native tables, native charts, and soft blush assumption callouts.",
+        "mood": ["institutional", "analytical", "authoritative", "high-density"],
+        "layoutPrinciples": [
+          "Keep all slides on a continuous warm parchment ground (#F4F0E7) anchored by a full-height burnt-copper left rail (#A9472C).",
+          "Open every body slide with a 4-5 segment interlocking chevron navigation bar at y=0.40in, bold burnt-copper assertion title (#B14E31), and concise 1-line basis subtitle.",
+          "Use sharp-cornered burnt-copper section bands (#B14E31), deep-navy headers (#22324B), open hairline tables (zero vertical rules, zero default icons), and soft blush callouts (#EBDDD4) strictly for assumptions or cross-references."
+        ],
+        "signatureElements": [
+          "full-height left burnt-copper structural rail (#A9472C) across every slide",
+          "interlocking 4-5 segment top chevron navigation bar (#22324B active with white text, #D5D1C9 inactive with navy text)",
+          "diagonal terracotta slash (#D68162) bordering a blush right hero panel (#EBDDD4) on cover and section dividers",
+          "sharp-cornered burnt-copper band headers (#B14E31) above native doughnut, line, and column charts",
+          "open hairline native tables with deep-navy headers, vertical left category bars, and tinted status columns",
+          "data-derived cash bridge waterfalls, multi-metric segment diagnostic boards, football-field valuation strips, and 3-point scenario tracks",
+          "deep-navy vertical thesis pillars paired with burnt-copper numbered circles and optional Tabler semantic icons",
+          "lightweight editable architectural pictureFill plates (*_Fill_*) for zero-raster photo replacement"
+        ],
+        "typography": {
+          "display": "Inter Bold and Noto Sans SC (strictly upright)",
+          "body": "Inter Regular and Noto Sans SC (strictly upright)",
+          "numeric": "Upright Inter Regular and Bold"
+        },
+        "colorSystem": {
+          "background": ["continuous warm parchment (#F4F0E7)"],
+          "primary": [
+            "deep slate-navy (#22324B) for cover titles, active chevrons, table headers, and primary series",
+            "neutral charcoal ink (#2D3138) for body copy and muted slate (#545A63) for sources and axes"
+          ],
+          "accent": [
+            "burnt copper (#B14E31) for assertion titles, section bands, and totals; left rail (#A9472C); WCAG-darkened copper ink (#9A3D22) for small labels",
+            "terracotta (#D68162) for diagonal cover/section slash and soft blush (#EBDDD4) for callout blocks"
+          ],
+          "semantic": [
+            "steel-slate (#3E566E / #6D8298 / #B2C0CC) for multi-tier bars and deductions",
+            "muted institutional green (#2D6A4F) for positive status indicators"
+          ]
+        },
+        "compositionRules": [
+          "Keep native tables open with horizontal hairlines only, zero vertical borders, zero banding, and zero default icons.",
+          "Keep native charts 2D (column, line, doughnut) on transparent plot backgrounds; use centered dark callout + bottom legend on doughnuts instead of low-contrast inside slice labels.",
+          "Keep all typography strictly upright at >=10.5pt; never use generic rounded cards, shadows, glow, or gradients."
+        ],
+        "slideRhythm": {
+          "anchor": ["memoCoverSlide", "memoSectionSlide", "memoApprovalSlide"],
+          "quantitative": [
+            "memoCompositionSlide",
+            "memoBridgeSlide",
+            "memoValuationSlide",
+            "memoBenchmarkSlide"
+          ],
+          "diagnostic": ["memoSummarySlide", "memoSegmentSlide", "memoRiskSlide"],
+          "narrative": ["memoPropositionSlide", "memoDossierSlide"]
+        },
+        "avoid": [
+          "neon orange (#FF6600) text on warm paper",
+          "flattening chevron navigation into plain tabs or removing the left copper rail",
+          "rounded decorative cards, shadows, 3D charts, gradients, or vertical table borders",
+          "bundling reference raster photography or hardcoding reference financial claims"
+        ]
+      },
+      "layoutContract": {
+        "schemaVersion": "pptx-nova-layout-contract/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "customOpsPolicy": "forbid",
+        "slideTypes": {
+          "memoCoverSlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.projectTag",
+              "data.sector",
+              "data.title",
+              "data.subtitle",
+              "data.stance",
+              "data.metadata",
+              "data.footer",
+              "data.rightTag",
+              "data.heroLabel",
+              "data.heroValue"
+            ],
+            "allowedLayoutIds": ["auto", "slash-right", "plate-right"],
+            "semanticIconSlots": []
+          },
+          "memoSummarySlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.nav",
+              "data.title",
+              "data.subtitle",
+              "data.columnHeaders",
+              "data.rows",
+              "data.conclusion",
+              "data.mixTitle",
+              "data.mix",
+              "data.rail",
+              "data.source",
+              "data.docCode"
+            ],
+            "allowedLayoutIds": ["auto", "rail-right", "rail-left"],
+            "semanticIconSlots": []
+          },
+          "memoSectionSlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.kicker",
+              "data.number",
+              "data.title",
+              "data.questions",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "slash-right", "rail-index"],
+            "semanticIconSlots": []
+          },
+          "memoCompositionSlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.nav",
+              "data.title",
+              "data.subtitle",
+              "data.donutTitle",
+              "data.donutSeriesName",
+              "data.donutCenter",
+              "data.donutSlices",
+              "data.donutCaption",
+              "data.lineTitle",
+              "data.lineSeriesName",
+              "data.linePoints",
+              "data.lineCaption",
+              "data.splitBar",
+              "data.kpis",
+              "data.verdict",
+              "data.crossRef",
+              "data.source",
+              "data.docCode"
+            ],
+            "allowedLayoutIds": ["auto", "charts-left", "charts-right"],
+            "semanticIconSlots": []
+          },
+          "memoSegmentSlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.nav",
+              "data.title",
+              "data.subtitle",
+              "data.columnHeaders",
+              "data.segments",
+              "data.callout",
+              "data.unitEconomics",
+              "data.source",
+              "data.docCode"
+            ],
+            "allowedLayoutIds": ["auto", "matrix-top", "economics-rail"],
+            "semanticIconSlots": []
+          },
+          "memoBridgeSlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.nav",
+              "data.title",
+              "data.subtitle",
+              "data.trend",
+              "data.progression",
+              "data.bridge",
+              "data.source",
+              "data.docCode"
+            ],
+            "allowedLayoutIds": ["auto", "stack-left", "bridge-top"],
+            "semanticIconSlots": []
+          },
+          "memoRiskSlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.nav",
+              "data.title",
+              "data.subtitle",
+              "data.headers",
+              "data.groups",
+              "data.rows",
+              "data.synthesisTitle",
+              "data.synthesis",
+              "data.source",
+              "data.docCode"
+            ],
+            "allowedLayoutIds": ["auto", "table-full", "table-split"],
+            "semanticIconSlots": []
+          },
+          "memoValuationSlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.nav",
+              "data.title",
+              "data.subtitle",
+              "data.range",
+              "data.scenariosTitle",
+              "data.scenarios",
+              "data.weightedLabel",
+              "data.weightedValue",
+              "data.sensitivity",
+              "data.assumptionsTitle",
+              "data.assumptions",
+              "data.source",
+              "data.docCode"
+            ],
+            "allowedLayoutIds": ["auto", "stack-classic", "matrix-left"],
+            "semanticIconSlots": []
+          },
+          "memoBenchmarkSlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.nav",
+              "data.title",
+              "data.subtitle",
+              "data.chart",
+              "data.tableTitle",
+              "data.tableHeaders",
+              "data.peers",
+              "data.noteTitle",
+              "data.noteBody",
+              "data.source",
+              "data.docCode"
+            ],
+            "allowedLayoutIds": ["auto", "chart-left", "chart-top"],
+            "semanticIconSlots": []
+          },
+          "memoPropositionSlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.nav",
+              "data.title",
+              "data.subtitle",
+              "data.pillar",
+              "data.items",
+              "data.source",
+              "data.docCode"
+            ],
+            "allowedLayoutIds": ["auto", "pillar-left", "pillar-right"],
+            "semanticIconSlots": [
+              {
+                "path": "data.items[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "memoDossierSlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.nav",
+              "data.title",
+              "data.subtitle",
+              "data.plates",
+              "data.source",
+              "data.docCode"
+            ],
+            "allowedLayoutIds": ["auto", "triptych-plates", "feature-split"],
+            "semanticIconSlots": []
+          },
+          "memoApprovalSlide": {
+            "required": [],
+            "allowedLayouts": [],
+            "requiredSlots": [
+              "data.nav",
+              "data.title",
+              "data.subtitle",
+              "data.columnHeaders",
+              "data.groups",
+              "data.timelineTitle",
+              "data.milestones",
+              "data.source",
+              "data.docCode"
+            ],
+            "allowedLayoutIds": ["auto", "timeline-bottom", "timeline-rail"],
+            "semanticIconSlots": [
+              {
+                "path": "data.groups[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          }
+        }
+      },
+      "diversityGate": {
+        "schemaVersion": "pptx-nova-layout-diversity/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "maxConsecutiveSameGroup": 5,
+        "groups": {
+          "anchor": ["memoCoverSlide", "memoSectionSlide", "memoApprovalSlide"],
+          "quantitative": [
+            "memoCompositionSlide",
+            "memoBridgeSlide",
+            "memoValuationSlide",
+            "memoBenchmarkSlide"
+          ],
+          "diagnostic": ["memoSummarySlide", "memoSegmentSlide", "memoRiskSlide"],
+          "narrative": ["memoPropositionSlide", "memoDossierSlide"]
+        },
+        "thresholds": []
+      },
+      "density": {
+        "soft": {
+          "titleMaxChars": 80
+        },
+        "hard": {
+          "titleMaxChars": 115
+        }
+      },
+      "validatedWith": {
+        "xdoc": "0.39.0 (81bec861)",
+        "report": "copper-memo/intent.md"
+      },
+      "quality": {
+        "knownBlockingLimits": [],
+        "lastBenchmark": "2026-12-24",
+        "vision": {
+          "high": 0,
+          "medium": 0,
+          "low": 6,
+          "lowBuckets": {
+            "total": 6,
+            "styleAllowed": 0,
+            "baselineKnown": 0,
+            "new": 6,
+            "changed": 0,
+            "resolved": 0,
+            "reviewable": 6,
+            "baselineUnavailableCases": 1,
+            "baselineUpdatedCases": 0
+          }
+        },
+        "manualHardDefects": 0,
+        "benchmark": {
+          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
+          "date": "2026-12-24",
+          "source": {
+            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
+            "out": ".tmp/deckkit-copper-memo/benchmark/02"
+          },
+          "minimumRequiredKinds": ["golden"],
+          "requiredKinds": ["golden"],
+          "gatedKinds": ["golden"],
+          "passed": true,
+          "vision": {
+            "high": 0,
+            "medium": 0,
+            "low": 6,
+            "lowBuckets": {
+              "total": 6,
+              "styleAllowed": 0,
+              "baselineKnown": 0,
+              "new": 6,
+              "changed": 0,
+              "resolved": 0,
+              "reviewable": 6,
+              "baselineUnavailableCases": 1,
+              "baselineUpdatedCases": 0
+            }
+          },
+          "cases": [
+            {
+              "caseId": "copper-memo.golden-northstar",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-copper-memo/benchmark/02/copper-memo/golden-northstar/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/copper-memo/golden-northstar/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 6,
+                "lowBuckets": {
+                  "total": 6,
+                  "styleAllowed": 0,
+                  "baselineKnown": 0,
+                  "new": 6,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 6,
+                  "baselineUnavailable": true,
+                  "baselineUpdated": false
+                }
+              },
+              "previews": {
+                "count": 12,
+                "expectedCount": 12,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 474568
+              },
+              "patchOps": 1903,
+              "p50TotalMs": 148.79
+            }
+          ],
+          "blockers": []
+        }
+      },
+      "knownLimits": [
+        "Based on honey-orange-memo/design.md and honey-orange-memo.jpg (16:9 canvas; unified all 8 reference panels + design.md Part B section divider, comps benchmark, proposition list, and editable architectural dossier, expanded to 12 roles / 24 registered layouts).",
+        "Adopted the reference panels burnt-copper (#B14E31/#A9472C/#9A3D22) and deep-navy (#22324B) palette instead of neon #FF6600 for WCAG AA contrast; enforced a 10.5pt font floor, upright Latin/CJK typography, and y=0.40in chevron safe edge margin.",
+        "Use PowerPoint Shape Fill on named *_Fill_* rectangles in the Selection Pane to insert photos on memoDossierSlide or memoCoverSlide (plate-right); imageSlots manifest binding is not registered.",
+        "Data-derived split bars, segment diagnostic bars, cash bridge waterfalls, football-field markers, and scenario tracks do not auto-sync on manual PowerPoint edits; regenerate from content.json to synchronize.",
+        "Inter and Noto Sans SC fonts are not embedded; hosts without a separate static bold CJK font render bold Chinese via synthetic bold (resolvedWeight: 400) and require visual recheck."
+      ],
+      "examples": ["copper-memo/examples/content.json"],
+      "designContract": "copper-memo/design.json"
     }
   ]
 }

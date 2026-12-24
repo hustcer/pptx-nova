@@ -121,7 +121,7 @@ Green Slate 首轮在机器检查通过后，由用户发现以下缺陷。原�
 - 字体名存在不代表匹配正确。用 `fc-match` 或平台等效工具检查实际文件/style，再对照 PNG。
   Green Slate 曾发现 Sarasa 匹配成 Italic；另一字体虽然系统查询显示正体，实际 CJK 粗体仍倾斜。
   因此至少用实际支持的 Latin/CJK、常规/粗体做原生文本渲染探针，不能仅凭字体查询放行。
-- 堆叠条内部标签逐段检查对比度；属于允许调色板不代表可读。
+- 堆叠条内部标签逐段检查对比度；属于允许调色板不代表可读。多明度环图（深色主扇区 + 中浅色次扇区）若启用统一白色扇区内 `dataLabels`，浅色扇区会在 `rendered-contrast standard` 触发 `high rendered-text-low-contrast`；此类环图应关闭扇区内白字，改为环心深墨主占比 + 原生图例与下方明细说明。
 - 对照最终 PNG 检查标签是否真的出现。Clear Value 曾发现逐系列 font 覆盖导致内部值消失；
   机器零 findings 没有发现该问题。当前采用浅色/描边与统一深色标签，不能把这个 workaround
   当作所有 runtime 的永久限制。环图须同时看类别、数值与小扇区标签，面积圆须核对面积比例。
@@ -155,7 +155,7 @@ node deckkit-maker/scripts/review-ledger.mjs --manifest "$MANIFEST" --candidate 
    哪些地方需要重排。再按每行相对 manifest 的 `path` 打开完整 PNG。
 2. 在 `observation` 记录该页实际对象、位置和判断，例如“第 4 行单位与右边线分离，末行来源仍可读”。
    需要局部放大时在 `detail` 写检查区域、发现及局部证据位置。不要预填通过或用同一句话批量代替观察。
-3. 未看用 `pending`，发现问题用 `fix`，核验后才能用 `pass`。不要修改绑定、页序、路径或哈希。
+3. 逐页结果记录在 `pages[].result`（注意数组键为 `pages`、字段为 `result`，而非 `slides[].status`）：未看用 `pending`，发现问题用 `fix`，核验后才能用 `pass`。初始化与检查命令均须显式传 `--field-date YYYY-MM-DD`（或设置 `XDOC_FIELD_DATE`）。不要修改绑定、页序、路径或哈希。
    检查返回 1 表示有待审、待修、缺少记录或机器决策为 `require-human-confirmation`（例如数据编码图形留有良性 `arrangement-imbalance` low 时，即使 `unfinished: []` 与 `missing: []` 也会返回 `complete: false`，此时核对 `unfinished`/`missing` 为空并人工复核保留 low，切勿为凑 `complete: true` 强行改坏数据图形），返回 2 表示输入错误或证据过期。
    新候选用新的记录文件。若缺少对应的 Create manifest，按支持的兼容流程留证并写明工具未覆盖。
 

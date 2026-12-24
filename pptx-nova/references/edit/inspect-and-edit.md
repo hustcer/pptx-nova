@@ -526,6 +526,11 @@ dry-run 的 `error.candidates` 给出 `shape:12` 等候选引用，`suggestions[
 }
 ```
 
+同一补丁内用 `add-shape`（未指定 `text`、`font`、`format`）或 `add-freeform` 新建的默认空形状，
+可直接用 `set-text-frame` 首次写入。若中途已设字体、改过段落或 run、执行过 `fit-text`
+或直接修改过 OOXML，不要假定仍能豁免格式损失告警。
+输入文件中已有的空形状仍可能带格式。若 dry-run 报 `text-formatting-discarded`，即使没有 run 也要核对段落属性。
+
 整框替换会重建段落和 run。当前 schema 支持时，可在 `set-text-frame` /
 `set-paragraph` 的 `text` 旁加 `preserveFormatting: true`，将对应原段落的段落属性和
 首个 run 的格式用作模板。需要保留逐 run 的样式差异时，用 `set-run.text` 或下面的

@@ -110,6 +110,11 @@ glyphs remain checked. These exclusions do not certify clipping paths, OCR corre
 layout; do not waive actual overlap/overflow findings. Re-audit the original bytes with the current
 runtime before changing a deck to compensate for an older synthetic-frame finding.
 
+For `geometry-overlap` above guide text, recheck the original template before moving the guide.
+Static checks can exclude an empty `pic` placeholder with explicit local no-fill and no-line,
+no background fill, style or effects. Never filter by placeholder type alone. Check inherited
+paint, text collisions and off-slide bounds, then review the filled slide for actual occlusion.
+
 When a page-bound finding includes `metrics.pdfGlyphSample`, use its text and signed bounds
 in top-left PDF points with the linked PDF/PNG evidence. Confirm the editable owner before changing
 an object. Page-level attribution or uncertain gradient paint needs direct review. Follow the

@@ -31,13 +31,13 @@ Use this guide when a user explicitly asks to verify, register/install, or renew
 `verify` and stop, including when verification fails. For development checks, set `XDOC_CONFIG_PATH`
 to a newly created private absolute directory and leave the user's real license alone.
 
-When reading authorization profiles from the runtime schema, select by exact
-profile ID and product, never by array position or a fixed profile count. The
-independent `writer-pptx-export-v1` profile belongs to the `pptx-writer` SDK:
-its `freeQuotaSubjects` are `final-output` and `read-only-input`; Converter uses
-`compressed-input`. These are SDK quota subjects, not native CLI limits. Continue
-using the Runtime's own feature/output admission and quota reports for this skill;
-the Writer SDK is not a replacement execution path for local xdoc tasks.
+For local xdoc tasks, use `authContract.cliFeatureTask`, `authContract.productLimits`
+and the actual task authorization report. If comparing SDK profiles, match
+`authContract.profiles[]` by exact `id` and `product`, never by position or count.
+Read each profile's own `freeQuotaSubjects` and limits. For example,
+`writer-pptx-export-v2` counts only `final-output`, while `writer-pptx-basic-export-v1`
+also counts `read-only-input`. An empty subject list or a null byte limit
+does not change CLI quotas or override a policy denial.
 
 Under the bundled Runtime license, individuals and organizations may evaluate xdoc locally within
 the Free limits. Commercial production use requires a written commercial agreement and a matching

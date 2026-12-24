@@ -73,6 +73,10 @@ For the affected content, extend the check without rewriting the source:
   boundaries; counts must match the reported intervals. Stock high/low lines and
   surface height-band legends carry data meaning. Hidden ChartEx axes/gridlines
   and transparent strokes must not be restored merely to match an older preview.
+- For category Pareto charts, check ranked bars and cumulative percentages against
+  their respective scales. For composite pie charts (`ofPieChart`), reconcile the
+  secondary plot with the primary subtotal and check percentages against the whole.
+  A rendered split or an inspect result alone does not establish write support.
 - Text/tables: distinguish ordinary-shape defaults from placeholder inheritance,
   whole-table style from missing second-band styles, and solid glyph outlines from
   text fill or shape borders. Include OMML outlines when inspecting math text.

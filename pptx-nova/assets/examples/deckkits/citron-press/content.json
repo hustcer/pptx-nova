@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "deckkit": "citron-press",
+    "photoMode": "placeholder"
+  },
+  "slides": [
+    {
+      "type": "citronCoverSlide",
+      "layoutId": "split-right",
+      "data": {
+        "kicker": "2026 INDEPENDENT PRINT & BOOKSHOP ISSUE · 独立书店季刊",
+        "titleLine1": "PRINT",
+        "titleLine2": "FROM SHELF",
+        "titleAccent": "COMMUNITY",
+        "subtitle": "Build reading rooms around curation and cadence—not square footage.",
+        "colophon": "VOL.04 | CITRON ALMANAC | INDEPENDENT PRINT FIELD ISSUE",
+        "scopeLine": "Synthetic field sample · 18 cities, 480 bookshops | Editorial Research · Q4 2026",
+        "badge": "480 SHOPS"
+      }
+    },
+    {
+      "type": "citronIndexSlide",
+      "layoutId": "grid-3x2",
+      "data": {
+        "tab": "CONTENTS · 6 SHIFTS",
+        "title": "The New Folio: Why Readers Gather—and Keep Subscribing",
+        "subtitle": "Six structural shifts anchor this synthetic field issue across independent bookshops and small presses.",
+        "items": [
+          {
+            "number": "01",
+            "title": "Edition Economics",
+            "summary": "Price seat × evening program fill, not foot traffic; top rooms run 14 curated sessions monthly."
+          },
+          {
+            "number": "02",
+            "title": "Evening Salons",
+            "summary": "Quiet hours after 19:00 turn into ticketed reading salons and author dinners; see pp. 3–4."
+          },
+          {
+            "number": "03",
+            "title": "Print Clubs",
+            "summary": "Neighborhood print clubs reach 52% 90-day retention—23 points above tourist-strip bookshops."
+          },
+          {
+            "number": "04",
+            "title": "Micro-Press IP",
+            "summary": "In-house chapbooks and bilingual zines become recurring assets; leaders publish 18 runs yearly."
+          },
+          {
+            "number": "05",
+            "title": "Reader Ledgers",
+            "summary": "Shift from one-off receipts to member cohorts; recurring subscribers deliver 58% of gross profit."
+          },
+          {
+            "number": "06",
+            "title": "Shared Logistics",
+            "summary": "Pool backlist printing and inter-city shipping across 18 partner rooms. See Outlook on p. 12."
+          }
+        ],
+        "footer": "Citron Almanac · 2026 Independent Print Issue"
+      }
+    },
+    {
+      "type": "citronMetricSlide",
+      "layoutId": "photo-right",
+      "data": {
+        "tab": "READER BASE",
+        "accent": "peach",
+        "folioCode": "03M1",
+        "kicker": "Evening growth comes from longer dwell and print-club spend—not daytime cannibalization",
+        "heroValue": "38%",
+        "heroClaim": "Evening salons: 26% of visits,\nbut 38% of room margin.",
+        "rows": [
+          {
+            "tag": "SCALE",
+            "detail": "Sample: 480 independent bookshops, up 24% YoY—curated rooms are expanding."
+          },
+          {
+            "tag": "HOURS",
+            "detail": "After 19:00: 26% of visits generate 38% of margin—salons over-index traffic."
+          },
+          {
+            "tag": "BASKET",
+            "detail": "Evening spend per guest is 44% higher—edition drops raise purchase intent."
+          },
+          {
+            "tag": "DWELL",
+            "detail": "Average daily dwell: 74 min; salon guests average 108 min—46% above daytime."
+          }
+        ],
+        "source": "Source: Citron Almanac synthetic field sample, Q4 2026; 480 bookshops across 18 cities.",
+        "footer": "Citron Almanac · 2026 Independent Print Issue"
+      }
+    },
+    {
+      "type": "citronIntervalSlide",
+      "layoutId": "insight-right",
+      "data": {
+        "tab": "DAYPART ECONOMICS",
+        "accent": "peach",
+        "title": "41% Seat Fill, 54% Salon Gross Margin",
+        "subtitle": "Dayparts carry sharply different unit economics; evening salons pair compact hours with peak margin.",
+        "blocks": [
+          {
+            "period": "AM 09–12",
+            "weight": 3,
+            "value": "22%",
+            "caption": "Fill rate",
+            "startTick": "09:00",
+            "note": "Lowest fill; quiet coffee + morning reading."
+          },
+          {
+            "period": "Day 12:00–18:00",
+            "weight": 6,
+            "value": "66%",
+            "caption": "Fill rate · Core walk-in",
+            "startTick": "12:00",
+            "note": "Core daytime traffic, but gross margin is only 34%—busiest hours are not most profitable."
+          },
+          {
+            "period": "Eve 18–21",
+            "weight": 3,
+            "value": "49%",
+            "caption": "Fill rate",
+            "startTick": "18:00",
+            "note": "Walk-in drop begins sharply after 19:30."
+          },
+          {
+            "period": "Salon 21:00–24:00",
+            "weight": 4,
+            "value": "41%",
+            "caption": "Fill rate · High margin",
+            "startTick": "21:00",
+            "note": "54% gross margin—1.4× the 39% all-day room average.",
+            "focus": true
+          }
+        ],
+        "endTick": "24:00",
+        "insight": {
+          "badge": "INSIGHT",
+          "value": "54%",
+          "label": "Median evening salon margin",
+          "context": "Lifting evening fill from 41% to 52% at median spend adds:",
+          "callout": "+$4,200 monthly net\nper reading room."
+        },
+        "source": "Source: Citron Almanac synthetic field sample, Q4 2026; 480 bookshops / 18 cities. Fill = seat × block occupancy.",
+        "footer": "Citron Almanac · 2026 Independent Print Issue"
+      }
+    },
+    {
+      "type": "citronCasebookSlide",
+      "layoutId": "triptych-top",
+      "data": {
+        "tab": "CASE BOOK · 案例精选",
+        "accent": "lime",
+        "title": "Three Rooms, Three Repeatable Print Models",
+        "subtitle": "Common rule: fixed weekly cadence + curated backlists turn casual browsers into subscribers.",
+        "cases": [
+          {
+            "title": "Lantern Room",
+            "tag": "NIGHT FOLIO",
+            "action": "Reserve silent reading desks after 20:00 with fixed table lamps.",
+            "evidence": "3,400 members; 74% quarterly renewal; 69% desk fill post-20:00.",
+            "takeaway": "Protected quiet hours anchor weekly reading habits."
+          },
+          {
+            "title": "Courtyard Press",
+            "tag": "ROOF SALON",
+            "action": "Let the quarterly chapbook calendar set staffing and ticket tiers.",
+            "evidence": "36 salons/yr; 86% average seat fill; event guests drive 55% of sales.",
+            "takeaway": "Editorial programming leads retail demand, not shelf volume."
+          },
+          {
+            "title": "Zine Archive",
+            "tag": "ZINE ROOM",
+            "action": "Sell bilingual small-press exhibitions as standalone evening passes.",
+            "evidence": "Evening passes: 54% of revenue; editions: 29%; revisit rate: 46%.",
+            "takeaway": "Treat evening exhibitions as a separate print product."
+          }
+        ],
+        "footer": "Citron Almanac · 2026 Independent Print Issue"
+      }
+    },
+    {
+      "type": "citronChartSlide",
+      "layoutId": "chart-left",
+      "data": {
+        "tab": "REVENUE LIFT",
+        "accent": "coral",
+        "title": "Small-Press Subscriptions Outpace Walk-In Retail by 2.4×",
+        "subtitle": "Indexed annual gross contribution per active reader cohort across five operating models (base = 100).",
+        "kind": "column",
+        "seriesName": "Contribution Index",
+        "points": [
+          { "label": "Walk-In", "value": 100 },
+          { "label": "Cafe", "value": 128 },
+          { "label": "Salons", "value": 164 },
+          { "label": "Zine Box", "value": 192 },
+          { "label": "Print Club", "value": 240 }
+        ],
+        "railBadge": "BENCHMARK",
+        "railKpi": "2.4×",
+        "railSummary": "Print-club members yield 240 index points vs. 100 for single-visit walk-ins.",
+        "notes": [
+          {
+            "tag": "SCOPE",
+            "body": "Indexed on 12-month net margin per cohort across 480 sample rooms."
+          },
+          {
+            "tag": "DRIVER",
+            "body": "Bundling 4 annual chapbooks + salon priority lifts renewal by 29 pts."
+          }
+        ],
+        "source": "Source: Citron Almanac synthetic cohort index, Q4 2026; unit = indexed net margin (Walk-In = 100).",
+        "footer": "Citron Almanac · 2026 Independent Print Issue"
+      }
+    },
+    {
+      "type": "citronMixSlide",
+      "layoutId": "ring-left",
+      "data": {
+        "tab": "AUDIENCE MIX",
+        "accent": "sage",
+        "title": "Recurring Print-Club Members Anchor 58% of Gross Profit",
+        "subtitle": "Reader cohorts ranked by share of annual gross profit, visit cadence, and retention behavior.",
+        "centerValue": "58%",
+        "centerLabel": "Recurring core",
+        "seriesName": "Gross Profit Share (%)",
+        "parts": [
+          {
+            "label": "Print Club",
+            "value": 34,
+            "note": "3.8 visits/mo · annual chapbook + salon bundle; 74% yearly renewal."
+          },
+          {
+            "label": "Salon Regulars",
+            "value": 24,
+            "note": "2.1 visits/mo · book ticketed talks 3 weeks ahead; high backlist attach."
+          },
+          {
+            "label": "Edition Buyers",
+            "value": 25,
+            "note": "1.2 visits/mo · drawn by numbered risograph drops and bilingual essays."
+          },
+          {
+            "label": "Casual Walk-Ins",
+            "value": 17,
+            "note": "0.4 visits/mo · daytime discovery channel; lowest margin without capture."
+          }
+        ],
+        "source": "Source: Citron Almanac synthetic reader ledger, Q4 2026; unit = % of annual gross profit (sums to 100%).",
+        "footer": "Citron Almanac · 2026 Independent Print Issue"
+      }
+    },
+    {
+      "type": "citronVoicesSlide",
+      "layoutId": "quote-left",
+      "data": {
+        "tab": "FOUNDER VOICES",
+        "accent": "slate",
+        "folioCode": "08V1",
+        "quoteLead": "Bookshops do not sell paper,\nthey host",
+        "quoteHighlight": "scheduled curiosity.",
+        "speaker": "Lin Mei — Founder, Lantern Room Press · 朗亭书社",
+        "photoCaption": "Evening salon study; atmospheric plate only—editable via Shape Fill.",
+        "pillars": [
+          {
+            "heading": "CURATION",
+            "body": "Bundle edition × salon × community, not shelf space. Club members average 3.8 visits/mo; walk-ins 0.9.",
+            "icon": "book"
+          },
+          {
+            "heading": "CADENCE",
+            "body": "Predictable need not mean repetitive: “Thursday Essay Night” sold out 32 straight weeks at 85 readers.",
+            "icon": "calendar"
+          },
+          {
+            "heading": "STAFFING",
+            "body": "Schedule booksellers around evening salons and club drops, not noon peaks: night labor is 31% and delivers 54% of margin.",
+            "icon": "users"
+          }
+        ],
+        "footer": "Citron Almanac · 2026 Independent Print Issue"
+      }
+    },
+    {
+      "type": "citronLedgerSlide",
+      "layoutId": "ledger-wide",
+      "data": {
+        "tab": "UNIT LEDGER",
+        "accent": "lime",
+        "title": "Comparable Operating Benchmarks Across Four Room Sizes",
+        "subtitle": "Median quarterly operating metrics by format (synthetic audit; open hairline ledger with zero icons).",
+        "headers": ["Room Format", "Floor Area", "Salons / Mo", "Evening Fill", "Gross Margin"],
+        "rows": [
+          ["Pocket Zine Bar", "65 m²", "8", "58%", "49%"],
+          ["Neighborhood Room", "140 m²", "14", "69%", "54%"],
+          ["Courtyard Press", "220 m²", "18", "74%", "57%"],
+          ["Flagship Salon", "360 m²", "24", "64%", "52%"]
+        ],
+        "highlightRow": 2,
+        "synthesis": "Mid-sized 140–220 m² rooms peak at 54–57% gross margin before flagship rent overhead dilutes return.",
+        "source": "Source: Citron Almanac synthetic operating audit, Q4 2026; 480 rooms grouped by gross leasable area.",
+        "footer": "Citron Almanac · 2026 Independent Print Issue"
+      }
+    },
+    {
+      "type": "citronTimelineSlide",
+      "layoutId": "waves-horizontal",
+      "data": {
+        "tab": "LAUNCH WAVES",
+        "accent": "sage",
+        "title": "Four Seasonal Waves Move Readers From Drop-In to Patron",
+        "subtitle": "Annual publishing cadence linking quarterly chapbook drops to measurable salon conversion.",
+        "waves": [
+          {
+            "period": "Q1 · SEED",
+            "title": "Backlist Audit",
+            "metric": "120 titles",
+            "detail": "Prune slow stock; spotlight 120 hand-annotated staff picks on open tables.",
+            "icon": "bookmark"
+          },
+          {
+            "period": "Q2 · SALON",
+            "title": "Weekly Reading",
+            "metric": "36 nights",
+            "detail": "Lock a fixed Thursday reading series with local translators and designers.",
+            "icon": "microphone"
+          },
+          {
+            "period": "Q3 · EDITION",
+            "title": "Chapbook Club",
+            "metric": "500 copies",
+            "detail": "Launch numbered bilingual chapbooks reserved first for salon attendees.",
+            "icon": "printer"
+          },
+          {
+            "period": "Q4 · ANNUAL",
+            "title": "Print Festival",
+            "metric": "58% repeat",
+            "detail": "Host 3-day neighborhood press fair converting readers into annual patrons.",
+            "focus": true,
+            "icon": "award"
+          }
+        ],
+        "pacingNote": "Pacing rule: lock each quarter’s editorial anchor 6 weeks ahead so salon seats fill before release night.",
+        "source": "Source: Citron Almanac synthetic annual playbook; phase metrics reflect target benchmarks for 140 m² rooms.",
+        "footer": "Citron Almanac · 2026 Independent Print Issue"
+      }
+    },
+    {
+      "type": "citronPlaybookSlide",
+      "layoutId": "columns-trio",
+      "data": {
+        "tab": "ACTION · NEXT MOVES",
+        "accent": "sage",
+        "title": "Three Partners, Three Coordinated Next Moves",
+        "subtitle": "Nine concrete plays by partner role; all targets reflect Citron Almanac synthetic field benchmarks.",
+        "columns": [
+          {
+            "role": "Small Presses",
+            "meta": "3 moves · Editions + backlists",
+            "moves": [
+              {
+                "lead": "01 | Co-published drops",
+                "detail": "Commit 3+ weeks of display; tie editions to salon nights."
+              },
+              {
+                "lead": "02 | Reader exchange",
+                "detail": "Joint zine mailings averaged 19% new subscribers."
+              },
+              {
+                "lead": "03 | Print caps",
+                "detail": "Cap numbered runs at 500 copies to protect urgency."
+              }
+            ]
+          },
+          {
+            "role": "Room Operators",
+            "meta": "4 moves · Cadence, staffing and retention",
+            "moves": [
+              {
+                "lead": "01 | Daypart pricing",
+                "detail": "Run four distinct blocks—AM, daytime, dusk, and salon."
+              },
+              {
+                "lead": "02 | Evening staffing",
+                "detail": "Keep at least 1 curator on floor per 60 guests."
+              },
+              {
+                "lead": "03 | Renewal trigger",
+                "detail": "Send hand-picked reading notes after 30 days away."
+              },
+              {
+                "lead": "04 | Calendar lock",
+                "detail": "Publish salon schedule 6 weeks ahead; content leads traffic."
+              }
+            ]
+          },
+          {
+            "role": "Civic Hosts",
+            "meta": "3 moves · Prove neighborhood value",
+            "moves": [
+              {
+                "lead": "01 | Resident author",
+                "detail": "Sponsor 1 quarterly desk fellowship with the room."
+              },
+              {
+                "lead": "02 | Fixed cadence",
+                "detail": "Fund 2 open talks per month to anchor habit."
+              },
+              {
+                "lead": "03 | Proof threshold",
+                "detail": "A 30% 14-day return visit rate is the pass mark."
+              }
+            ]
+          }
+        ],
+        "baseline": "Shared baseline: lasting value sits in evening fill, print-club renewals, and salon conversion—not raw walk-ins.",
+        "footer": "Citron Almanac · 2026 Independent Print Issue"
+      }
+    },
+    {
+      "type": "citronOutlookSlide",
+      "layoutId": "panel-left",
+      "data": {
+        "tab": "OUTLOOK 2027",
+        "folioCode": "12O1",
+        "title": "2027: Compound Print Clubs;\nShare Backlist Data",
+        "outlooks": [
+          {
+            "heading": "OUTLOOK 1 | SHARED DISTRIBUTION",
+            "body": "Replicate the club and salon operating system, not décor. Top 12 print collectives span 3.6 cities; year-one retention hits 76% vs. 58% for solo rooms."
+          },
+          {
+            "heading": "OUTLOOK 2 | READER LEDGERS",
+            "body": "Evening fill and club renewal enter weekly dashboards. 28% of sample bookshops track cohorts today; projected at 64% by end of 2027."
+          }
+        ],
+        "metricsLabel": "Four scoreboard metrics; review both outlooks quarterly",
+        "metrics": [
+          "Revenue / m² / month",
+          "Evening seat fill",
+          "Club visits / month",
+          "Edition sell-through"
+        ],
+        "cadence": "2027 target | 18 → 28 cities; 650 bookshops; quarterly synthetic review",
+        "footer": "Citron Almanac · 2026 Independent Print Issue"
+      }
+    }
+  ]
+}

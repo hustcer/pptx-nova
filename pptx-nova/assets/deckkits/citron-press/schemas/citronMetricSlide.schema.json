@@ -1,0 +1,127 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "citronMetricSlide",
+  "type": "object",
+  "properties": {
+    "tab": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 1.5,
+        "heightIn": 0.36,
+        "lineHeight": 1.04,
+        "maxLines": 1
+      }
+    },
+    "accent": {
+      "type": "string",
+      "enum": ["lime", "peach", "slate", "coral", "sage", "citron"],
+      "x-slotRole": "control"
+    },
+    "folioCode": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "kicker": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12.5,
+        "widthIn": 8.18,
+        "heightIn": 0.58,
+        "lineHeight": 1.06,
+        "maxLines": 2
+      }
+    },
+    "heroValue": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 50,
+        "widthIn": 2.75,
+        "heightIn": 0.92,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "heroClaim": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 20,
+        "widthIn": 5.279999999999999,
+        "heightIn": 0.9,
+        "lineHeight": 1.06,
+        "maxLines": 2
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 0.94,
+              "heightIn": 0.34,
+              "lineHeight": 1.04,
+              "maxLines": 1
+            }
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12,
+              "widthIn": 7.08,
+              "heightIn": 0.6799999999999999,
+              "lineHeight": 1.06,
+              "maxLines": 2
+            }
+          }
+        },
+        "required": ["tag", "detail"],
+        "additionalProperties": false
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 8.18,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "footer": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 8.18,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": ["tab", "kicker", "heroValue", "heroClaim", "rows", "source", "footer"],
+  "additionalProperties": false
+}

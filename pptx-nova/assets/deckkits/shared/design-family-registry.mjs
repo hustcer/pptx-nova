@@ -22,7 +22,9 @@ import { IMPACT_FAMILY } from '../clear-impact/registry.mjs'
 import { CLAY_FAMILY } from '../warm-clay/registry.mjs'
 import { FOLIO_FAMILY } from '../stone-folio/registry.mjs'
 import { CARBON_FAMILY } from '../carbon-zine/registry.mjs'
+import { CITRON_FAMILY } from '../citron-press/registry.mjs'
 export const DESIGN_FAMILIES = [
+  CITRON_FAMILY,
   CARBON_FAMILY,
   FOLIO_FAMILY,
   PHOTO_FAMILY,

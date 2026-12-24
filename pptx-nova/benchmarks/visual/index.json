@@ -365,6 +365,15 @@
       "buildPath": "../../assets/deckkits/carbon-zine/examples/build.mjs",
       "expectedPath": "cases/carbon-zine/golden-nocturne/expected.json",
       "reviewPath": "cases/carbon-zine/golden-nocturne/review.md"
+    },
+    {
+      "id": "citron-press.golden-almanac",
+      "deckkit": "citron-press",
+      "kind": "golden",
+      "contentPath": "../../assets/deckkits/citron-press/examples/content.json",
+      "buildPath": "../../assets/deckkits/citron-press/examples/build.mjs",
+      "expectedPath": "cases/citron-press/golden-almanac/expected.json",
+      "reviewPath": "cases/citron-press/golden-almanac/review.md"
     }
   ]
 }

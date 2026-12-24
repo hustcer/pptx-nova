@@ -169,6 +169,25 @@
       "status": "available"
     },
     {
+      "id": "citron-press-showcase",
+      "name": "citron-press DeckKit Showcase",
+      "type": "deckkit-showcase",
+      "deckkit": "citron-press",
+      "caseId": "citron-press.golden-almanac",
+      "path": "../examples/deckkits/citron-press/deck.pptx",
+      "preview": "../examples/deckkits/citron-press/contact-sheet.webp",
+      "content": "../examples/deckkits/citron-press/content.json",
+      "summary": "../examples/deckkits/citron-press/summary.json",
+      "bestFor": [
+        "brand campaign review",
+        "editorial magazine report",
+        "urban cultural trend issue",
+        "品牌趋势杂志",
+        "年度营销复盘"
+      ],
+      "status": "preview"
+    },
+    {
       "id": "clear-impact-showcase",
       "name": "clear-impact DeckKit Showcase",
       "type": "deckkit-showcase",

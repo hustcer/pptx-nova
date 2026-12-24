@@ -148,6 +148,7 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 | [Monochrome](monochrome/examples/placeholder-content.json)             | 0.3.0 | 图文分栏（第 4 页）                                                  | 明暗窗格   |
 | [Teal Journal](teal-journal/examples/placeholder-content.json)         | 1.4.0 | 封面（第 1 页）、样本（第 6 页）                                     | 水岸手记   |
 | [Carbon Zine](carbon-zine/examples/content.json)                       | 0.1.0 | 封面、目录、特写、全幅、拼图、漏斗、三联、陈述、路线（9 页 20 图位） | 暗房光束   |
+| [Citron Press](citron-press/examples/content.json)                     | 0.1.0 | 封面、指标、案例三联、主理人访谈、展望收束（5 页 7 图位）            | 暖灰半调   |
 
 不透明图片能覆盖底图和比例。透明图片或留白会露出底图，可在选择窗格中隐藏同页 `S…_Picture1` 后带有后缀的底图和 `Guide`，保留无后缀的图片控件。图注独立可改。
 
@@ -384,3 +385,11 @@ promotion。
 图位默认由暗房单色原生矢量与透明可填图矩形（`*_Fill_*`）构成，可在 PowerPoint 中直接“形状填充 → 图片”换图。
 当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](carbon-zine/intent.md) 及
 [benchmark review](../../benchmarks/visual/cases/carbon-zine/golden-nocturne/review.md)。
+
+`citron-press` 0.1.0 为暖灰纸底与柠檬黄信号的编辑杂志套件（`citron-press/v1`），提供 12 种页面职责、
+24 种注册构图；以暖灰纸（`#E5E3DD`）、纯黑结构对比、柠檬黄（`#FFD200`）高亮与六色章节印刷色板组织叙事，
+保留左上齐边胶囊标签、封面弧切暗调版画与底栏、权重比例时段条、白/章节色/纯黑三栏行动矩阵、反黑引语跨页，
+并扩展原生单系列柱/条图、原生环图、开放细线原生表与四季波次路线图，支持中文、英文与混排。
+图位采用暖炭黑半调原生矢量与透明可填图矩形（`*_Fill_*`），可在 PowerPoint 中直接“形状填充 → 图片”换图。
+当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](citron-press/intent.md) 及
+[benchmark review](../../benchmarks/visual/cases/citron-press/golden-almanac/review.md)。

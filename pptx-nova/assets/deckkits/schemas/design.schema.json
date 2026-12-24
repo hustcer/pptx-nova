@@ -307,6 +307,34 @@
       "required": ["family", "families", "typeScale", "rulePt"],
       "additionalProperties": false
     },
+    "citron": {
+      "type": "object",
+      "properties": {
+        "family": { "const": "citron-press/v1" },
+        "typeScale": {
+          "type": "object",
+          "required": [
+            "cover",
+            "hero",
+            "quote",
+            "blockNum",
+            "title",
+            "subhead",
+            "subtitle",
+            "body",
+            "table",
+            "chart",
+            "label",
+            "meta"
+          ],
+          "additionalProperties": { "type": "number", "minimum": 10.5 }
+        },
+        "rulePt": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "families": { "$ref": "#/$defs/regionFamilies" }
+      },
+      "required": ["family", "families", "typeScale", "rulePt"],
+      "additionalProperties": false
+    },
     "aqua": {
       "type": "object",
       "properties": {

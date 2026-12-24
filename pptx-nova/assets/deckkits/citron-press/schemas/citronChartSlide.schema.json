@@ -1,0 +1,191 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "citronChartSlide",
+  "type": "object",
+  "properties": {
+    "tab": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 1.5,
+        "heightIn": 0.36,
+        "lineHeight": 1.04,
+        "maxLines": 1
+      }
+    },
+    "accent": {
+      "type": "string",
+      "enum": ["lime", "peach", "slate", "coral", "sage", "citron"],
+      "x-slotRole": "control"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 24,
+        "widthIn": 12.1,
+        "heightIn": 0.5,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12.5,
+        "widthIn": 12.1,
+        "heightIn": 0.32,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["column", "bar"]
+    },
+    "seriesName": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "points": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "value": {
+            "type": "number",
+            "minimum": -999999,
+            "maximum": 999999,
+            "x-slotProbeValue": 40
+          }
+        },
+        "required": ["label", "value"],
+        "additionalProperties": false
+      }
+    },
+    "railBadge": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 1.32,
+        "heightIn": 0.3,
+        "lineHeight": 1.04,
+        "maxLines": 1
+      }
+    },
+    "railKpi": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 46,
+        "widthIn": 3.15,
+        "heightIn": 0.8,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "railSummary": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11.5,
+        "widthIn": 3.15,
+        "heightIn": 0.86,
+        "lineHeight": 1.06,
+        "maxLines": 3
+      }
+    },
+    "notes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 0.94,
+              "heightIn": 0.3,
+              "lineHeight": 1.04,
+              "maxLines": 1
+            }
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11.5,
+              "widthIn": 2.57,
+              "heightIn": 0.84,
+              "lineHeight": 1.06,
+              "maxLines": 3
+            }
+          }
+        },
+        "required": ["tag", "body"],
+        "additionalProperties": false
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.2,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "footer": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.23,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": [
+    "tab",
+    "title",
+    "subtitle",
+    "kind",
+    "seriesName",
+    "points",
+    "railBadge",
+    "railKpi",
+    "railSummary",
+    "notes",
+    "source",
+    "footer"
+  ],
+  "additionalProperties": false
+}

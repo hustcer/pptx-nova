@@ -1,0 +1,146 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "citronPlaybookSlide",
+  "type": "object",
+  "properties": {
+    "tab": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 1.5,
+        "heightIn": 0.36,
+        "lineHeight": 1.04,
+        "maxLines": 1
+      }
+    },
+    "accent": {
+      "type": "string",
+      "enum": ["lime", "peach", "slate", "coral", "sage", "citron"],
+      "x-slotRole": "control"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 24,
+        "widthIn": 12.1,
+        "heightIn": 0.5,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12.5,
+        "widthIn": 12.1,
+        "heightIn": 0.32,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 18,
+              "widthIn": 3.02,
+              "heightIn": 0.42,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 3.02,
+              "heightIn": 0.26,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "moves": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "properties": {
+                "lead": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "x-slotBudget": {
+                    "fontPt": 11.5,
+                    "widthIn": 3.02,
+                    "heightIn": 0.28,
+                    "lineHeight": 1.06,
+                    "maxLines": 1
+                  }
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "x-slotBudget": {
+                    "fontPt": 11.5,
+                    "widthIn": 3.02,
+                    "heightIn": 0.65,
+                    "lineHeight": 1.06,
+                    "maxLines": 2
+                  }
+                }
+              },
+              "required": ["lead", "detail"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["role", "meta", "moves"],
+        "additionalProperties": false
+      }
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12.5,
+        "widthIn": 11.51,
+        "heightIn": 0.3,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "footer": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.23,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": ["tab", "title", "subtitle", "columns", "baseline", "footer"],
+  "additionalProperties": false
+}

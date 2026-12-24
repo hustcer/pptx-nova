@@ -154,8 +154,20 @@ knownLimits / examples / refurbishProfile`（`refurbishProfile` 可用
 示例路径为 `<id>/examples/content.json`，同时在 `scripts/lib/deckkits/load-deckkit.mjs` 中登记该 kit 的静态导入条目（`runtime` 测试会校验两者 1:1 对齐）。套件模块、schema 和示例必须遵循入口 SKILL
 的正式文件目录约定；不要恢复全局 examples/schema 子目录或根目录专属模块。
 `examples/build.mjs` 不传参数时须从自身目录读取 `content.json`，不能依赖调用 cwd。
-调用 `loadContent` 时用 `fileURLToPath(new URL('./content.json', import.meta.url))` 转为字符串；
+调用 `loadContent` 时用 `await loadContent(fileURLToPath(new URL('./content.json', import.meta.url)))`（注意 `loadContent` 是异步函数）；
 直接调用 `readFileSync` 时可以传入 URL 对象。跨 cwd 的 CLI 回归由目录规范测试覆盖。
+
+**新注册视觉族接入清单**（除 `<id>/` 内部文件外，须同步更新）：
+
+1. `assets/deckkits/shared/design-family-registry.mjs` —— 注册新视觉族常量；
+2. `assets/deckkits/schemas/design.schema.json` —— 注册新家族顶级 key（文件启用 `additionalProperties: false`，漏登会在加载合同阶段报错）；
+3. `assets/deckkits/schemas/content.schema.json` —— 登记全部新增 `<slideType>` 枚举；
+4. `scripts/lib/deckkits/load-deckkit.mjs` —— 登记静态模块导入条目；
+5. `assets/deckkits/shared/validate-deckkit.mjs` —— 若支持 `meta.photoMode: "placeholder"`，同步加入允许列表；
+6. `assets/deckkits/catalog.json` —— 新增套件条目并运行 `tools/generate-pptx-design-projections.mjs <id>` 及 `--check`；
+7. `benchmarks/visual/index.json` —— 登记 golden benchmark case。
+
+注：共享合同校验器 `assertDesignValue` 按 JavaScript `typeof` 校验类型；整数控制字段在 schema 中使用 `"type": "number", "multipleOf": 1`（而非 `"type": "integer"`），并配合 `x-slotRole: "control"` 与必要的 `x-slotProbeValue` / `x-slotProbeOmit` 通过 `slot-consistency.mjs`。
 
 - `visualGrammar` 从 style-spec.md 直接提炼（`schemaVersion: pptx-nova-visual-grammar/v1`，
   positioning / mood / layoutPrinciples / signatureElements / compositionRules / avoid 字符串数组，

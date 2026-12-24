@@ -1,0 +1,155 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "citronCasebookSlide",
+  "type": "object",
+  "properties": {
+    "tab": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 1.5,
+        "heightIn": 0.36,
+        "lineHeight": 1.04,
+        "maxLines": 1
+      }
+    },
+    "accent": {
+      "type": "string",
+      "enum": ["lime", "peach", "slate", "coral", "sage", "citron"],
+      "x-slotRole": "control"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 24,
+        "widthIn": 12.1,
+        "heightIn": 0.5,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12.5,
+        "widthIn": 12.1,
+        "heightIn": 0.32,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "labels": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "takeaway": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 16,
+              "widthIn": 2.53,
+              "heightIn": 0.38,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 1.18,
+              "heightIn": 0.32,
+              "lineHeight": 1.04,
+              "maxLines": 1
+            }
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11.5,
+              "widthIn": 3.85,
+              "heightIn": 0.56,
+              "lineHeight": 1.06,
+              "maxLines": 2
+            }
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11.5,
+              "widthIn": 3.85,
+              "heightIn": 0.58,
+              "lineHeight": 1.06,
+              "maxLines": 2
+            }
+          },
+          "takeaway": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11.5,
+              "widthIn": 3.85,
+              "heightIn": 0.56,
+              "lineHeight": 1.06,
+              "maxLines": 2
+            }
+          }
+        },
+        "required": ["title", "tag", "action", "evidence", "takeaway"],
+        "additionalProperties": false
+      }
+    },
+    "footer": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.23,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": ["tab", "title", "subtitle", "cases", "footer"],
+  "additionalProperties": false
+}

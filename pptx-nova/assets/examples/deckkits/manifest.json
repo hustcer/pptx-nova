@@ -2708,6 +2708,105 @@
         "changedLowSamples": [],
         "resolvedLowSamples": []
       }
+    },
+    {
+      "id": "citron-press",
+      "deckkit": "citron-press",
+      "caseId": "citron-press.golden-almanac",
+      "kind": "golden",
+      "readiness": "candidate",
+      "version": "0.1.0",
+      "title": "",
+      "bestFor": [
+        "brand campaign review",
+        "editorial magazine report",
+        "urban cultural trend issue",
+        "品牌趋势杂志",
+        "年度营销复盘"
+      ],
+      "defaultFor": [],
+      "files": {
+        "deck": {
+          "path": "citron-press/deck.pptx",
+          "bytes": 47410,
+          "sha256": "b553dfb01bf4c6bb7bcafc96590bf4f90740db44c8309c8a5b0319068fb3421e"
+        },
+        "contactSheet": {
+          "path": "citron-press/contact-sheet.webp",
+          "bytes": 237232,
+          "sha256": "f1db6537206b3ab4f418946b6be8b4e8ca88a955343080e5e4ae879b846a91a4",
+          "quality": 85
+        },
+        "content": {
+          "path": "citron-press/content.json",
+          "bytes": 18004,
+          "sha256": "4ae94e23594b10ec59a0c859b1d0bb41bd346790cfb84a2cca1776acd62e6313"
+        },
+        "brief": {
+          "path": "citron-press/brief.md",
+          "bytes": 706,
+          "sha256": "b8c251728fe9af43f29ec5480f0522e36da1a347fb1de82d7762363574b25c12"
+        },
+        "summary": {
+          "path": "citron-press/summary.json",
+          "bytes": 2678,
+          "sha256": "ca32755a152a9001a4bf2925571d4ea0f7afd919dfd5c529de65cdefc4e95d06"
+        }
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0,
+        "fitDiagnostics": 0,
+        "blockingFitDiagnostics": 0
+      },
+      "patch": {
+        "schemaVersion": "pptx-patch/v1",
+        "ops": 1323
+      },
+      "vision": {
+        "status": "success",
+        "slideCount": 12,
+        "issueCount": 0,
+        "autoFixable": 0,
+        "bySeverity": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "lowBuckets": {
+          "total": 0,
+          "styleAllowed": 0,
+          "baselineKnown": 0,
+          "new": 0,
+          "changed": 0,
+          "resolved": 0,
+          "reviewable": 0,
+          "baselineUnavailable": true,
+          "baselineUpdated": false
+        },
+        "lowByFamily": {},
+        "newLowByFamily": {},
+        "changedLowByFamily": {},
+        "baseline": {
+          "schemaVersion": "",
+          "fingerprintVersion": "",
+          "path": "pptx-nova/benchmarks/visual/baselines/citron-press.golden-almanac.vision-baseline.json",
+          "available": false,
+          "issueCount": 0
+        },
+        "stylePolicy": {
+          "schemaVersion": "pptx-nova-vision-style-policy/v1",
+          "source": "catalog.qualityProfile",
+          "minFontPt": 10.5,
+          "labelFontPt": 10.5,
+          "sourceFontPt": 10.5,
+          "note": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+        },
+        "newLowSamples": [],
+        "changedLowSamples": [],
+        "resolvedLowSamples": []
+      }
     }
   ]
 }

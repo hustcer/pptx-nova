@@ -2,8 +2,15 @@
 
 Read this reference when a selected catalog entry has `designContract`. Other DeckKits keep their
 existing workflow. [Aqua Civic](../../assets/deckkits/aqua-civic/intent.md) supports documentary comparisons, editable picture guides, ordered site diagrams and an editable composition ring. Registered designs include `biennale-yellow`, `cartesian`, `broadside`, `long-table`,
-`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio` and `carbon-zine`; this is a pptx-nova
+`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine` and `citron-press`; this is a pptx-nova
 extension, not a new xdoc format.
+
+`citron-press` (`citron-press/v1`) provides twelve magazine-campaign editorial responsibilities and
+twenty-four registered layouts grounded in warm stone paper (`#E5E3DD`), pure black structural
+contrast, Citron Yellow (`#FFD200`) signal highlights, a six-color chapter press palette (single
+chapter hue per body slide), flush-left capsule tabs, weight-proportional daypart strips, native
+single-series charts/doughnuts/open hairline tables, and editable `pictureFill` halftone plates.
+Read its [intent](../../assets/deckkits/citron-press/intent.md) for capacities, fonts and editing boundaries.
 
 `carbon-zine` (`carbon-zine/v1`) provides twelve editorial pictorial responsibilities and twenty-four
 layouts on a pure carbon-black ground with monochrome native charts/tables, outlined capsules,

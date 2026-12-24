@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "citronVoicesSlide",
+  "type": "object",
+  "properties": {
+    "tab": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 1.5,
+        "heightIn": 0.36,
+        "lineHeight": 1.04,
+        "maxLines": 1
+      }
+    },
+    "accent": {
+      "type": "string",
+      "enum": ["lime", "peach", "slate", "coral", "sage", "citron"],
+      "x-slotRole": "control"
+    },
+    "folioCode": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "quoteLead": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 29,
+        "widthIn": 5.85,
+        "heightIn": 1.6,
+        "lineHeight": 1.06,
+        "maxLines": 3
+      }
+    },
+    "quoteHighlight": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 29,
+        "widthIn": 5.85,
+        "heightIn": 1.1,
+        "lineHeight": 1.06,
+        "maxLines": 2
+      }
+    },
+    "speaker": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13,
+        "widthIn": 5.85,
+        "heightIn": 0.34,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "photoCaption": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 5.85,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "pillars": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 13.5,
+              "widthIn": 4.62,
+              "heightIn": 0.34,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12,
+              "widthIn": 4.94,
+              "heightIn": 1.0466666666666669,
+              "lineHeight": 1.06,
+              "maxLines": 4
+            }
+          },
+          "icon": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9-]+$",
+            "x-iconFamily": "tabler-outline",
+            "x-slotRole": "control",
+            "x-slotProbeValue": "book"
+          }
+        },
+        "required": ["heading", "body"],
+        "additionalProperties": false
+      }
+    },
+    "footer": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.23,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": [
+    "tab",
+    "quoteLead",
+    "quoteHighlight",
+    "speaker",
+    "photoCaption",
+    "pillars",
+    "footer"
+  ],
+  "additionalProperties": false
+}

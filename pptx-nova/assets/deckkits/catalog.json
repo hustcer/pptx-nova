@@ -11349,6 +11349,450 @@
       ],
       "examples": ["carbon-zine/examples/content.json"],
       "designContract": "carbon-zine/design.json"
+    },
+    {
+      "id": "citron-press",
+      "version": "0.1.0",
+      "path": "citron-press/citron-press.kit.mjs",
+      "primitiveDependency": "core-primitives@0.1.0",
+      "readiness": "candidate",
+      "qualityProfile": {
+        "minFontPt": 10.5,
+        "labelFontPt": 10.5,
+        "sourceFontPt": 10.5,
+        "baseline": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+      },
+      "defaultFor": [],
+      "bestFor": [
+        "brand campaign review",
+        "editorial magazine report",
+        "urban cultural trend issue",
+        "品牌趋势杂志",
+        "年度营销复盘"
+      ],
+      "coverage": {
+        "languages": ["zh", "en", "mixed"],
+        "density": ["normal", "dense"],
+        "slideTypes": [
+          "citronCoverSlide",
+          "citronIndexSlide",
+          "citronMetricSlide",
+          "citronIntervalSlide",
+          "citronCasebookSlide",
+          "citronChartSlide",
+          "citronMixSlide",
+          "citronVoicesSlide",
+          "citronLedgerSlide",
+          "citronTimelineSlide",
+          "citronPlaybookSlide",
+          "citronOutlookSlide"
+        ]
+      },
+      "supportedSlideTypes": [
+        "citronCoverSlide",
+        "citronIndexSlide",
+        "citronMetricSlide",
+        "citronIntervalSlide",
+        "citronCasebookSlide",
+        "citronChartSlide",
+        "citronMixSlide",
+        "citronVoicesSlide",
+        "citronLedgerSlide",
+        "citronTimelineSlide",
+        "citronPlaybookSlide",
+        "citronOutlookSlide"
+      ],
+      "visualGrammar": {
+        "schemaVersion": "pptx-nova-visual-grammar/v1",
+        "positioning": "Editorial magazine campaign system grounded in warm stone paper (#E5E3DD), crisp black structural contrast, Citron Yellow (#FFD200) signal highlights, and a disciplined six-color chapter press palette.",
+        "mood": ["editorial", "magazine", "bold", "high-contrast"],
+        "layoutPrinciples": [
+          "Anchor light spreads on warm stone paper (#E5E3DD) with crisp black hairlines and zero drop shadows.",
+          "Limit each body slide to at most one non-citron chapter hue, reserving all six hues together strictly for the chapter index.",
+          "Alternate full-bleed dark halftone spreads and black synthesis bars with evidence-rich native charts, proportional strips, and open hairline ledgers."
+        ],
+        "signatureElements": [
+          "flush-left pill chapter capsule tab (black on light spreads, white on dark spreads)",
+          "three-line display cover with arrow-led accent word, diagonal halftone plate, and black colophon bar with Citron Yellow tag",
+          "six-color flat sharp-corner chapter index blocks",
+          "weight-proportional daypart strip paired with an inverse black Citron-badged insight box",
+          "three-tone bordered playbook columns (White / Chapter Tint / Solid Black with Citron divider)",
+          "floating warm-paper closing panel with full-height Citron Yellow edge stripe over full-bleed dark artwork"
+        ],
+        "typography": {
+          "display": "Inter Bold and Noto Sans SC",
+          "body": "Inter Regular and Noto Sans SC",
+          "numeric": "Upright Inter Bold"
+        },
+        "colorSystem": {
+          "background": ["warm stone paper (#E5E3DD)", "pure black (#000000) inverse spreads"],
+          "primary": ["pure black (#000000)", "crisp white (#FFFFFF)", "muted charcoal (#4A4945)"],
+          "accent": [
+            "Citron Yellow (#FFD200) house signal accent",
+            "six-color chapter press set (lime #E2FDBE, peach #F9B3A7, slate #6E8EBE, coral #DD5A50 / #AE352C, sage #99BBBD, citron #FFD200)"
+          ],
+          "semantic": [
+            "warm-charcoal monochrome halftone layers reserved for editable native picture guides"
+          ]
+        },
+        "compositionRules": [
+          "Keep all reading panels, tables, photo plates, and columns razor-sharp (0in corners); reserve rounded corners strictly for chapter capsule tabs.",
+          "Use #000000 + single chapter accent for native charts with transparent backgrounds and direct outside-end labels.",
+          "Keep native ledger tables open with horizontal rules only, zero banding, and zero default icons."
+        ],
+        "avoid": [
+          "floating rounded cards",
+          "drop shadows",
+          "gradients",
+          "mixing multiple chapter hues on one body slide",
+          "rainbow charts",
+          "table banding or vertical borders"
+        ],
+        "slideRhythm": {
+          "anchor": ["citronCoverSlide", "citronOutlookSlide"],
+          "editorial": [
+            "citronIndexSlide",
+            "citronMetricSlide",
+            "citronCasebookSlide",
+            "citronVoicesSlide"
+          ],
+          "evidence": [
+            "citronIntervalSlide",
+            "citronChartSlide",
+            "citronMixSlide",
+            "citronLedgerSlide"
+          ],
+          "action": ["citronTimelineSlide", "citronPlaybookSlide"]
+        }
+      },
+      "layoutContract": {
+        "schemaVersion": "pptx-nova-layout-contract/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "customOps": {
+          "allowed": false,
+          "severity": "warning",
+          "deliverySeverity": "error"
+        },
+        "slideTypes": {
+          "citronCoverSlide": {
+            "requiredSlots": [
+              "data.kicker",
+              "data.titleLine1",
+              "data.titleLine2",
+              "data.titleAccent",
+              "data.subtitle",
+              "data.colophon",
+              "data.scopeLine",
+              "data.badge"
+            ],
+            "allowedLayoutIds": ["auto", "split-right", "split-left"],
+            "semanticIconSlots": []
+          },
+          "citronIndexSlide": {
+            "requiredSlots": [
+              "data.tab",
+              "data.title",
+              "data.subtitle",
+              "data.items",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "grid-3x2", "grid-2x3"],
+            "semanticIconSlots": []
+          },
+          "citronMetricSlide": {
+            "requiredSlots": [
+              "data.tab",
+              "data.kicker",
+              "data.heroValue",
+              "data.heroClaim",
+              "data.rows",
+              "data.source",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "photo-right", "photo-left"],
+            "semanticIconSlots": []
+          },
+          "citronIntervalSlide": {
+            "requiredSlots": [
+              "data.tab",
+              "data.title",
+              "data.subtitle",
+              "data.blocks",
+              "data.endTick",
+              "data.insight",
+              "data.source",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "insight-right", "insight-left"],
+            "semanticIconSlots": []
+          },
+          "citronCasebookSlide": {
+            "requiredSlots": [
+              "data.tab",
+              "data.title",
+              "data.subtitle",
+              "data.cases",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "triptych-top", "rows-split"],
+            "semanticIconSlots": []
+          },
+          "citronChartSlide": {
+            "requiredSlots": [
+              "data.tab",
+              "data.title",
+              "data.subtitle",
+              "data.kind",
+              "data.seriesName",
+              "data.points",
+              "data.railBadge",
+              "data.railKpi",
+              "data.railSummary",
+              "data.notes",
+              "data.source",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "chart-left", "chart-right"],
+            "semanticIconSlots": []
+          },
+          "citronMixSlide": {
+            "requiredSlots": [
+              "data.tab",
+              "data.title",
+              "data.subtitle",
+              "data.centerValue",
+              "data.centerLabel",
+              "data.seriesName",
+              "data.parts",
+              "data.source",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "ring-left", "ring-right"],
+            "semanticIconSlots": []
+          },
+          "citronVoicesSlide": {
+            "requiredSlots": [
+              "data.tab",
+              "data.quoteLead",
+              "data.quoteHighlight",
+              "data.speaker",
+              "data.photoCaption",
+              "data.pillars",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "quote-left", "quote-right"],
+            "semanticIconSlots": [
+              {
+                "path": "data.pillars[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "citronLedgerSlide": {
+            "requiredSlots": [
+              "data.tab",
+              "data.title",
+              "data.subtitle",
+              "data.headers",
+              "data.rows",
+              "data.synthesis",
+              "data.source",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "ledger-wide", "ledger-rail"],
+            "semanticIconSlots": []
+          },
+          "citronTimelineSlide": {
+            "requiredSlots": [
+              "data.tab",
+              "data.title",
+              "data.subtitle",
+              "data.waves",
+              "data.pacingNote",
+              "data.source",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "waves-horizontal", "waves-staged"],
+            "semanticIconSlots": [
+              {
+                "path": "data.waves[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "citronPlaybookSlide": {
+            "requiredSlots": [
+              "data.tab",
+              "data.title",
+              "data.subtitle",
+              "data.columns",
+              "data.baseline",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "columns-trio", "band-top"],
+            "semanticIconSlots": []
+          },
+          "citronOutlookSlide": {
+            "requiredSlots": [
+              "data.tab",
+              "data.title",
+              "data.outlooks",
+              "data.metricsLabel",
+              "data.metrics",
+              "data.cadence",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "panel-left", "panel-right"],
+            "semanticIconSlots": []
+          }
+        }
+      },
+      "diversityGate": {
+        "schemaVersion": "pptx-nova-layout-diversity/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "maxConsecutiveSameGroup": 5,
+        "groups": {
+          "anchor": ["citronCoverSlide", "citronOutlookSlide"],
+          "editorial": [
+            "citronIndexSlide",
+            "citronMetricSlide",
+            "citronCasebookSlide",
+            "citronVoicesSlide"
+          ],
+          "evidence": [
+            "citronIntervalSlide",
+            "citronChartSlide",
+            "citronMixSlide",
+            "citronLedgerSlide"
+          ],
+          "action": ["citronTimelineSlide", "citronPlaybookSlide"]
+        },
+        "thresholds": []
+      },
+      "density": {
+        "soft": {
+          "titleMaxChars": 75
+        },
+        "hard": {
+          "titleMaxChars": 120
+        }
+      },
+      "validatedWith": {
+        "xdoc": "0.39.0 (d00d3b52)",
+        "report": "citron-press/intent.md"
+      },
+      "quality": {
+        "knownBlockingLimits": [],
+        "lastBenchmark": "2026-12-24",
+        "vision": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "lowBuckets": {
+            "total": 0,
+            "styleAllowed": 0,
+            "baselineKnown": 0,
+            "new": 0,
+            "changed": 0,
+            "resolved": 0,
+            "reviewable": 0,
+            "baselineUnavailableCases": 1,
+            "baselineUpdatedCases": 0
+          }
+        },
+        "manualHardDefects": 0,
+        "benchmark": {
+          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
+          "date": "2026-12-24",
+          "source": {
+            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
+            "out": ".tmp/deckkit-citron-press/benchmark/02"
+          },
+          "minimumRequiredKinds": ["golden"],
+          "requiredKinds": ["golden"],
+          "gatedKinds": ["golden"],
+          "passed": true,
+          "vision": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "lowBuckets": {
+              "total": 0,
+              "styleAllowed": 0,
+              "baselineKnown": 0,
+              "new": 0,
+              "changed": 0,
+              "resolved": 0,
+              "reviewable": 0,
+              "baselineUnavailableCases": 1,
+              "baselineUpdatedCases": 0
+            }
+          },
+          "cases": [
+            {
+              "caseId": "citron-press.golden-almanac",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-citron-press/benchmark/02/citron-press/golden-almanac/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/citron-press/golden-almanac/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 0,
+                "lowBuckets": {
+                  "total": 0,
+                  "styleAllowed": 0,
+                  "baselineKnown": 0,
+                  "new": 0,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 0,
+                  "baselineUnavailable": true,
+                  "baselineUpdated": false
+                }
+              },
+              "previews": {
+                "count": 12,
+                "expectedCount": 12,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 406232
+              },
+              "patchOps": 1323,
+              "p50TotalMs": 198.58
+            }
+          ],
+          "blockers": []
+        }
+      },
+      "knownLimits": [
+        "Based on silk-yellow-magazine/design.md and silk-yellow-magazine.jpg (16:9 canvas, expanded from 8 reference panels to 12 roles with 24 registered layouts).",
+        "Use PowerPoint Shape Fill on named *_Fill_* rectangles in the Selection Pane to insert photos; imageSlots manifest binding is not registered.",
+        "Proportional interval block widths and independent doughnut center/percentage labels do not auto-sync on manual PowerPoint edits; regenerate from content.json to synchronize.",
+        "Inter and Noto Sans SC fonts are not embedded; hosts without them will substitute and require visual recheck."
+      ],
+      "examples": ["citron-press/examples/content.json"],
+      "designContract": "citron-press/design.json"
     }
   ]
 }

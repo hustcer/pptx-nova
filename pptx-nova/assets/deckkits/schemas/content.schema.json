@@ -356,7 +356,19 @@
               "carbonMixSlide",
               "carbonLedgerSlide",
               "carbonStatementSlide",
-              "carbonRoadmapSlide"
+              "carbonRoadmapSlide",
+              "citronCoverSlide",
+              "citronIndexSlide",
+              "citronMetricSlide",
+              "citronIntervalSlide",
+              "citronCasebookSlide",
+              "citronChartSlide",
+              "citronMixSlide",
+              "citronVoicesSlide",
+              "citronLedgerSlide",
+              "citronTimelineSlide",
+              "citronPlaybookSlide",
+              "citronOutlookSlide"
             ]
           },
           "data": {

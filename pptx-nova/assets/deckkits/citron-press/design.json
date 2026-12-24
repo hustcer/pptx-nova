@@ -1,0 +1,402 @@
+{
+  "schemaVersion": "pptx-nova-design/v1",
+  "id": "citron-press",
+  "version": "0.1.0",
+  "canvas": {
+    "widthIn": 13.333,
+    "heightIn": 7.5
+  },
+  "fonts": {
+    "display": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "body": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "numeral": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    }
+  },
+  "colors": {
+    "paper": "E5E3DD",
+    "black": "000000",
+    "white": "FFFFFF",
+    "muted": "4A4945",
+    "ash": "B8B6B0",
+    "ruleLight": "BDBBB4",
+    "ruleDark": "2E2D2A",
+    "lime": "E2FDBE",
+    "peach": "F9B3A7",
+    "slate": "6E8EBE",
+    "coral": "DD5A50",
+    "coralInk": "AE352C",
+    "sage": "99BBBD",
+    "citron": "FFD200",
+    "inkNight": "11110F",
+    "inkUmber": "1E1D1A",
+    "inkGraphite": "2F2E29",
+    "inkPewter": "494740",
+    "inkStone": "6E6B62",
+    "inkMist": "979388"
+  },
+  "textFrame": {
+    "marginLeft": "0in",
+    "marginRight": "0in",
+    "marginTop": "0in",
+    "marginBottom": "0in"
+  },
+  "roles": {
+    "surface": "paper",
+    "text": "black",
+    "rule": "black",
+    "series": "black",
+    "focus": "citron"
+  },
+  "theme": {
+    "colors": {
+      "lt1": "paper",
+      "dk1": "black",
+      "lt2": "white",
+      "dk2": "muted",
+      "accent1": "citron",
+      "accent2": "coral",
+      "accent3": "peach",
+      "accent4": "sage",
+      "accent5": "slate",
+      "accent6": "lime",
+      "hlink": "black",
+      "folHlink": "muted"
+    },
+    "fonts": {
+      "major": "display",
+      "minor": "body"
+    }
+  },
+  "refurbish": {
+    "palette": {
+      "background": "paper",
+      "text": "black",
+      "muted": "muted",
+      "accent": "citron",
+      "line": "black",
+      "surface": "white"
+    },
+    "fonts": {
+      "display": "display",
+      "body": "body",
+      "cjk": "body"
+    }
+  },
+  "rules": [
+    {
+      "id": "palette",
+      "check": "allowed-colors"
+    },
+    {
+      "id": "fonts",
+      "check": "allowed-fonts"
+    },
+    {
+      "id": "effects",
+      "check": "forbidden-effects",
+      "values": ["shadow", "glow", "reflection", "softEdge"]
+    },
+    {
+      "id": "bounds",
+      "check": "bounds"
+    },
+    {
+      "id": "readable",
+      "check": "font-floor",
+      "minPt": 10.5
+    },
+    {
+      "id": "citron-language",
+      "check": "citron-language"
+    }
+  ],
+  "citron": {
+    "family": "citron-press/v1",
+    "typeScale": {
+      "cover": 50,
+      "hero": 46,
+      "quote": 29,
+      "blockNum": 28,
+      "title": 24,
+      "subhead": 15,
+      "subtitle": 12.5,
+      "body": 11.5,
+      "table": 11.5,
+      "chart": 11.5,
+      "label": 11,
+      "meta": 10.5
+    },
+    "rulePt": 1.0,
+    "families": {
+      "citronCoverSlide": {
+        "role": "cover",
+        "variants": {
+          "split-right": {
+            "regions": {
+              "panel": [0.65, 0.64, 6.8, 5.1],
+              "photo": [7.28, 0, 6.053, 6.36],
+              "bar": [0, 6.36, 13.333, 1.14]
+            }
+          },
+          "split-left": {
+            "regions": {
+              "photo": [0, 0, 5.75, 6.36],
+              "panel": [6.05, 0.64, 6.75, 5.1],
+              "bar": [0, 6.36, 13.333, 1.14]
+            }
+          }
+        },
+        "capacity": {}
+      },
+      "citronIndexSlide": {
+        "role": "index",
+        "variants": {
+          "grid-3x2": {
+            "regions": {
+              "grid": [0.55, 1.9, 12.23, 4.96]
+            }
+          },
+          "grid-2x3": {
+            "regions": {
+              "grid": [0.55, 1.88, 12.23, 5.0]
+            }
+          }
+        },
+        "capacity": {
+          "items": [4, 6]
+        }
+      },
+      "citronMetricSlide": {
+        "role": "metric",
+        "variants": {
+          "photo-right": {
+            "regions": {
+              "body": [0.55, 0.96, 8.2, 5.8],
+              "photo": [9.16, 0, 4.173, 7.5]
+            }
+          },
+          "photo-left": {
+            "regions": {
+              "photo": [0, 0, 3.85, 7.5],
+              "body": [4.26, 0.96, 8.18, 5.8]
+            }
+          }
+        },
+        "capacity": {
+          "rows": [3, 4]
+        }
+      },
+      "citronIntervalSlide": {
+        "role": "interval",
+        "variants": {
+          "insight-right": {
+            "regions": {
+              "strip": [0.55, 2.26, 8.34, 4.02],
+              "insight": [9.36, 2.26, 3.42, 3.96]
+            }
+          },
+          "insight-left": {
+            "regions": {
+              "insight": [0.55, 2.26, 3.42, 3.96],
+              "strip": [4.44, 2.26, 8.34, 4.02]
+            }
+          }
+        },
+        "capacity": {
+          "blocks": [3, 5]
+        }
+      },
+      "citronCasebookSlide": {
+        "role": "casebook",
+        "variants": {
+          "triptych-top": {
+            "regions": {
+              "gallery": [0.55, 1.88, 12.23, 4.94]
+            }
+          },
+          "rows-split": {
+            "regions": {
+              "gallery": [0.55, 1.84, 12.23, 5.02]
+            }
+          }
+        },
+        "capacity": {
+          "cases": [2, 3]
+        }
+      },
+      "citronChartSlide": {
+        "role": "chart",
+        "variants": {
+          "chart-left": {
+            "regions": {
+              "plot": [0.55, 2.02, 8.15, 4.3],
+              "rail": [9.15, 2.02, 3.63, 4.3]
+            }
+          },
+          "chart-right": {
+            "regions": {
+              "rail": [0.55, 2.02, 3.63, 4.3],
+              "plot": [4.63, 2.02, 8.15, 4.3]
+            }
+          }
+        },
+        "capacity": {
+          "points": [3, 6],
+          "notes": [2, 2]
+        }
+      },
+      "citronMixSlide": {
+        "role": "mix",
+        "variants": {
+          "ring-left": {
+            "regions": {
+              "ring": [0.68, 2.08, 4.18, 4.18],
+              "breakdown": [5.48, 2.12, 7.3, 4.18]
+            }
+          },
+          "ring-right": {
+            "regions": {
+              "breakdown": [0.55, 2.12, 7.3, 4.18],
+              "ring": [8.48, 2.08, 4.18, 4.18]
+            }
+          }
+        },
+        "capacity": {
+          "parts": [4, 5]
+        }
+      },
+      "citronVoicesSlide": {
+        "role": "voices",
+        "variants": {
+          "quote-left": {
+            "regions": {
+              "quote": [0.65, 1.32, 5.85, 5.56],
+              "pillars": [7.28, 1.44, 4.94, 5.12]
+            }
+          },
+          "quote-right": {
+            "regions": {
+              "pillars": [0.65, 1.44, 4.94, 5.12],
+              "quote": [6.36, 1.32, 5.85, 5.56]
+            }
+          }
+        },
+        "capacity": {
+          "pillars": [2, 3]
+        }
+      },
+      "citronLedgerSlide": {
+        "role": "ledger",
+        "variants": {
+          "ledger-wide": {
+            "regions": {
+              "table": [0.55, 2.06, 12.23, 3.44],
+              "synthesis": [0.55, 5.82, 12.23, 0.58]
+            }
+          },
+          "ledger-rail": {
+            "regions": {
+              "table": [0.55, 2.06, 8.48, 4.2],
+              "synthesis": [9.42, 2.06, 3.36, 4.2]
+            }
+          }
+        },
+        "capacity": {
+          "headers": [4, 5],
+          "rows": [3, 6],
+          "rows[]": [4, 5]
+        }
+      },
+      "citronTimelineSlide": {
+        "role": "timeline",
+        "variants": {
+          "waves-horizontal": {
+            "regions": {
+              "track": [0.55, 1.92, 12.23, 3.88],
+              "summary": [0.55, 6.02, 12.23, 0.46]
+            }
+          },
+          "waves-staged": {
+            "regions": {
+              "track": [0.55, 1.92, 8.4, 4.48],
+              "summary": [9.35, 1.92, 3.43, 4.48]
+            }
+          }
+        },
+        "capacity": {
+          "waves": [3, 4]
+        }
+      },
+      "citronPlaybookSlide": {
+        "role": "playbook",
+        "variants": {
+          "columns-trio": {
+            "regions": {
+              "columns": [0.55, 1.86, 12.23, 4.04],
+              "bar": [0.55, 6.18, 12.23, 0.58]
+            }
+          },
+          "band-top": {
+            "regions": {
+              "bar": [0.55, 1.86, 12.23, 0.54],
+              "columns": [0.55, 2.66, 12.23, 4.06]
+            }
+          }
+        },
+        "capacity": {
+          "columns": [3, 3]
+        }
+      },
+      "citronOutlookSlide": {
+        "role": "outlook",
+        "variants": {
+          "panel-left": {
+            "regions": {
+              "scene": [0, 0, 13.333, 7.5],
+              "panel": [0.66, 0.58, 6.22, 6.26]
+            }
+          },
+          "panel-right": {
+            "regions": {
+              "scene": [0, 0, 13.333, 7.5],
+              "panel": [6.12, 0.58, 6.22, 6.26]
+            }
+          }
+        },
+        "capacity": {
+          "outlooks": [2, 2],
+          "metrics": [4, 4]
+        }
+      }
+    }
+  },
+  "semanticIcons": {
+    "bindings": [
+      {
+        "slideType": "citronTimelineSlide",
+        "items": "waves",
+        "target": "WTitle{i}",
+        "placement": "inset",
+        "color": "black",
+        "sizeIn": 0.22,
+        "gapIn": 0.08
+      },
+      {
+        "slideType": "citronVoicesSlide",
+        "items": "pillars",
+        "target": "Sq{i}",
+        "placement": "replace",
+        "color": "white",
+        "sizeIn": 0.22
+      }
+    ]
+  }
+}

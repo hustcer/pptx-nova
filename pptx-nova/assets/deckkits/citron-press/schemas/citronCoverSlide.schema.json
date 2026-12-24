@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "citronCoverSlide",
+  "type": "object",
+  "properties": {
+    "kicker": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 6.39,
+        "heightIn": 0.3,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "titleLine1": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 50,
+        "widthIn": 6.75,
+        "heightIn": 0.88,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "titleLine2": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 50,
+        "widthIn": 6.75,
+        "heightIn": 0.88,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "titleAccent": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 50,
+        "widthIn": 6.75,
+        "heightIn": 0.92,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13.5,
+        "widthIn": 6.65,
+        "heightIn": 0.64,
+        "lineHeight": 1.06,
+        "maxLines": 2
+      }
+    },
+    "colophon": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13,
+        "widthIn": 9.4,
+        "heightIn": 0.3,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "scopeLine": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 9.4,
+        "heightIn": 0.26,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "badge": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13.5,
+        "widthIn": 1.88,
+        "heightIn": 0.38,
+        "lineHeight": 1.04,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": [
+    "kicker",
+    "titleLine1",
+    "titleLine2",
+    "titleAccent",
+    "subtitle",
+    "colophon",
+    "scopeLine",
+    "badge"
+  ],
+  "additionalProperties": false
+}

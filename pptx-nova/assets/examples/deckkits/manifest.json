@@ -1597,7 +1597,7 @@
       "caseId": "teal-journal.golden-handbook",
       "kind": "golden",
       "readiness": "default",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "title": "VISIT ONCE, RETURN ALL YEAR.",
       "bestFor": [
         "editorial handbook",
@@ -1611,29 +1611,29 @@
       "files": {
         "deck": {
           "path": "teal-journal/deck.pptx",
-          "bytes": 35048,
-          "sha256": "2e3c3dfcc9970db63d36e9eadb8fa42c39629e077a346f9a1d42f38c2763b95d"
+          "bytes": 37167,
+          "sha256": "5bd54e1e9c6429d5f8e943d9614ec616df656b6c4f39a9f827a643db1492688f"
         },
         "contactSheet": {
           "path": "teal-journal/contact-sheet.webp",
-          "bytes": 595916,
-          "sha256": "6d71208d0748a84e453973d7c74e83be02c8b0baf6706127551e02edf0b83b76",
+          "bytes": 593472,
+          "sha256": "bde7200ac42754d91369ff2689fda99192ee9a99831bac4b178900af229271e3",
           "quality": 86
         },
         "content": {
           "path": "teal-journal/content.json",
-          "bytes": 12953,
-          "sha256": "207a066367ce7d33a1b2df3c911fef70bd0a98438dd9f12802f6bd61c0b4476b"
+          "bytes": 12985,
+          "sha256": "b94e4ece9d7e8063d40ee1dfed857a3de73bd9ffc0349aad8b96e50adc97ac7f"
         },
         "brief": {
           "path": "teal-journal/brief.md",
           "bytes": 728,
-          "sha256": "7e3f34f4c5a08f1f0d4868072c08bcf70d571ed6b21b6cdb44fcd5b92ed4168c"
+          "sha256": "1a6c987627a254b5fa8c96b167138cb14687953c7cec2d598083e32b373eb7de"
         },
         "summary": {
           "path": "teal-journal/summary.json",
-          "bytes": 2768,
-          "sha256": "6060e0fec8060fe4dbfa40e8e5a831268ae2bee2e4f954cd0a9fd838957beaa1"
+          "bytes": 2780,
+          "sha256": "5fc927f8491f910721dcf11714242849acaae137ffa12ba9f3a531550836d12b"
         }
       },
       "validation": {
@@ -1645,7 +1645,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1043
+        "ops": 1076
       },
       "vision": {
         "status": "success",

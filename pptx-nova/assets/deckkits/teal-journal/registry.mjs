@@ -94,12 +94,18 @@ function checkJournal(design, op, fail) {
     (!['bar', 'column', 'line'].includes(op.kind) || !/_Comparison$/.test(name))
   )
     fail('Journal comparisons require a native bar, column or line chart')
-  if (op.op === 'add-shape' && !['rectangle', 'ellipse'].includes(op.kind))
+  if (
+    op.op === 'add-shape' &&
+    !['rectangle', 'ellipse'].includes(op.kind) &&
+    !(op.kind === 'oval' && /_Picture1Sun$/.test(name))
+  )
     fail('Journal uses square fields and functional circular endpoints')
   if (
     op.op === 'add-freeform' &&
     !ARTWORK_PATH_NAMES.has(name.replace(/^S\d+_/, '')) &&
-    !/(CoverAngularField|CoverCoralEdge|JourneyTrack|JourneySegment\d+)$/.test(name)
+    !/(CoverAngularField|CoverCoralEdge|JourneyTrack|JourneySegment\d+|Picture1(?:Glow|Bank|Water|Ripple|Crest))$/.test(
+      name,
+    )
   )
     fail('Unregistered journal path')
   if (['add-image', 'add-group'].includes(op.op))

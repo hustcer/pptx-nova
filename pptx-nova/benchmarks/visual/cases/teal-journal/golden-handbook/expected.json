@@ -2,7 +2,7 @@
   "schemaVersion": "pptx-nova-visual-case/v1",
   "deckkit": "teal-journal",
   "case": "golden-handbook",
-  "contentPath": "../../../../../assets/deckkits/teal-journal/examples/content.json",
+  "contentPath": "../../../../../assets/deckkits/teal-journal/examples/placeholder-content.json",
   "expected": {
     "minSlides": 8,
     "requiredSlideTypes": [

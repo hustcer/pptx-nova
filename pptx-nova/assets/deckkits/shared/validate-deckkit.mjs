@@ -23,6 +23,7 @@ export function validateDeckkitContent(content, options = {}) {
         'editorial-forest',
         'paper-scholar',
         'monochrome',
+        'teal-journal',
       ].includes(options.deckkit || content.meta.deckkit)
     )
       throw Error('photoMode requires a DeckKit with native picture guides')

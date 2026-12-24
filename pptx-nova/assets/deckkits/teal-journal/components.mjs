@@ -23,7 +23,7 @@ export function renderJournalPlan(design, layouts) {
       const c = layouts[op.slide]?.components.find(
         (c) => `S${op.slide}_${c.name}` === op.shape?.name,
       )
-      if (c?.kind === 'owned') {
+      if (c?.kind === 'owned' || c?.backplate) {
         op.frame.marginLeft = '0.12in'
         op.frame.marginRight = '0.12in'
         op.frame.marginTop = '0.035in'

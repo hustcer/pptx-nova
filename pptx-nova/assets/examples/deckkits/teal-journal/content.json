@@ -1,7 +1,8 @@
 {
   "meta": {
     "deckkit": "teal-journal",
-    "designScope": "complete"
+    "designScope": "complete",
+    "photoMode": "placeholder"
   },
   "slides": [
     {

@@ -45,3 +45,11 @@ Optional bundled Tabler outline icons are supported in `journalOutlookSlide: dat
 `journalCoverSlide.data.artwork` 可选 `contours`、`documents` 或 `connections`，分别表达编辑式曲线、文档与输出、连接协作。省略时绘制曲线，不再输出只有文字的空图壳；angular / inset 两种构图均支持。所有图案由 xdoc 原生路径组成，可在 PowerPoint 中逐个编辑，未使用位图、SVG 图片或新增依赖。
 
 `assetCaption` 继续完整保留，由原图壳中部移到插画下方，字号和容量保持不变。`journalAnatomySlide` 的 center / offset 样例图片区同样复用共享曲线插画，`sample.imageCaption` 完整保留；样例卡片略增高，文本字号、字段宽高与条目容量不变。内容无需迁移；封面可按主题显式选择图案。这是概念/装饰插画，不是产品界面、数据可视化或照片证明。新增图片职责仍须扩展注册合同，不能用封面字段冒充全套图片摄入。
+
+## 可编辑图位（1.4.0）
+
+设置 `meta.photoMode: "placeholder"` 后，封面页（`journalCoverSlide`）右侧视觉区与样本解剖页（`journalAnatomySlide`）顶部媒体区均转换为原生可编辑图片占位符（`cover.field` / `sample.image`）叠加水岸手记风格的可编辑矢量底图，点击图框中央插图控件即可在 PowerPoint 中直接替换照片；省略 `meta.photoMode` 或设为 `"auto"` 时完全保留 1.3.0 的默认原生插画版式。
+
+- `journalCoverSlide`：`angular` 构图下图片槽占满 `r.field`（`0.69:1`），`assetCaption` 以暖纸底左对齐缺口签叠置于珊瑚横条正上方并带统一字框内边距；`inset` 构图下 `assetCaption` 位于图片框下方暖纸区（两行图注时约 `1.27:1`）。
+- `journalAnatomySlide`：`center` 与 `offset` 构图下样本卡顶部媒体区均转为独立可编辑横幅图位（单行图注时约 `4.34:1`），`sample.imageCaption` 置于图框下方暖纸区并与样本标题左对齐，插图不遮挡文字且样本卡其余字段容量不变。
+- 示意稿示例见 `examples/placeholder-content.json`，通用插图与透明素材隐藏指引见 [可编辑图位说明](../README.md#可编辑图位)。示意模式禁止同时绑定 `imageSlots`。

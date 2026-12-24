@@ -1,3 +1,4 @@
+import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
 import { designHash, selectDesignLayout } from '../shared/design-contract.mjs'
 import { fitTextPlan } from '../shared/text-layout.mjs'
 import { createNativeArtwork } from '../shared/native-artwork.mjs'
@@ -778,6 +779,7 @@ export function compileJournalLayout(design, family, id, variant, d, path = 'dat
   return cs
 }
 export function resolveJournalDeck(design, content, { validateData } = {}) {
+  const preview = pictureMode(content)
   if (content.meta?.deckkit !== design.id) throw Error('Content DeckKit identity mismatch')
   const layouts = [],
     warnings = []
@@ -798,6 +800,7 @@ export function resolveJournalDeck(design, content, { validateData } = {}) {
             slide.data,
             `slides[${s}].data`,
           )
+          if (preview) planPicture(components)
           components.push({
             ...fitTextPlan(
               `${String(s + 1).padStart(2, '0')} / ${String(content.slides.length).padStart(2, '0')}`,
@@ -855,4 +858,118 @@ export function resolveJournalDeck(design, content, { validateData } = {}) {
       throw Error(`slides[${s}]: repeated composition exceeds registered cadence`)
   }
   return { layouts, warnings }
+}
+
+function planPicture(cs) {
+  const coverIdx = cs.findIndex((c) => c.name === 'CoverAngularField')
+  if (coverIdx >= 0) {
+    const [x, y, w, h] = cs[coverIdx].frame
+    const caption = cs.find((c) => c.name === 'AssetCaption')
+    const strip = cs.find((c) => c.name === 'CoverStrip')
+    const capIdx = cs.indexOf(caption)
+    const capH = Math.max(0.56, Math.ceil((caption.requiredHeight + 0.1) * 100) / 100)
+    const overlapsStrip = strip && strip.frame[0] + strip.frame[2] > x
+    let frame
+    if (overlapsStrip) {
+      frame = [x, y, w, h]
+      caption.frame = [x, strip.frame[1] - capH - 0.14, w - 0.36, capH]
+      caption.backplate = 'paper'
+      caption.anchor = 'middle'
+    } else {
+      caption.frame = [x, y + h - capH, w, capH]
+      frame = [x, y, w, h - capH - 0.12]
+    }
+    cs.splice(
+      coverIdx,
+      capIdx - coverIdx,
+      pictureSlot('cover.field', frame, 'pale', 'deep', [
+        [
+          'Glow',
+          'highlight',
+          'path',
+          [260, 0],
+          [1000, 0],
+          [1000, 380],
+          [720, 400, 450, 270, 260, 0],
+        ],
+        ['Sun', 'accent', 'circle', 0.72, 0.21, 0.25],
+        ['Bank', 'ink', 'path', [0, 420], [270, 360, 560, 460, 1000, 380], [1000, 1000], [0, 1000]],
+        [
+          'Water',
+          'deep',
+          'path',
+          [0, 530],
+          [340, 485, 650, 575, 1000, 480],
+          [1000, 1000],
+          [0, 1000],
+        ],
+        [
+          'Ripple',
+          'paper',
+          'path',
+          [85, 595],
+          [375, 550, 645, 625, 930, 545],
+          [930, 570],
+          [645, 650, 375, 575, 85, 620],
+        ],
+        [
+          'Crest',
+          'accent',
+          'path',
+          [210, 650],
+          [465, 615, 690, 665, 885, 610],
+          [885, 628],
+          [690, 683, 465, 633, 210, 668],
+        ],
+      ]),
+    )
+    return
+  }
+  const sampleIdx = cs.findIndex((c) => c.name === 'SampleArtworkField')
+  if (sampleIdx < 0) return
+  const caption = cs.find((c) => c.name === 'SampleImage')
+  const capIdx = cs.indexOf(caption)
+  const [x, y, w] = cs[sampleIdx].frame
+  const totalH = caption.frame[1] + caption.frame[3] - y + 0.04
+  const capH = Math.max(0.28, Math.ceil((caption.requiredHeight + 0.02) * 100) / 100)
+  const picH = Number((totalH - capH - 0.06).toFixed(4))
+  caption.kind = 'text'
+  delete caption.color
+  delete caption.shapeKind
+  caption.anchor = 'middle'
+  caption.frame = [
+    Number((x + 0.05).toFixed(4)),
+    Number((y + picH + 0.06).toFixed(4)),
+    Number((w - 0.1).toFixed(4)),
+    capH,
+  ]
+  caption.allocatedFrame = caption.frame
+  cs.splice(
+    sampleIdx,
+    capIdx - sampleIdx,
+    pictureSlot('sample.image', [x, y, w, picH], 'pale', 'deep', [
+      ['Glow', 'highlight', 'path', [420, 0], [1000, 0], [1000, 560], [780, 560, 560, 340, 420, 0]],
+      ['Sun', 'accent', 'circle', 0.8, 0.34, 0.48],
+      ['Bank', 'ink', 'path', [0, 520], [280, 440, 620, 540, 1000, 430], [1000, 1000], [0, 1000]],
+      ['Water', 'deep', 'path', [0, 650], [340, 600, 680, 690, 1000, 565], [1000, 1000], [0, 1000]],
+      [
+        'Ripple',
+        'paper',
+        'path',
+        [140, 725],
+        [430, 685, 710, 765, 955, 675],
+        [955, 715],
+        [710, 805, 430, 725, 140, 765],
+      ],
+      [
+        'Crest',
+        'accent',
+        'path',
+        [540, 845],
+        [690, 815, 830, 865, 945, 820],
+        [945, 865],
+        [830, 910, 690, 860, 540, 890],
+      ],
+    ]),
+  )
 }

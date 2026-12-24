@@ -5,7 +5,7 @@
   "kind": "golden",
   "title": "VISIT ONCE, RETURN ALL YEAR.",
   "source": {
-    "content": "pptx-nova/assets/deckkits/teal-journal/examples/content.json",
+    "content": "pptx-nova/assets/deckkits/teal-journal/examples/placeholder-content.json",
     "build": "pptx-nova/assets/deckkits/teal-journal/examples/build.mjs",
     "expected": "pptx-nova/benchmarks/visual/cases/teal-journal/golden-handbook/expected.json",
     "benchmarkIndex": "pptx-nova/benchmarks/visual/index.json"
@@ -19,13 +19,13 @@
   },
   "patch": {
     "schemaVersion": "pptx-patch/v1",
-    "ops": 1043
+    "ops": 1076
   },
   "dryRun": {
     "status": "success",
     "warnings": 0,
-    "changedParts": 26,
-    "opResults": 1043,
+    "changedParts": 32,
+    "opResults": 1076,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -36,8 +36,8 @@
   "apply": {
     "status": "success",
     "warnings": 0,
-    "changedParts": 26,
-    "opResults": 1043,
+    "changedParts": 32,
+    "opResults": 1076,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -96,12 +96,12 @@
       "command": "cwebp -quiet -q 86 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 1230145,
-      "sha256": "b684548b94e238de0aec047d7049c8baa00a45ad05d405f21abf54f18cb31667"
+      "bytes": 1211423,
+      "sha256": "dbb77b61948bd7333deb03ef5b555e31a58637e78dbb66495c6386f21ab56e83"
     },
     "webp": {
-      "bytes": 595916,
-      "sha256": "6d71208d0748a84e453973d7c74e83be02c8b0baf6706127551e02edf0b83b76"
+      "bytes": 593472,
+      "sha256": "bde7200ac42754d91369ff2689fda99192ee9a99831bac4b178900af229271e3"
     }
   }
 }

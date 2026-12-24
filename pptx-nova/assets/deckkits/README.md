@@ -5,9 +5,9 @@
 套件版本、readiness、选型条件和验证记录以 `catalog.json` 为准。自动选型按用途、语言、
 内容密度、页型覆盖范围和匹配度选择。
 
-Teal Journal 1.1.0 为 default，可参与默认及自动交付选择：九类页面职责、十八种构图，以暖纸底、河蓝结构、
+Teal Journal 1.4.0 为 default，可参与默认及自动交付选择：九类页面职责、十八种构图，以暖纸底、河蓝结构、
 珊瑚强调、开放表格与时间派生路径表达编辑式手册。支持中文、英文及混排；图表和表格原生可编辑，
-照片仅为明确标识的可编辑外壳，未注册图片输入。容量、同步边界与验收范围见
+封面默认使用原生插画，设置 `meta.photoMode: "placeholder"` 可切换为可编辑图位，未注册清单图片输入。容量、同步边界与验收范围见
 [使用说明](teal-journal/intent.md)。
 
 Pink Script 1.0.0 为 production，可参与自动交付选择：九类页面职责、十八种构图，以暖黑、玫红、正体衬线、
@@ -136,19 +136,20 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 
 下列展示稿使用 `meta.photoMode: "placeholder"`。点击 PowerPoint 编辑视图中图框中央的插图控件，插入后检查主体和边缘。左上角标的是矩形图框宽高比。弧线、书页和窗格都是可编辑的底图。
 
-| 示例输入                                                               | 版本  | 展示稿位置          | 构图       |
-| ---------------------------------------------------------------------- | ----- | ------------------- | ---------- |
-| [Broadside](broadside/examples/placeholder-content.json)               | 2.2.0 | 图文分栏（第 4 页） | 橙黑海报   |
-| [Cartesian](cartesian/examples/placeholder-content.json)               | 2.2.0 | 图文统计（第 5 页） | 同心取景环 |
-| [Midnight Pulse](midnight-pulse/examples/placeholder-content.json)     | 0.3.0 | 封面（第 1 页）     | 青蓝弧光   |
-| [Warm Clay](warm-clay/examples/placeholder-content.json)               | 0.3.0 | 封面（第 1 页）     | 陶器与拱窗 |
-| [Editorial Forest](editorial-forest/examples/placeholder-content.json) | 0.3.0 | 特写（第 4 页）     | 三片叶形   |
-| [Paper Scholar](paper-scholar/examples/placeholder-content.json)       | 1.2.0 | 案例（第 7 页）     | 书页与书签 |
-| [Monochrome](monochrome/examples/placeholder-content.json)             | 0.3.0 | 图文分栏（第 4 页） | 明暗窗格   |
+| 示例输入                                                               | 版本  | 展示稿位置                       | 构图       |
+| ---------------------------------------------------------------------- | ----- | -------------------------------- | ---------- |
+| [Broadside](broadside/examples/placeholder-content.json)               | 2.2.0 | 图文分栏（第 4 页）              | 橙黑海报   |
+| [Cartesian](cartesian/examples/placeholder-content.json)               | 2.2.0 | 图文统计（第 5 页）              | 同心取景环 |
+| [Midnight Pulse](midnight-pulse/examples/placeholder-content.json)     | 0.3.0 | 封面（第 1 页）                  | 青蓝弧光   |
+| [Warm Clay](warm-clay/examples/placeholder-content.json)               | 0.3.0 | 封面（第 1 页）                  | 陶器与拱窗 |
+| [Editorial Forest](editorial-forest/examples/placeholder-content.json) | 0.3.0 | 特写（第 4 页）                  | 三片叶形   |
+| [Paper Scholar](paper-scholar/examples/placeholder-content.json)       | 1.2.0 | 案例（第 7 页）                  | 书页与书签 |
+| [Monochrome](monochrome/examples/placeholder-content.json)             | 0.3.0 | 图文分栏（第 4 页）              | 明暗窗格   |
+| [Teal Journal](teal-journal/examples/placeholder-content.json)         | 1.4.0 | 封面（第 1 页）、样本（第 6 页） | 水岸手记   |
 
 不透明图片能覆盖底图和比例。透明图片或留白会露出底图，可在选择窗格中隐藏同页 `S…_Picture1` 后带有后缀的底图和 `Guide`，保留无后缀的图片控件。图注独立可改。
 
-省略该字段或设为 `auto` 可保留原有版式。示意模式禁止同时绑定 `imageSlots`。这七套中只有 Cartesian 的 `image.editorial` 和 Midnight Pulse 的 `cover.photo` 支持清单绑定。升级后请重新生成并核对绑定。其余五套支持在生成的 PPTX 中手动插图。
+省略该字段或设为 `auto` 可保留原有版式。示意模式禁止同时绑定 `imageSlots`。这八套中只有 Cartesian 的 `image.editorial` 和 Midnight Pulse 的 `cover.photo` 支持清单绑定。升级后请重新生成并核对绑定。其余六套支持在生成的 PPTX 中手动插图。
 
 ## Editorial Photo
 

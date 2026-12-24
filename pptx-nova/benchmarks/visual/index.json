@@ -252,7 +252,7 @@
       "deckkit": "teal-journal",
       "kind": "golden",
       "showcase": true,
-      "contentPath": "../../assets/deckkits/teal-journal/examples/content.json",
+      "contentPath": "../../assets/deckkits/teal-journal/examples/placeholder-content.json",
       "buildPath": "../../assets/deckkits/teal-journal/examples/build.mjs",
       "expectedPath": "cases/teal-journal/golden-handbook/expected.json",
       "reviewPath": "cases/teal-journal/golden-handbook/review.md"

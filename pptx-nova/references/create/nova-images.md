@@ -269,12 +269,13 @@ alone cannot release the deck. Keep the private state and prompt exports out of 
 
 ## Editorial Photo storyboard
 
-Editorial Photo 1.4 defaults to indigo, porcelain and apricot. Use
+Editorial Photo 2.2 defaults to `saffron` with ivory, espresso, gold and orange.
+Pin `indigo` for the previous palette and flat picture guides. Use
 `"meta": {"deckkit": "editorial-photo", "photoPalette": "auto"}` for a first pass.
 The opening title and label supply Chinese or English keywords. Storybooks favor
 `iris`, craft and food `clay`, care and travel `azure`, and hardware and architecture
-`graphite`. Unmatched topics use `indigo`. Check the storyboard's `palette` and pin
-one of these five names when the heading is ambiguous. An explicit `photoPalette`
+`graphite`. Unmatched topics use `saffron`. Check the storyboard's `palette` and pin
+one of these six names when the heading is ambiguous. An explicit `photoPalette`
 also guides generated images unless the plan already supplies `style.palette`.
 Imported pixels stay unchanged. Rebuild and review bindings from older designs.
 
@@ -288,6 +289,12 @@ terms. Insert a newline at the desired boundary and recheck capacity.
 
 Use [the reading edition](../../assets/deckkits/editorial-photo/examples/content.json)
 for the content shape. Each numbered caption belongs to the corresponding numbered picture.
+For a local picture template, use the [placeholder edition](../../assets/deckkits/editorial-photo/examples/placeholder-content.json)
+with `meta.photoMode` set to `placeholder`. It retains the illustrated composition with
+empty native picture placeholders and per-page frame ratios. Remove the field or set it
+to `auto` before planning or binding images. A transparent image may expose the underlying
+guide and print. Remove the corresponding Guide, Mat, Sun, Fold and Edge objects
+where present and check the crop after insertion.
 The [composition map](../../assets/image-renderings/compositions.json) names the primary
 pattern for each layout. Keep `composition` consistent or let the planner derive it.
 

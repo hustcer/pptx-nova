@@ -17,7 +17,7 @@ const cues = {
   graphite:
     /产品|设备|硬件|发布|键盘|计算|建筑|展厅|工业|\b(product|launch|architecture|hardware|computing)\b/iu,
 }
-export const photoPalettes = ['indigo', ...Object.keys(cues)]
+export const photoPalettes = ['saffron', 'indigo', ...Object.keys(cues)]
 const effects = ['hero-fade', 'scene-fade', 'cutout-stage', 'inset-left', 'inset-right']
 export const directedLayouts = [
   ...effects,
@@ -29,19 +29,19 @@ export const directedLayouts = [
 ]
 export function photoPalette(content) {
   const key = content.meta?.photoPalette
-  if (key === undefined || key === 'indigo') return 'indigo'
+  if (key === undefined) return 'saffron'
   if (key === 'auto') {
     const first = content.slides[0]?.data
     const heading = [first?.title, first?.label].join(' ')
-    return Object.keys(cues).find((name) => cues[name].test(heading)) ?? 'indigo'
+    return Object.keys(cues).find((name) => cues[name].test(heading)) ?? 'saffron'
   }
-  if (typeof key !== 'string' || !Object.hasOwn(cues, key)) throw Error('Unknown photoPalette')
+  if (typeof key !== 'string' || !photoPalettes.includes(key)) throw Error('Unknown photoPalette')
   return key
 }
 
 export function photoColors(design, palette) {
   const C = design.colors
-  if (palette === 'indigo') return C
+  if (palette === 'saffron') return C
   const colors = { ...C }
   for (const role of Object.keys(C)) {
     if (role === 'white' || role.includes('_')) continue
@@ -249,6 +249,11 @@ function validateData(design, slide) {
 export function resolvePhoto(design, content) {
   const palette = photoPalette(content)
   const illustrated = content.slides.some((s) => Object.keys(s.imageSlots ?? {}).length)
+  const mode = content.meta?.photoMode
+  if (mode !== undefined && !['auto', 'placeholder'].includes(mode))
+    throw Error('Unknown photoMode')
+  const preview = mode === 'placeholder'
+  if (preview && illustrated) throw Error('Remove photoMode placeholder before binding imageSlots')
   const layouts = [],
     warnings = []
   for (const [i, slide] of content.slides.entries()) {
@@ -271,10 +276,17 @@ export function resolvePhoto(design, content) {
       if (effects.includes(layoutId) && slide.layoutId !== layoutId) return []
       try {
         const plan = compose(design, layoutId, regions, slide.data, i)
-        if (!keys.length && N) plan.components = reading(plan.components, layoutId)
+        if (!preview && !keys.length && N) plan.components = reading(plan.components, layoutId)
         for (const c of plan.components) if (c.kind === 'text') fit(design, c, layoutId)
-        if (keys.length || (illustrated && family.role === 'statement'))
+        if (
+          keys.length ||
+          (preview && N) ||
+          ((illustrated || preview) && family.role === 'statement')
+        )
           groupCopy(design, plan.components, layoutId)
+        if (palette === 'saffron' && layoutId === 'statement')
+          plan.components.find((c) => c.name === 'Title').color = 'signal'
+        if (preview) for (const c of plan.components) if (c.kind === 'image') c.kind = 'placeholder'
         return [
           {
             ...plan,
@@ -330,7 +342,7 @@ export function compose(design, id, r, d, n) {
       color: id === 'cutout-stage' ? 'signal' : 'mint',
     })
   for (const [j, f] of frames.entries())
-    add('image', 'Picture' + (j + 1), f, { slotId: 'photo.' + (j + 1) })
+    add('image', 'Picture' + (j + 1), f, { slotId: 'photo.' + (j + 1), idx: j + 1 })
   if (r.plate) {
     const fade =
       design.photo.families[id === 'scene-fade' ? 'photoStorySlide' : 'photoCoverSlide'].variants[

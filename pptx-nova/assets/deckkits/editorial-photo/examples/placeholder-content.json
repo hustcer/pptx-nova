@@ -1,0 +1,194 @@
+{
+  "meta": {
+    "deckkit": "editorial-photo",
+    "photoMode": "placeholder"
+  },
+  "slides": [
+    {
+      "type": "photoCoverSlide",
+      "layoutId": "hero-full",
+      "data": {
+        "label": "PRINT ROOM",
+        "title": "The first proof",
+        "body": "How a small press tests a four-page booklet before printing the edition.",
+        "captions": ["One sheet, four pages."]
+      }
+    },
+    {
+      "type": "photoStatementSlide",
+      "layoutId": "statement",
+      "data": {
+        "label": "THE BRIEF",
+        "title": "Will the pages turn in order?",
+        "body": "One sheet and a pencil are enough to test the reading order. Leave colour and paper choices for the next pass."
+      }
+    },
+    {
+      "type": "photoStorySlide",
+      "layoutId": "editorial-left",
+      "data": {
+        "label": "01   PAPER",
+        "title": "The dummy",
+        "body": "Fold the sheet once and number each page. Open it again to see which pages share a side.",
+        "captions": ["Pages 4 and 1 face out."]
+      }
+    },
+    {
+      "type": "photoStatSlide",
+      "layoutId": "image-stat",
+      "data": {
+        "label": "FORMAT",
+        "title": "One fold",
+        "body": "A front cover, a centre spread and a back cover share a single sheet.",
+        "captions": ["Two sides to print."],
+        "metric": "4",
+        "unit": "pages per sheet",
+        "source": "Single-fold model"
+      }
+    },
+    {
+      "type": "photoStorySlide",
+      "layoutId": "vertical-rail",
+      "data": {
+        "label": "IMPOSITION",
+        "title": "A pair on each side",
+        "body": "The outside spread holds the first and last pages. The inside spread holds the two centre pages.",
+        "captions": ["Check the page order."]
+      }
+    },
+    {
+      "type": "photoChapterSlide",
+      "layoutId": "chapter-scene",
+      "data": {
+        "label": "02   COLOUR",
+        "title": "A single ink",
+        "body": "A second pass tests how the ink looks on the chosen stock.",
+        "captions": ["Ink and paper work together."]
+      }
+    },
+    {
+      "type": "photoChartSlide",
+      "layoutId": "chart",
+      "data": {
+        "label": "TEST RUN",
+        "title": "Time at press",
+        "body": "In this sample schedule, printing takes as much time as setup and cleanup together.",
+        "source": "Illustrative schedule in minutes",
+        "chart": {
+          "categories": ["Setup", "Print", "Dry", "Clean"],
+          "series": [
+            {
+              "name": "Minutes",
+              "values": [15, 25, 10, 10]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "photoPairSlide",
+      "layoutId": "paired-contrast",
+      "data": {
+        "label": "PAPER TRIAL",
+        "title": "How the surface changes the print",
+        "body": "Compare the level of detail in the same small line drawing.",
+        "captions": ["Smooth paper, crisp edges.", "Rough stock adds texture."]
+      }
+    },
+    {
+      "type": "photoStorySlide",
+      "layoutId": "panoramic-band",
+      "data": {
+        "label": "REGISTER",
+        "title": "Look at both sides",
+        "body": "Hold the sheet to the light and compare both margins.",
+        "captions": ["Align the outside edges."]
+      }
+    },
+    {
+      "type": "photoStorySlide",
+      "layoutId": "editorial-right",
+      "data": {
+        "label": "TYPE",
+        "title": "A reading copy",
+        "body": "Pass a folded copy to a reader. Record any awkward turns or unexpected breaks before revising the file.",
+        "captions": ["Read the smallest type first."]
+      }
+    },
+    {
+      "type": "photoStorySlide",
+      "layoutId": "editorial-left",
+      "data": {
+        "label": "FINISHING",
+        "title": "The trim",
+        "body": "Mark the final size on the folded dummy. Allow room for the blade to pass outside the live text area.",
+        "captions": ["Keep type clear of the cut."]
+      }
+    },
+    {
+      "type": "photoTableSlide",
+      "layoutId": "table",
+      "data": {
+        "label": "SAMPLE SCHEDULE",
+        "title": "One hour in the studio",
+        "body": "These timings are illustrative and include a ten-minute drying interval.",
+        "rows": [
+          {
+            "item": "Task",
+            "start": "Start",
+            "duration": "Minutes"
+          },
+          {
+            "item": "Setup",
+            "start": "10:00",
+            "duration": "15"
+          },
+          {
+            "item": "Print",
+            "start": "10:15",
+            "duration": "25"
+          },
+          {
+            "item": "Dry",
+            "start": "10:40",
+            "duration": "10"
+          },
+          {
+            "item": "Clean",
+            "start": "10:50",
+            "duration": "10"
+          }
+        ]
+      }
+    },
+    {
+      "type": "photoGridSlide",
+      "layoutId": "image-grid",
+      "data": {
+        "label": "QUALITY",
+        "title": "Three checks before printing",
+        "body": "Read the final proof once for each of these details.",
+        "captions": ["Page order", "Ink coverage", "Trim marks"]
+      }
+    },
+    {
+      "type": "photoStatementSlide",
+      "layoutId": "interlude",
+      "data": {
+        "label": "THE DECISION",
+        "title": "The reader gets the last word",
+        "body": "Ask a new reader to open the booklet. A clean page turn matters more than a perfect flat sheet."
+      }
+    },
+    {
+      "type": "photoCoverSlide",
+      "layoutId": "hero-split",
+      "data": {
+        "label": "PRINT ROOM",
+        "title": "Ready for ink",
+        "body": "File the signed proof beside the press. It will guide the first and last copies of the edition.",
+        "captions": ["One standard for the whole run."]
+      }
+    }
+  ]
+}

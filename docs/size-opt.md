@@ -1,6 +1,10 @@
 # DeckKit 体积优化与精品样例分发方案
 
-> 设计提案 · 2026-12-19 · 仓库基线 `2e61f1e`。第 1 节记录现状，其余为 Batch 11 建议方案，尚未实施。预算用于试点和复核，实际画质与安装体积需实测。
+> 设计提案 · 2026-12-19 · 仓库基线 `2e61f1e`。第 1 节保留当时的数据。下文的远端分发、摄影成片与预览压缩仍为提案。
+
+**2026-12-24 试点结果**　Editorial Photo 2.2.0 采用本地[图位示意稿](../pptx-nova/assets/examples/deckkits/editorial-photo/deck.pptx)，保留[无图阅读稿](../pptx-nova/assets/deckkits/editorial-photo/examples/content.json)回归。15 页中 11 页包含 14 个原生图片占位符，PPTX 从阅读版的 31,713 字节增至 2.1 纯色版的 43,018 字节。2.2 橙金版增加了原生图形与 26 条可编辑曲线，共 46,405 字节，无嵌入媒体。使用方法见 [Editorial Photo](../pptx-nova/assets/deckkits/README.md#editorial-photo)。预览仍按原规格生成。
+
+在 xdoc 0.39.0 上，13 个透明占位符触发低风险遮挡提示。逐项回读和渲染确认下层图位说明可见，PowerPoint for Mac 在 2.1 纯色副本上实测封面插图后说明被图片覆盖，标题板仍保留。建议 xdoc 对无填充、无文字的空图片占位符按实际边线与文字的交集判断遮挡，保留实图、有填充及边线穿字的检查。
 
 **建议先把高清展示资源从 Skill 的安装路径中分离，再制作 Editorial Photo 精品样例。** 用户安装后可离线选择 DeckKit、查看代表性版式、使用本地素材制作演示文稿。需要完整样例时，用户从 Xdoc 官网或通过显式下载操作获取单套 PPTX。下载后断网打开 PowerPoint，仍能看到完整图片并逐张替换。
 

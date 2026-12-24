@@ -76,6 +76,11 @@ callout 和缺失图片时的隐藏/占位策略。
 `maxItems` + fit diagnostics 报错，**不要静默 slice**；validate 通过但渲染时静默
 丢弃的字段是契约缺陷，要么渲染要么从 schema 删掉。
 
+### 摄影类套件的轻量展示稿
+
+按[艺术化图位](picture-guides.md)做构图对照和实图换入检查。图框与正式图片共享布局，图位编号由同一处产生。
+新增配色时同步内容和持久化状态的枚举，验证主题、分镜、生成提示、绑定、关闭再打开和单图修改。
+
 ## 2. Schema 与槽位
 
 所有 DeckKit 的新建表格默认不加图标；行标、列头、单元格图标只能是可选的显式设计入口。
@@ -186,8 +191,8 @@ schema 或 examples 中消失。需要直接调试 `createDeck` 时才临时 imp
 先核对版本影响。新增可选能力用 minor，删改字段、新增拒绝条件或改变布局容量按 major
 写迁移说明，兼容修复按 patch。已有套件保留旧样例输入重建结果，核对新增能力关闭时的差异。
 
-为已有 DeckKit 新增第二个 golden case 时，在 `benchmarks/visual/index.json` 中为原有展示案例
-保留唯一的 `showcase: true`；新增能力案例仍参与 benchmark，不自动替换用户展示稿。
+为已有 DeckKit 新增第二个 golden case 时，默认保留原有展示稿。任务明确要求更换时，
+将唯一的 `showcase: true` 切换到新案例，原稿继续参加 benchmark，并记录切换理由。
 用实际 index 检查 showcase 选择，并执行 `just deckkit-examples -d <id>` 与对应 `check`，
 防止测试扩展破坏展示素材更新入口。
 
@@ -213,7 +218,7 @@ node tools/run-tests.mjs deckkits
 
 在 `pptx-nova/benchmarks/visual/` 落 golden case 并登记 `index.json`：
 
-- `golden-*` 使用可公开的 `<id>/examples/content.json`。
+- `golden-*` 使用可公开的 `<id>/examples/content.json` 或同目录中单独命名的用例输入。
 - 每个 case 需要 `index.json` 条目（`id`=`<id>.<case>`、`deckkit`、`kind`、`contentPath`、
   `buildPath`、`expectedPath`、`reviewPath`），以及 `cases/<id>/<case>/expected.json`
   （`pptx-nova-visual-case/v1`）和 `review.md`；`buildPath` 为

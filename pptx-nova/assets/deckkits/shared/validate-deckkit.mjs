@@ -13,6 +13,11 @@ export function validateDeckkitContent(content, options = {}) {
   if (!result.valid && result.errors.some((e) => e.type !== 'diversity')) return result
   try {
     if (
+      content.meta.photoMode !== undefined &&
+      (options.deckkit || content.meta.deckkit) !== 'editorial-photo'
+    )
+      throw Error('photoMode requires editorial-photo')
+    if (
       content.meta.photoPalette !== undefined &&
       (options.deckkit || content.meta.deckkit) !== 'editorial-photo'
     )

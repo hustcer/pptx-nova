@@ -26,9 +26,21 @@ test('host stress run reproduces both generation waves and catches the two under
   direct(brief, config, join(dir, 'baseline'))
   const read = (folder, n) => json(join(dir, folder, n + '.json'))
   assert.equal(hash(read('baseline', 'plan')), recorded.frozen.planHash)
+  // Replay the archived host requests with the original palette, independently
+  // of the default used by newly directed decks.
+  const replay = read('baseline', 'content')
+  replay.meta.photoPalette = 'indigo'
+  const original = makeTasks(read('baseline', 'plan'), replay, routeFor(config))
   for (const task of read('baseline', 'prompts').tasks) {
     const event = recorded.events.find((e) => e.n === task.id)
-    assert.equal(task.prompt, event.req.prompt)
+    assert.equal(original.find((t) => t.id === task.id).request.prompt, event.req.prompt)
+    assert.equal(
+      task.prompt,
+      event.req.prompt.replace(
+        '#252843, #FBFAF7, #FFC381, #494E91',
+        '#2C1C18, #FFFCF5, #FFB632, #96350E',
+      ),
+    )
   }
   // Reconstruct each isolated first edit without using the archived compiled prompt.
   // The history key is local review provenance and must never reach the host.
@@ -49,9 +61,7 @@ test('host stress run reproduces both generation waves and catches the two under
         originalReference: { history: '0'.repeat(64), format: 'png', role: 'subject' },
       },
     })
-    const task = makeTasks(plan, read('baseline', 'content'), routeFor(config)).find(
-      (t) => t.id === item.id,
-    )
+    const task = makeTasks(plan, replay, routeFor(config)).find((t) => t.id === item.id)
     assert.equal(task.request.prompt, recorded.events.find((e) => e.n === 'edit' + i).req.prompt)
   }
   const pixels = { width: 1536, height: 1024 }

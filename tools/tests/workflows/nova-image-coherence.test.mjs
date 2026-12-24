@@ -217,3 +217,20 @@ test(
     assert.throws(() => assessDeck(deck, review), /Stale/)
   },
 )
+
+test(
+  'a saffron picture binding can be reopened for review',
+  { skip: !rasterAvailable },
+  async (t) => {
+    const f = setup(t)
+    f.content.meta.photoPalette = 'saffron'
+    f.save()
+    const start = await execute('run', f.args)
+    for (const [i, r] of json(start.requests).items.entries())
+      await supply(f, r, [0x1133dd, 0x2244bb, 0xee6622][i])
+    await approve(f)
+    await execute('bind', { ...f.resume, out: f.file('bound') })
+    await execute('review', { ...f.resume, direction: 'images', export: f.file('reopened') })
+    assert.equal(json(f.file('reopened/palette.json')).suggested, 'saffron')
+  },
+)

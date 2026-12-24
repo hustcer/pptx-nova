@@ -1,6 +1,7 @@
 {
   "meta": {
-    "deckkit": "editorial-photo"
+    "deckkit": "editorial-photo",
+    "photoMode": "placeholder"
   },
   "slides": [
     {

@@ -3,7 +3,7 @@
   "$id": "pptx-nova-image-state/v1",
   "type": "object",
   "properties": {
-    "imagePalette": { "enum": ["indigo", "graphite", "azure", "clay", "iris"] },
+    "imagePalette": { "enum": ["saffron", "indigo", "graphite", "azure", "clay", "iris"] },
     "schemaVersion": {
       "const": "pptx-nova-image-state/v1"
     },

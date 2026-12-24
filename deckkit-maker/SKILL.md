@@ -274,6 +274,10 @@ benchmark 覆盖；最终 catalog 必须把未覆盖内容写入 `knownLimits` �
 
 ### 图片资产原则
 
+制作有照片、插画或截图槽位的本地展示稿时，先读[艺术化图位](references/picture-guides.md)。
+明确展示模板可用原生形状和曲线说明图片边界与构图，沿用套件的色板和视觉语言。
+把图位示意与实图交付分开，保留无图阅读回归；隐藏示意层后核对真实图位与正文层级。
+
 已支持的图文槽位按 [Nova Images](../pptx-nova/references/create/nova-images.md) 使用经授权和审查的独立图片。
 在私有目录执行实图 Create 和逐页 PNG 复核，检查裁剪、图注、遮罩、图层和换图。
 公开 golden 应另外验收缺图时可交付的 [原生 PowerPoint 组合](../pptx-nova/references/create/native-visuals.md)。

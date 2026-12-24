@@ -1,0 +1,280 @@
+{
+  "schemaVersion": "pptx-nova-vision-baseline/v1",
+  "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
+  "deckkit": "editorial-photo",
+  "caseId": "editorial-photo.golden-placeholder",
+  "kind": "golden",
+  "generatedAt": "2026-12-24T02:31:50.535Z",
+  "review": {
+    "status": "accepted",
+    "source": "--update-baseline",
+    "note": "Current low-severity issues are accepted as the DeckKit visual baseline."
+  },
+  "stylePolicy": {
+    "schemaVersion": "pptx-nova-vision-style-policy/v1",
+    "source": "catalog.qualityProfile",
+    "minFontPt": 10,
+    "labelFontPt": 10,
+    "sourceFontPt": 10,
+    "note": "Contract-driven typography with a 10pt floor; actual render review remains required."
+  },
+  "summary": {
+    "low": {
+      "total": 13,
+      "styleAllowed": 0,
+      "reviewed": 13,
+      "byFamily": {
+        "overlap": 13
+      }
+    }
+  },
+  "issues": [
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 2,
+      "target": "S2_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-7",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "eba5bdfb0ca3ecb0fbfa",
+      "fingerprint": "cad792822aad019ace96",
+      "source": {
+        "shapeName": "S2_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 3,
+      "target": "S3_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-4",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "d767c3d79f1a8901b1ef",
+      "fingerprint": "780de80270e99f4fbf66",
+      "source": {
+        "shapeName": "S3_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 4,
+      "target": "S4_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-7",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "1eb7013bbf034fe3f360",
+      "fingerprint": "9c77067523fb3593ab98",
+      "source": {
+        "shapeName": "S4_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 5,
+      "target": "S5_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-7",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "e5c8ad756f2983f8a3a0",
+      "fingerprint": "33b8f6a431ff580acaef",
+      "source": {
+        "shapeName": "S5_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 7,
+      "target": "S7_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-7",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "a43b0ff799c4c234f438",
+      "fingerprint": "cf4d818b179a0b8542ab",
+      "source": {
+        "shapeName": "S7_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 7,
+      "target": "S7_Picture2",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-12",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "5aa87d7de6e8df4758ab",
+      "fingerprint": "a7fe32f4b261c645e5f3",
+      "source": {
+        "shapeName": "S7_Picture2",
+        "shapeId": 3
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 8,
+      "target": "S8_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-7",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "c41be879c0dfea04fd6d",
+      "fingerprint": "77b675ec27e70bfbdee6",
+      "source": {
+        "shapeName": "S8_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 9,
+      "target": "S9_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-7",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "21586f6bd953c36bcce7",
+      "fingerprint": "d8eaaa210589ab0155b4",
+      "source": {
+        "shapeName": "S9_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 10,
+      "target": "S10_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-7",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "b8663d50147a1960d209",
+      "fingerprint": "ad8f3141abdac2180cdc",
+      "source": {
+        "shapeName": "S10_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 12,
+      "target": "S12_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-8",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "678d9f28041aba86e115",
+      "fingerprint": "90e01fcea1a3f5d69a12",
+      "source": {
+        "shapeName": "S12_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 12,
+      "target": "S12_Picture2",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-13",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "bb6906642bbdc1b21a15",
+      "fingerprint": "32b05c86dac4f1a06f76",
+      "source": {
+        "shapeName": "S12_Picture2",
+        "shapeId": 3
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 12,
+      "target": "S12_Picture3",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-17",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "6bdccd14381ecd9a1e3e",
+      "fingerprint": "3bea9a73cdfc1f91ad08",
+      "source": {
+        "shapeName": "S12_Picture3",
+        "shapeId": 4
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "overlap",
+      "kind": "geometry-overlap",
+      "slideIndex": 14,
+      "target": "S14_Picture1",
+      "messageKey": "a-shape-overlaps-and-may-hide-text-underneath-over-shape-7",
+      "metrics": {
+        "overlapRatio": 1
+      },
+      "identity": "05a9c0695768753b3f9c",
+      "fingerprint": "0756cf29566835f68afc",
+      "source": {
+        "shapeName": "S14_Picture1",
+        "shapeId": 2
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    }
+  ]
+}

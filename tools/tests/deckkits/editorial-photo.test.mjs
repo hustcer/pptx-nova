@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { resolvePhoto } from '../../../pptx-nova/assets/deckkits/editorial-photo/layouts.mjs'
 import { estimateSlotBudgetTextFit } from '../../../pptx-nova/assets/deckkits/shared/core-primitives.kit.mjs'
 import { assertDesignContract } from '../../../pptx-nova/assets/deckkits/shared/design-contract.mjs'
@@ -354,7 +355,7 @@ test('Editorial Photo uses one palette across theme, plate, native pages and sto
     ['公共卫生护理', 'azure'],
     ['陶艺工作室', 'clay'],
     ['绘本', 'iris'],
-    ['A survey', 'indigo'],
+    ['A survey', 'saffron'],
   ]) {
     slide.data.title = title
     content.meta.photoPalette = 'auto'
@@ -371,15 +372,17 @@ test('Editorial Photo uses one palette across theme, plate, native pages and sto
   assert.equal(colors.size, 5)
   plan.style = { preset: 'editorial-photography' }
   Object.assign(plan.items[0], { sourcePolicy: 'generate', prompt: 'A study in stillness.' })
-  assert.match(makeTasks(plan, content, route)[0].request.prompt, /#252843/)
+  assert.match(makeTasks(plan, content, route)[0].request.prompt, /#2C1C18/)
   assert.equal(plan.style.palette, undefined)
   plan.style.palette = ['ochre']
   const prompt = makeTasks(plan, content, route)[0].request.prompt
   assert.match(prompt, /ochre/)
-  assert.doesNotMatch(prompt, /#252843/)
+  assert.doesNotMatch(prompt, /#2C1C18/)
   content.meta.photoPalette = 'unknown'
   assert.throws(() => makeTasks(plan, content, route), /photoPalette/)
   delete content.meta.photoPalette
+  assert.equal(createDeck(content).patch.ops[0].colors.dk1, '2C1C18')
+  content.meta.photoPalette = 'indigo'
   assert.equal(createDeck(content).patch.ops[0].colors.dk1, '252843')
 })
 test('Editorial Photo balances bilingual and CJK titles without losing source characters', () => {
@@ -519,4 +522,118 @@ test('bound essays group short copy, preserve author breaks and fall back for de
   const [dense] = resolve()
   assert.equal(part(dense, 'Caption1').key, 'caption')
   assert.equal(part(dense, 'Title').value, slide.data.title)
+})
+
+const template = json(
+  skillPath('assets/deckkits/editorial-photo/examples/placeholder-content.json'),
+)
+
+test('picture templates are opt-in and never mask image bindings', () => {
+  assert.deepEqual(template.slides, sample.slides)
+  const content = structuredClone(sample)
+  content.meta.photoMode = 'auto'
+  assert.deepEqual(createDeck(content).patch, createDeck(sample).patch)
+  content.meta.photoMode = 'preview'
+  assert.throws(() => createDeck(content), /Unknown photoMode/)
+  content.meta.photoMode = 'placeholder'
+  content.slides[7].imageSlots = { 'photo.1': 'test' }
+  assert.throws(() => createDeck(content), /before binding imageSlots/)
+})
+
+test('all picture templates share the bound composition and use native layout slots', () => {
+  for (const [id, slide] of cases) {
+    if (!slide.data.captions) continue
+    const { content } = setup(id)
+    const bound = structuredClone(content)
+    bound.slides[0].imageSlots = Object.fromEntries(
+      slide.data.captions.map((_, i) => ['photo.' + (i + 1), 'asset' + i]),
+    )
+    content.meta.photoMode = 'placeholder'
+    const { patch, designPlan } = createDeck(content)
+    const actual = designPlan.layouts[0].components
+    const expected = resolvePhoto(DESIGN, bound).layouts[0].components
+    assert.deepEqual(
+      actual.map((c) => (c.kind === 'placeholder' ? { ...c, kind: 'image' } : c)),
+      expected,
+      id,
+    )
+    const slots = patch.ops.filter((o) => o.op === 'add-layout-placeholder')
+    assert.equal(slots.length, slide.data.captions.length)
+    assert.ok(!patch.ops.some((o) => ['add-image', 'add-placeholder'].includes(o.op)))
+    for (const [i, slot] of slots.entries()) {
+      assert.equal(slot.type, 'pic')
+      assert.equal(slot.idx, i + 1)
+      assert.deepEqual(
+        [slot.x, slot.y, slot.w, slot.h].map(parseFloat),
+        expected.find((c) => c.slotId === 'photo.' + slot.idx).frame,
+      )
+    }
+  }
+})
+
+test('bundled template has 14 empty native picture placeholders above their guides', (t) => {
+  const result = spawnSync(
+    'xdoc',
+    ['pptx', 'inspect', skillPath('assets/examples/deckkits/editorial-photo/deck.pptx'), '--json'],
+    { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
+  )
+  if (result.error?.code === 'ENOENT') return t.skip('xdoc unavailable')
+  assert.equal(result.status, 0, result.stderr)
+  const { slides } = JSON.parse(result.stdout)
+  assert.equal(slides.length, 15)
+  const { layouts } = resolvePhoto(DESIGN, template)
+  let count = 0
+  for (const [s, slide] of slides.entries()) {
+    const slots = layouts[s].components.filter((c) => c.kind === 'placeholder')
+    const pictures = slide.shapes.filter((o) => o.placeholder?.type === 'pic')
+    assert.equal(pictures.length, slots.length)
+    for (const [i, pic] of pictures.entries()) {
+      count++
+      assert.equal(pic.placeholder.idx, i + 1)
+      assert.equal(pic.shapeType, 'placeholder')
+      assert.equal(pic.fillType, 'none')
+      assert.equal(pic.name, 'S' + s + '_' + slots[i].name)
+      const guide = slide.shapes.find((o) => o.name === pic.name + 'Guide')
+      assert.match(guide.textPreview, /^PHOTO 0[123]\s+\/\s+[\d.]+:\d+$/)
+      assert.ok(slide.shapes.indexOf(guide) < slide.shapes.indexOf(pic))
+      assert.deepEqual(
+        ['xEmu', 'yEmu', 'wEmu', 'hEmu'].map((k) => Number(pic.bbox[k])),
+        slots[i].frame.map((n) => Math.round(n * 914400)),
+      )
+    }
+  }
+  assert.equal(count, 14)
+})
+
+test('saffron prints stay inside the slot and meet across paired and triptych gutters', () => {
+  const { patch, designPlan } = createDeck(template)
+  for (const layout of designPlan.layouts) {
+    const s = layout.slideIndex
+    const slots = layout.components.filter((c) => c.kind === 'placeholder')
+    const objects = patch.ops.filter(
+      (o) => o.slide === s && ['add-shape', 'add-freeform', 'add-text-box'].includes(o.op),
+    )
+    const edges = new Map()
+    for (const slot of slots) {
+      const [x, y, w, h] = slot.frame
+      const prefix = 'S' + s + '_' + slot.name
+      for (const op of objects.filter((o) => o.name.startsWith(prefix))) {
+        const [a, b, c, d] = [op.x, op.y, op.w, op.h].map(parseFloat)
+        assert.ok(a >= x && b >= y && a + c <= x + w + 1e-6 && b + d <= y + h + 1e-6, op.name)
+        if (op.op !== 'add-freeform') continue
+        const key = op.name.slice(prefix.length)
+        const [start, curve] = op.path.commands
+        if (edges.has(key)) assert.equal(start.y, edges.get(key))
+        edges.set(key, curve.y)
+      }
+    }
+    if (slots.length > 1) {
+      assert.equal(objects.filter((o) => o.name.endsWith('Sun')).length, 1)
+      assert.equal(objects.filter((o) => o.op === 'add-freeform').length, slots.length * 2)
+    }
+  }
+  const legacy = structuredClone(template)
+  legacy.meta.photoPalette = 'indigo'
+  assert.ok(!createDeck(legacy).patch.ops.some((o) => o.op === 'add-freeform'))
+  assert.ok(!createDeck(sample).patch.ops.some((o) => o.op === 'add-freeform'))
 })

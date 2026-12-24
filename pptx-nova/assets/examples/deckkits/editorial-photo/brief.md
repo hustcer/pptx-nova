@@ -1,10 +1,10 @@
 # editorial-photo
 
 DeckKit: `editorial-photo`
-Showcase case: `editorial-photo.golden-library`
+Showcase case: `editorial-photo.golden-placeholder`
 Readiness: `candidate`
 Slides: 15
-Patch ops: 473
+Patch ops: 691
 Title: The first proof
 
 ## Best For

@@ -328,6 +328,16 @@
       "buildPath": "../../assets/deckkits/editorial-photo/examples/build.mjs",
       "expectedPath": "cases/editorial-photo/golden-library/expected.json",
       "reviewPath": "cases/editorial-photo/golden-library/review.md"
+    },
+    {
+      "id": "editorial-photo.golden-placeholder",
+      "deckkit": "editorial-photo",
+      "kind": "golden",
+      "showcase": true,
+      "contentPath": "../../assets/deckkits/editorial-photo/examples/placeholder-content.json",
+      "buildPath": "../../assets/deckkits/editorial-photo/examples/build.mjs",
+      "expectedPath": "cases/editorial-photo/golden-placeholder/expected.json",
+      "reviewPath": "cases/editorial-photo/golden-placeholder/review.md"
     }
   ]
 }

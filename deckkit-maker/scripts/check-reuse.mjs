@@ -8,7 +8,8 @@ import { parseArgs, isDeepStrictEqual } from 'node:util'
 import { DECKKIT_ROOT } from '../../pptx-nova/assets/deckkits/shared/deckkit-paths.mjs'
 
 const usage = `Usage: node check-reuse.mjs --patch <patch.json> [--plan <design-plan.json>]
-  [--before <previous-patch.json> [--only 2,4]]
+  [--before <previous-patch.json> [--only 2,4]] [--picture-inspect <inspect.json>]
+--picture-inspect requires --plan and an unfilled native picture template.
 For complete DeckKit create patches. --only expects exactly those 1-based pages to
 change and no global changes. Exit 1 for a scope mismatch, 2 for invalid inputs.
 Theme neighbors and rhythm are suggestions for review, never a visual score.`
@@ -114,7 +115,66 @@ function neighbors(colors, id) {
   return ranked.sort((a, b) => a.rgbRms - b.rgbRms).slice(0, 3)
 }
 
-export function checkReuse({ patch, plan, before, only }) {
+// A layout can be reused by many slides. Count instances, not layout declarations.
+// A plain decorative rectangle (e.g. Warm Clay) is not a native picture placeholder.
+function pictureReadback(layouts, inspect) {
+  if (
+    inspect?.schemaVersion !== 'pptx-inspect/v1' ||
+    inspect.status !== 'success' ||
+    !Array.isArray(inspect.slides) ||
+    inspect.slides.length !== layouts?.length
+  )
+    throw Error('Expected a design plan and matching full picture template inspect')
+  const issues = []
+  const pages = []
+  let count = 0
+  for (const [i, layout] of layouts.entries()) {
+    const slots = (layout.components ?? []).filter((c) => c.kind === 'placeholder' && c.slotId)
+    const slide = inspect.slides[i]
+    if (slide?.index !== i || !Array.isArray(slide.shapes))
+      throw Error('Invalid inspect slide ' + (i + 1))
+    const found = slide.shapes.filter((s) => s.placeholder?.type === 'pic')
+    const report = (message) => issues.push({ slide: i + 1, message })
+    if (found.length !== slots.length)
+      report('Expected ' + slots.length + ' picture slots, found ' + found.length)
+    if (!slots.length) continue
+    const indices = new Set()
+    for (const { idx, slotId, frame } of slots) {
+      if (
+        !Number.isInteger(idx) ||
+        idx < 0 ||
+        indices.has(idx) ||
+        !Array.isArray(frame) ||
+        frame.length !== 4 ||
+        !frame.every(Number.isFinite)
+      )
+        throw Error('Invalid picture slot plan on slide ' + (i + 1))
+      indices.add(idx)
+      const matches = found.filter((s) => s.placeholder.idx === idx)
+      const [pic] = matches
+      if (
+        matches.length !== 1 ||
+        pic.shapeType !== 'placeholder' ||
+        pic.textPreview !== '' ||
+        pic.fillType !== 'none'
+      )
+        report(slotId + ': expected one empty transparent picture placeholder at idx ' + idx)
+      else if (
+        ['xEmu', 'yEmu', 'wEmu', 'hEmu'].some((k, j) => {
+          const value = pic.bbox?.[k]
+          return !Number.isFinite(value) || Math.abs(value / 914400 - frame[j]) > 0.002
+        })
+      )
+        report(slotId + ': picture frame changed')
+    }
+    count += slots.length
+    pages.push({ slide: i + 1, slots: slots.length })
+  }
+  if (!count) throw Error('No planned native picture slots to check')
+  return { expected: count, pages, issues, matches: issues.length === 0 }
+}
+
+export function checkReuse({ patch, plan, before, only, pictureInspect }) {
   if (only !== undefined && before === undefined) throw Error('--only requires --before')
   const { pages, global } = partition(patch)
   const warnings = []
@@ -176,9 +236,12 @@ export function checkReuse({ patch, plan, before, only }) {
     layoutCoverage: plan ? 'design-plan' : 'unavailable',
     sequence,
     warnings,
+    ...(pictureInspect === undefined
+      ? {}
+      : { pictures: pictureReadback(plan?.layouts, pictureInspect) }),
     ...(before === undefined ? {} : { diff: compare(partition(before), { pages, global }, only) }),
     scope:
-      'Patch operations only. Inspect rendered titles, visual rhythm, media bytes and native editability separately.',
+      'Patch operations and optional empty picture geometry only. Verify file provenance, rendering, media bytes and client editing separately.',
   }
 }
 
@@ -187,7 +250,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const { values: a } = parseArgs({
       options: {
         ...Object.fromEntries(
-          ['patch', 'plan', 'before', 'only'].map((k) => [k, { type: 'string' }]),
+          ['patch', 'plan', 'before', 'only', 'picture-inspect'].map((k) => [
+            k,
+            { type: 'string' },
+          ]),
         ),
         help: { type: 'boolean' },
       },
@@ -200,9 +266,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         plan: a.plan === undefined ? undefined : read(a.plan),
         before: a.before === undefined ? undefined : read(a.before),
         only: a.only,
+        pictureInspect: a['picture-inspect'] === undefined ? undefined : read(a['picture-inspect']),
       })
       console.log(JSON.stringify(result, null, 2))
-      if (result.diff?.matches === false) process.exitCode = 1
+      if (result.diff?.matches === false || result.pictures?.matches === false) process.exitCode = 1
     }
   } catch (error) {
     console.error(error.message)

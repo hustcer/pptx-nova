@@ -71,9 +71,14 @@
         "footerLeft": {
           "type": "string"
         },
+        "photoMode": {
+          "type": "string",
+          "enum": ["auto", "placeholder"],
+          "description": "Editorial Photo only. Use placeholder for an unbound picture template."
+        },
         "photoPalette": {
           "type": "string",
-          "enum": ["auto", "indigo", "clay", "iris", "azure", "graphite"],
+          "enum": ["auto", "saffron", "indigo", "clay", "iris", "azure", "graphite"],
           "description": "Deck-wide Editorial Photo palette."
         },
         "designScope": {

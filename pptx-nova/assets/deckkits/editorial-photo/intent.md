@@ -2,7 +2,7 @@
 
 Use a long-form photo essay when scale, light or physical context carries the argument. Sequence a wide opening, a detail, an evidence page and a quieter return. Choose the subject's natural direction before selecting the side. Never mirror a site or a piece of equipment.
 
-The porcelain paper, indigo ink, apricot highlights and numbered running head keep native evidence pages related to photographs. Put the ink plate on the quieter side of a full cover. Use short caption sentences that can stand alone as observations. Keep chart values and log rows native.
+Use ivory paper and espresso ink for the reading pages. Reserve gold for the dark statement and orange for evidence. The saffron template uses editable print shapes behind the picture slots. Let the horizon continue across a pair or triptych while each picture remains independent. Choose indigo for a cooler reading with flat guides. Put the ink plate on the quieter side of a full cover. Use short caption sentences that can stand alone as observations. Keep chart values and log rows native.
 
 Use hero-right when the action is on the left. If both sides carry meaning, try hero-wide with the title below the scene and verify the top and bottom crop. Reserve portrait-left for an upright subject with room to look toward the copy. The two feature layouts preserve a wide photograph and leave a narrower column for a brief observation. Return to an editorial split for longer explanations. Verify hands, tools and signs separately from the principal subject.
 
@@ -12,4 +12,4 @@ Use inset-left or inset-right to keep both ends of a landscape scene inside the 
 
 Choose one palette for the essay. Give a dark opening room to breathe with a centered interlude. Use the left-aligned statement for a change of emphasis. Preserve deliberate echoes with explicit layouts.
 
-Bind all ordered photo slots on a spread together. Without assets the captions become independent pull quotes. Replan a partial set as a pair, a single story or an entirely typographic spread. Use the right split cover or a scene to close. Inspect the full deck at reading size, including transparent edges, repeated viewpoints and the separation of text and subject.
+Bind all ordered photo slots on a spread together. Without assets the captions become independent pull quotes by default. Use `meta.photoMode: "placeholder"` only for an unbound template to show the picture frames and their proportions. Replan a partial set as a pair, a single story or an entirely typographic spread. Use the right split cover or a scene to close. Inspect the full deck at reading size, including transparent edges, repeated viewpoints and the separation of text and subject.

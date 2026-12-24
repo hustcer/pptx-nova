@@ -1,13 +1,13 @@
 {
   "schemaVersion": "pptx-nova-example-summary/v1",
   "deckkit": "editorial-photo",
-  "caseId": "editorial-photo.golden-library",
+  "caseId": "editorial-photo.golden-placeholder",
   "kind": "golden",
   "title": "The first proof",
   "source": {
-    "content": "pptx-nova/assets/deckkits/editorial-photo/examples/content.json",
+    "content": "pptx-nova/assets/deckkits/editorial-photo/examples/placeholder-content.json",
     "build": "pptx-nova/assets/deckkits/editorial-photo/examples/build.mjs",
-    "expected": "pptx-nova/benchmarks/visual/cases/editorial-photo/golden-library/expected.json",
+    "expected": "pptx-nova/benchmarks/visual/cases/editorial-photo/golden-placeholder/expected.json",
     "benchmarkIndex": "pptx-nova/benchmarks/visual/index.json"
   },
   "validation": {
@@ -19,13 +19,13 @@
   },
   "patch": {
     "schemaVersion": "pptx-patch/v1",
-    "ops": 473
+    "ops": 691
   },
   "dryRun": {
     "status": "success",
     "warnings": 0,
-    "changedParts": 37,
-    "opResults": 473,
+    "changedParts": 59,
+    "opResults": 691,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -36,8 +36,8 @@
   "apply": {
     "status": "success",
     "warnings": 0,
-    "changedParts": 37,
-    "opResults": 473,
+    "changedParts": 59,
+    "opResults": 691,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -48,33 +48,35 @@
   "vision": {
     "status": "success",
     "slideCount": 15,
-    "issueCount": 0,
+    "issueCount": 13,
     "autoFixable": 0,
     "bySeverity": {
       "high": 0,
       "medium": 0,
-      "low": 0
+      "low": 13
     },
     "lowBuckets": {
-      "total": 0,
+      "total": 13,
       "styleAllowed": 0,
-      "baselineKnown": 0,
+      "baselineKnown": 13,
       "new": 0,
       "changed": 0,
       "resolved": 0,
       "reviewable": 0,
-      "baselineUnavailable": true,
+      "baselineUnavailable": false,
       "baselineUpdated": false
     },
-    "lowByFamily": {},
+    "lowByFamily": {
+      "overlap": 13
+    },
     "newLowByFamily": {},
     "changedLowByFamily": {},
     "baseline": {
-      "schemaVersion": "",
-      "fingerprintVersion": "",
-      "path": "pptx-nova/benchmarks/visual/baselines/editorial-photo.golden-library.vision-baseline.json",
-      "available": false,
-      "issueCount": 0
+      "schemaVersion": "pptx-nova-vision-baseline/v1",
+      "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
+      "path": "pptx-nova/benchmarks/visual/baselines/editorial-photo.golden-placeholder.vision-baseline.json",
+      "available": true,
+      "issueCount": 13
     },
     "stylePolicy": {
       "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -96,12 +98,12 @@
       "command": "cwebp -quiet -q 86 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 1361790,
-      "sha256": "a3359dab2c757d181f345196eb863755b67d321f6d1afd81c1b9b5b759411cb8"
+      "bytes": 1572754,
+      "sha256": "3c5c2b0d4e8d29edc7a23d999efe92e0a6cf019941a42b2af2a4d5162d69f12f"
     },
     "webp": {
-      "bytes": 451284,
-      "sha256": "a9b6d586a0b4aadec6295a4eef095c756f74b320ef5ba31e994740a0ded13cf4"
+      "bytes": 516194,
+      "sha256": "eb0e6ef629f5a5498578b292bc5457f355198db0054e138c03e6c72dc08fbb2e"
     }
   }
 }

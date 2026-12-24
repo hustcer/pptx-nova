@@ -55,7 +55,7 @@
 如果只有某个文本框的值变了，还要检查旧值没有藏在其他层。对约定保持不变的页面比较回读及 PNG，
 出现差异先排查字段日期、字体或渲染环境。对象级可编辑性和真实 PowerPoint 客户端编辑能力分开记录。
 
-**图文套件**。公开示例用可独立阅读的原生方案。私有回归另用获准实图，覆盖边缘主体、不同宽高比、
+**图文套件**。公开示例可选独立阅读稿或[艺术化图位模板](picture-guides.md)。私有回归另用获准实图，覆盖边缘主体、不同宽高比、
 同图多处、缺图和单处换图。复核手、把手、引线端点、遮罩与标题的关系。支持 Nova Images 的流程可用
 [主体建议与复核](../../pptx-nova/references/create/nova-images.md#subject-suggestions)。
 复杂背景、多人或无建议时由人或视觉模型补框。换图后重测，旧图的坐标不能直接套到新图。
@@ -96,6 +96,7 @@ node deckkit-maker/scripts/check-reuse.mjs --before "$A/patch.json" \
 - `sequence` 列出页序、布局和原生图片、图表、表格操作。提示相邻同版和 ABAB。
   `heading-break` 只识别名称含 Title、Heading 或 Headline 的直接文本换行，自动折行和拆分 runs 需看 PNG。
   `headingsChecked: 0` 或 `layoutCoverage: unavailable` 都是覆盖缺口。计划与 patch 哈希不符时停止。
+- 模板中的原生图位可能继承自版式。用 [`--picture-inspect`](picture-guides.md#回读空图位) 单独核对，不能按 `add-image` 计数。
 - `--only 2,4` 使用从 1 起算的页码，限定两页都必须变动、无全局操作变化、总页数不变。
   返回 1 表示范围不符，2 表示输入错误。换主题、改顺序或跨页联动只传 `--before`，检查 `diff` 及预期连带影响。
   查看 `diff.details` 里的命名对象和未命名指令变化，本例只应出现 `S2_Title`。只调换对象次序也会标为页面改变。

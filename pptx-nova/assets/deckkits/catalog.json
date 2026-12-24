@@ -9774,7 +9774,7 @@
     },
     {
       "id": "editorial-photo",
-      "version": "2.0.0",
+      "version": "2.2.0",
       "path": "editorial-photo/editorial-photo.kit.mjs",
       "designContract": "editorial-photo/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
@@ -10016,15 +10016,15 @@
       },
       "quality": {
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-12-19",
+        "lastBenchmark": "2026-12-24",
         "vision": {
           "high": 0,
           "medium": 0,
-          "low": 0,
+          "low": 13,
           "lowBuckets": {
-            "total": 0,
+            "total": 13,
             "styleAllowed": 0,
-            "baselineKnown": 0,
+            "baselineKnown": 13,
             "new": 0,
             "changed": 0,
             "resolved": 0,
@@ -10036,10 +10036,10 @@
         "manualHardDefects": 0,
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-12-19",
+          "date": "2026-12-24",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-editorial-photo-b10/benchmark/03"
+            "out": ".tmp/deckkit-editorial-photo-1798079209/benchmark/04"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -10048,11 +10048,11 @@
           "vision": {
             "high": 0,
             "medium": 0,
-            "low": 0,
+            "low": 13,
             "lowBuckets": {
-              "total": 0,
+              "total": 13,
               "styleAllowed": 0,
-              "baselineKnown": 0,
+              "baselineKnown": 13,
               "new": 0,
               "changed": 0,
               "resolved": 0,
@@ -10066,7 +10066,7 @@
               "caseId": "editorial-photo.golden-library",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-editorial-photo-b10/benchmark/03/editorial-photo/golden-library/summary.json",
+              "summaryPath": ".tmp/deckkit-editorial-photo-1798079209/benchmark/04/editorial-photo/golden-library/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/editorial-photo/golden-library/review.md",
               "validation": {
                 "valid": true,
@@ -10103,10 +10103,56 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 231383
+                "bytes": 233510
               },
               "patchOps": 473,
-              "p50TotalMs": 117.52
+              "p50TotalMs": 104.51
+            },
+            {
+              "caseId": "editorial-photo.golden-placeholder",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-editorial-photo-1798079209/benchmark/04/editorial-photo/golden-placeholder/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/editorial-photo/golden-placeholder/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 13,
+                "lowBuckets": {
+                  "total": 13,
+                  "styleAllowed": 0,
+                  "baselineKnown": 13,
+                  "new": 0,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 0,
+                  "baselineUnavailable": false,
+                  "baselineUpdated": false
+                }
+              },
+              "previews": {
+                "count": 15,
+                "expectedCount": 15,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 274512
+              },
+              "patchOps": 691,
+              "p50TotalMs": 97.64
             }
           ],
           "blockers": []

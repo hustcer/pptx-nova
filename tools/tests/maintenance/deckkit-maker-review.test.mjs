@@ -174,3 +174,40 @@ test('maker ledger never turns a human-confirmation decision into a pass', (t) =
   assert.equal(run().status, 1)
   assert.equal(JSON.parse(run().stdout).complete, false)
 })
+
+test('maker checks picture instances on reused layouts and fails closed on broken slots', () => {
+  const c = content()
+  c.meta.photoMode = 'placeholder'
+  c.slides = [c.slides[2], c.slides[10], c.slides[12]]
+  const { patch, designPlan: plan } = createDeck(c)
+  const pictureInspect = {
+    schemaVersion: 'pptx-inspect/v1',
+    status: 'success',
+    slides: plan.layouts.map((layout, index) => ({
+      index,
+      shapes: layout.components
+        .filter((c) => c.kind === 'placeholder')
+        .map(({ idx, frame }) => ({
+          shapeType: 'placeholder',
+          placeholder: { type: 'pic', idx },
+          hasText: true,
+          textPreview: '',
+          fillType: 'none',
+          bbox: Object.fromEntries(
+            ['xEmu', 'yEmu', 'wEmu', 'hEmu'].map((k, j) => [k, Math.round(frame[j] * 914400)]),
+          ),
+        })),
+    })),
+  }
+  const check = () => checkReuse({ patch, plan, pictureInspect }).pictures
+  assert.equal(check().expected, 5)
+  assert.equal(check().matches, true)
+  assert.throws(() => checkReuse({ patch, pictureInspect }), /design plan/)
+  const [a, b, grid] = pictureInspect.slides
+  b.shapes[0].bbox.xEmu += 91440
+  grid.shapes[2].placeholder.idx = 1
+  a.shapes.pop()
+  assert.deepEqual([...new Set(check().issues.map((i) => i.slide))], [1, 2, 3])
+  grid.shapes[1].shapeType = 'picture'
+  assert.ok(check().issues.some((i) => i.message.startsWith('photo.2:')))
+})

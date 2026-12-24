@@ -3,13 +3,172 @@ import { createOps, fitImageRect } from '../shared/core-primitives.kit.mjs'
 import { designTheme, designFont } from '../shared/design-contract.mjs'
 import { digest, readBounded } from '../../../scripts/lib/images/common.mjs'
 import { calloutEnd } from '../../../scripts/lib/images/geometry.mjs'
+
+function pictureLayout(p, layout, defined, background) {
+  const slots = layout.components.filter((c) => c.kind === 'placeholder')
+  if (!slots.length) return p.addSlide(layout.slideIndex, background)
+  const name = 'Photo ' + layout.layoutId
+  // add-slide materializes each layout placeholder once, including its geometry.
+  if (!defined.has(name)) {
+    p.ops.push({ op: 'add-layout', name, type: 'cust' })
+    for (const slot of slots) {
+      const [x, y, w, h] = slot.frame.map((v) => v + 'in')
+      p.ops.push({
+        op: 'add-layout-placeholder',
+        layout: name,
+        type: 'pic',
+        idx: slot.idx,
+        name: slot.name,
+        x,
+        y,
+        w,
+        h,
+      })
+    }
+    defined.add(name)
+  }
+  p.ops.push(
+    { op: 'add-slide', layout: name },
+    {
+      op: 'set-slide-background',
+      slide: layout.slideIndex,
+      fill: { type: 'solid', color: background },
+    },
+  )
+}
+
+// Keep the print entirely inside the picture frame. Opaque replacement art
+// covers the native paths and guide in a single insertion.
+function printMat(p, C, layout, slot, name, idx, plate) {
+  const [x, y, w, h] = slot.frame
+  const s = layout.slideIndex
+  const { role, layoutId } = layout
+  const hero = !!plate || role === 'chapter' || role === 'cover'
+  const spread = role === 'grid' || role === 'pair'
+  const mirror = plate ? !!plate.frame[0] : /-right$/.test(layoutId)
+  const gold = hero || mirror || layoutId === 'vertical-rail'
+  const px = (u) => (mirror ? 1000 - u : u)
+  function sheet(key, color, [start, x1, y1, x2, y2, end]) {
+    const id = name + key
+    p.ops.push({
+      op: 'add-freeform',
+      slide: s,
+      name: id,
+      x: x + 'in',
+      y: y + 'in',
+      w: w + 'in',
+      h: h + 'in',
+      path: {
+        width: 1000,
+        height: 1000,
+        commands: [
+          { type: 'move', x: px(0), y: start },
+          { type: 'cubic', x1: px(x1), y1, x2: px(x2), y2, x: px(1000), y: end },
+          { type: 'line', x: px(1000), y: 1000 },
+          { type: 'line', x: px(0), y: 1000 },
+          { type: 'close' },
+        ],
+      },
+    })
+    p.fill(s, id, color)
+    p.noLine(s, id)
+  }
+  p.box(s, name + 'Mat', 'rectangle', ...slot.frame, gold ? C.signal : C.mint)
+  if (!spread || idx === 2) {
+    const d = Math.min(w, h) * (hero ? 0.54 : spread ? 0.29 : 0.34)
+    const cx = spread ? 0.5 : mirror ? 0.31 : 0.69
+    p.box(
+      s,
+      name + 'Sun',
+      'oval',
+      x + w * cx - d / 2,
+      y + h * (spread ? 0.29 : 0.14),
+      d,
+      d,
+      gold ? C.paper : C.print_orange,
+    )
+  }
+  // Adjacent prints share a horizon at the gutter. Each has its own editable paths.
+  const folds = [
+    [360, 375, 360, 610, 490, 550],
+    [550, 420, 640, 675, 730, 680],
+    [680, 310, 635, 700, 360, 360],
+  ]
+  const edges = [
+    [820, 350, 865, 665, 775, 735],
+    [735, 370, 690, 660, 540, 525],
+    [525, 425, 500, 700, 720, 760],
+  ]
+  sheet(
+    'Fold',
+    gold ? C.print_orange : C.signal,
+    spread ? folds[idx - 1] : [330, 330, 340, 620, 880, 680],
+  )
+  sheet(
+    'Edge',
+    gold ? C.print_red : C.print_orange,
+    spread ? edges[idx - 1] : [800, 390, 800, 720, 475, 430],
+  )
+  // On a continuous spread the upper margin stays clear of all three curves.
+  return { y: spread ? y + 0.19 : y + h - 0.79, color: gold ? C.white : C.ink }
+}
+
+function pictureGuide(p, op, design, C, layout, slot, name) {
+  const idx = slot.idx
+  const layer = layout.components.find((c) => c.name === 'Layer')
+  const plate = layout.components.find((c) => c.name === 'Scrim')
+  const [x, y, w, h] = slot.frame
+  const slide = layout.slideIndex
+  const print = layout.palette === 'saffron' && !layer
+  const label = print
+    ? printMat(p, C, layout, slot, name, idx, plate)
+    : { y: y + h / 2 + 0.42, color: C.ink }
+  if (!print && !layer) p.box(slide, name + 'Mat', 'rectangle', x, y, w, h, C.mint)
+  const guide = name + 'Guide'
+  const ratio =
+    Math.abs(w / h - 16 / 9) < 0.001
+      ? '16:9'
+      : Math.abs(w / h - 4 / 3) < 0.001
+        ? '4:3'
+        : (w / h).toFixed(2) + ':1'
+  // Empty native picture placeholders sit above the guide so an opaque photo covers it.
+  const left = plate && !plate.frame[0] ? plate.frame[2] : 0
+  const right = plate?.frame[0] ? plate.frame[0] : x + w
+  p.tx(
+    slide,
+    guide,
+    (x + left + right) / 2 - 1.5,
+    label.y,
+    3,
+    0.36,
+    'PHOTO 0' + idx + '     /     ' + ratio,
+    designFont(design, 'body', print ? 12 : 14, {
+      color: label.color,
+      bold: true,
+    }),
+    'center',
+  )
+  op('set-shape', {
+    shape: { placeholder: 'pic', idx },
+    name,
+    fill: { type: 'none' },
+    line: print ? { noLine: true } : { color: C.sea, width: '0.75pt' },
+  })
+  op('reorder-shape', {
+    shape: { name },
+    anchor: { name: guide },
+    placement: 'after',
+  })
+}
+
 export function render(design, content, layouts, assets) {
   const p = createOps({ textbox: design.textFrame }),
-    C = photoColors(design, layouts[0]?.palette ?? 'indigo')
+    C = photoColors(design, layouts[0]?.palette ?? 'saffron')
   p.ops.push(designTheme({ ...design, colors: C }))
+  const defined = new Set()
   for (const [s, slide] of content.slides.entries()) {
     const { components, dark } = layouts[s]
-    p.addSlide(s, dark ? C.ink : C.paper)
+    pictureLayout(p, layouts[s], defined, dark ? C.ink : C.paper)
     const named = (key) => 'S' + s + '_' + key
     function tx(key, frame, value, style, color, align = 'left') {
       const st = design.photo.styles[style]
@@ -28,6 +187,7 @@ export function render(design, content, layouts, assets) {
       const op = (op, extra) => p.ops.push({ op, slide: s, ...extra })
       const rect = { x: x + 'in', y: y + 'in', w: w + 'in', h: h + 'in', name }
       if (c.kind === 'text') tx(c.name, c.frame, c.value, c.key, c.color, c.align)
+      else if (c.kind === 'placeholder') pictureGuide(p, op, design, C, layouts[s], c, name)
       else if (c.kind === 'image') {
         const asset = assets?.resolveImageSlot(slide, c.slotId)
         if (!asset) throw Error('Missing slot ' + c.slotId)
@@ -101,7 +261,16 @@ export function render(design, content, layouts, assets) {
               ticks: { font, major: 'none', minor: 'none' },
             },
           ],
-          series: [{ series: 0, fill: { type: 'solid', color: C.sea }, invertIfNegative: false }],
+          series: [
+            {
+              series: 0,
+              fill: {
+                type: 'solid',
+                color: layouts[s].palette === 'saffron' ? C.print_orange : C.sea,
+              },
+              invertIfNegative: false,
+            },
+          ],
         })
       } else if (c.kind === 'table') {
         const rows = c.cells.length

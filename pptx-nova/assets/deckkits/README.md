@@ -134,7 +134,13 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 
 ## Editorial Photo
 
-`editorial-photo` 2.0.0 为 candidate。采用 `photo-journal/v1` 合同，含二十种图文布局及原生陈述、单系列柱图、三列表格。图表接收 3–6 个不同分类，表格含表头共 3–5 行。故事页可用一个 Tabler `icons` 数组项替换刊头标记。
+`editorial-photo` 2.2.0 为 candidate。采用 `photo-journal/v1` 合同，含二十种图文布局及原生陈述、单系列柱图、三列表格。图表接收 3–6 个不同分类，表格含表头共 3–5 行。故事页可用一个 Tabler `icons` 数组项替换刊头标记。
+
+2.2 默认使用 `saffron`，以象牙白和深咖为底色，搭配金黄与柿橙。示意模式下，用可编辑的圆形和曲线标出图框，双联和三联图共享连续的轮廓。填入不透明图片会覆盖底图。使用透明素材或留白时，按图位名检查并移除多余的 `Mat`、`Sun`、`Fold`、`Edge`、`Guide` 对象。指定 `meta.photoPalette` 为 `indigo` 可保留 2.1 的配色和纯色示意。更新后请重新生成并核对实图绑定。
+
+2.1 新增 [图位示意稿](editorial-photo/examples/placeholder-content.json)。设置 `meta.photoMode` 为 `placeholder`，在未绑定图片时保留图文版式。每个图位使用原生图片占位符，编号按页重置，比例表示图框宽高。第 4 页的圆形是底纹，图片框仍为矩形。省略该字段或使用 `auto` 沿用原有阅读和实图逻辑。绑定 `imageSlots` 前须退出示意模式。设计哈希已变更，旧绑定需重新生成并复核。
+
+在 PowerPoint 编辑视图中点击图框中央的插图控件。全幅封面可点击控件露出的一侧。渐变版式的标题板可能完全挡住控件，可尝试在选择窗格中暂时隐藏对应的 `Scrim`，插图后恢复并复核层级。图位说明位于图片下方，使用透明图片或留白时可在选择窗格中移除对应的 `Picture…Guide` 文本框。插图后复核裁切与遮挡。示意稿不验证实图主体保护或透明边缘。
 
 2.0 将坐标轴和图例统一到 14 pt，分类标签预算按六分类时每项 1.05 英寸计算，图例文字可用 6.2 英寸。分类较少时布局按实际数量分配宽度。迁移 1.x 稿件时保留内容字段，重新校验长标签、生成绑定并复核图表渲染。自定义设计须同步 `photo.chartLabels` 的轴区、图例预留宽度和标签高度。
 
@@ -144,7 +150,7 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 
 1.2 新增右标题板 `hero-right`、宽景封面 `hero-wide`、左竖图 `portrait-left`、左右宽图 `feature-left` 和 `feature-right`。原有页面字段不变。可显式指定或通过[整套构图比较](../../references/create/nova-images.md#scene-review-and-art-direction)试排。宽图两侧的正文空间较窄，指定版式前检查实际文字容量。
 
-旧内容可直接重建，默认改为墨靛蓝、瓷白和杏金。用 `meta.photoPalette` 固定整套配色或选 `auto`。陈述页可指定 `statement` 或 `interlude`。新合同改变设计哈希，旧图文绑定需重新生成和复核。
+旧内容可直接重建。用 `meta.photoPalette` 固定整套配色或选 `auto`。陈述页可指定 `statement` 或 `interlude`。新合同改变设计哈希，旧图文绑定需重新生成和复核。
 
 参见 [Nova Images](../../references/create/nova-images.md) 的槽位、分镜、遮罩和坐标约定。每页图注数必须与所选页型匹配。无图时使用可独立阅读的短句，缺少部分图片时重新选择页型。公开 golden 用印刷作坊演示原生版本，独立图片、透明边缘和部件引线需在私有实图运行中验收。未注册原页换肤或保真迁移。
 

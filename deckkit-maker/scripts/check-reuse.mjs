@@ -9,7 +9,8 @@ import { DECKKIT_ROOT } from '../../pptx-nova/assets/deckkits/shared/deckkit-pat
 
 const usage = `Usage: node check-reuse.mjs --patch <patch.json> [--plan <design-plan.json>]
   [--before <previous-patch.json> [--only 2,4]] [--picture-inspect <inspect.json>]
---picture-inspect requires --plan and an unfilled native picture template.
+--picture-inspect requires --plan and an unfilled picture template (native pic
+placeholders or transparent pictureFill rectangles).
 For complete DeckKit create patches. --only expects exactly those 1-based pages to
 change and no global changes. Exit 1 for a scope mismatch, 2 for invalid inputs.
 Theme neighbors and rhythm are suggestions for review, never a visual score.`
@@ -115,8 +116,33 @@ function neighbors(colors, id) {
   return ranked.sort((a, b) => a.rgbRms - b.rgbRms).slice(0, 3)
 }
 
+function sameFrame(bbox, frame) {
+  return ['xEmu', 'yEmu', 'wEmu', 'hEmu'].every((k, j) => {
+    const value = bbox?.[k]
+    return Number.isFinite(value) && Math.abs(value / 914400 - frame[j]) <= 0.002
+  })
+}
+
+function sameOpFrame(op, frame) {
+  return ['x', 'y', 'w', 'h'].every((k, j) => {
+    const raw = op?.[k]
+    const value = typeof raw === 'string' && raw.endsWith('in') ? parseFloat(raw) : Number(raw)
+    return Number.isFinite(value) && Math.abs(value - frame[j]) <= 0.002
+  })
+}
+
+function checkExplicitOrder(slide, operations, shape, slotId, report) {
+  const order = operations.findLast((o) => o.op === 'reorder-shape' && o.shape?.name === shape.name)
+  if (!order?.anchor?.name || !['after', 'before'].includes(order.placement)) return
+  const anchors = slide.shapes.filter((s) => s.name === order.anchor.name)
+  const delta = slide.shapes.indexOf(shape) - slide.shapes.indexOf(anchors[0])
+  if (anchors.length !== 1 || (order.placement === 'after' ? delta <= 0 : delta >= 0))
+    report(slotId + ': expected ' + shape.name + ' ' + order.placement + ' ' + order.anchor.name)
+}
+
 // A layout can be reused by many slides. Count instances, not layout declarations.
-// A plain decorative rectangle (e.g. Warm Clay) is not a native picture placeholder.
+// Supports both native picture placeholders (kind: "placeholder") and transparent
+// fillable rectangles (kind: "pictureFill"). Plain decorative rectangles are ignored.
 function pictureReadback(layouts, inspect, operations) {
   if (
     inspect?.schemaVersion !== 'pptx-inspect/v1' ||
@@ -129,24 +155,27 @@ function pictureReadback(layouts, inspect, operations) {
   const pages = []
   let count = 0
   for (const [i, layout] of layouts.entries()) {
-    const slots = (layout.components ?? []).filter(
+    const placeholders = (layout.components ?? []).filter(
       (c) => c.kind === 'placeholder' && (Object.hasOwn(c, 'slotId') || Object.hasOwn(c, 'idx')),
+    )
+    const fills = (layout.components ?? []).filter(
+      (c) => c.kind === 'pictureFill' && (Object.hasOwn(c, 'slotId') || Object.hasOwn(c, 'frame')),
     )
     const slide = inspect.slides[i]
     if (slide?.index !== i || !Array.isArray(slide.shapes))
       throw Error('Invalid inspect slide ' + (i + 1))
     const found = slide.shapes.filter((s) => s.placeholder?.type === 'pic')
     const report = (message) => issues.push({ slide: i + 1, message })
-    if (found.length !== slots.length)
-      report('Expected ' + slots.length + ' picture slots, found ' + found.length)
-    if (!slots.length) continue
+    if (found.length !== placeholders.length)
+      report('Expected ' + placeholders.length + ' picture slots, found ' + found.length)
+    const total = placeholders.length + fills.length
+    if (!total) continue
     const indices = new Set()
     const ids = new Set()
-    for (const { idx, slotId, frame } of slots) {
+    const validateSlot = (slot, requireIdx) => {
+      const { idx, slotId, frame } = slot
       if (
-        !Number.isInteger(idx) ||
-        idx < 0 ||
-        indices.has(idx) ||
+        (requireIdx && (!Number.isInteger(idx) || idx < 0 || indices.has(idx))) ||
         typeof slotId !== 'string' ||
         !slotId.trim() ||
         ids.has(slotId) ||
@@ -157,8 +186,12 @@ function pictureReadback(layouts, inspect, operations) {
         frame[3] <= 0
       )
         throw Error('Invalid picture slot plan on slide ' + (i + 1))
-      indices.add(idx)
+      if (requireIdx) indices.add(idx)
       ids.add(slotId)
+    }
+    for (const slot of placeholders) {
+      validateSlot(slot, true)
+      const { idx, slotId, frame } = slot
       const matches = found.filter((s) => s.placeholder.idx === idx)
       const [pic] = matches
       if (
@@ -168,34 +201,79 @@ function pictureReadback(layouts, inspect, operations) {
         pic.fillType !== 'none'
       )
         report(slotId + ': expected one empty transparent picture placeholder at idx ' + idx)
-      else if (
-        ['xEmu', 'yEmu', 'wEmu', 'hEmu'].some((k, j) => {
-          const value = pic.bbox?.[k]
-          return !Number.isFinite(value) || Math.abs(value / 914400 - frame[j]) > 0.002
-        })
-      )
-        report(slotId + ': picture frame changed')
+      else if (!sameFrame(pic.bbox, frame)) report(slotId + ': picture frame changed')
       // Check explicit stacking instructions without assuming a kit naming scheme.
       const name = operations[i].findLast(
         (o) =>
           o.op === 'set-shape' && o.shape?.placeholder === 'pic' && o.shape.idx === idx && o.name,
       )?.name
       if (!pic || !name) continue
-      const order = operations[i].findLast(
-        (o) => o.op === 'reorder-shape' && o.shape?.name === name,
-      )
-      if (!order?.anchor?.name || !['after', 'before'].includes(order.placement)) continue
-      const anchors = slide.shapes.filter((s) => s.name === order.anchor.name)
-      const delta = slide.shapes.indexOf(pic) - slide.shapes.indexOf(anchors[0])
-      if (
-        pic.name !== name ||
-        anchors.length !== 1 ||
-        (order.placement === 'after' ? delta <= 0 : delta >= 0)
-      )
-        report(slotId + ': expected ' + name + ' ' + order.placement + ' ' + order.anchor.name)
+      if (pic.name !== name) {
+        const order = operations[i].findLast(
+          (o) => o.op === 'reorder-shape' && o.shape?.name === name,
+        )
+        if (order?.anchor?.name && ['after', 'before'].includes(order.placement))
+          report(slotId + ': expected ' + name + ' ' + order.placement + ' ' + order.anchor.name)
+        continue
+      }
+      checkExplicitOrder(slide, operations[i], pic, slotId, report)
     }
-    count += slots.length
-    pages.push({ slide: i + 1, slots: slots.length })
+    if (fills.length) {
+      const emptyRectNames = new Set(
+        operations[i]
+          .filter((o) => o.op === 'add-shape' && o.kind === 'rectangle' && o.name)
+          .filter((o) => {
+            const style = operations[i].findLast(
+              (s) => s.op === 'set-shape' && s.shape?.name === o.name,
+            )
+            return style?.fill?.type === 'none' && style?.line?.noLine === true
+          })
+          .map((o) => o.name),
+      )
+      const used = new Set()
+      for (const slot of fills) {
+        validateSlot(slot, false)
+        const { slotId, frame, name } = slot
+        const plannedNames = new Set(
+          operations[i]
+            .filter(
+              (o) =>
+                o.op === 'add-shape' &&
+                o.kind === 'rectangle' &&
+                emptyRectNames.has(o.name) &&
+                sameOpFrame(o, frame),
+            )
+            .map((o) => o.name),
+        )
+        const matches = slide.shapes.filter(
+          (s) =>
+            !used.has(s) &&
+            plannedNames.has(s.name) &&
+            s.shapeType === 'autoShape' &&
+            s.textPreview === '' &&
+            s.fillType === 'none',
+        )
+        const [rect] = matches
+        if (matches.length !== 1) {
+          report(slotId + ': expected one empty transparent pictureFill rectangle')
+          continue
+        }
+        used.add(rect)
+        if (!sameFrame(rect.bbox, frame)) report(slotId + ': picture frame changed')
+        if (typeof name === 'string' && name) {
+          const prefix = 'S' + i + '_' + name
+          const art = slide.shapes.filter(
+            (s) => s !== rect && typeof s.name === 'string' && s.name.startsWith(prefix),
+          )
+          const lastArt = art.reduce((max, s) => Math.max(max, slide.shapes.indexOf(s)), -1)
+          if (lastArt >= 0 && slide.shapes.indexOf(rect) <= lastArt)
+            report(slotId + ': expected ' + rect.name + ' after ' + slide.shapes[lastArt].name)
+        }
+        checkExplicitOrder(slide, operations[i], rect, slotId, report)
+      }
+    }
+    count += total
+    pages.push({ slide: i + 1, slots: total })
   }
   if (!count) throw Error('No planned native picture slots to check')
   return { expected: count, pages, issues, matches: issues.length === 0 }

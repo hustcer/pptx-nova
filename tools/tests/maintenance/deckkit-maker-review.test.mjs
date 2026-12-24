@@ -226,3 +226,63 @@ test('maker checks picture instances on reused layouts and fails closed on broke
   pics[1].shapeType = 'picture'
   assert.ok(check().issues.some((i) => i.message.startsWith('photo.2:')))
 })
+
+test('maker checks transparent pictureFill rectangles and fails closed on order, fill or frame drift', async () => {
+  const { createDeck: createFolio } =
+    await import('../../../pptx-nova/assets/deckkits/stone-folio/stone-folio.kit.mjs')
+  const folioContent = JSON.parse(
+    readFileSync(skillPath('assets/deckkits/stone-folio/examples/content.json')),
+  )
+  const { patch, designPlan: plan } = createFolio(folioContent)
+  const makeInspect = () => ({
+    schemaVersion: 'pptx-inspect/v1',
+    status: 'success',
+    slides: plan.layouts.map((layout, index) => {
+      const shapes = []
+      for (const c of layout.components.filter((x) => x.kind === 'pictureFill')) {
+        const bbox = Object.fromEntries(
+          ['xEmu', 'yEmu', 'wEmu', 'hEmu'].map((k, j) => [k, Math.round(c.frame[j] * 914400)]),
+        )
+        shapes.push({
+          name: `S${index}_${c.name}Mat`,
+          shapeType: 'autoShape',
+          fillType: 'solid',
+          textPreview: '',
+          bbox,
+        })
+        const fillOp = patch.ops.find(
+          (o) =>
+            o.slide === index &&
+            o.op === 'add-shape' &&
+            o.kind === 'rectangle' &&
+            o.name?.startsWith(`S${index}_${c.name}_Fill_`),
+        )
+        shapes.push({
+          name: fillOp.name,
+          shapeType: 'autoShape',
+          fillType: 'none',
+          textPreview: '',
+          bbox,
+        })
+      }
+      return { index, shapes }
+    }),
+  })
+  const pictureInspect = makeInspect()
+  const run = () => checkReuse({ patch, plan, pictureInspect }).pictures
+  assert.equal(run().expected, 9)
+  assert.equal(run().matches, true)
+  // Moving the fill rectangle behind its artwork must fail.
+  pictureInspect.slides[0].shapes.reverse()
+  assert.equal(run().matches, false)
+  assert.ok(run().issues.some((i) => i.slide === 1 && /after S0_Picture1Mat/.test(i.message)))
+  pictureInspect.slides[0].shapes.reverse()
+  // Filling or displacing a pictureFill rectangle must fail.
+  const s2Fill = pictureInspect.slides[2].shapes.find((s) => s.name.includes('Picture3_Fill_'))
+  s2Fill.fillType = 'solid'
+  assert.equal(run().matches, false)
+  s2Fill.fillType = 'none'
+  s2Fill.bbox.xEmu += 91440
+  assert.equal(run().matches, false)
+  assert.ok(run().issues.some((i) => i.slide === 3 && /frame changed/.test(i.message)))
+})

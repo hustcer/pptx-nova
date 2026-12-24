@@ -169,6 +169,26 @@
       "status": "available"
     },
     {
+      "id": "cerulean-note-showcase",
+      "name": "cerulean-note DeckKit Showcase",
+      "type": "deckkit-showcase",
+      "deckkit": "cerulean-note",
+      "caseId": "cerulean-note.golden-corridor",
+      "path": "../examples/deckkits/cerulean-note/deck.pptx",
+      "preview": "../examples/deckkits/cerulean-note/contact-sheet.webp",
+      "content": "../examples/deckkits/cerulean-note/content.json",
+      "summary": "../examples/deckkits/cerulean-note/summary.json",
+      "bestFor": [
+        "institutional research memo",
+        "investment committee review",
+        "sector outlook and valuation note",
+        "quarterly portfolio decision deck",
+        "机构投研备忘录",
+        "行业深度研究与决策报告"
+      ],
+      "status": "preview"
+    },
+    {
       "id": "citron-press-showcase",
       "name": "citron-press DeckKit Showcase",
       "type": "deckkit-showcase",

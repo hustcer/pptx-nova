@@ -3271,6 +3271,106 @@
         "changedLowSamples": [],
         "resolvedLowSamples": []
       }
+    },
+    {
+      "id": "cerulean-note",
+      "deckkit": "cerulean-note",
+      "caseId": "cerulean-note.golden-corridor",
+      "kind": "golden",
+      "readiness": "candidate",
+      "version": "0.1.0",
+      "title": "NorthSea Cold-Chain & Shore-Power",
+      "bestFor": [
+        "institutional research memo",
+        "investment committee review",
+        "sector outlook and valuation note",
+        "quarterly portfolio decision deck",
+        "机构投研备忘录",
+        "行业深度研究与决策报告"
+      ],
+      "defaultFor": [],
+      "files": {
+        "deck": {
+          "path": "cerulean-note/deck.pptx",
+          "bytes": 52345,
+          "sha256": "6e630abaa799293a80f626e4aeb97457cc5c9b01e4997cf109005cf9267babd2"
+        },
+        "contactSheet": {
+          "path": "cerulean-note/contact-sheet.webp",
+          "bytes": 314272,
+          "sha256": "61f429915e399f2595ebb63fe0ca2c45a3c40b787e7093583d522960d146d503",
+          "quality": 85
+        },
+        "content": {
+          "path": "cerulean-note/content.json",
+          "bytes": 26241,
+          "sha256": "7940c09634dbaf434e8d143aecc306d60c6b1bb0a610933281cc15a808dda44a"
+        },
+        "brief": {
+          "path": "cerulean-note/brief.md",
+          "bytes": 819,
+          "sha256": "fdcae5356cd261f0375c9559c3e4f9bdd0c53eeb5670ff716b5c039494f82455"
+        },
+        "summary": {
+          "path": "cerulean-note/summary.json",
+          "bytes": 2720,
+          "sha256": "64314d9d60cd1337c6a80a74c4dd44a968d97a0ea565acd5b96a0376157589de"
+        }
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0,
+        "fitDiagnostics": 0,
+        "blockingFitDiagnostics": 0
+      },
+      "patch": {
+        "schemaVersion": "pptx-patch/v1",
+        "ops": 1548
+      },
+      "vision": {
+        "status": "success",
+        "slideCount": 12,
+        "issueCount": 0,
+        "autoFixable": 0,
+        "bySeverity": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "lowBuckets": {
+          "total": 0,
+          "styleAllowed": 0,
+          "baselineKnown": 0,
+          "new": 0,
+          "changed": 0,
+          "resolved": 0,
+          "reviewable": 0,
+          "baselineUnavailable": true,
+          "baselineUpdated": false
+        },
+        "lowByFamily": {},
+        "newLowByFamily": {},
+        "changedLowByFamily": {},
+        "baseline": {
+          "schemaVersion": "",
+          "fingerprintVersion": "",
+          "path": "pptx-nova/benchmarks/visual/baselines/cerulean-note.golden-corridor.vision-baseline.json",
+          "available": false,
+          "issueCount": 0
+        },
+        "stylePolicy": {
+          "schemaVersion": "pptx-nova-vision-style-policy/v1",
+          "source": "catalog.qualityProfile",
+          "minFontPt": 10.5,
+          "labelFontPt": 10.5,
+          "sourceFontPt": 10.5,
+          "note": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+        },
+        "newLowSamples": [],
+        "changedLowSamples": [],
+        "resolvedLowSamples": []
+      }
     }
   ]
 }

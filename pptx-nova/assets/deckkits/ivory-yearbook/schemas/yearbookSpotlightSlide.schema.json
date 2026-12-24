@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "yearbookSpotlightSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eyebrow", "title", "scope", "cases", "takeaway", "source"],
+  "properties": {
+    "accent": {
+      "type": "string",
+      "enum": ["gold", "emerald", "blush", "lilac", "rose", "peach", "mint"],
+      "x-slotRole": "control"
+    },
+    "eyebrow": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 6.8,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 23.5,
+        "widthIn": 12.08,
+        "heightIn": 0.46,
+        "lineHeight": 1.18,
+        "maxLines": 1
+      }
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.08,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["num", "region", "metric", "claim", "proof"],
+        "properties": {
+          "num": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 18,
+              "widthIn": 0.5,
+              "heightIn": 0.42,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "region": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 3.2266666666666666,
+              "heightIn": 0.25,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "metric": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 2.1,
+              "heightIn": 0.3,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "claim": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12.5,
+              "widthIn": 3.7866666666666666,
+              "heightIn": 0.68,
+              "lineHeight": 1.5,
+              "maxLines": 2
+            }
+          },
+          "proof": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 3.7866666666666666,
+              "heightIn": 0.68,
+              "lineHeight": 1.5,
+              "maxLines": 2
+            }
+          },
+          "accent": {
+            "type": "string",
+            "enum": ["gold", "emerald", "blush", "lilac", "rose", "peach", "mint"],
+            "x-slotRole": "control"
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "widthIn": 12.08,
+        "heightIn": 0.34,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "takeawayHighlight": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "maxLines": 1,
+        "fontPt": 12,
+        "widthIn": 3.2
+      }
+    },
+    "takeawayAfter": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "maxLines": 1,
+        "fontPt": 12,
+        "widthIn": 4.2
+      }
+    },
+    "source": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 11.2,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    }
+  }
+}

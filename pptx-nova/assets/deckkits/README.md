@@ -150,6 +150,7 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 | [Carbon Zine](carbon-zine/examples/content.json)                       | 0.1.0 | 封面、目录、特写、全幅、拼图、漏斗、三联、陈述、路线（9 页 20 图位） | 暗房光束   |
 | [Citron Press](citron-press/examples/content.json)                     | 0.1.0 | 封面、指标、案例三联、主理人访谈、展望收束（5 页 7 图位）            | 暖灰半调   |
 | [Cream Poster](cream-poster/examples/content.json)                     | 0.1.0 | 封面、案例三联（2 页 4 图位）                                        | 剪纸拼贴   |
+| [Ivory Yearbook](ivory-yearbook/examples/content.json)                 | 0.1.0 | 封面、实地档案三联（2 页 4 图位）                                    | 阶梯纸雕   |
 
 不透明图片能覆盖底图和比例。透明图片或留白会露出底图，可在选择窗格中隐藏同页 `S…_Picture1` 后带有后缀的底图和 `Guide`，保留无后缀的图片控件。图注独立可改。
 
@@ -402,3 +403,11 @@ promotion。
 并扩展原生单系列柱/条图、开放细线原生表（默认无图标）与可编辑剪纸拼贴图位（`*_Fill_*`），支持中文、英文与混排。
 当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](cream-poster/intent.md) 及
 [benchmark review](../../benchmarks/visual/cases/cream-poster/golden-harbor/review.md)。
+
+`ivory-yearbook` 0.1.0 为暖米纸底与编辑荧光标记的机构年鉴与年度报告套件（`ivory-yearbook/v1`），提供 12 种页面职责、
+24 种注册构图；以连续暖米纸（`#F2EFE6`）、纯黑观点标题（`#000000`）、深海军蓝（`#05225A`）与暖石炭灰（`#B8B2A2`）对比，
+辅以七色高对比荧光标记（金黄、翠绿、粉红、淡紫、玫瑰、蜜桃、薄荷，均配纯黑字）、原生双系列/多期柱图、开放细线原生表（默认无图标）、
+100% 构成条、二维气泡坐标图、供需缺口条、三格影响度风险台账、三路径情景扇形图，以及深海军蓝阶梯色块章节页、交替节点时间轴与
+可编辑阶梯纸雕图位（`*_Fill_*`），支持中文、英文与混排。
+当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](ivory-yearbook/intent.md) 及
+[benchmark review](../../benchmarks/visual/cases/ivory-yearbook/golden-rail/review.md)。

@@ -1,0 +1,299 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "yearbookOutlookSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eyebrow",
+    "title",
+    "scope",
+    "actualValue",
+    "actualDisplay",
+    "actualLabel",
+    "targetPeriod",
+    "upside",
+    "base",
+    "downside",
+    "weightedLabel",
+    "weightedValue",
+    "actionsTitle",
+    "actions",
+    "triggers",
+    "source"
+  ],
+  "properties": {
+    "accent": {
+      "type": "string",
+      "enum": ["gold", "emerald", "blush", "lilac", "rose", "peach", "mint"],
+      "x-slotRole": "control"
+    },
+    "eyebrow": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 6.8,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 23.5,
+        "widthIn": 12.08,
+        "heightIn": 0.46,
+        "lineHeight": 1.18,
+        "maxLines": 1
+      }
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.08,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "actualValue": {
+      "type": "number",
+      "x-slotRole": "control",
+      "x-slotProbeValue": 155
+    },
+    "actualDisplay": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 18,
+        "widthIn": 1.3,
+        "heightIn": 0.42,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "actualLabel": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 2.05,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "targetPeriod": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 1.1,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "upside": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "heading", "detail"],
+      "properties": {
+        "value": {
+          "type": "number",
+          "x-slotRole": "control",
+          "x-slotProbeValue": 210
+        },
+        "heading": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-slotBudget": {
+            "fontPt": 11.5,
+            "widthIn": 2.7399999999999984,
+            "heightIn": 0.28,
+            "lineHeight": 1.5,
+            "maxLines": 1
+          }
+        },
+        "detail": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-slotBudget": {
+            "fontPt": 10.5,
+            "widthIn": 2.7399999999999984,
+            "heightIn": 0.48,
+            "lineHeight": 1.5,
+            "maxLines": 2
+          }
+        }
+      }
+    },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "heading", "detail"],
+      "properties": {
+        "value": {
+          "type": "number",
+          "x-slotRole": "control",
+          "x-slotProbeValue": 184
+        },
+        "heading": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-slotBudget": {
+            "fontPt": 11.5,
+            "widthIn": 2.7399999999999984,
+            "heightIn": 0.28,
+            "lineHeight": 1.5,
+            "maxLines": 1
+          }
+        },
+        "detail": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-slotBudget": {
+            "fontPt": 10.5,
+            "widthIn": 2.7399999999999984,
+            "heightIn": 0.48,
+            "lineHeight": 1.5,
+            "maxLines": 2
+          }
+        }
+      }
+    },
+    "downside": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "heading", "detail"],
+      "properties": {
+        "value": {
+          "type": "number",
+          "x-slotRole": "control",
+          "x-slotProbeValue": 164
+        },
+        "heading": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-slotBudget": {
+            "fontPt": 11.5,
+            "widthIn": 2.7399999999999984,
+            "heightIn": 0.28,
+            "lineHeight": 1.5,
+            "maxLines": 1
+          }
+        },
+        "detail": {
+          "type": "string",
+          "pattern": "\\S",
+          "x-slotBudget": {
+            "fontPt": 10.5,
+            "widthIn": 2.7399999999999984,
+            "heightIn": 0.48,
+            "lineHeight": 1.5,
+            "maxLines": 2
+          }
+        }
+      }
+    },
+    "weightedLabel": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "widthIn": 1.48,
+        "heightIn": 0.28,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "weightedValue": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "widthIn": 0.76,
+        "heightIn": 0.28,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "actionsTitle": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12.5,
+        "widthIn": 4.02,
+        "heightIn": 0.3,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["actor", "action"],
+        "properties": {
+          "actor": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12,
+              "widthIn": 3.7999999999999994,
+              "heightIn": 0.28,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "action": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 4.02,
+              "heightIn": 0.62,
+              "lineHeight": 1.5,
+              "maxLines": 2
+            }
+          },
+          "icon": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "x-slotRole": "control",
+            "x-slotProbeOmit": true
+          }
+        }
+      }
+    },
+    "triggers": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11.5,
+        "widthIn": 12.08,
+        "heightIn": 0.32,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "source": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 11.2,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "yearbookSectionSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eyebrow", "sectionNumber", "title", "lead", "questions", "footer"],
+  "properties": {
+    "accent": {
+      "type": "string",
+      "enum": ["gold", "emerald", "blush", "lilac", "rose", "peach", "mint"],
+      "x-slotRole": "control"
+    },
+    "eyebrow": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 7.2,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "sectionNumber": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 72,
+        "widthIn": 3.45,
+        "heightIn": 1.28,
+        "lineHeight": 1.18,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 38,
+        "widthIn": 7.6,
+        "heightIn": 1.5,
+        "lineHeight": 1.18,
+        "maxLines": 2
+      }
+    },
+    "lead": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13,
+        "widthIn": 7.449999999999999,
+        "heightIn": 0.68,
+        "lineHeight": 1.5,
+        "maxLines": 2
+      }
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["num", "text"],
+        "properties": {
+          "num": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12,
+              "widthIn": 0.44,
+              "heightIn": 0.28,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "text": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11,
+              "widthIn": 3.17,
+              "heightIn": 0.56,
+              "lineHeight": 1.5,
+              "maxLines": 2
+            }
+          }
+        }
+      }
+    },
+    "footer": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 9.6,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    }
+  }
+}

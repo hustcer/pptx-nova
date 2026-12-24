@@ -2,8 +2,22 @@
 
 Read this reference when a selected catalog entry has `designContract`. Other DeckKits keep their
 existing workflow. [Aqua Civic](../../assets/deckkits/aqua-civic/intent.md) supports documentary comparisons, editable picture guides, ordered site diagrams and an editable composition ring. Registered designs include `biennale-yellow`, `cartesian`, `broadside`, `long-table`,
-`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine`, `citron-press` and `cream-poster`; this is a pptx-nova
+`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine`, `citron-press`, `cream-poster` and `ivory-yearbook`; this is a pptx-nova
 extension, not a new xdoc format.
+
+`ivory-yearbook` (`ivory-yearbook/v1`) provides twelve institutional annual-yearbook and research
+responsibilities with twenty-four registered layouts grounded in warm rice paper (`#F2EFE6`), pure
+black assertions (`#000000`), deep institutional navy (`#05225A`), warm stone prior-period bars
+(`#B8B2A2`), and seven curated pastel/emerald highlighter marks behind black ink, reserving solid
+deep-navy stepped-block grounds strictly for `yearbookSectionSlide` (`navy-stepped`), rounded
+warm-sand (`#EAE6D8`) containers strictly for conclusion callouts, and `Georgia` italic strictly for
+the cover epigraph. It combines native 1- and 2-series column charts, open hairline native tables
+(zero vertical borders, zero default icons), 100% mix strips, 2D bubble coordinate plots, paired
+supply-vs-gap bars, 3-square risk impact registers, 3-path scenario fans, alternating-node timelines,
+optional semantic Tabler icons on governance/action lists, and lightweight editable `pictureFill`
+stepped-paper architectural plates. Read its
+[intent](../../assets/deckkits/ivory-yearbook/intent.md) for capacities, contrast tokens, and
+manual-edit sync boundaries.
 
 `cream-poster` (`cream-poster/v1`) provides twelve hard-edged poster and campaign promotion
 responsibilities with twenty-four registered layouts grounded in continuous warm cream paper

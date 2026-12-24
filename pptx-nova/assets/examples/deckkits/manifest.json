@@ -2989,6 +2989,105 @@
         "changedLowSamples": [],
         "resolvedLowSamples": []
       }
+    },
+    {
+      "id": "ivory-yearbook",
+      "deckkit": "ivory-yearbook",
+      "caseId": "ivory-yearbook.golden-rail",
+      "kind": "golden",
+      "readiness": "candidate",
+      "version": "0.1.0",
+      "title": "2026 GLOBAL RAIL & METRO YEARBOOK",
+      "bestFor": [
+        "annual industry yearbook",
+        "institutional research outlook",
+        "operations & capacity review",
+        "行业年鉴与年度报告",
+        "运营复盘与决策汇报"
+      ],
+      "defaultFor": [],
+      "files": {
+        "deck": {
+          "path": "ivory-yearbook/deck.pptx",
+          "bytes": 50658,
+          "sha256": "e171c4df5963e73ba2cbba19bae339537b00eb2e8b2b62a3e561103188b207be"
+        },
+        "contactSheet": {
+          "path": "ivory-yearbook/contact-sheet.webp",
+          "bytes": 250818,
+          "sha256": "2f32b8021841f4b68d02ec107939ec6ae38a0183d158be787279547e1bed09c4",
+          "quality": 85
+        },
+        "content": {
+          "path": "ivory-yearbook/content.json",
+          "bytes": 21683,
+          "sha256": "32e695aefcd7dcdd1414daecb38d383e10c57054cc78513e887a39ca84d3dd7d"
+        },
+        "brief": {
+          "path": "ivory-yearbook/brief.md",
+          "bytes": 778,
+          "sha256": "5df41c176893a2eee4ce1d02bc2cb2ba011c8195262d0c5b3e341d2ece1db152"
+        },
+        "summary": {
+          "path": "ivory-yearbook/summary.json",
+          "bytes": 2714,
+          "sha256": "584716cb9214f6f365b0dff6766e8d36105d7b463f46bb358d71108272832b63"
+        }
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0,
+        "fitDiagnostics": 0,
+        "blockingFitDiagnostics": 0
+      },
+      "patch": {
+        "schemaVersion": "pptx-patch/v1",
+        "ops": 1540
+      },
+      "vision": {
+        "status": "success",
+        "slideCount": 12,
+        "issueCount": 0,
+        "autoFixable": 0,
+        "bySeverity": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "lowBuckets": {
+          "total": 0,
+          "styleAllowed": 0,
+          "baselineKnown": 0,
+          "new": 0,
+          "changed": 0,
+          "resolved": 0,
+          "reviewable": 0,
+          "baselineUnavailable": true,
+          "baselineUpdated": false
+        },
+        "lowByFamily": {},
+        "newLowByFamily": {},
+        "changedLowByFamily": {},
+        "baseline": {
+          "schemaVersion": "",
+          "fingerprintVersion": "",
+          "path": "pptx-nova/benchmarks/visual/baselines/ivory-yearbook.golden-rail.vision-baseline.json",
+          "available": false,
+          "issueCount": 0
+        },
+        "stylePolicy": {
+          "schemaVersion": "pptx-nova-vision-style-policy/v1",
+          "source": "catalog.qualityProfile",
+          "minFontPt": 10.5,
+          "labelFontPt": 10.5,
+          "sourceFontPt": 10.5,
+          "note": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+        },
+        "newLowSamples": [],
+        "changedLowSamples": [],
+        "resolvedLowSamples": []
+      }
     }
   ]
 }

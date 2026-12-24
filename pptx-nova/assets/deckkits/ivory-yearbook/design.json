@@ -1,0 +1,423 @@
+{
+  "schemaVersion": "pptx-nova-design/v1",
+  "id": "ivory-yearbook",
+  "version": "0.1.0",
+  "canvas": {
+    "widthIn": 13.333,
+    "heightIn": 7.5
+  },
+  "fonts": {
+    "display": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "body": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "numeral": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "epigraph": {
+      "latin": "Georgia",
+      "eastAsian": "Noto Sans SC"
+    }
+  },
+  "colors": {
+    "paper": "F2EFE6",
+    "sand": "EAE6D8",
+    "black": "000000",
+    "muted": "57534A",
+    "rule": "D2CCC0",
+    "navy": "05225A",
+    "cobalt": "1058E2",
+    "sky": "A4C9FE",
+    "stone": "B8B2A2",
+    "forest": "067C3F",
+    "white": "FFFFFF",
+    "slateDark": "C5D4F0",
+    "gold": "F4D266",
+    "emerald": "08BC51",
+    "blush": "FE94BA",
+    "lilac": "E29FFF",
+    "rose": "E0A3AC",
+    "peach": "FBC1AB",
+    "mint": "53DA95"
+  },
+  "textFrame": {
+    "marginLeft": "0in",
+    "marginRight": "0in",
+    "marginTop": "0in",
+    "marginBottom": "0in"
+  },
+  "roles": {
+    "surface": "paper",
+    "text": "black",
+    "rule": "rule",
+    "series": "navy",
+    "focus": "emerald"
+  },
+  "theme": {
+    "colors": {
+      "lt1": "paper",
+      "dk1": "black",
+      "lt2": "sand",
+      "dk2": "muted",
+      "accent1": "navy",
+      "accent2": "cobalt",
+      "accent3": "emerald",
+      "accent4": "gold",
+      "accent5": "blush",
+      "accent6": "lilac",
+      "hlink": "cobalt",
+      "folHlink": "muted"
+    },
+    "fonts": {
+      "major": "display",
+      "minor": "body"
+    }
+  },
+  "refurbish": {
+    "palette": {
+      "background": "paper",
+      "text": "black",
+      "muted": "muted",
+      "accent": "navy",
+      "line": "rule",
+      "surface": "sand"
+    },
+    "fonts": {
+      "display": "display",
+      "body": "body",
+      "cjk": "body"
+    }
+  },
+  "rules": [
+    {
+      "id": "palette",
+      "check": "allowed-colors"
+    },
+    {
+      "id": "fonts",
+      "check": "allowed-fonts"
+    },
+    {
+      "id": "effects",
+      "check": "forbidden-effects",
+      "values": ["shadow", "glow", "reflection", "softEdge"]
+    },
+    {
+      "id": "bounds",
+      "check": "bounds"
+    },
+    {
+      "id": "readable",
+      "check": "font-floor",
+      "minPt": 10.5
+    },
+    {
+      "id": "yearbook-language",
+      "check": "yearbook-language"
+    }
+  ],
+  "yearbook": {
+    "family": "ivory-yearbook/v1",
+    "typeScale": {
+      "cover": 42,
+      "sectionNum": 72,
+      "sectionTitle": 38,
+      "hero": 34,
+      "kpi": 26,
+      "title": 23.5,
+      "epigraph": 17.5,
+      "subhead": 13.5,
+      "takeaway": 12,
+      "body": 11,
+      "table": 11,
+      "chart": 10.5,
+      "label": 10.5,
+      "meta": 10.5
+    },
+    "rulePt": 0.85,
+    "families": {
+      "yearbookCoverSlide": {
+        "role": "cover",
+        "variants": {
+          "art-right": {
+            "regions": {
+              "copy": [0.62, 0.44, 7.65, 6.66],
+              "art": [8.72, 0.0, 4.613, 7.5]
+            }
+          },
+          "art-left": {
+            "regions": {
+              "art": [0.0, 0.0, 4.58, 7.5],
+              "copy": [5.05, 0.44, 7.66, 6.66]
+            }
+          }
+        },
+        "capacity": {
+          "chapters": [5, 7]
+        }
+      },
+      "yearbookJudgmentSlide": {
+        "role": "judgment",
+        "variants": {
+          "charts-left": {
+            "regions": {
+              "charts": [0.62, 1.54, 8.0, 4.66],
+              "rail": [9.32, 1.64, 3.38, 4.56]
+            }
+          },
+          "charts-right": {
+            "regions": {
+              "rail": [0.62, 1.64, 3.38, 4.56],
+              "charts": [4.68, 1.54, 8.02, 4.66]
+            }
+          }
+        },
+        "capacity": {
+          "charts": [2, 2],
+          "kpis": [3, 4]
+        }
+      },
+      "yearbookGrowthSlide": {
+        "role": "growth",
+        "variants": {
+          "column-left": {
+            "regions": {
+              "plot": [0.62, 1.72, 7.55, 4.46],
+              "profile": [8.95, 1.72, 3.75, 4.46]
+            }
+          },
+          "column-right": {
+            "regions": {
+              "profile": [0.62, 1.72, 3.75, 4.46],
+              "plot": [5.15, 1.72, 7.55, 4.46]
+            }
+          }
+        },
+        "capacity": {
+          "points": [3, 6],
+          "segments": [3, 4],
+          "multiples": [2, 2]
+        }
+      },
+      "yearbookMixSlide": {
+        "role": "mix",
+        "variants": {
+          "plot-left": {
+            "regions": {
+              "strip": [0.62, 1.62, 12.08, 0.72],
+              "plot": [0.62, 2.54, 7.98, 3.56],
+              "notes": [9.18, 2.58, 3.52, 3.34]
+            }
+          },
+          "plot-right": {
+            "regions": {
+              "strip": [0.62, 1.62, 12.08, 0.72],
+              "notes": [0.62, 2.58, 3.52, 3.34],
+              "plot": [4.72, 2.54, 7.98, 3.56]
+            }
+          }
+        },
+        "capacity": {
+          "segments": [3, 4],
+          "bubbles": [3, 5],
+          "notes": [2, 2]
+        }
+      },
+      "yearbookRankingSlide": {
+        "role": "ranking",
+        "variants": {
+          "table-wide": {
+            "regions": {
+              "table": [0.62, 1.72, 12.08, 3.72],
+              "synthesis": [0.62, 5.56, 12.08, 1.22]
+            }
+          },
+          "table-rail": {
+            "regions": {
+              "table": [0.62, 1.72, 8.62, 4.42],
+              "synthesis": [9.52, 1.72, 3.18, 4.42]
+            }
+          }
+        },
+        "capacity": {
+          "rows": [3, 5]
+        }
+      },
+      "yearbookGapSlide": {
+        "role": "gap",
+        "variants": {
+          "bars-left": {
+            "regions": {
+              "bars": [0.62, 1.72, 7.85, 2.52],
+              "outcomes": [0.62, 4.54, 7.85, 1.62],
+              "conclusion": [9.24, 1.72, 3.46, 3.06]
+            }
+          },
+          "conclusion-left": {
+            "regions": {
+              "conclusion": [0.62, 1.72, 3.46, 3.06],
+              "bars": [4.84, 1.72, 7.86, 2.52],
+              "outcomes": [4.84, 4.54, 7.86, 1.62]
+            }
+          }
+        },
+        "capacity": {
+          "bars": [2, 2],
+          "outcomes": [2, 2]
+        }
+      },
+      "yearbookRiskSlide": {
+        "role": "risk",
+        "variants": {
+          "register-left": {
+            "regions": {
+              "register": [0.62, 1.78, 9.52, 4.62],
+              "stance": [10.52, 1.78, 2.18, 4.62]
+            }
+          },
+          "register-wide": {
+            "regions": {
+              "register": [0.62, 1.72, 12.08, 3.84],
+              "stance": [0.62, 5.78, 12.08, 0.92]
+            }
+          }
+        },
+        "capacity": {
+          "risks": [3, 5]
+        }
+      },
+      "yearbookOutlookSlide": {
+        "role": "outlook",
+        "variants": {
+          "fan-left": {
+            "regions": {
+              "fan": [0.62, 1.88, 7.72, 4.02],
+              "actions": [8.68, 1.92, 4.02, 4.08]
+            }
+          },
+          "fan-right": {
+            "regions": {
+              "actions": [0.62, 1.92, 4.02, 4.08],
+              "fan": [4.98, 1.88, 7.72, 4.02]
+            }
+          }
+        },
+        "capacity": {
+          "actions": [3, 3]
+        }
+      },
+      "yearbookSectionSlide": {
+        "role": "section",
+        "variants": {
+          "navy-stepped": {
+            "regions": {
+              "hero": [0.62, 3.6, 7.8, 2.2],
+              "steps": [9.25, 0.56, 3.45, 2.8],
+              "questions": [9.05, 3.84, 3.65, 2.4]
+            }
+          },
+          "paper-stepped": {
+            "regions": {
+              "hero": [0.62, 1.56, 7.6, 2.4],
+              "questions": [0.62, 4.24, 7.6, 2.2],
+              "steps": [8.95, 1.24, 3.75, 5.1]
+            }
+          }
+        },
+        "capacity": {
+          "questions": [2, 3]
+        }
+      },
+      "yearbookTimelineSlide": {
+        "role": "timeline",
+        "variants": {
+          "alternating-axis": {
+            "regions": {
+              "axis": [0.62, 1.86, 12.08, 4.2],
+              "note": [0.62, 6.42, 12.08, 0.36]
+            }
+          },
+          "stepped-rail": {
+            "regions": {
+              "axis": [0.62, 1.72, 8.15, 4.56],
+              "note": [9.18, 1.72, 3.52, 4.56]
+            }
+          }
+        },
+        "capacity": {
+          "nodes": [4, 6]
+        }
+      },
+      "yearbookSpotlightSlide": {
+        "role": "spotlight",
+        "variants": {
+          "triptych-plates": {
+            "regions": {
+              "gallery": [0.62, 1.66, 12.08, 4.56]
+            }
+          },
+          "dossier-split": {
+            "regions": {
+              "gallery": [0.62, 1.66, 12.08, 4.56]
+            }
+          }
+        },
+        "capacity": {
+          "cases": [2, 3]
+        }
+      },
+      "yearbookDecisionSlide": {
+        "role": "decision",
+        "variants": {
+          "ledger-pillars": {
+            "regions": {
+              "stance": [0.62, 1.58, 12.08, 0.36],
+              "table": [0.62, 2.06, 12.08, 2.74],
+              "pillars": [0.62, 5.08, 12.08, 1.48]
+            }
+          },
+          "stance-rail": {
+            "regions": {
+              "stance": [0.62, 1.58, 8.1, 0.36],
+              "table": [0.62, 2.08, 8.1, 4.24],
+              "pillars": [9.14, 1.58, 3.56, 4.74]
+            }
+          }
+        },
+        "capacity": {
+          "headers": [4, 4],
+          "rows": [3, 5],
+          "rows[]": [4, 4],
+          "pillars": [3, 3]
+        }
+      }
+    }
+  },
+  "semanticIcons": {
+    "bindings": [
+      {
+        "slideType": "yearbookDecisionSlide",
+        "items": "pillars",
+        "target": "PilHead{i}",
+        "placement": "inset",
+        "color": "navy",
+        "sizeIn": 0.22,
+        "gapIn": 0.08
+      },
+      {
+        "slideType": "yearbookOutlookSlide",
+        "items": "actions",
+        "target": "ActWho{i}",
+        "placement": "inset",
+        "color": "navy",
+        "sizeIn": 0.22,
+        "gapIn": 0.08
+      }
+    ]
+  }
+}

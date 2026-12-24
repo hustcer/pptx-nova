@@ -383,6 +383,15 @@
       "buildPath": "../../assets/deckkits/cream-poster/examples/build.mjs",
       "expectedPath": "cases/cream-poster/golden-harbor/expected.json",
       "reviewPath": "cases/cream-poster/golden-harbor/review.md"
+    },
+    {
+      "id": "ivory-yearbook.golden-rail",
+      "deckkit": "ivory-yearbook",
+      "kind": "golden",
+      "contentPath": "../../assets/deckkits/ivory-yearbook/examples/content.json",
+      "buildPath": "../../assets/deckkits/ivory-yearbook/examples/build.mjs",
+      "expectedPath": "cases/ivory-yearbook/golden-rail/expected.json",
+      "reviewPath": "cases/ivory-yearbook/golden-rail/review.md"
     }
   ]
 }

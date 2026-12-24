@@ -12183,6 +12183,473 @@
       ],
       "examples": ["cream-poster/examples/content.json"],
       "designContract": "cream-poster/design.json"
+    },
+    {
+      "id": "ivory-yearbook",
+      "version": "0.1.0",
+      "path": "ivory-yearbook/ivory-yearbook.kit.mjs",
+      "primitiveDependency": "core-primitives@0.1.0",
+      "readiness": "candidate",
+      "qualityProfile": {
+        "minFontPt": 10.5,
+        "labelFontPt": 10.5,
+        "sourceFontPt": 10.5,
+        "baseline": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+      },
+      "defaultFor": [],
+      "bestFor": [
+        "annual industry yearbook",
+        "institutional research outlook",
+        "operations & capacity review",
+        "行业年鉴与年度报告",
+        "运营复盘与决策汇报"
+      ],
+      "coverage": {
+        "languages": ["zh", "en", "mixed"],
+        "density": ["normal", "dense"],
+        "slideTypes": [
+          "yearbookCoverSlide",
+          "yearbookJudgmentSlide",
+          "yearbookGrowthSlide",
+          "yearbookMixSlide",
+          "yearbookRankingSlide",
+          "yearbookGapSlide",
+          "yearbookRiskSlide",
+          "yearbookOutlookSlide",
+          "yearbookSectionSlide",
+          "yearbookTimelineSlide",
+          "yearbookSpotlightSlide",
+          "yearbookDecisionSlide"
+        ]
+      },
+      "supportedSlideTypes": [
+        "yearbookCoverSlide",
+        "yearbookJudgmentSlide",
+        "yearbookGrowthSlide",
+        "yearbookMixSlide",
+        "yearbookRankingSlide",
+        "yearbookGapSlide",
+        "yearbookRiskSlide",
+        "yearbookOutlookSlide",
+        "yearbookSectionSlide",
+        "yearbookTimelineSlide",
+        "yearbookSpotlightSlide",
+        "yearbookDecisionSlide"
+      ],
+      "visualGrammar": {
+        "schemaVersion": "pptx-nova-visual-grammar/v1",
+        "positioning": "Warm rice-paper institutional yearbook and annual research system combining ultra-clear black assertion typography, deep navy and warm stone evidence, open hairline tables, and magazine-style pastel/emerald highlighter annotations.",
+        "mood": ["institutional", "editorial", "analytical", "authoritative"],
+        "layoutPrinciples": [
+          "Anchor cover and body slides on warm rice paper (#F2EFE6); reserve solid deep navy (#05225A) exclusively for stepped-block chapter dividers.",
+          "Open every body slide with an upper-left colored accent square, uppercase section eyebrow, bold assertion title, and muted scope line; anchor conclusions and sources cleanly at the bottom.",
+          "Reserve subtle warm-sand (#EAE6D8) rounded boxes strictly for conclusion/annotation callouts; build all data structures with open hairlines, native OOXML charts/tables, and data-derived shapes."
+        ],
+        "signatureElements": [
+          "upper-left colored accent square paired with uppercase section eyebrow rotating across seven high-contrast editorial highlighter tones",
+          "rectangular marker highlight blocks behind pure black (#000000) key metrics or key takeaway phrases (1-2 per page)",
+          "warm rice-paper cover with Georgia italic epigraph, 5-7 item horizontal chapter index, hairline divider with accent bar, and stepped sky/navy editable pictureFill plate",
+          "dual native 2-series clustered column charts (warm stone prior vs deep navy current) paired with an open hairline KPI rail",
+          "full-width 100% horizontal mix strips paired with 2D proportional bubble coordinate grids and warm-sand rounded conclusion boxes",
+          "open hairline native tables (zero vertical rules, zero icons) paired with aligned proportional rank bars",
+          "paired supply-vs-gap deficit bars, 3-square risk impact severity meters, and 3-path scenario fan diagrams",
+          "deep-navy stepped-block chapter dividers, alternating-node timelines, and lightweight editable stepped-paper field dossier plates"
+        ],
+        "typography": {
+          "display": "Inter Bold and Noto Sans SC",
+          "body": "Inter Regular and Noto Sans SC",
+          "numeric": "Upright Inter Regular and Bold",
+          "epigraph": "Georgia Italic (cover epigraph only)"
+        },
+        "colorSystem": {
+          "background": [
+            "continuous warm rice paper (#F2EFE6)",
+            "deep institutional navy (#05225A) reserved strictly for yearbookSectionSlide navy-stepped"
+          ],
+          "primary": [
+            "pure black ink (#000000)",
+            "darkened warm taupe (#57534A) for scope, captions, and sources",
+            "deep navy (#05225A) and warm stone (#B8B2A2) for current vs prior series"
+          ],
+          "accent": [
+            "royal cobalt (#1058E2), sky blue (#A4C9FE), and forest green (#067C3F) for multi-segment series"
+          ],
+          "semantic": [
+            "seven curated highlighter marks behind black ink: gold (#F4D266), emerald (#08BC51), blush (#FE94BA), lilac (#E29FFF), rose (#E0A3AC), peach (#FBC1AB), mint (#53DA95)"
+          ]
+        },
+        "compositionRules": [
+          "Keep native tables open with horizontal hairlines only, zero vertical borders, zero banding, and zero default icons.",
+          "Keep native charts 2D 1- or 2-series columns on transparent backgrounds with direct outside-end labels.",
+          "Restrict rounded rectangles strictly to warm-sand conclusion/annotation boxes and italic serif strictly to the cover epigraph."
+        ],
+        "avoid": [
+          "default card grids around metrics or text",
+          "drop shadows, gradients, 3D charts, or glow effects",
+          "dark slide backgrounds on body evidence slides",
+          "table banding, vertical borders, or default table icons",
+          "low-contrast white text on light/emerald highlighters"
+        ],
+        "slideRhythm": {
+          "anchor": ["yearbookCoverSlide", "yearbookSectionSlide", "yearbookDecisionSlide"],
+          "quantitative": [
+            "yearbookJudgmentSlide",
+            "yearbookGrowthSlide",
+            "yearbookMixSlide",
+            "yearbookRankingSlide"
+          ],
+          "diagnostic": ["yearbookGapSlide", "yearbookRiskSlide", "yearbookOutlookSlide"],
+          "narrative": ["yearbookTimelineSlide", "yearbookSpotlightSlide"]
+        }
+      },
+      "layoutContract": {
+        "schemaVersion": "pptx-nova-layout-contract/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "customOpsPolicy": "forbid",
+        "slideTypes": {
+          "yearbookCoverSlide": {
+            "requiredSlots": [
+              "data.headerBar",
+              "data.eyebrow",
+              "data.title",
+              "data.epigraph",
+              "data.scope",
+              "data.coverage",
+              "data.thesis",
+              "data.chapters",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "art-right", "art-left"],
+            "semanticIconSlots": []
+          },
+          "yearbookJudgmentSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.scope",
+              "data.charts",
+              "data.chartNote",
+              "data.railTitle",
+              "data.kpis",
+              "data.takeaway",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "charts-left", "charts-right"],
+            "semanticIconSlots": []
+          },
+          "yearbookGrowthSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.scope",
+              "data.netAddPrefix",
+              "data.netAddHighlight",
+              "data.netAddSuffix",
+              "data.chartTitle",
+              "data.seriesName",
+              "data.points",
+              "data.profileTitle",
+              "data.segments",
+              "data.shiftLabel",
+              "data.shiftValue",
+              "data.multiples",
+              "data.takeaway",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "column-left", "column-right"],
+            "semanticIconSlots": []
+          },
+          "yearbookMixSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.scope",
+              "data.stripTitle",
+              "data.segments",
+              "data.plotTitle",
+              "data.xAxisLabel",
+              "data.yAxisLabel",
+              "data.xMax",
+              "data.yMax",
+              "data.bubbles",
+              "data.notes",
+              "data.takeaway",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "plot-left", "plot-right"],
+            "semanticIconSlots": []
+          },
+          "yearbookRankingSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.scope",
+              "data.headers",
+              "data.rows",
+              "data.note",
+              "data.drivers",
+              "data.takeaway",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "table-wide", "table-rail"],
+            "semanticIconSlots": []
+          },
+          "yearbookGapSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.scope",
+              "data.bars",
+              "data.outcomesTitle",
+              "data.outcomes",
+              "data.slope",
+              "data.conclusion",
+              "data.takeaway",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "bars-left", "conclusion-left"],
+            "semanticIconSlots": []
+          },
+          "yearbookRiskSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.scope",
+              "data.headers",
+              "data.risks",
+              "data.stance",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "register-left", "register-wide"],
+            "semanticIconSlots": []
+          },
+          "yearbookOutlookSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.scope",
+              "data.actualValue",
+              "data.actualDisplay",
+              "data.actualLabel",
+              "data.targetPeriod",
+              "data.upside",
+              "data.base",
+              "data.downside",
+              "data.weightedLabel",
+              "data.weightedValue",
+              "data.actionsTitle",
+              "data.actions",
+              "data.triggers",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "fan-left", "fan-right"],
+            "semanticIconSlots": [
+              {
+                "path": "data.actions[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "yearbookSectionSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.sectionNumber",
+              "data.title",
+              "data.lead",
+              "data.questions",
+              "data.footer"
+            ],
+            "allowedLayoutIds": ["auto", "navy-stepped", "paper-stepped"],
+            "semanticIconSlots": []
+          },
+          "yearbookTimelineSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.scope",
+              "data.nodes",
+              "data.takeaway",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "alternating-axis", "stepped-rail"],
+            "semanticIconSlots": []
+          },
+          "yearbookSpotlightSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.scope",
+              "data.cases",
+              "data.takeaway",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "triptych-plates", "dossier-split"],
+            "semanticIconSlots": []
+          },
+          "yearbookDecisionSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.scope",
+              "data.stanceLabel",
+              "data.stanceBadge",
+              "data.stanceNote",
+              "data.headers",
+              "data.rows",
+              "data.pillars",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "ledger-pillars", "stance-rail"],
+            "semanticIconSlots": [
+              {
+                "path": "data.pillars[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          }
+        }
+      },
+      "diversityGate": {
+        "schemaVersion": "pptx-nova-layout-diversity/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "maxConsecutiveSameGroup": 5,
+        "groups": {
+          "anchor": ["yearbookCoverSlide", "yearbookSectionSlide", "yearbookDecisionSlide"],
+          "quantitative": [
+            "yearbookJudgmentSlide",
+            "yearbookGrowthSlide",
+            "yearbookMixSlide",
+            "yearbookRankingSlide"
+          ],
+          "diagnostic": ["yearbookGapSlide", "yearbookRiskSlide", "yearbookOutlookSlide"],
+          "narrative": ["yearbookTimelineSlide", "yearbookSpotlightSlide"]
+        },
+        "thresholds": []
+      },
+      "density": {
+        "soft": {
+          "titleMaxChars": 82
+        },
+        "hard": {
+          "titleMaxChars": 120
+        }
+      },
+      "validatedWith": {
+        "xdoc": "0.39.0 (81bec861)",
+        "report": "ivory-yearbook/intent.md"
+      },
+      "quality": {
+        "knownBlockingLimits": [],
+        "lastBenchmark": "2026-12-24",
+        "vision": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "lowBuckets": {
+            "total": 0,
+            "styleAllowed": 0,
+            "baselineKnown": 0,
+            "new": 0,
+            "changed": 0,
+            "resolved": 0,
+            "reviewable": 0,
+            "baselineUnavailableCases": 1,
+            "baselineUpdatedCases": 0
+          }
+        },
+        "manualHardDefects": 0,
+        "benchmark": {
+          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
+          "date": "2026-12-24",
+          "source": {
+            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
+            "out": ".tmp/deckkit-ivory-yearbook/benchmark/01"
+          },
+          "minimumRequiredKinds": ["golden"],
+          "requiredKinds": ["golden"],
+          "gatedKinds": ["golden"],
+          "passed": true,
+          "vision": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "lowBuckets": {
+              "total": 0,
+              "styleAllowed": 0,
+              "baselineKnown": 0,
+              "new": 0,
+              "changed": 0,
+              "resolved": 0,
+              "reviewable": 0,
+              "baselineUnavailableCases": 1,
+              "baselineUpdatedCases": 0
+            }
+          },
+          "cases": [
+            {
+              "caseId": "ivory-yearbook.golden-rail",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-ivory-yearbook/benchmark/01/ivory-yearbook/golden-rail/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/ivory-yearbook/golden-rail/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 0,
+                "lowBuckets": {
+                  "total": 0,
+                  "styleAllowed": 0,
+                  "baselineKnown": 0,
+                  "new": 0,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 0,
+                  "baselineUnavailable": true,
+                  "baselineUpdated": false
+                }
+              },
+              "previews": {
+                "count": 12,
+                "expectedCount": 12,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 398046
+              },
+              "patchOps": 1540,
+              "p50TotalMs": 145.57
+            }
+          ],
+          "blockers": []
+        }
+      },
+      "knownLimits": [
+        "Based on rice-paper-annual/design.md and rice-paper-annual.jpg (16:9 canvas; unified all 8 reference panels + design.md Part B dark-navy stepped section divider and horizontal timeline, expanded to 12 roles / 24 registered layouts).",
+        "Use PowerPoint Shape Fill on named *_Fill_* rectangles in the Selection Pane to insert photos; imageSlots manifest binding is not registered.",
+        "Data-derived stacked composition bars, 2D bubble coordinates, proportional rank bars, paired supply-gap bars, trajectory slopes, risk probability/impact meters, and scenario fan rays do not auto-sync on manual PowerPoint edits; regenerate from content.json to synchronize.",
+        "Inter, Georgia, and Noto Sans SC fonts are not embedded; hosts without a separate static bold CJK font render bold Chinese via synthetic bold (resolvedWeight: 400) and require visual recheck."
+      ],
+      "examples": ["ivory-yearbook/examples/content.json"],
+      "designContract": "ivory-yearbook/design.json"
     }
   ]
 }

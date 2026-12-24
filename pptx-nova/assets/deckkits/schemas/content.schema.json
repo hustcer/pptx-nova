@@ -380,7 +380,19 @@
               "posterChartSlide",
               "posterLedgerSlide",
               "posterActionSlide",
-              "posterClosingSlide"
+              "posterClosingSlide",
+              "yearbookCoverSlide",
+              "yearbookJudgmentSlide",
+              "yearbookGrowthSlide",
+              "yearbookMixSlide",
+              "yearbookRankingSlide",
+              "yearbookGapSlide",
+              "yearbookRiskSlide",
+              "yearbookOutlookSlide",
+              "yearbookSectionSlide",
+              "yearbookTimelineSlide",
+              "yearbookSpotlightSlide",
+              "yearbookDecisionSlide"
             ]
           },
           "data": {

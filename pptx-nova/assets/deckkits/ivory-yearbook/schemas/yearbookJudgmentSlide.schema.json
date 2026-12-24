@@ -1,0 +1,250 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "yearbookJudgmentSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eyebrow",
+    "title",
+    "scope",
+    "charts",
+    "chartNote",
+    "railTitle",
+    "kpis",
+    "takeaway",
+    "source"
+  ],
+  "properties": {
+    "accent": {
+      "type": "string",
+      "enum": ["gold", "emerald", "blush", "lilac", "rose", "peach", "mint"],
+      "x-slotRole": "control"
+    },
+    "eyebrow": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 6.8,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 23.5,
+        "widthIn": 12.08,
+        "heightIn": 0.46,
+        "lineHeight": 1.18,
+        "maxLines": 1
+      }
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.08,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "charts": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "delta",
+          "deltaSubtitle",
+          "chartTitle",
+          "categoryLabel",
+          "priorLabel",
+          "priorValue",
+          "currentLabel",
+          "currentValue"
+        ],
+        "properties": {
+          "delta": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 34,
+              "widthIn": 3.86,
+              "heightIn": 0.62,
+              "lineHeight": 1.18,
+              "maxLines": 1
+            }
+          },
+          "deltaSubtitle": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 3.86,
+              "heightIn": 0.25,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "chartTitle": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12.5,
+              "widthIn": 3.86,
+              "heightIn": 0.3,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "categoryLabel": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "maxLines": 1,
+              "fontPt": 10.5,
+              "widthIn": 2.6
+            }
+          },
+          "priorLabel": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "maxLines": 1,
+              "fontPt": 10.5,
+              "widthIn": 1.6
+            }
+          },
+          "priorValue": {
+            "type": "number",
+            "minimum": 0,
+            "x-slotProbeValue": 120
+          },
+          "currentLabel": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "maxLines": 1,
+              "fontPt": 10.5,
+              "widthIn": 1.6
+            }
+          },
+          "currentValue": {
+            "type": "number",
+            "minimum": 0,
+            "x-slotProbeValue": 150
+          },
+          "yMax": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "x-slotRole": "control",
+            "x-slotProbeValue": 200
+          }
+        }
+      }
+    },
+    "chartNote": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 8,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "railTitle": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12.5,
+        "widthIn": 3.38,
+        "heightIn": 0.3,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "kpis": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "label"],
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 26,
+              "widthIn": 3.38,
+              "heightIn": 0.48,
+              "lineHeight": 1.18,
+              "maxLines": 1
+            }
+          },
+          "label": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 3.38,
+              "heightIn": 0.36,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "widthIn": 12.08,
+        "heightIn": 0.34,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "takeawayHighlight": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "maxLines": 1,
+        "fontPt": 12,
+        "widthIn": 3.2
+      }
+    },
+    "takeawayAfter": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "maxLines": 1,
+        "fontPt": 12,
+        "widthIn": 5.2
+      }
+    },
+    "source": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 11.2,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    }
+  }
+}

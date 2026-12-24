@@ -1,0 +1,528 @@
+{
+  "meta": {
+    "deckkit": "ivory-yearbook",
+    "photoMode": "placeholder",
+    "designScope": "complete"
+  },
+  "slides": [
+    {
+      "type": "yearbookCoverSlide",
+      "layoutId": "art-right",
+      "data": {
+        "accent": "emerald",
+        "headerBar": "CIVIC MOBILITY RESEARCH INST.  /  RAIL-OPS-2026-V1.0  /  2026 ANNUAL YEARBOOK",
+        "eyebrow": "01_OPERATIONS  /  URBAN RAIL & METRO · 轨道交通年鉴",
+        "title": "2026 GLOBAL RAIL &\nMETRO YEARBOOK",
+        "epigraph": "“Higher Frequency. Cleaner Margins.”",
+        "scope": "Scope: Global urban rail route-km, ridership, and digital signaling operations",
+        "coverage": "Coverage: judgment · network base · mix · corridors · capacity · risks · outlook",
+        "thesis": "Frequency + automation / Depot uptime → operating leverage / Lock slots pre-Q2’26",
+        "indexLabel": "CHAPTER INDEX",
+        "chapters": [
+          { "num": "01", "label": "Judgment" },
+          { "num": "02", "label": "Network" },
+          { "num": "03", "label": "Mix" },
+          { "num": "04", "label": "Corridors" },
+          { "num": "05", "label": "Capacity" },
+          { "num": "06", "label": "Risks" },
+          { "num": "07", "label": "Outlook" }
+        ],
+        "footer": "Civic Mobility Research Inst. · Synthetic Benchmark Edition · YE2025 Baseline · 42 Networks"
+      }
+    },
+    {
+      "type": "yearbookJudgmentSlide",
+      "layoutId": "charts-left",
+      "data": {
+        "accent": "gold",
+        "eyebrow": "ANNUAL JUDGMENT",
+        "title": "Network scale sets the base—punctuality determines margin",
+        "scope": "Scope: Global tracked metro corridors, YE2024 vs YE2025; illustrative synthetic benchmark records",
+        "charts": [
+          {
+            "delta": "+14.8%",
+            "deltaSubtitle": "Route length: 1,420 → 1,630 km (YE24→YE25)",
+            "chartTitle": "Operating route length (km)",
+            "categoryLabel": "Route km",
+            "priorLabel": "YE2024",
+            "priorValue": 1420,
+            "currentLabel": "YE2025",
+            "currentValue": 1630,
+            "yMax": 2000
+          },
+          {
+            "delta": "+14.8%",
+            "deltaSubtitle": "Farebox revenue: 135 → 155 (USD100m; 2024–25)",
+            "chartTitle": "Annual farebox revenue (USD100m)",
+            "categoryLabel": "Farebox rev.",
+            "priorLabel": "2024",
+            "priorValue": 135,
+            "currentLabel": "2025",
+            "currentValue": 155,
+            "yMax": 200
+          }
+        ],
+        "chartNote": "Unit yield flat: annual farebox revenue ≈ 9.5 (USD10k)/route-km (2024–25 avg.)",
+        "railTitle": "Punctuality gap · 2025 sample",
+        "kpis": [
+          { "value": "93.4%", "label": "Sample mean on-time arrival (2025)" },
+          { "value": "96.8%", "label": "Top-quartile automated lines" },
+          { "value": "3.4 pct", "label": "Top quartile vs sample mean" },
+          { "value": "215", "label": "100-km gain per +1 pct uptime (USD10k)" }
+        ],
+        "takeaway": "Route length and farebox both rose 14.8%; the 3.4-point punctuality gap will decide 2026 margin.",
+        "source": "Source: Civic Mobility Research Institute synthetic operations ledger (2025); farebox benchmark USD 1.85/trip"
+      }
+    },
+    {
+      "type": "yearbookGrowthSlide",
+      "layoutId": "column-left",
+      "data": {
+        "accent": "emerald",
+        "eyebrow": "NETWORK BASE",
+        "title": "+510 km in four years; aging fleet creates a second spend curve",
+        "scope": "Scope: Global tracked urban rail route-km at year-end; fleet age at Dec 2025 (synthetic benchmark)",
+        "netAddPrefix": "2022–2025 net add:",
+        "netAddHighlight": "510 km",
+        "netAddSuffix": "·  +13.4% CAGR",
+        "chartTitle": "Cumulative operating route network (km)",
+        "seriesName": "Route km",
+        "yMax": 2000,
+        "points": [
+          { "label": "2022", "value": 1120 },
+          { "label": "2023", "value": 1265 },
+          { "label": "2024", "value": 1420 },
+          { "label": "2025", "value": 1630 }
+        ],
+        "profileTitle": "Fleet age profile · YE2025",
+        "segments": [
+          { "label": "0–5 yrs", "pct": 48 },
+          { "label": "6–10 yrs", "pct": 21 },
+          { "label": "11–15 yrs", "pct": 22 },
+          { "label": "15+ yrs", "pct": 9 }
+        ],
+        "shiftLabel": "Share of fleet over 10 years old (2023 → 2025)",
+        "shiftValue": "23% to 31%",
+        "multiples": [
+          { "value": "1.7×", "label": "Annual maintenance spend/car: aging vs new" },
+          { "value": "2.4×", "label": "Major bogie & traction overhaul frequency" }
+        ],
+        "takeaway": "New lines lock baseline contracts; the 31% fleet over ten years drives 2026 overhaul demand.",
+        "source": "Source: Civic Mobility Research Institute synthetic fleet ledger, Dec 2025; spend multiples are sample medians"
+      }
+    },
+    {
+      "type": "yearbookMixSlide",
+      "layoutId": "plot-left",
+      "data": {
+        "accent": "blush",
+        "eyebrow": "SERVICE MIX",
+        "title": "Predictive signaling: 19% of revenue, ~32% of gross margin",
+        "scope": "Scope: 2025 tracked rail-service revenue 155 (USD100m); growth is 2025 YoY; margins are medians",
+        "stripTitle": "2025 service revenue mix (total 155, USD100m)",
+        "segments": [
+          { "label": "Scheduled upkeep 64 · 41%", "pct": 41 },
+          { "label": "Bogie overhaul 42 · 27%", "pct": 27 },
+          { "label": "Signaling 29 · 19%", "pct": 19 },
+          { "label": "Depot 20 · 13%", "pct": 13 }
+        ],
+        "plotTitle": "YoY growth vs margin (2025)",
+        "xAxisLabel": "YoY revenue growth (2025) →",
+        "yAxisLabel": "Median gross margin (%)",
+        "xMax": 35,
+        "yMax": 60,
+        "bubbles": [
+          { "label": "Depot 8% / 19%", "x": 8, "y": 19, "size": 20, "focus": false },
+          { "label": "Upkeep 14% / 31%", "x": 14, "y": 31, "size": 64, "focus": false },
+          { "label": "Overhaul 21% / 23%", "x": 21, "y": 23, "size": 42, "focus": false },
+          { "label": "Signaling 31% / 55%", "x": 31, "y": 55, "size": 29, "focus": true }
+        ],
+        "notes": [
+          {
+            "heading": "Gross-profit pool",
+            "body": "19% revenue × 55% margin ≈ 32% of gross profit at the 33% network-weighted median margin."
+          },
+          {
+            "heading": "Contract backlog · YE2025",
+            "body": "Multi-year recurring service share: 69%; 83% of digital-signaling contracts run five years or longer."
+          }
+        ],
+        "takeaway": "Value is shifting from track labor to",
+        "takeawayHighlight": "digital signaling",
+        "takeawayAfter": "—2026 capex should follow the margin pool.",
+        "source": "Source: Civic Mobility Research Institute synthetic service-revenue tracker (2025); industry-weighted margin ≈33%"
+      }
+    },
+    {
+      "type": "yearbookRankingSlide",
+      "layoutId": "table-wide",
+      "data": {
+        "accent": "lilac",
+        "eyebrow": "REGIONAL CORRIDORS",
+        "title": "East Asia leads volume; Americas unit yield leads nearly 2×",
+        "scope": "Scope: YE2025 tracked route-km and 2025 service revenue; unit revenue = revenue ÷ route-km",
+        "headers": [
+          "Corridor",
+          "Route km (YE25)",
+          "Service rev. ($100m)",
+          "Annual rev./km ($10k) · rank",
+          "Global share"
+        ],
+        "rows": [
+          {
+            "entity": "East Asia",
+            "col1": "690",
+            "col2": "68",
+            "rankValue": 19.8,
+            "rankDisplay": "19.8",
+            "share": "44%",
+            "focus": false
+          },
+          {
+            "entity": "West Europe",
+            "col1": "485",
+            "col2": "49",
+            "rankValue": 16.4,
+            "rankDisplay": "16.4",
+            "share": "32%",
+            "focus": false
+          },
+          {
+            "entity": "North Europe",
+            "col1": "255",
+            "col2": "23",
+            "rankValue": 26.8,
+            "rankDisplay": "26.8",
+            "share": "15%",
+            "focus": false
+          },
+          {
+            "entity": "Americas",
+            "col1": "200",
+            "col2": "15",
+            "rankValue": 31.4,
+            "rankDisplay": "31.4",
+            "share": "9%",
+            "focus": true
+          }
+        ],
+        "note": "Note: Americas hold only 12% of tracked route-km yet lead unit yield (31.4 vs West Europe 16.4, USD10k/km). Shares rounded.",
+        "drivers": "Drivers: peak headway · tunnel density · rolling-stock age · local depot labor.",
+        "takeaway": "Sequence corridor bids by",
+        "takeawayHighlight": "unit economics",
+        "takeawayAfter": ", not route-km volume.",
+        "source": "Source: Civic Mobility Research Institute synthetic corridor estimates (YE2025)"
+      }
+    },
+    {
+      "type": "yearbookGapSlide",
+      "layoutId": "bars-left",
+      "data": {
+        "accent": "rose",
+        "eyebrow": "CAPACITY GAP",
+        "title": "Depot bay and crew gaps push major overhaul waits to 26 days",
+        "scope": "Scope: 2025 tracked demand vs available depot supply; completion rates are 2025 synthetic actuals",
+        "bars": [
+          {
+            "title": "Heavy overhaul bays (bay-days, 2025)",
+            "demandLabel": "Demand 36,000",
+            "supply": 31200,
+            "demand": 36000,
+            "supplyLabel": "Available supply 31,200 bay-days",
+            "gapLabel": "Gap 4,800",
+            "note": "Active bay utilization 93% | Median bay rate 19 (USD10k), +15% YoY"
+          },
+          {
+            "title": "Certified traction engineers (10k labor-hours, 2025)",
+            "demandLabel": "Demand 6,800",
+            "supply": 6120,
+            "demand": 6800,
+            "supplyLabel": "Available supply 6,120 (10k hours)",
+            "gapLabel": "Gap 680",
+            "note": "Certified labor cost per hour +10% YoY (2025 avg.)"
+          }
+        ],
+        "outcomesTitle": "Capacity gaps hit service outcomes (2025 actual)",
+        "outcomes": [
+          { "value": "95%", "label": "Scheduled inspection on-time rate" },
+          { "value": "77%", "label": "Major-overhaul in-window rate" }
+        ],
+        "slope": {
+          "beforeValue": 17,
+          "afterValue": 26,
+          "beforeLabel": "17 days (2024)",
+          "afterLabel": "26 days (2025)",
+          "caption": "Average major-overhaul wait"
+        },
+        "conclusion": {
+          "heading": "Conclusion",
+          "body": "The bottleneck is in turnaround outcomes, not nominal bays: only 77% of major overhauls finish in-window; average wait is 26 days.",
+          "action": "For 2026, secure depot slots and traction crews before new lines open."
+        },
+        "takeaway": "Depot gaps now hit outcomes: routine checks are 95% on time, but major overhauls are",
+        "takeawayHighlight": "only 77%",
+        "takeawayAfter": "in-window.",
+        "source": "Source: Civic Mobility Research Institute synthetic depot & crew capacity model (2025)"
+      }
+    },
+    {
+      "type": "yearbookRiskSlide",
+      "layoutId": "register-left",
+      "data": {
+        "accent": "peach",
+        "eyebrow": "RISK REGISTER",
+        "title": "Depot scarcity is binding; contracts allocate cost volatility",
+        "scope": "Scope: 2026 probabilities are synthetic estimates; impact tiers reflect operating-margin downside",
+        "headers": ["Risk", "Probability (2026)", "Impact", "Mitigation", "2026 quantified target"],
+        "risks": [
+          {
+            "name": "Depot bay shortage",
+            "probability": 45,
+            "impactLevel": 3,
+            "impactLabel": "H",
+            "mitigation": "Lock framework bay slots 18 months ahead",
+            "target": "Cover 80% of major overhauls"
+          },
+          {
+            "name": "Certified-crew gap",
+            "probability": 40,
+            "impactLevel": 3,
+            "impactLabel": "H",
+            "mitigation": "Cross-train & redeploy depot leads",
+            "target": "Add 450 (10k) labor-hours"
+          },
+          {
+            "name": "Extreme-weather spikes",
+            "probability": 35,
+            "impactLevel": 2,
+            "impactLabel": "M–H",
+            "mitigation": "Dynamic night-window scheduling",
+            "target": "Keep weather delays below 10%"
+          },
+          {
+            "name": "OEM warranty boundary",
+            "probability": 25,
+            "impactLevel": 1,
+            "impactLabel": "Med",
+            "mitigation": "Standardize fault-code telemetry SLA",
+            "target": "90% of new deals define SLA"
+          }
+        ],
+        "stance": {
+          "heading": "Contract stance",
+          "metric": "90%",
+          "before": "of new 2026 deals must clearly",
+          "highlight": "define SLA boundaries;",
+          "after": "all four risks require quantified mitigation targets and named owners."
+        },
+        "source": "Source: Civic Mobility Research Institute synthetic risk assessment (Dec 2025); targets are 2026 commitments"
+      }
+    },
+    {
+      "type": "yearbookOutlookSlide",
+      "layoutId": "fan-left",
+      "data": {
+        "accent": "mint",
+        "eyebrow": "OUTLOOK | RESOLUTION",
+        "title": "Base case: 184 (USD100m); lock depot slots ahead of expansion",
+        "scope": "Scope: 2026 global rail-service revenue forecast; probabilities are synthetic scenarios; window through Q2 2026",
+        "actualValue": 155,
+        "actualDisplay": "155",
+        "actualLabel": "2025 actual · USD100m",
+        "targetPeriod": "2026E",
+        "upside": {
+          "value": 208,
+          "heading": "Upside 25% | 208 (+34.2%)",
+          "detail": "Aging overhauls ↑; completion 88%"
+        },
+        "base": {
+          "value": 184,
+          "heading": "Base 50% | 184 (+18.7%)",
+          "detail": "Network 1,860 km; signaling 24%"
+        },
+        "downside": {
+          "value": 164,
+          "heading": "Downside 25% | 164 (+5.8%)",
+          "detail": "Commissioning slip; 4,800 bay gap"
+        },
+        "weightedLabel": "Prob.-weighted",
+        "weightedValue": "≈ 185",
+        "actionsTitle": "Before Q2 2026 · Action list",
+        "actions": [
+          {
+            "actor": "Operators",
+            "action": "Lock framework depot bay slots 18 months ahead; shift maintenance to uptime-linked SLAs."
+          },
+          {
+            "actor": "System integrators",
+            "action": "Expand predictive-signaling and bogie overhaul teams to capture the high-margin pool."
+          },
+          {
+            "actor": "Asset owners",
+            "action": "Prioritize corridors with over 70% of service revenue under multi-year indexed contracts."
+          }
+        ],
+        "triggers": "Review triggers: bay day-rate YoY >20%  ·  overhaul completion <74%  ·  annual additions <120 km—cut base if any two occur.",
+        "source": "Source: Civic Mobility Research Institute synthetic scenario model (Dec 2025); weighted at 25/50/25 probabilities"
+      }
+    },
+    {
+      "type": "yearbookSectionSlide",
+      "layoutId": "navy-stepped",
+      "data": {
+        "accent": "mint",
+        "eyebrow": "PART II  /  EXECUTION & FIELD DOSSIERS · 执行与实地档案",
+        "sectionNumber": "02",
+        "title": "Modernization Roadmap,\nCorridor Dossiers & Close",
+        "lead": "Translating network diagnostics into quarterly execution gates, field benchmarks, and a single governance resolution.",
+        "questions": [
+          { "num": "01", "text": "Quarterly commissioning & signaling cutover gates" },
+          { "num": "02", "text": "Three corridor modernization dossiers with asset plates" },
+          { "num": "03", "text": "2027 capital allocation & operating sign-off ledger" }
+        ],
+        "footer": "2026 Global Rail & Metro Operations Yearbook · Synthetic Benchmark Edition"
+      }
+    },
+    {
+      "type": "yearbookTimelineSlide",
+      "layoutId": "alternating-axis",
+      "data": {
+        "accent": "gold",
+        "eyebrow": "EXECUTION TIMELINE",
+        "title": "Five quarterly gates align signaling cutover with depot readiness",
+        "scope": "Scope: 2026–2027 synthetic rollout schedule across tracked high-density metro corridors",
+        "nodes": [
+          {
+            "date": "Q1 2026",
+            "title": "Slot Reservation",
+            "detail": "Lock 80% of heavy overhaul bays under multi-year frames.",
+            "focus": false
+          },
+          {
+            "date": "Q2 2026",
+            "title": "Telemetry Standard",
+            "detail": "Deploy unified fault-code bus across legacy rolling stock.",
+            "focus": true
+          },
+          {
+            "date": "Q3 2026",
+            "title": "Crew Certification",
+            "detail": "Graduate 450 (10k) certified traction & signaling labor-hours.",
+            "focus": false
+          },
+          {
+            "date": "Q4 2026",
+            "title": "Night Cutover",
+            "detail": "Complete 3 core corridor signaling migrations under <10% delay.",
+            "focus": true
+          },
+          {
+            "date": "Q1 2027",
+            "title": "SLA Reset",
+            "detail": "Transition 90% of renewals to availability-linked pricing.",
+            "focus": false
+          }
+        ],
+        "takeaway": "Front-loading bay slots and telemetry standards in",
+        "takeawayHighlight": "H1 2026",
+        "takeawayAfter": "protects Q4 cutover windows.",
+        "source": "Source: Civic Mobility Research Institute synthetic program schedule (2026–27)"
+      }
+    },
+    {
+      "type": "yearbookSpotlightSlide",
+      "layoutId": "triptych-plates",
+      "data": {
+        "accent": "lilac",
+        "eyebrow": "FIELD DOSSIERS",
+        "title": "Three dossiers prove predictive upkeep lifts availability",
+        "scope": "Scope: Representative synthetic corridor dossiers; geometric plates accept Shape Fill → Picture replacement",
+        "cases": [
+          {
+            "num": "01",
+            "region": "NORTH LOOP LINE",
+            "metric": "+3.8 pct uptime",
+            "claim": "Automated bogie sensing cut unscheduled removals by a third.",
+            "proof": "18-month rollout across 64 trainsets recovered 1,100 bay-days.",
+            "accent": "emerald"
+          },
+          {
+            "num": "02",
+            "region": "HARBOR EXPRESS",
+            "metric": "-9 days wait",
+            "claim": "Pre-booked depot slots removed peak-season overhaul queues.",
+            "proof": "Framework contracts raised in-window completion from 74% to 91%.",
+            "accent": "lilac"
+          },
+          {
+            "num": "03",
+            "region": "METRO RING EAST",
+            "metric": "54% gross margin",
+            "claim": "Bundled telemetry + signaling SLA lifted recurring contract value.",
+            "proof": "Five-year indexation stabilized parts cost across 120 route-km.",
+            "accent": "gold"
+          }
+        ],
+        "takeaway": "Across all three dossiers, pairing",
+        "takeawayHighlight": "bay reservations + diagnostics",
+        "takeawayAfter": "delivers the fastest payback.",
+        "source": "Source: Civic Mobility Research Institute synthetic field dossiers (2025); plates are editable vector guides"
+      }
+    },
+    {
+      "type": "yearbookDecisionSlide",
+      "layoutId": "ledger-pillars",
+      "data": {
+        "accent": "emerald",
+        "eyebrow": "DECISION & GOVERNANCE · 决策与治理",
+        "title": "Approve 2026 depot program; overweight uptime-linked bids",
+        "scope": "Scope: Committee resolution items and 2026–27 governance checkpoints (synthetic benchmark resolution)",
+        "stanceLabel": "Recommended stance:",
+        "stanceBadge": "APPROVE · OVERWEIGHT",
+        "stanceNote": "Prioritize 5-year telemetry + bay-slot contracts across high-yield corridors.",
+        "headers": ["Decision Item", "Allocation / Target", "Owner", "Gate Date"],
+        "rows": [
+          [
+            "Reserve heavy overhaul bay slots",
+            "80% of 2026–27 major work",
+            "Depot Operations",
+            "Q1 2026"
+          ],
+          [
+            "Scale predictive signaling team",
+            "+45% engineering headcount",
+            "Digital Systems",
+            "Q2 2026"
+          ],
+          [
+            "Standardize OEM fault-code SLA",
+            "90% of new rolling-stock deals",
+            "Procurement",
+            "Q3 2026"
+          ],
+          [
+            "Re-anchor corridor bid hurdle",
+            "≥24 USD10k/km unit yield",
+            "Commercial Desk",
+            "Q4 2026"
+          ]
+        ],
+        "pillars": [
+          {
+            "heading": "01 · Monthly Uptime Audit",
+            "detail": "Track in-window overhaul completion against the 74% floor trigger every month."
+          },
+          {
+            "heading": "02 · Quarterly Capex Gate",
+            "detail": "Release signaling expansion tranches only after telemetry bus adoption clears 85%."
+          },
+          {
+            "heading": "03 · Annual Yearbook Refresh",
+            "detail": "Re-benchmark corridor unit economics and fleet age cohorts each December."
+          }
+        ],
+        "source": "Source: Civic Mobility Research Institute synthetic committee docket (Dec 2025)"
+      }
+    }
+  ]
+}

@@ -24,7 +24,9 @@ import { FOLIO_FAMILY } from '../stone-folio/registry.mjs'
 import { CARBON_FAMILY } from '../carbon-zine/registry.mjs'
 import { CITRON_FAMILY } from '../citron-press/registry.mjs'
 import { POSTER_FAMILY } from '../cream-poster/registry.mjs'
+import { YEARBOOK_FAMILY } from '../ivory-yearbook/registry.mjs'
 export const DESIGN_FAMILIES = [
+  YEARBOOK_FAMILY,
   POSTER_FAMILY,
   CITRON_FAMILY,
   CARBON_FAMILY,

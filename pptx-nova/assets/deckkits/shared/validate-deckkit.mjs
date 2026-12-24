@@ -30,6 +30,7 @@ export function validateDeckkitContent(content, options = {}) {
         'carbon-zine',
         'citron-press',
         'cream-poster',
+        'ivory-yearbook',
       ].includes(options.deckkit || content.meta.deckkit)
     )
       throw Error('photoMode requires a DeckKit with native picture guides')

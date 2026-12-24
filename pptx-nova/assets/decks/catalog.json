@@ -301,6 +301,25 @@
       "status": "available"
     },
     {
+      "id": "ivory-yearbook-showcase",
+      "name": "ivory-yearbook DeckKit Showcase",
+      "type": "deckkit-showcase",
+      "deckkit": "ivory-yearbook",
+      "caseId": "ivory-yearbook.golden-rail",
+      "path": "../examples/deckkits/ivory-yearbook/deck.pptx",
+      "preview": "../examples/deckkits/ivory-yearbook/contact-sheet.webp",
+      "content": "../examples/deckkits/ivory-yearbook/content.json",
+      "summary": "../examples/deckkits/ivory-yearbook/summary.json",
+      "bestFor": [
+        "annual industry yearbook",
+        "institutional research outlook",
+        "operations & capacity review",
+        "行业年鉴与年度报告",
+        "运营复盘与决策汇报"
+      ],
+      "status": "preview"
+    },
+    {
       "id": "long-table-showcase",
       "name": "long-table DeckKit Showcase",
       "type": "deckkit-showcase",

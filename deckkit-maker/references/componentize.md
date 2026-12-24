@@ -157,8 +157,9 @@ knownLimits / examples / refurbishProfile`（`refurbishProfile` 可用
 调用 `loadContent` 时用 `await loadContent(fileURLToPath(new URL('./content.json', import.meta.url)))`（注意 `loadContent` 是异步函数，且 `core-primitives.kit.mjs` 不导出 `writePatchStdout`，输出 patch 直接使用 `console.log(JSON.stringify(patch, null, 2))`）；
 直接调用 `readFileSync` 时可以传入 URL 对象。注意 `content.json` 的 `meta` 对象启用严格字段校验，不接受未登记的 `meta.title` 等字段。跨 cwd 的 CLI 回归由目录规范测试覆盖。
 
-**`fitTextPlan` 高度下限与混排字号 `richText` 预算**：`shared/text-layout.mjs` 的单行高度估算为
+**`fitTextPlan` 高度下限、对象展开顺序与混排字号 `richText` 预算**：`shared/text-layout.mjs` 的单行高度估算为
 `(lines * sizePt * (sizePt >= 23 ? 1.18 : 1.5)) / 72 + 0.025`（例如 `10.5pt` 单行需 `>=0.25in`，`14.5pt` 单行需 `>=0.33in`，`10.5pt` 两行需 `>=0.47in`）。
+注意 `fitTextPlan()` 的返回值自带 `{ kind: 'text', frame, allocatedFrame, ... }`；在 `layouts.mjs` 中封装 `shapeText()` 或按合同上限重写 `allocatedFrame` 的动态伸缩标签时，务必把 `...fit` 写在最前面（`{ ...fit, kind: 'shapeText', frame, allocatedFrame, ... }`），切勿把 `...fit` 展开在末尾，否则会静默把带底色形状退化成透明文本框并覆盖 `allocatedFrame`。
 当同一 `richText` 含一大一小两个 run（如 `40pt` 数字 + `13pt` 单位）时，切勿把整段拼接字符串按最大字号 `40pt` 直接传给 `fitTextPlan`，否则小字号单位会被按 `40pt` 宽度高估并触发误报溢出；应按各 run 实际字号累加行宽并配合 `bindings` 分别记录单字段预算。单测调用设计检查器时使用 `shared/design-contract.mjs` 导出的 `checkDesignPatch(design, patch)`。
 
 **新注册视觉族接入清单**（除 `<id>/` 内部文件外，须同步更新）：

@@ -42,8 +42,8 @@ canonical PNG 裁出，不另渲染不同 PPTX。逐个看清，不以“同类�
 
 ## 从探索基线进入标准 Create
 
-使用可选 `powerpoint-snapshot.nu` 导出多页时，`--out` 必须含 `%d`（例如当前 run 的
-`native/slide-%d.png`）；普通单文件名会被拒绝。保留其身份绑定报告，按实际输出路径查图。
+使用可选 `powerpoint-snapshot.nu`（仅部分维护者环境提供，不在所有公开仓库 `tools/` 中）导出多页时，`--out` 必须含 `%d`（例如当前 run 的
+`native/slide-%d.png`）；普通单文件名会被拒绝。保留其身份绑定报告，按实际输出路径查图。若仓库未内置该脚本但本机已安装 Microsoft PowerPoint，可用 AppleScript 打开候选与换图副本核对无 Repair 且页数完整、导出原生 PDF 逐页对照渲染，并将交互式另存重开／表内编辑等受 macOS 沙盒限制未测项明确标为未验证。
 
 文字容量通过不证明组件互不重叠；每个注册变体仍须运行实际的 dry-run、vision 与 canonical
 检查。特别核对深浅分区边界、说明和结论、决策区总高度，而不只检查单个文字框。

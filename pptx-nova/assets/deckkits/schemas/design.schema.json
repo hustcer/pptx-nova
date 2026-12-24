@@ -362,6 +362,36 @@
       "required": ["family", "families", "typeScale", "rulePt"],
       "additionalProperties": false
     },
+    "yearbook": {
+      "type": "object",
+      "properties": {
+        "family": { "const": "ivory-yearbook/v1" },
+        "typeScale": {
+          "type": "object",
+          "required": [
+            "cover",
+            "sectionNum",
+            "sectionTitle",
+            "hero",
+            "kpi",
+            "title",
+            "epigraph",
+            "subhead",
+            "takeaway",
+            "body",
+            "table",
+            "chart",
+            "label",
+            "meta"
+          ],
+          "additionalProperties": { "type": "number", "minimum": 10.5 }
+        },
+        "rulePt": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "families": { "$ref": "#/$defs/regionFamilies" }
+      },
+      "required": ["family", "families", "typeScale", "rulePt"],
+      "additionalProperties": false
+    },
     "aqua": {
       "type": "object",
       "properties": {

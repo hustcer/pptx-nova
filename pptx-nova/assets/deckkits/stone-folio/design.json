@@ -1,0 +1,297 @@
+{
+  "schemaVersion": "pptx-nova-design/v1",
+  "id": "stone-folio",
+  "version": "0.1.1",
+  "canvas": {
+    "widthIn": 13.333,
+    "heightIn": 7.5
+  },
+  "fonts": {
+    "display": {
+      "latin": "Georgia",
+      "eastAsian": "Songti SC"
+    },
+    "body": {
+      "latin": "Tahoma",
+      "eastAsian": "Microsoft YaHei"
+    },
+    "numeral": {
+      "latin": "Tahoma",
+      "eastAsian": "Microsoft YaHei"
+    }
+  },
+  "colors": {
+    "paper": "FFFFFF",
+    "ink": "252525",
+    "black": "080808",
+    "body": "585858",
+    "accent": "9D5A37",
+    "gray": "A6A6A6",
+    "mist": "E7E6E6",
+    "gold": "CC9900",
+    "ice": "CCEDFF",
+    "dusk": "1E1A16",
+    "shadow": "2B241D",
+    "stone": "3D3329",
+    "light": "6A5B4C",
+    "umber": "523B29",
+    "cream": "F2E2B8",
+    "rule": "000000"
+  },
+  "textFrame": {
+    "marginLeft": "0in",
+    "marginRight": "0in",
+    "marginTop": "0in",
+    "marginBottom": "0in"
+  },
+  "roles": {
+    "surface": "paper",
+    "text": "ink",
+    "rule": "rule",
+    "series": "accent",
+    "focus": "accent"
+  },
+  "theme": {
+    "colors": {
+      "lt1": "paper",
+      "dk1": "ink",
+      "lt2": "mist",
+      "dk2": "body",
+      "accent1": "accent",
+      "accent2": "gray",
+      "accent3": "gold",
+      "accent4": "stone",
+      "accent5": "body",
+      "accent6": "rule",
+      "hlink": "accent",
+      "folHlink": "ink"
+    },
+    "fonts": {
+      "major": "display",
+      "minor": "body"
+    }
+  },
+  "refurbish": {
+    "palette": {
+      "background": "paper",
+      "text": "ink",
+      "muted": "body",
+      "accent": "accent",
+      "line": "rule",
+      "surface": "mist"
+    },
+    "fonts": {
+      "display": "display",
+      "body": "body",
+      "cjk": "display"
+    }
+  },
+  "rules": [
+    {
+      "id": "palette",
+      "check": "allowed-colors"
+    },
+    {
+      "id": "fonts",
+      "check": "allowed-fonts"
+    },
+    {
+      "id": "effects",
+      "check": "forbidden-effects",
+      "values": ["shadow", "glow", "reflection", "softEdge"]
+    },
+    {
+      "id": "bounds",
+      "check": "bounds"
+    },
+    {
+      "id": "readable",
+      "check": "font-floor",
+      "minPt": 10.5
+    },
+    {
+      "id": "folio-language",
+      "check": "folio-language"
+    }
+  ],
+  "folio": {
+    "family": "stone-folio/v1",
+    "typeScale": {
+      "cover": 49,
+      "title": 25,
+      "body": 14,
+      "source": 11,
+      "table": 13,
+      "chart": 12,
+      "metric": 48,
+      "date": 27
+    },
+    "rulePt": 1,
+    "families": {
+      "folioCoverSlide": {
+        "role": "cover",
+        "variants": {
+          "fold": {
+            "regions": {
+              "portrait": [8.35, 0, 4.983, 7.5],
+              "title": [0.66, 2.25, 7.56, 1.8],
+              "subtitle": [0.7, 4.23, 7.35, 0.9],
+              "strip": [0.68, 5.57, 7.55, 0.81]
+            }
+          },
+          "panorama": {
+            "regions": {
+              "scene": [0, 0, 13.333, 7.5],
+              "title": [0.68, 2.25, 11.7, 1.8],
+              "subtitle": [0.7, 4.23, 11.6, 0.9],
+              "strip": [0.68, 5.57, 11.97, 0.81]
+            }
+          }
+        },
+        "capacity": {}
+      },
+      "folioThesisSlide": {
+        "role": "thesis",
+        "variants": {
+          "register": {
+            "regions": {
+              "scene": [0, 0, 13.333, 7.5],
+              "facts": [0.68, 2.1, 8.27, 4.19]
+            }
+          }
+        },
+        "capacity": {
+          "facts": [2, 4]
+        }
+      },
+      "folioTimelineSlide": {
+        "role": "timeline",
+        "variants": {
+          "film": {
+            "regions": {
+              "film": [0.5, 1.79, 12.333, 4.72]
+            }
+          }
+        },
+        "capacity": {
+          "steps": [4, 5]
+        }
+      },
+      "folioMixSlide": {
+        "role": "mix",
+        "variants": {
+          "rings": {
+            "regions": {
+              "groups": [0.68, 1.78, 7.44, 4.84],
+              "notes": [8.58, 1.83, 4.07, 4.8]
+            }
+          },
+          "commentary": {
+            "regions": {
+              "notes": [0.68, 1.83, 4.07, 4.8],
+              "groups": [5.18, 1.78, 7.44, 4.84]
+            }
+          }
+        },
+        "capacity": {
+          "groups": [2, 2],
+          "groups[].points": [2, 3],
+          "notes": [2, 2]
+        }
+      },
+      "folioTrendSlide": {
+        "role": "trend",
+        "variants": {
+          "column": {
+            "regions": {
+              "plot": [0.68, 1.81, 7.44, 2.68],
+              "notes": [8.58, 1.83, 4.07, 4.8]
+            }
+          }
+        },
+        "capacity": {
+          "points": [2, 3],
+          "notes": [2, 2]
+        }
+      },
+      "folioDriversSlide": {
+        "role": "drivers",
+        "variants": {
+          "bars": {
+            "regions": {
+              "groups": [0.68, 1.78, 7.44, 4.84],
+              "notes": [8.58, 1.83, 4.07, 4.8]
+            }
+          },
+          "commentary": {
+            "regions": {
+              "notes": [0.68, 1.83, 4.07, 4.8],
+              "groups": [5.18, 1.78, 7.44, 4.84]
+            }
+          }
+        },
+        "capacity": {
+          "groups": [2, 2],
+          "groups[].points": [2, 3],
+          "notes": [2, 2]
+        }
+      },
+      "folioPairSlide": {
+        "role": "pair",
+        "variants": {
+          "shift": {
+            "regions": {
+              "scene": [0, 0, 13.333, 7.5],
+              "pair": [0.68, 2.31, 11.97, 1.7]
+            }
+          }
+        },
+        "capacity": {
+          "notes": [3, 3]
+        }
+      },
+      "folioAuditSlide": {
+        "role": "audit",
+        "variants": {
+          "ledger": {
+            "regions": {
+              "table": [0.68, 1.81, 11.97, 4.18]
+            }
+          }
+        },
+        "capacity": {
+          "headers": [5, 5],
+          "rows": [3, 10],
+          "rows[]": [5, 5]
+        }
+      },
+      "folioPlanSlide": {
+        "role": "plan",
+        "variants": {
+          "bands": {
+            "regions": {
+              "scene": [0, 0, 13.333, 7.5],
+              "bands": [0.68, 1.96, 11.97, 3.58]
+            }
+          }
+        },
+        "capacity": {
+          "actions": [3, 4]
+        }
+      }
+    }
+  },
+  "semanticIcons": {
+    "bindings": [
+      {
+        "slideType": "folioPlanSlide",
+        "items": "actions",
+        "target": "Action{i}",
+        "placement": "inset",
+        "color": "ink",
+        "sizeIn": 0.24,
+        "gapIn": 0.1
+      }
+    ]
+  }
+}

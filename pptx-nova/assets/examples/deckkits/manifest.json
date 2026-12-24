@@ -2516,6 +2516,99 @@
         "changedLowSamples": [],
         "resolvedLowSamples": []
       }
+    },
+    {
+      "id": "stone-folio",
+      "deckkit": "stone-folio",
+      "caseId": "stone-folio.golden-hall",
+      "kind": "golden",
+      "readiness": "candidate",
+      "version": "0.1.1",
+      "title": "The library after hours",
+      "bestFor": ["editorial review", "architectural portfolio", "品牌复盘", "杂志年报"],
+      "defaultFor": [],
+      "files": {
+        "deck": {
+          "path": "stone-folio/deck.pptx",
+          "bytes": 50455,
+          "sha256": "16ac7721117f0c75bd8463588f15cf33593beae5c1b8358df2d1049bb71aa09e"
+        },
+        "contactSheet": {
+          "path": "stone-folio/contact-sheet.webp",
+          "bytes": 115568,
+          "sha256": "2de82b3742315e9c4097e6886b3e34a85344b796ed8e02eebbdd17766eddf9c6",
+          "quality": 85
+        },
+        "content": {
+          "path": "stone-folio/content.json",
+          "bytes": 9210,
+          "sha256": "78313bced83a54a15e2bf9a16efe0b5eda799f88a459a59f7fa331b725b70918"
+        },
+        "brief": {
+          "path": "stone-folio/brief.md",
+          "bytes": 682,
+          "sha256": "d5d33c13cc4b815a322ada008f8d078198a29173bd70725faf1036373d4fcf17"
+        },
+        "summary": {
+          "path": "stone-folio/summary.json",
+          "bytes": 2682,
+          "sha256": "7a4550ee3b475cfcf5a3a20037ad74df79ba0933fc7c847b65352dfd679ff897"
+        }
+      },
+      "validation": {
+        "valid": true,
+        "errors": 0,
+        "warnings": 0,
+        "fitDiagnostics": 0,
+        "blockingFitDiagnostics": 0
+      },
+      "patch": {
+        "schemaVersion": "pptx-patch/v1",
+        "ops": 880
+      },
+      "vision": {
+        "status": "success",
+        "slideCount": 9,
+        "issueCount": 0,
+        "autoFixable": 0,
+        "bySeverity": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "lowBuckets": {
+          "total": 0,
+          "styleAllowed": 0,
+          "baselineKnown": 0,
+          "new": 0,
+          "changed": 0,
+          "resolved": 0,
+          "reviewable": 0,
+          "baselineUnavailable": true,
+          "baselineUpdated": false
+        },
+        "lowByFamily": {},
+        "newLowByFamily": {},
+        "changedLowByFamily": {},
+        "baseline": {
+          "schemaVersion": "",
+          "fingerprintVersion": "",
+          "path": "pptx-nova/benchmarks/visual/baselines/stone-folio.golden-hall.vision-baseline.json",
+          "available": false,
+          "issueCount": 0
+        },
+        "stylePolicy": {
+          "schemaVersion": "pptx-nova-vision-style-policy/v1",
+          "source": "catalog.qualityProfile",
+          "minFontPt": 10.5,
+          "labelFontPt": 10.5,
+          "sourceFontPt": 10.5,
+          "note": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+        },
+        "newLowSamples": [],
+        "changedLowSamples": [],
+        "resolvedLowSamples": []
+      }
     }
   ]
 }

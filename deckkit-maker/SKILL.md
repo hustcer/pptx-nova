@@ -110,9 +110,9 @@ node tools/pptx-nova-audit-public.mjs --strict
 `design.md + 参考图` 路线用设计文档/图片的存在性、source manifest 和目标 id 检查替代下例的
 PPTX/HTML 输入检查；不要求不存在的二进制参考源。其他身份、目标路径、输出隔离检查仍适用。
 
-新建 DeckKit 时，在读取参考 deck 或创建 run 目录前，先完成这些检查并把结果写进
-`.tmp/deckkit-<id>/progress.md`；若 run 目录已存在，改用带时间戳的目录或先询问用户，
-不要覆盖旧分析产物。
+新建 DeckKit 时，先选定唯一 run 路径。若目录已存在，改用带时间戳的路径并同步替换下方检查路径。
+先完成只读检查，再新建该目录并将结果写到其中的 `progress.md`，然后读取参考内容。
+保留旧分析产物。
 
 ```bash
 git status --short

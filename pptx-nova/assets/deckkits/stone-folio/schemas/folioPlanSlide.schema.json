@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "folioPlanSlide",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 25,
+        "widthIn": 10.45,
+        "heightIn": 0.56,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13,
+        "widthIn": 11.973,
+        "heightIn": 0.4,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 17,
+              "widthIn": 1.99,
+              "heightIn": 0.41,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 14,
+              "widthIn": 6.7700000000000005,
+              "heightIn": 0.37,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12,
+              "widthIn": 2.25,
+              "heightIn": 0.32,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "icon": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "x-slotRole": "control",
+            "x-iconFamily": "tabler-outline",
+            "x-slotProbeValue": "book"
+          }
+        },
+        "required": ["value", "heading", "owner"],
+        "additionalProperties": false
+      },
+      "minItems": 3,
+      "maxItems": 4
+    },
+    "decision": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 14,
+        "widthIn": 11.39,
+        "heightIn": 0.37,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 10.43,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": ["title", "subtitle", "actions", "decision", "source"],
+  "additionalProperties": false
+}

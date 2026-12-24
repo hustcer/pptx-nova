@@ -1,0 +1,298 @@
+{
+  "meta": {
+    "deckkit": "stone-folio",
+    "photoMode": "placeholder"
+  },
+  "slides": [
+    {
+      "type": "folioCoverSlide",
+      "data": {
+        "title": "The library\nafter hours",
+        "subtitle": "A second life for the reading room",
+        "section": "NORTH HALL     /     FIELD NOTES     +     2025",
+        "headline": "12 late nights     /     840 visits     /     1 reading room",
+        "source": "North Hall  /  2025 season study  ·  Synthetic visitor logs and booking records"
+      }
+    },
+    {
+      "type": "folioThesisSlide",
+      "data": {
+        "title": "An extra hour gave readers time to stay",
+        "subtitle": "The last train leaves at ten. We kept the doors open until nine",
+        "facts": [
+          {
+            "value": "70",
+            "label": "Visits per late night, up from 50 in spring."
+          },
+          {
+            "value": "42 min",
+            "label": "Median stay after six, including drop-ins."
+          },
+          {
+            "value": "35%",
+            "label": "Share of July visits from returning readers."
+          }
+        ],
+        "source": "North Hall  /  2025 season study  ·  Synthetic visitor logs and booking records"
+      }
+    },
+    {
+      "type": "folioTimelineSlide",
+      "data": {
+        "title": "Five changes shaped the evening programme",
+        "subtitle": "Each month brought a small test at the same entrance",
+        "steps": [
+          {
+            "date": "Mar",
+            "heading": "Count arrivals",
+            "value": "50 visits",
+            "note": "per test night"
+          },
+          {
+            "date": "Apr",
+            "heading": "Move the desk",
+            "value": "6 seats",
+            "note": "by the window"
+          },
+          {
+            "date": "May",
+            "heading": "Add a host",
+            "value": "2 shifts",
+            "note": "each evening"
+          },
+          {
+            "date": "Jun",
+            "heading": "Stay open later",
+            "value": "9 pm",
+            "note": "closing time"
+          },
+          {
+            "date": "Jul",
+            "heading": "Run the series",
+            "value": "840 visits",
+            "note": "over twelve nights"
+          }
+        ],
+        "source": "North Hall  /  2025 season study  ·  Synthetic visitor logs and booking records"
+      }
+    },
+    {
+      "type": "folioMixSlide",
+      "data": {
+        "title": "Walk-ins filled half the room",
+        "subtitle": "Share of July visits by booking route and by activity. Each visit counts once in each view",
+        "groups": [
+          {
+            "name": "Booking route",
+            "points": [
+              {
+                "label": "Walk-in",
+                "value": 50
+              },
+              {
+                "label": "Online",
+                "value": 35
+              },
+              {
+                "label": "Phone",
+                "value": 15
+              }
+            ]
+          },
+          {
+            "name": "Activity",
+            "points": [
+              {
+                "label": "Reading",
+                "value": 65
+              },
+              {
+                "label": "Talks",
+                "value": 25
+              },
+              {
+                "label": "Tours",
+                "value": 10
+              }
+            ]
+          }
+        ],
+        "notes": [
+          {
+            "heading": "Keep a walk-in desk",
+            "body": "Half of all visits began at the door. The team kept one host free for arrivals."
+          },
+          {
+            "heading": "Protect quiet seats",
+            "body": "Reading accounted for almost two thirds of visits, well ahead of talks and tours."
+          }
+        ],
+        "source": "North Hall  /  2025 season study  ·  Synthetic visitor logs and booking records"
+      }
+    },
+    {
+      "type": "folioTrendSlide",
+      "data": {
+        "title": "The share of repeat visits grew each season",
+        "subtitle": "Visits in three twelve-night series. The rings below show the share of repeat visits",
+        "unit": "Visits",
+        "part": "Repeat",
+        "rest": "First",
+        "points": [
+          {
+            "label": "Winter",
+            "value": 480,
+            "share": 20
+          },
+          {
+            "label": "Spring",
+            "value": 600,
+            "share": 25
+          },
+          {
+            "label": "Summer",
+            "value": 840,
+            "share": 35
+          }
+        ],
+        "notes": [
+          {
+            "heading": "A larger audience",
+            "body": "Summer drew 240 more visits than spring over the same number of nights."
+          },
+          {
+            "heading": "More familiar faces",
+            "body": "Repeat visits gained ten percentage points between spring and summer."
+          }
+        ],
+        "source": "North Hall  /  2025 season study  ·  Synthetic visitor logs and booking records"
+      }
+    },
+    {
+      "type": "folioDriversSlide",
+      "data": {
+        "title": "The east entrance carried most evening traffic",
+        "subtitle": "Counts by entrance and time of arrival for all 840 visits in July",
+        "groups": [
+          {
+            "name": "Visits by entrance",
+            "points": [
+              {
+                "label": "East",
+                "value": 440
+              },
+              {
+                "label": "West",
+                "value": 260
+              },
+              {
+                "label": "South",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "name": "Visits by hour",
+            "points": [
+              {
+                "label": "6 pm",
+                "value": 380
+              },
+              {
+                "label": "7 pm",
+                "value": 300
+              },
+              {
+                "label": "8 pm",
+                "value": 160
+              }
+            ]
+          }
+        ],
+        "notes": [
+          {
+            "heading": "Meet readers at the east door",
+            "body": "More than half of visits started here. Move the spare host to this entrance."
+          },
+          {
+            "heading": "Staff the first hour",
+            "body": "The first hour drew more than twice as many visits as the last."
+          }
+        ],
+        "source": "North Hall  /  2025 season study  ·  Synthetic visitor logs and booking records"
+      }
+    },
+    {
+      "type": "folioPairSlide",
+      "data": {
+        "title": "One more hour changed the pace",
+        "subtitle": "Median stay on test nights before and after the later closing time",
+        "before": "28 min",
+        "after": "42 min",
+        "from": "March  /  Close at eight",
+        "to": "July  /  Close at nine",
+        "notes": [
+          {
+            "heading": "Arrival",
+            "body": "Readers still came early, mostly before seven."
+          },
+          {
+            "heading": "Reading",
+            "body": "Longer stays left fewer empty seats by the windows."
+          },
+          {
+            "heading": "Departure",
+            "body": "Hosts kept the last half hour free of talks."
+          }
+        ],
+        "source": "North Hall  /  2025 season study  ·  Synthetic visitor logs and booking records"
+      }
+    },
+    {
+      "type": "folioAuditSlide",
+      "data": {
+        "title": "The door count matches the desk log",
+        "subtitle": "July visits across twelve nights, grouped into four runs of three nights",
+        "headers": ["Run", "East door", "West door", "South door", "Desk log"],
+        "rows": [
+          ["Run 1", "100", "60", "30", "190"],
+          ["Cumulative 1", "100", "60", "30", "190"],
+          ["Run 2", "110", "65", "35", "210"],
+          ["Cumulative 2", "210", "125", "65", "400"],
+          ["Run 3", "110", "65", "35", "210"],
+          ["Cumulative 3", "320", "190", "100", "610"],
+          ["Run 4", "120", "70", "40", "230"],
+          ["Cumulative 4", "440", "260", "140", "840"]
+        ],
+        "note": "Each cumulative line includes the preceding runs. Use the last line for the season total.",
+        "source": "North Hall  /  2025 season study  ·  Synthetic visitor logs and booking records"
+      }
+    },
+    {
+      "type": "folioPlanSlide",
+      "data": {
+        "title": "Keep the doors open through autumn",
+        "subtitle": "Three decisions for the next twelve nights",
+        "actions": [
+          {
+            "value": "6 pm",
+            "heading": "Start the first shift at the east door.",
+            "owner": "Front desk"
+          },
+          {
+            "value": "12 seats",
+            "heading": "Reserve the window row for quiet reading.",
+            "owner": "Room lead"
+          },
+          {
+            "value": "9 pm",
+            "heading": "Keep the later closing time on Fridays.",
+            "owner": "Night host"
+          }
+        ],
+        "decision": "Review the first three nights before adding a second evening.",
+        "source": "North Hall  /  2025 season study  ·  Synthetic visitor logs and booking records"
+      }
+    }
+  ]
+}

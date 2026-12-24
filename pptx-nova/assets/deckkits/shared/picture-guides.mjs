@@ -107,6 +107,7 @@ export function drawPicture(p, design, s, slot) {
       p.box(s, id, kind, x + (mirror ? 1 - u - a : u) * w, y + v * h, a * w, b * h, C[color])
     }
   }
+  if (slot.artOnly) return
   const guide = name + 'Guide'
   p.tx(
     s,

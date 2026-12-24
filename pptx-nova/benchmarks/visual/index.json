@@ -347,6 +347,15 @@
       "buildPath": "../../assets/deckkits/aqua-civic/examples/build.mjs",
       "expectedPath": "cases/aqua-civic/golden-river/expected.json",
       "reviewPath": "cases/aqua-civic/golden-river/review.md"
+    },
+    {
+      "id": "stone-folio.golden-hall",
+      "deckkit": "stone-folio",
+      "kind": "golden",
+      "contentPath": "../../assets/deckkits/stone-folio/examples/content.json",
+      "buildPath": "../../assets/deckkits/stone-folio/examples/build.mjs",
+      "expectedPath": "cases/stone-folio/golden-hall/expected.json",
+      "reviewPath": "cases/stone-folio/golden-hall/review.md"
     }
   ]
 }

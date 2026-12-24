@@ -144,6 +144,8 @@ manifest 和 PPTX，`LEDGER` 指向本轮私有目录下尚不存在的 JSON。�
 `XDOC_FIELD_DATE`，也可显式传 `--field-date YYYY-MM-DD`。
 
 ```bash
+# 取 visual-audit 输出目录内的原始 manifest.json。重定向的 stdout 即使含有相同字段，
+# 也可能因父目录不同而无法按相对路径绑定 candidate/ 下的 PNG。
 node deckkit-maker/scripts/review-ledger.mjs --manifest "$MANIFEST" --candidate "$CANDIDATE" --init "$LEDGER"
 # 逐张检查并填完记录后再执行
 node deckkit-maker/scripts/review-ledger.mjs --manifest "$MANIFEST" --candidate "$CANDIDATE" --check "$LEDGER"
@@ -215,6 +217,11 @@ Green Slate 的旧版反例能被该工具检出；修复版仍须实际看图�
 按组放到诊断副本，保留原字号、字族、坐标和底色。逐步缩小到单个对象，再分别对照字偶距、
 图像裁切范围、与图片一起保留的图位说明。诊断稿只用于定位问题。回到源合同或素材修复，
 再用原模式验证完整候选。不要靠删正文、关闭对比度或改写报告消除告警。
+
+普通文本框逐个通过时，也要把每张原生图表作为单独的诊断对象，保留轴标签和数据标签。
+同一图表移到另一栏后仍须复测。中英文探针按 `metrics.renderedFont` 的 requested / resolved
+和 requestedWeight / resolvedWeight 成对比较，单独列出字族替换和粗体回落。只有汇总计数
+时，再查对应对象的原始 evidence，并在宿主核对字形。
 
 图位替换时，若照片已经盖住了原来的画幅提示，测量器仍可能读到其下的文字。
 在换图副本中确认提示只属于该图位，再移除这条提示或从原稿重新绑定实图。

@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "folioTimelineSlide",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 25,
+        "widthIn": 10.45,
+        "heightIn": 0.56,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13,
+        "widthIn": 11.973,
+        "heightIn": 0.4,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 27,
+              "widthIn": 2.1266000000000003,
+              "heightIn": 0.63,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 14,
+              "widthIn": 2.1266000000000003,
+              "heightIn": 0.8,
+              "lineHeight": 1.06,
+              "maxLines": 2
+            }
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 16,
+              "widthIn": 2.1266000000000003,
+              "heightIn": 0.41,
+              "lineHeight": 1.06,
+              "maxLines": 1
+            }
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 12,
+              "widthIn": 2.1266000000000003,
+              "heightIn": 0.6,
+              "lineHeight": 1.06,
+              "maxLines": 2
+            }
+          }
+        },
+        "required": ["date", "heading", "value", "note"],
+        "additionalProperties": false
+      },
+      "minItems": 4,
+      "maxItems": 5
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 10.43,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": ["title", "subtitle", "steps", "source"],
+  "additionalProperties": false
+}

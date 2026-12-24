@@ -262,6 +262,21 @@
     "violet": {
       "$ref": "#/$defs/violet"
     },
+    "folio": {
+      "type": "object",
+      "properties": {
+        "family": { "const": "stone-folio/v1" },
+        "typeScale": {
+          "type": "object",
+          "required": ["cover", "title", "body", "source", "table", "chart", "metric", "date"],
+          "additionalProperties": { "type": "number", "minimum": 10.5 }
+        },
+        "rulePt": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "families": { "$ref": "#/$defs/regionFamilies" }
+      },
+      "required": ["family", "families", "typeScale", "rulePt"],
+      "additionalProperties": false
+    },
     "aqua": {
       "type": "object",
       "properties": {
@@ -349,47 +364,7 @@
           "required": ["page", "source", "mat"],
           "additionalProperties": false
         },
-        "families": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "role": {
-                "type": "string"
-              },
-              "variants": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": "object",
-                  "properties": {
-                    "regions": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "$ref": "#/$defs/frame"
-                      }
-                    }
-                  },
-                  "required": ["regions"],
-                  "additionalProperties": false
-                }
-              },
-              "capacity": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": "array",
-                  "items": {
-                    "type": "number",
-                    "minimum": 1
-                  },
-                  "minItems": 2,
-                  "maxItems": 2
-                }
-              }
-            },
-            "required": ["role", "variants", "capacity"],
-            "additionalProperties": false
-          }
-        }
+        "families": { "$ref": "#/$defs/regionFamilies" }
       },
       "required": ["family", "limits", "styles", "spacing", "chrome", "families"],
       "additionalProperties": false
@@ -493,6 +468,47 @@
   ],
   "additionalProperties": false,
   "$defs": {
+    "regionFamilies": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "variants": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "regions": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "$ref": "#/$defs/frame"
+                  }
+                }
+              },
+              "required": ["regions"],
+              "additionalProperties": false
+            }
+          },
+          "capacity": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "required": ["role", "variants", "capacity"],
+        "additionalProperties": false
+      }
+    },
     "frame": {
       "type": "array",
       "items": {

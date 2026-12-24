@@ -10572,6 +10572,324 @@
       ],
       "examples": ["aqua-civic/examples/content.json"],
       "designContract": "aqua-civic/design.json"
+    },
+    {
+      "id": "stone-folio",
+      "version": "0.1.1",
+      "path": "stone-folio/stone-folio.kit.mjs",
+      "primitiveDependency": "core-primitives@0.1.0",
+      "readiness": "candidate",
+      "qualityProfile": {
+        "minFontPt": 10.5,
+        "labelFontPt": 10.5,
+        "sourceFontPt": 10.5,
+        "baseline": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+      },
+      "defaultFor": [],
+      "bestFor": ["editorial review", "architectural portfolio", "品牌复盘", "杂志年报"],
+      "coverage": {
+        "languages": ["zh", "en", "mixed"],
+        "density": ["normal", "dense"],
+        "slideTypes": [
+          "folioCoverSlide",
+          "folioThesisSlide",
+          "folioTimelineSlide",
+          "folioMixSlide",
+          "folioTrendSlide",
+          "folioDriversSlide",
+          "folioPairSlide",
+          "folioAuditSlide",
+          "folioPlanSlide"
+        ]
+      },
+      "supportedSlideTypes": [
+        "folioCoverSlide",
+        "folioThesisSlide",
+        "folioTimelineSlide",
+        "folioMixSlide",
+        "folioTrendSlide",
+        "folioDriversSlide",
+        "folioPairSlide",
+        "folioAuditSlide",
+        "folioPlanSlide"
+      ],
+      "visualGrammar": {
+        "schemaVersion": "pptx-nova-visual-grammar/v1",
+        "positioning": "Silver and ink magazine with candlelit nocturne picture guides and copper evidence.",
+        "mood": ["quiet", "documentary"],
+        "layoutPrinciples": [
+          "Alternate dark scenes with white analysis.",
+          "Use one reading direction per spread."
+        ],
+        "signatureElements": [
+          "cut paper edge",
+          "continuous nocturne film strip",
+          "candlelit ember guide",
+          "paired rings",
+          "mist bands"
+        ],
+        "typography": {
+          "display": "Georgia and Songti SC",
+          "body": "Tahoma and Microsoft YaHei",
+          "numeric": "Upright Tahoma"
+        },
+        "colorSystem": {
+          "background": ["white", "charcoal"],
+          "primary": ["ink", "silver"],
+          "accent": ["copper", "gold"],
+          "semantic": ["Ice bands only on ledgers"]
+        },
+        "compositionRules": ["Use the commentary margin for interpretation."],
+        "avoid": ["shadows", "gradients", "cards"],
+        "slideRhythm": {
+          "anchor": ["folioCoverSlide", "folioPlanSlide"],
+          "review": ["folioThesisSlide", "folioPairSlide"],
+          "process": ["folioTimelineSlide"],
+          "evidence": ["folioMixSlide", "folioTrendSlide", "folioDriversSlide", "folioAuditSlide"]
+        }
+      },
+      "layoutContract": {
+        "schemaVersion": "pptx-nova-layout-contract/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "customOps": {
+          "allowed": false,
+          "severity": "warning",
+          "deliverySeverity": "error"
+        },
+        "slideTypes": {
+          "folioCoverSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.section",
+              "data.headline",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "fold", "panorama"],
+            "semanticIconSlots": []
+          },
+          "folioThesisSlide": {
+            "requiredSlots": ["data.title", "data.subtitle", "data.facts", "data.source"],
+            "allowedLayoutIds": ["auto", "register"],
+            "semanticIconSlots": []
+          },
+          "folioTimelineSlide": {
+            "requiredSlots": ["data.title", "data.subtitle", "data.steps", "data.source"],
+            "allowedLayoutIds": ["auto", "film"],
+            "semanticIconSlots": []
+          },
+          "folioMixSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.groups",
+              "data.notes",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "rings", "commentary"],
+            "semanticIconSlots": []
+          },
+          "folioTrendSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.unit",
+              "data.part",
+              "data.rest",
+              "data.points",
+              "data.notes",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "column"],
+            "semanticIconSlots": []
+          },
+          "folioDriversSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.groups",
+              "data.notes",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "bars", "commentary"],
+            "semanticIconSlots": []
+          },
+          "folioPairSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.before",
+              "data.after",
+              "data.from",
+              "data.to",
+              "data.notes",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "shift"],
+            "semanticIconSlots": []
+          },
+          "folioAuditSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.headers",
+              "data.rows",
+              "data.note",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "ledger"],
+            "semanticIconSlots": []
+          },
+          "folioPlanSlide": {
+            "requiredSlots": [
+              "data.title",
+              "data.subtitle",
+              "data.actions",
+              "data.decision",
+              "data.source"
+            ],
+            "allowedLayoutIds": ["auto", "bands"],
+            "semanticIconSlots": [
+              {
+                "path": "data.actions[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          }
+        }
+      },
+      "diversityGate": {
+        "schemaVersion": "pptx-nova-layout-diversity/v1",
+        "severity": "warning",
+        "deliverySeverity": "error",
+        "maxConsecutiveSameGroup": 5,
+        "groups": {
+          "anchor": ["folioCoverSlide", "folioPlanSlide"],
+          "review": ["folioThesisSlide", "folioPairSlide"],
+          "process": ["folioTimelineSlide"],
+          "evidence": ["folioMixSlide", "folioTrendSlide", "folioDriversSlide", "folioAuditSlide"]
+        },
+        "thresholds": []
+      },
+      "density": {
+        "soft": {
+          "titleMaxChars": 90
+        },
+        "hard": {
+          "titleMaxChars": 140
+        }
+      },
+      "validatedWith": {
+        "xdoc": "0.39.0 (d00d3b52)",
+        "report": "stone-folio/intent.md"
+      },
+      "quality": {
+        "knownBlockingLimits": [],
+        "lastBenchmark": "2026-12-24",
+        "vision": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "lowBuckets": {
+            "total": 0,
+            "styleAllowed": 0,
+            "baselineKnown": 0,
+            "new": 0,
+            "changed": 0,
+            "resolved": 0,
+            "reviewable": 0,
+            "baselineUnavailableCases": 1,
+            "baselineUpdatedCases": 0
+          }
+        },
+        "manualHardDefects": null,
+        "benchmark": {
+          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
+          "date": "2026-12-24",
+          "source": {
+            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
+            "out": ".tmp/deckkit-stone-folio-art-01/benchmark/01"
+          },
+          "minimumRequiredKinds": ["golden"],
+          "requiredKinds": ["golden"],
+          "gatedKinds": ["golden"],
+          "passed": true,
+          "vision": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "lowBuckets": {
+              "total": 0,
+              "styleAllowed": 0,
+              "baselineKnown": 0,
+              "new": 0,
+              "changed": 0,
+              "resolved": 0,
+              "reviewable": 0,
+              "baselineUnavailableCases": 1,
+              "baselineUpdatedCases": 0
+            }
+          },
+          "cases": [
+            {
+              "caseId": "stone-folio.golden-hall",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-stone-folio-art-01/benchmark/01/stone-folio/golden-hall/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/stone-folio/golden-hall/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 0,
+                "lowBuckets": {
+                  "total": 0,
+                  "styleAllowed": 0,
+                  "baselineKnown": 0,
+                  "new": 0,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 0,
+                  "baselineUnavailable": true,
+                  "baselineUpdated": false
+                }
+              },
+              "previews": {
+                "count": 9,
+                "expectedCount": 9,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 217995
+              },
+              "patchOps": 880,
+              "p50TotalMs": 110.23
+            }
+          ],
+          "blockers": []
+        }
+      },
+      "knownLimits": [
+        "Use Shape Fill on named picture rectangles in the Selection Pane. Use dark photographs under reversed text and recheck contrast.",
+        "Whole-unit charts. Rebuild after editing chart values to synchronize adjacent labels."
+      ],
+      "examples": ["stone-folio/examples/content.json"],
+      "designContract": "stone-folio/design.json"
     }
   ]
 }

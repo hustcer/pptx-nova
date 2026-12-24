@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "folioCoverSlide",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 49,
+        "widthIn": 7.56,
+        "heightIn": 1.8,
+        "lineHeight": 1.06,
+        "maxLines": 2
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 19,
+        "widthIn": 7.35,
+        "heightIn": 0.9,
+        "lineHeight": 1.06,
+        "maxLines": 2
+      }
+    },
+    "section": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 12,
+        "widthIn": 7.8,
+        "heightIn": 0.4,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 14,
+        "widthIn": 7.07,
+        "heightIn": 0.42,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 7.48,
+        "heightIn": 0.28,
+        "lineHeight": 1.06,
+        "maxLines": 1
+      }
+    }
+  },
+  "required": ["title", "subtitle", "section", "headline", "source"],
+  "additionalProperties": false
+}

@@ -1,8 +1,8 @@
 # Clear Value
 
-A white research report with black rules, serif assertions and restrained teal evidence. Gray is
+A white research report with fine ink rules, serif assertions and restrained teal evidence. Gray is
 history or reference, dark teal is supporting evidence, terracotta is reserved for conclusions and
-small decision marks. Large current marks use outlines to avoid a teal blanket. Exact tokens,
+small decision marks. Large standalone current marks use outlines to avoid a teal blanket. Exact tokens,
 registered regions and capacities live in `design.json`.
 
 Start with the claim, then select its evidence: comparison, native table, trajectory, composition,
@@ -22,7 +22,10 @@ allowed. Timeline widths encode positive durations, not capital or task counts. 
 a reserved region below the bottom rule.
 
 Charts retain raw series, categories and names. Bar/column values are directly labeled; stacks use
-light fills and dark labels. `focus` selects one category in a single bar, column or ring series;
+light fills and dark labels. Since 0.2.1, multi-series stacks use flush, stroke-free segments.
+Their editable keys follow series order and fall back to a single text legend when space is tight.
+Existing content needs no migration. Rebuild after changes to series names or colors.
+`focus` selects one category in a single bar, column or ring series;
 unsupported focus combinations fail explicitly. A forecast boundary is the last observed zero-based category index in
 a single-series column chart; subsequent columns use dashed outlines. Ring charts represent parts
 of one nonnegative total. Editable comparison circles encode area, so diameter follows the square
@@ -37,7 +40,7 @@ in native series; a common linear scale cannot make every tiny value separately 
 The supplied composite has eight landscape pages. The accompanying prose also includes portrait
 guidance; the actual reference aspect and the user's permission to improve design govern this
 landscape adaptation. Secondary text is enlarged, table spacing made explicit, and dark stack fills
-replaced with outlines where their internal numbers were unreadable. Georgia/Songti SC replace the
+replaced with lighter tones where their internal numbers were unreadable. Georgia/Songti SC replace the
 unavailable reference serif faces; Arial/Arial Unicode MS carry body text. Fonts are not embedded.
 Latin/CJK regular and bold were actually rendered on the validation machine. Other systems require
 fresh font and visual checks; font lookup alone does not prove appearance or PowerPoint parity.

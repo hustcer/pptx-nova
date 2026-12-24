@@ -1,20 +1,20 @@
 {
   "schemaVersion": "pptx-nova-design/v1",
   "id": "clear-value",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "canvas": {
     "widthIn": 13.333,
     "heightIn": 7.5
   },
   "colors": {
     "paper": "FFFFFF",
-    "ink": "000000",
-    "muted": "60636A",
-    "teal": "4C9F8B",
-    "deep": "1B5E5C",
+    "ink": "101D20",
+    "muted": "526268",
+    "teal": "55AE99",
+    "deep": "105955",
     "terracotta": "A95228",
-    "history": "CACED7",
-    "plate": "E4E4E4",
+    "history": "BEC8D3",
+    "plate": "D8ECE6",
     "sand": "C39D78"
   },
   "fonts": {
@@ -119,11 +119,11 @@
       "figure": 15
     },
     "chrome": {
-      "topRule": [0.65, 0.32, 12.03, 0.045],
-      "title": [0.65, 0.62, 12.03, 0.8],
-      "basis": [0.65, 1.49, 12.03, 0.33],
+      "topRule": [0.65, 0.32, 12.03, 0.014],
+      "title": [0.65, 0.88, 12.03, 0.8],
+      "basis": [0.65, 0.48, 12.03, 0.33],
       "footer": [0.65, 6.88, 10.7, 0.22],
-      "page": [11.75, 6.88, 0.9, 0.22],
+      "page": [11.78, 6.88, 0.9, 0.22],
       "verdict": [0.65, 6.48, 12.03, 0.4]
     },
     "limits": {
@@ -137,9 +137,9 @@
         "variants": {
           "standard": {
             "regions": {
-              "title": [0.8, 1.35, 11.4, 1.5],
-              "abstract": [0.8, 3.12, 10.9, 0.9],
-              "metrics": [0.8, 4.7, 11.7, 1.3]
+              "title": [0.65, 1.35, 11.4, 1.5],
+              "abstract": [0.65, 3.12, 10.9, 0.9],
+              "metrics": [0.65, 4.7, 11.7, 1.3]
             },
             "maxItems": 8
           }

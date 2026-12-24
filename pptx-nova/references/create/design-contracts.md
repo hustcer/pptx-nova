@@ -315,7 +315,7 @@ availability and regular/bold output require rechecking on another machine. Font
 
 ### Annual research family: Clear Value
 
-`clear-value` uses `annual-research/v1`: white pages, serif headings, black rules, restrained teal
+`clear-value` uses `annual-research/v1`: white pages, serif headings, fine ink rules, restrained teal
 current evidence, gray history and conclusion-only terracotta. Discover its eight `value*Slide`
 schemas and read `assets/deckkits/clear-value/intent.md`. The example covers cover, summary, evidence,
 matrix, chart/table composite, timeline, decision and argument. The skin carries no business policy.

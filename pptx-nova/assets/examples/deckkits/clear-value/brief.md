@@ -4,7 +4,7 @@ DeckKit: `clear-value`
 Showcase case: `clear-value.golden-design`
 Readiness: `production`
 Slides: 12
-Patch ops: 876
+Patch ops: 926
 Title: Clear value Evidence before conviction
 
 ## Best For

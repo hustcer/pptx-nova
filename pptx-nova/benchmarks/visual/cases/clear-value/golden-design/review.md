@@ -1,5 +1,21 @@
 # Clear Value golden review
 
+## 0.2.1 visual refresh
+
+Reviewed with xdoc 0.39.0 (81bec861), field date 2026-10-22. All 12 canonical pages
+passed Create with 310 contrast measurements and no findings or gaps. The showcase and
+reviewed PPTX matched byte for byte. Native readback covered seven charts and four tables.
+At 1920 × 1080, each of the six segments on slide 5 spans 82 pixels vertically.
+The three color keys follow series order. On slide 11 the wider ring fits the category
+and value labels in both English and Chinese. Check these edges at full size on future
+edits, since static geometry checks missed the previous stroke mismatch.
+
+Reviewed 29 further pages across layout variants, stress, mixed language, unrelated
+content, chart boundaries and matrix densities. No hard defects found in xdoc previews.
+Native PowerPoint rendering was not verified.
+
+## Original review
+
 Accepted on 2026-10-22 with xdoc 0.13.0 (ea2c8e58), frozen field date 2026-10-22.
 
 The final public-kit sample contains twelve native editable pages. Every canonical PNG was

@@ -928,7 +928,7 @@
       "caseId": "clear-value.golden-design",
       "kind": "golden",
       "readiness": "production",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "title": "Clear value Evidence before conviction",
       "bestFor": [
         "Institutional research and annual reports",
@@ -939,13 +939,13 @@
       "files": {
         "deck": {
           "path": "clear-value/deck.pptx",
-          "bytes": 57277,
-          "sha256": "afe64824e62d3b2126789563c4ee2c77777df137ad4cdb561c0332ca68132c72"
+          "bytes": 58682,
+          "sha256": "b9d831c4142b34b826e587d3175a2b74819ec43bac785c000a1ac1df32c4d079"
         },
         "contactSheet": {
           "path": "clear-value/contact-sheet.webp",
-          "bytes": 178228,
-          "sha256": "0a4b69b6a3bc5abc0a6d4cb688d526fa8f2ba7f26dbcbb245f56c8acfd51293c",
+          "bytes": 186710,
+          "sha256": "29b36a61331c30706eb576988cadc51433a4cc8689394d48fcfa13881bbb1fc2",
           "quality": 85
         },
         "content": {
@@ -956,12 +956,12 @@
         "brief": {
           "path": "clear-value/brief.md",
           "bytes": 750,
-          "sha256": "4248945e07c16f93c123fa8e5bbcb90572e247c37778d3011f1a5b95d7e28195"
+          "sha256": "503dede436c5ba59492b056dbe13a9c362bfa50f08abd05c2129abc4ab4c1167"
         },
         "summary": {
           "path": "clear-value/summary.json",
           "bytes": 2755,
-          "sha256": "637eb4f05fe53ffb5de64057ea10b6312a1b1c943b998ba3f2ea50c0254b240b"
+          "sha256": "b8139cfc0750cb3551f32867c9d6d9ae7bb8e3e7de86c024c18905778b2d0914"
         }
       },
       "validation": {
@@ -973,7 +973,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 876
+        "ops": 926
       },
       "vision": {
         "status": "success",

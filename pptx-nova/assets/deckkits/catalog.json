@@ -4544,7 +4544,7 @@
     },
     {
       "id": "clear-value",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "path": "clear-value/clear-value.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",

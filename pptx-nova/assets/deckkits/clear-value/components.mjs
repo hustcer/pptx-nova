@@ -17,7 +17,7 @@ export function createAnnualDeck(design, content) {
       l = resolved.layouts[s],
       r = l.frame.regions,
       nm = (x) => `S${s}_${x}`
-    const tx = (name, f, value, pt = t.body, opt = {}, role = 'body') => {
+    const tx = (name, f, value, pt = t.body, opt = {}, role = 'body', alignment = 'left') => {
       const text = wrapCjkText(String(value), Math.max(1, (((f[2] - 0.04) * 72) / pt) * 0.94))
       p.textbox(s, nm(name), ...f)
       p.setText(s, nm(name), text)
@@ -28,7 +28,7 @@ export function createAnnualDeck(design, content) {
           slide: s,
           shape: { name: nm(name) },
           paragraph: i,
-          format: { lineSpacing: 1.12, spaceAfter: '0pt' },
+          format: { alignment, lineSpacing: 1.12, spaceAfter: '0pt' },
         })
       }
     }
@@ -38,9 +38,10 @@ export function createAnnualDeck(design, content) {
       if (n.emphasis) box(name + 'Tick', [x - 0.08, y + 0.03, 0.02, 0.23], c.terracotta)
       tx(name + 'Heading', [x, y, w, 0.34], n.heading, t.body, {
         bold: true,
-        ...(n.emphasis ? { color: c.terracotta } : {}),
+        color: n.emphasis ? c.terracotta : c.deep,
       })
-      tx(name + 'Body', [x, y + 0.4, w, h - 0.4], n.body, t.body, { color: c.muted })
+      // Keep small paragraph text together for PDF contrast sampling.
+      tx(name + 'Body', [x, y + 0.4, w, h - 0.4], n.body, t.body, { color: c.muted, kern: '14pt' })
     }
     const table = (name, [x, y, w, h]) => {
       const data = [
@@ -76,7 +77,7 @@ export function createAnnualDeck(design, content) {
             row: i,
             column: j,
             style: {
-              fill: { type: 'solid', color: c.paper },
+              fill: { type: 'solid', color: i ? c.paper : c.plate },
               font: designFont(design, 'body', i ? t.body : t.label, {
                 color:
                   i && d.rows[i - 1].cells[j].tone === 'positive'
@@ -85,7 +86,7 @@ export function createAnnualDeck(design, content) {
                       ? c.ink
                       : i
                         ? c.ink
-                        : c.muted,
+                        : c.deep,
                 bold: !!i && d.rows[i - 1].cells[j].tone !== 'normal',
               }),
               alignment: d.columns[j].align,
@@ -98,7 +99,10 @@ export function createAnnualDeck(design, content) {
                 top: { noLine: true },
                 left: { noLine: true },
                 right: { noLine: true },
-                bottom: { color: i === 0 ? c.ink : c.history, width: i === 0 ? '1pt' : '0.5pt' },
+                bottom: {
+                  color: i === 0 ? c.deep : c.history,
+                  width: i === 0 ? '0.75pt' : '0.5pt',
+                },
               },
             },
           })),
@@ -106,7 +110,10 @@ export function createAnnualDeck(design, content) {
       })
     }
     const fig = (ch, i, [x, y, w, h]) => {
-      tx(`Fig${i}Number`, [x, y, 0.52, 0.27], ch.label, t.label, { color: c.muted })
+      tx(`Fig${i}Number`, [x, y + 0.06, 0.52, 0.27], ch.label, t.label, {
+        color: c.deep,
+        bold: true,
+      })
       tx(`Fig${i}Title`, [x + 0.58, y, w - 0.58, 0.38], ch.name, t.figure, {}, 'display')
       tx(`Fig${i}Basis`, [x, y + 0.42, w, 0.25], `${ch.basis} · ${ch.unit}`, t.source, {
         color: c.muted,
@@ -146,6 +153,8 @@ export function createAnnualDeck(design, content) {
             `${ch.categories[j]} · ${annualNumber(v)}`,
             t.label,
             { color: c.ink },
+            'body',
+            'center',
           )
         })
         return
@@ -175,20 +184,24 @@ export function createAnnualDeck(design, content) {
       const styles = ch.series.map((ss, j) => {
         const color = tones[ss.tone],
           share = ss.values.reduce((v, x) => v + Math.abs(x), 0) / (total || 1),
-          outline = !line && ss.tone === 'current' && share > 1 / 3
+          outline = !line && !stacked && ss.tone === 'current' && share > 1 / 3
+        // A centered stroke on just one segment protrudes beyond the stack.
+        if (stacked && ch.series.length > 1)
+          return {
+            series: j,
+            fill: { type: 'solid', color: ss.tone === 'secondary' ? c.plate : color },
+            line: { noLine: true },
+            invertIfNegative: false,
+          }
         return {
           series: j,
           fill: {
             type: 'solid',
-            color: outline || (stacked && ss.tone === 'secondary') ? c.paper : color,
+            color: outline ? c.paper : color,
           },
           line: {
             color,
-            width: line
-              ? '1.6pt'
-              : outline || (stacked && ss.tone === 'secondary')
-                ? '1.4pt'
-                : '0pt',
+            width: line ? '1.6pt' : outline ? '1.4pt' : '0pt',
           },
           ...(line
             ? { smooth: false, marker: { symbol: 'circle', size: 3, fill: color, line: color } }
@@ -271,45 +284,65 @@ export function createAnnualDeck(design, content) {
             numberFormat: ch.numberFormat ?? 'General',
           },
         ],
-        ...(kind === 'doughnut' ? { plot: { holeSize: 62, firstSliceAngle: 270 } } : {}),
+        // Give short category lists more radial label space. Dense rings need the outer arc.
+        ...(kind === 'doughnut'
+          ? { plot: { holeSize: ch.categories.length <= 4 ? 34 : 62, firstSliceAngle: 270 } }
+          : {}),
         ...(['bar', 'column'].includes(kind)
-          ? { plot: { gapWidth: 80, ...(stacked ? { overlap: 100 } : {}) } }
+          ? { plot: { gapWidth: stacked ? 130 : 80, ...(stacked ? { overlap: 100 } : {}) } }
           : {}),
       })
       // Legend is direct text next to the chart head; no hidden default legend dependency.
-      const legend = annualChartLegend(ch)
-      tx(`Fig${i}Series`, [x, y + 0.68, w, 0.2], legend, t.source, { color: c.muted })
+      const keyWidth = w / ch.series.length
+      if (
+        stacked &&
+        ch.series.length > 1 &&
+        ch.series.every((ss) => ([...ss.name].length * t.source) / 72 + 0.35 <= keyWidth)
+      ) {
+        ch.series.forEach((ss, j) => {
+          const left = x + j * keyWidth
+          box(`Fig${i}Key${j}`, [left, y + 0.715, 0.14, 0.1], styles[j].fill.color)
+          tx(`Fig${i}Series${j}`, [left + 0.21, y + 0.66, keyWidth - 0.24, 0.2], ss.name, t.source)
+        })
+      } else {
+        tx(`Fig${i}Series`, [x, y + 0.68, w, 0.2], annualChartLegend(ch), t.source, {
+          color: c.muted,
+        })
+      }
     }
     p.addSlide(s, c.paper)
-    box('TopRule', l.role === 'cover' ? [4.13, 0.32, 8.55, 0.045] : a.chrome.topRule, c.ink)
-    rule('FooterRule', 0.65, 6.79, 12.03)
+    const [left, top, width, weight] = a.chrome.topRule
+    const lead = l.role === 'cover' ? width / 3 : 0.52
+    box('TopAccent', [left, top, lead, 0.055], c.deep)
+    box('TopRule', [left + lead, top, width - lead, weight], c.ink)
     tx('Footer', a.chrome.footer, `${d.source} · ${d.asOf}`, t.source, { color: c.muted })
     tx(
       'Page',
       a.chrome.page,
       `${String(s + 1).padStart(2, '0')} / ${String(content.slides.length).padStart(2, '0')}`,
       t.source,
-      { color: c.muted },
+      { color: c.deep, bold: true },
+      'body',
+      'right',
     )
     if (l.role === 'cover') {
-      tx('Masthead', [0.8, 0.65, 11.7, 0.3], d.basis, t.label, { color: c.muted })
-      tx('CoverTitle', r.title, d.title, t.cover, {}, 'display')
-      tx('Abstract', r.abstract, d.abstract, 18, {}, 'display')
+      tx('Masthead', [left, 0.65, width, 0.33], d.basis, t.label, { color: c.deep })
+      tx('CoverTitle', r.title, d.title, t.cover, { color: c.deep }, 'display')
+      tx('Abstract', r.abstract, d.abstract, 18, { color: c.muted }, 'display')
       const [x, y, w, h] = r.metrics,
         cw = w / d.metrics.length
-      rule('MetricRule', x, y - 0.25, w)
       d.metrics.forEach((m, i) => {
         const xx = x + i * cw
-        box(`MetricTick${i}`, [xx, y + 0.04, 0.025, 1.05], c.terracotta)
-        tx(`Metric${i}Value`, [xx + 0.16, y, cw - 0.25, 0.56], m.value, t.metric, {}, 'display')
-        tx(`Metric${i}Label`, [xx + 0.16, y + 0.65, cw - 0.25, 0.3], m.label, t.label)
-        tx(`Metric${i}Detail`, [xx + 0.16, y + 1, cw - 0.25, h - 1], m.detail, t.source, {
+        rule(`MetricRule${i}`, xx, y - 0.15, cw - 0.25, c.deep)
+        tx(`Metric${i}Value`, [xx, y, cw - 0.25, 0.56], m.value, t.metric, {}, 'display')
+        tx(`Metric${i}Label`, [xx, y + 0.65, cw - 0.25, 0.3], m.label, t.label, { color: c.deep })
+        tx(`Metric${i}Detail`, [xx, y + 1, cw - 0.25, h - 1], m.detail, t.source, {
           color: c.muted,
         })
       })
     } else {
       tx('Title', a.chrome.title, d.title, t.title, {}, 'display')
-      tx('Basis', a.chrome.basis, d.basis, t.label, { color: c.muted })
+      tx('Basis', a.chrome.basis, d.basis, t.label, { color: c.deep })
       if (l.role === 'summary' || l.role === 'decision') {
         const items = d.items,
           [x, y, w, h] = r.main,
@@ -369,7 +402,7 @@ export function createAnnualDeck(design, content) {
           fig(d.charts[0], 0, r.chart0)
           tx(
             'TableName',
-            [r.main[0], r.main[1] - 0.5, r.main[2], 0.36],
+            [r.main[0], r.chart0[1], r.main[2], 0.36],
             d.tableName,
             t.figure,
             {},
@@ -405,8 +438,9 @@ export function createAnnualDeck(design, content) {
         })
       }
     }
-    rule('VerdictRule', 0.65, 6.43, 12.03)
-    tx('Verdict', a.chrome.verdict, d.verdict, t.label, { color: c.ink })
+    rule('VerdictRule', left, 6.39, width)
+    box('VerdictTick', [left - 0.12, 6.51, 0.035, 0.17], c.terracotta)
+    tx('Verdict', a.chrome.verdict, d.verdict, t.label, { color: c.deep })
   }
   const result = finishDesign(
     design,

@@ -150,6 +150,31 @@ test('Clear Value: renamed physical tokens preserve semantic output', () => {
   const c = excerpt([minimal(source.slides[2])])
   assert.deepEqual(createAnnualDeck(renamed, c).patch, createDeck(c).patch)
 })
+test('Clear Value: stacked bars and columns have flush edges and matching legend keys', () => {
+  for (const kind of ['bar', 'column']) {
+    const slide = clone(source.slides[4])
+    const chart = slide.data.charts[0]
+    chart.kind = kind
+    // Exercise both the secondary tone and a current series above the outline threshold.
+    chart.series[1].values = [12, 14]
+    const { ops } = createDeck(excerpt([slide])).patch
+    const style = ops.find((op) => op.op === 'set-chart')
+    assert.equal(style.plot.overlap, 100)
+    assert.equal(style.dataLabels[0].position, 'center')
+    assert.equal(new Set(style.series.map((s) => s.fill.color)).size, 3)
+    for (const [i, series] of style.series.entries()) {
+      assert.deepEqual(series.line, { noLine: true })
+      assert.notEqual(series.fill.color, DESIGN.colors.paper)
+      const key = ops.find((op) => op.shape?.name === `S0_Fig0Key${i}` && op.fill)
+      assert.deepEqual(key.fill, series.fill)
+    }
+    chart.series[0].name = 'Recurring operating income'
+    const fallback = createDeck(excerpt([slide])).patch.ops
+    assert.ok(fallback.some((op) => op.text === chart.series.map((s) => s.name).join(' / ')))
+    assert.ok(!fallback.some((op) => op.name?.startsWith('S0_Fig0Key')))
+  }
+})
+
 test('Clear Value: raw series and literal tiny matrix strings remain exact', () => {
   assert.equal(annualNumber(-1e-8), '-1e-8')
   const s = minimal(source.slides[3])

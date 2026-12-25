@@ -291,8 +291,7 @@ vision low 出现 `new`/`changed` 时先人工 review PNG，确认是可接受�
 人工逐页 PNG review 后由用户确认，再带
 `--manual-hard-defects 0 --readiness production --confirm-manual-png-review --write`。
 promotion 的 catalog-update 同样传本轮 `--out`，不能重新读取共享默认目录。
-用户可见 showcase（`assets/examples/deckkits/<id>/`）用 `just deckkit-examples` 维护，
-通常在 production 阶段才补。
+用户可见 showcase（`assets/examples/deckkits/<id>/`）与 `manifest.json` 须在登记 golden benchmark 后即通过 `just deckkit-examples -d <id>` 与 `just deckkit-examples check -d <id>` 同步（包括新 `candidate` 套件，因为 `tools/tests/maintenance/examples-layout.test.mjs` 要求已登记的 golden 用例与 showcase manifest 1:1 对齐）。
 单套件更新和检查传 `-d <id>`，只刷新该套件的产物与 catalog 元数据；其他套件已有的
 readiness、版本和推荐场景保持原值。全量元数据同步使用不带 `-d` 的命令。
 

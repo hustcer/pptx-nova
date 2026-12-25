@@ -2,8 +2,26 @@
 
 Read this reference when a selected catalog entry has `designContract`. Other DeckKits keep their
 existing workflow. [Aqua Civic](../../assets/deckkits/aqua-civic/intent.md) supports documentary comparisons, editable picture guides, ordered site diagrams and an editable composition ring. Registered designs include `biennale-yellow`, `cartesian`, `broadside`, `long-table`,
-`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine`, `citron-press`, `cream-poster`, `ivory-yearbook`, `copper-memo` and `cerulean-note`; this is a pptx-nova
+`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine`, `citron-press`, `cream-poster`, `ivory-yearbook`, `copper-memo`, `cerulean-note` and `mint-outlook`; this is a pptx-nova
 extension, not a new xdoc format.
+
+`mint-outlook` (`mint-outlook/v1`) provides twelve institutional annual-outlook and investment-committee
+responsibilities with twenty-four registered layouts grounded in continuous crisp white (`#FFFFFF`),
+midnight-navy assertion titles and heavy rules (`#000533`), electric-cobalt emphasis (`#001AFF`),
+neon-mint signal markers and execution gates (`#1EFF8F`), rounded soft-mint conclusion and downgrade
+panels (`#A5FFD2` / `#D2FFE9`), and cool-lavender comparative tracks and scenario fans (`#A29AFF` /
+`#DAD7FF`, deepened to WCAG-AA `#5147B8` for lavender ink on white), reserving full-bleed `#000533`
+strictly for `outlookSectionSlide` (`navy-mosaic`) with its `#1EFF8F` arrow tile and rounded-square
+mosaic. It combines native 2D multi-series line and clustered column charts, open horizontal-rule
+native tables (zero vertical borders, zero default icons, single-paragraph cells), reconciled `#1783FF`
+waterfall bridges, inline lavender/mint progress bars, 3-column economics with Key Readouts rails,
+4-column thematic surveys and pale-mint focus panels, 3-path scenario fans with sensitivity tables,
+two-to-three stage execution gate timelines, optional Tabler outline icons on bridge drivers and
+four-column pillars, and lightweight editable `pictureFill` architectural plates (`*_Fill_*`) on
+`outlookDossierSlide` and `outlookCoverSlide` (`plate-right`). Typography is strictly upright `Inter`
+
+- `Noto Sans SC` with a `10.5pt` floor. Read its [intent](../../assets/deckkits/mint-outlook/intent.md)
+  for capacities, contrast tokens, and manual-edit sync boundaries.
 
 `cerulean-note` (`cerulean-note/v1`) provides twelve institutional research-memo responsibilities
 with twenty-four registered layouts grounded in continuous crisp paper white (`#FFFFFF`), grape-plum

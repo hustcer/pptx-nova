@@ -1,0 +1,216 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "outlookTrendSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eyebrow",
+    "title",
+    "subtitle",
+    "runningTitle",
+    "chartHeading",
+    "rankHeading",
+    "chart",
+    "ranking",
+    "conclusion",
+    "note"
+  ],
+  "properties": {
+    "eyebrow": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.133,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 20,
+        "widthIn": 12.133,
+        "heightIn": 0.48,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.133,
+        "heightIn": 0.26,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "runningTitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 8.533,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "chartHeading": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13,
+        "widthIn": 7.25,
+        "heightIn": 0.31,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "rankHeading": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13,
+        "widthIn": 4.583,
+        "heightIn": 0.31,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "chart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["categories", "series"],
+      "properties": {
+        "yMin": {
+          "type": "number",
+          "x-slotRole": "control",
+          "x-slotProbeOmit": true
+        },
+        "yMax": {
+          "type": "number",
+          "x-slotRole": "control",
+          "x-slotProbeOmit": true
+        },
+        "categories": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "series": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "values"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "values": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 5,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ranking": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "detail", "delta"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 11.5,
+              "widthIn": 3.4330000000000003,
+              "heightIn": 0.28,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 3.4330000000000003,
+              "heightIn": 0.26,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "delta": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 18.5,
+              "widthIn": 1.1,
+              "heightIn": 0.42,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          }
+        }
+      }
+    },
+    "conclusion": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 4.583,
+        "heightIn": 1.08,
+        "lineHeight": 1.5,
+        "maxLines": 4
+      }
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.133,
+        "heightIn": 0.34,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    }
+  }
+}

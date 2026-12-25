@@ -1,0 +1,227 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "outlookCoverSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eyebrow",
+    "codeLine",
+    "titleLine1",
+    "titleLine2Prefix",
+    "titleLine2Accent",
+    "subtitle",
+    "kpis",
+    "metaLeft",
+    "metaRight",
+    "decisionTag",
+    "decisionText",
+    "source",
+    "runningTitle"
+  ],
+  "properties": {
+    "eyebrow": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 7.2,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "codeLine": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 4.732999999999999,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "titleLine1": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 24,
+        "widthIn": 7.65,
+        "heightIn": 0.83,
+        "lineHeight": 1.18,
+        "maxLines": 2
+      }
+    },
+    "titleLine2Prefix": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 24,
+        "widthIn": 3.825,
+        "heightIn": 0.83,
+        "lineHeight": 1.18,
+        "maxLines": 2
+      }
+    },
+    "titleLine2Accent": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 24,
+        "widthIn": 3.825,
+        "heightIn": 0.83,
+        "lineHeight": 1.18,
+        "maxLines": 2
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11.5,
+        "widthIn": 7.65,
+        "heightIn": 0.56,
+        "lineHeight": 1.5,
+        "maxLines": 2
+      }
+    },
+    "kpis": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "value", "unit", "note"],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 3.65,
+              "heightIn": 0.26,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 32,
+              "widthIn": 2.117,
+              "heightIn": 0.56,
+              "lineHeight": 1.18,
+              "maxLines": 1
+            }
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 13,
+              "widthIn": 1.533,
+              "heightIn": 0.56,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 3.65,
+              "heightIn": 0.48,
+              "lineHeight": 1.5,
+              "maxLines": 2
+            }
+          }
+        }
+      }
+    },
+    "metaLeft": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 7.6,
+        "heightIn": 0.26,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "metaRight": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 4.432999999999999,
+        "heightIn": 0.26,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "decisionTag": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 11,
+        "widthIn": 1.2,
+        "heightIn": 0.26,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "decisionText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 7.130000000000001,
+        "heightIn": 0.48,
+        "lineHeight": 1.5,
+        "maxLines": 2
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 6.7,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "runningTitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 4.1,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    }
+  }
+}

@@ -410,6 +410,15 @@
       "buildPath": "../../assets/deckkits/cerulean-note/examples/build.mjs",
       "expectedPath": "cases/cerulean-note/golden-corridor/expected.json",
       "reviewPath": "cases/cerulean-note/golden-corridor/review.md"
+    },
+    {
+      "id": "mint-outlook.golden-storage",
+      "deckkit": "mint-outlook",
+      "kind": "golden",
+      "contentPath": "../../assets/deckkits/mint-outlook/examples/content.json",
+      "buildPath": "../../assets/deckkits/mint-outlook/examples/build.mjs",
+      "expectedPath": "cases/mint-outlook/golden-storage/expected.json",
+      "reviewPath": "cases/mint-outlook/golden-storage/review.md"
     }
   ]
 }

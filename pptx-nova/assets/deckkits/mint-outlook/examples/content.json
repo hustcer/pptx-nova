@@ -1,0 +1,557 @@
+{
+  "meta": {
+    "deckkit": "mint-outlook",
+    "photoMode": "placeholder"
+  },
+  "slides": [
+    {
+      "type": "outlookCoverSlide",
+      "layoutId": "executive-cover",
+      "data": {
+        "eyebrow": "01 · CORE VIEW   ANNUAL INFRASTRUCTURE OUTLOOK",
+        "codeLine": "GSB-2027-OUTLOOK · RELEASED 2027-01-18",
+        "titleLine1": "2027: Grid-Scale Storage",
+        "titleLine2Prefix": "From Peak Shaving to ",
+        "titleLine2Accent": "Grid-Forming Core",
+        "subtitle": "Global utility battery & power-grid outlook, 2027–2031: 14 power markets, 6 grid corridors, 480 utility projects · 全球储能展望",
+        "kpis": [
+          {
+            "label": "Utility storage market (2027E)",
+            "value": "4,850",
+            "unit": "USD 10m",
+            "note": "Nominal USD · YoY +14.1% · Net +600"
+          },
+          {
+            "label": "2031E base case (50% probability)",
+            "value": "8,400",
+            "unit": "USD 10m",
+            "note": "Base assumption: 4-hour dispatch share 62% (2031E)"
+          }
+        ],
+        "metaLeft": "Publisher  Meridian Power Research  |  Release date  2027-01-18",
+        "metaRight": "Code GSB-2027-OUTLOOK · Horizon 2027–2031",
+        "decisionTag": "DECISION",
+        "decisionText": "12-month mandate: Slide 12 requests approval for four sleeve shifts (100% balanced) and two market-trigger rules.",
+        "source": "Source: synthetic model panel, 90 EPCs and 480 utility stations; nominal USD at 2027 FX",
+        "runningTitle": "Grid-Scale Storage Outlook 2027"
+      }
+    },
+    {
+      "type": "outlookSectionSlide",
+      "layoutId": "navy-mosaic",
+      "data": {
+        "eyebrow": "02 · CHAPTER STANCE   STRUCTURAL INFLECTION",
+        "sectionNumber": "01",
+        "title": "Grid-forming controls and tolling revenue reset project returns",
+        "summary": "Three committee questions frame our 2027–2031 capital thesis across dispatch software, inverter hardware, and regional substations.",
+        "questionsHeading": "COMMITTEE FOCUS QUESTIONS",
+        "questions": [
+          {
+            "tag": "Q1",
+            "text": "Which layers capture the net +600 incremental revenue pool in 2027E as cell prices normalize?"
+          },
+          {
+            "tag": "Q2",
+            "text": "How do contracted capacity payments and multi-hour spreads stabilize project payback across regions?"
+          },
+          {
+            "tag": "Q3",
+            "text": "What interconnection, transformer, and tariff thresholds would force a base-case downgrade?"
+          }
+        ],
+        "runningTitle": "Grid-Scale Storage Outlook 2027 · Investment Committee Edition"
+      }
+    },
+    {
+      "type": "outlookBridgeSlide",
+      "layoutId": "bridge-left",
+      "data": {
+        "eyebrow": "03 · ATTRIBUTION   GROWTH DRIVERS",
+        "title": "Longer discharge duration and faster grid hookups drive 2027E expansion",
+        "subtitle": "Basis: nominal USD at 2027 FX · Units: USD 10m · Synthetic panel through 2026-12-31 · E = estimate",
+        "runningTitle": "Grid-Scale Storage Outlook 2027 · Investment Committee Edition",
+        "chartHeading": "Market bridge: 2026 → 2027E (USD 10m)",
+        "railHeading": "Drivers & evidence (YoY basis)",
+        "yMax": 5400,
+        "items": [
+          { "label": "2026 Base", "value": 4250, "kind": "total" },
+          { "label": "Grid EMS", "value": 210, "kind": "step" },
+          { "label": "BESS Packs", "value": 160, "kind": "step" },
+          { "label": "PCS & Grid", "value": 140, "kind": "step" },
+          { "label": "Site EPC", "value": 90, "kind": "step" },
+          { "label": "2027E Total", "value": 4850, "kind": "total" }
+        ],
+        "drivers": [
+          {
+            "tag": "01",
+            "icon": "battery-charging",
+            "kicker": "Extend · Duration",
+            "metric": "+0.8 hr",
+            "detail": "Utility projects with ≥4-hour duration: 42% → 54% of builds"
+          },
+          {
+            "tag": "02",
+            "icon": "bolt",
+            "kicker": "Queue · Grid hookup",
+            "metric": "-5 months",
+            "detail": "Median substation interconnection wait: 29 → 24 months"
+          },
+          {
+            "tag": "03",
+            "icon": "cpu",
+            "kicker": "Software · Dispatch",
+            "metric": "+8pp",
+            "detail": "Automated bidding & grid-forming firmware share: 31% → 39%"
+          },
+          {
+            "tag": "04",
+            "icon": "shield-check",
+            "kicker": "Backlog · Visibility",
+            "metric": "1.6x",
+            "detail": "Signed tolling backlog / TTM revenue: 1.6x (1.3x prior)"
+          }
+        ],
+        "note": "Note: four steps reconcile to +600 = 210 + 160 + 140 + 90 (matches slide 4); right column shows synthetic panel medians."
+      }
+    },
+    {
+      "type": "outlookTrendSlide",
+      "layoutId": "chart-left",
+      "data": {
+        "eyebrow": "04 · VALUE POOL   BY LAYER",
+        "title": "Dispatch software & power conversion capture 58% of 2027E growth",
+        "subtitle": "Basis: nominal USD at 2027 FX · Four layers equal total market · Axis starts at 400 to clarify slope differences",
+        "runningTitle": "Grid-Scale Storage Outlook 2027 · Investment Committee Edition",
+        "chartHeading": "Layer scale, two points (USD 10m) — slope = growth",
+        "rankHeading": "Increment ranking (USD 10m · descending)",
+        "chart": {
+          "yMin": 400,
+          "yMax": 2200,
+          "categories": ["2026", "2027E"],
+          "series": [
+            { "name": "Grid EMS & Software", "values": [940, 1150] },
+            { "name": "BESS Cell Packs", "values": [1820, 1980] },
+            { "name": "PCS & Grid-Forming", "values": [790, 930] },
+            { "name": "Site EPC & O&M", "values": [700, 790] }
+          ]
+        },
+        "ranking": [
+          { "name": "Grid EMS & software", "detail": "940 → 1,150 · +22.3%", "delta": "+210" },
+          { "name": "BESS cell packs", "detail": "1,820 → 1,980 · +8.8%", "delta": "+160" },
+          { "name": "PCS & grid-forming", "detail": "790 → 930 · +17.7%", "delta": "+140" },
+          { "name": "Site EPC & O&M", "detail": "700 → 790 · +12.9%", "delta": "+90" }
+        ],
+        "conclusion": "Grid EMS + PCS represent 42.9% of revenue yet deliver 58.3% of net growth (350 / 600 USD 10m) — value migrates from cells to grid controls.",
+        "note": "Reconciliation: four layers total 4,250 → 4,850, matching the bridge on slide 3; rates compare 2027E with 2026 actual."
+      }
+    },
+    {
+      "type": "outlookColumnSlide",
+      "layoutId": "chart-right",
+      "data": {
+        "eyebrow": "05 · REGIONAL VELOCITY   CAPACITY ADDITIONS",
+        "title": "Grid-forming mandates lift utility additions across five regional hubs",
+        "subtitle": "Basis: commissioned GWh per calendar year · Synthetic utility registry · 2026 actual vs 2027E committed pipeline",
+        "runningTitle": "Grid-Scale Storage Outlook 2027 · Investment Committee Edition",
+        "argumentHeading": "Regional deployment drivers",
+        "arguments": [
+          {
+            "heading": "Capacity auctions anchor baseload returns",
+            "body": "Multi-year availability contracts across Texas, UK, and Australia insulate top hubs from merchant volatility."
+          },
+          {
+            "heading": "4-hour systems replace 2-hour peaking units",
+            "body": "Evening solar ramps push grid operators toward 4-hour specifications, raising GWh per substation bay."
+          },
+          {
+            "heading": "Grid-forming inverters unlock weak-grid nodes",
+            "body": "Synthetic inertia certification opens rural wind corridors previously curtailed above 45% renewable share."
+          }
+        ],
+        "panelTone": "lavender",
+        "conclusion": "Committed 2027E utility additions rise +31% YoY across the top five hubs, led by North America (+34%) and Asia-Pacific (+32%).",
+        "chartHeading": "Annual utility additions by hub (GWh · 2026 vs 2027E)",
+        "chart": {
+          "categories": ["N. America", "APAC", "Europe", "UK", "LatAm"],
+          "series": [
+            { "name": "2026 Actual", "values": [48, 62, 24, 14, 9] },
+            { "name": "2027E Pipeline", "values": [64, 82, 33, 19, 13] }
+          ]
+        },
+        "note": "Note: figures represent utility-scale installations ≥50 MWh; residential and behind-the-meter C&I systems excluded."
+      }
+    },
+    {
+      "type": "outlookMatrixSlide",
+      "layoutId": "bars-inline",
+      "data": {
+        "eyebrow": "06 · DEMAND   GRID CORRIDORS",
+        "title": "Solar-heavy grids lead today; industrial microgrids drive the next wave",
+        "subtitle": "Basis: nominal USD at 2027 FX · Penetration = substations with ≥4h storage active for 12 months · 2027E",
+        "runningTitle": "Grid-Scale Storage Outlook 2027 · Investment Committee Edition",
+        "headers": [
+          "Grid corridor (penetration rank)",
+          "4-hour storage share",
+          "Share",
+          "2027E spend",
+          "YoY spend"
+        ],
+        "barMax": 68,
+        "rows": [
+          {
+            "group": "Solar-peak transmission",
+            "share": 68,
+            "shareText": "68%",
+            "investment": "1,420",
+            "yoy": "+15.2%",
+            "highlight": false
+          },
+          {
+            "group": "Offshore wind landing",
+            "share": 54,
+            "shareText": "54%",
+            "investment": "1,180",
+            "yoy": "+19.4%",
+            "highlight": false
+          },
+          {
+            "group": "Metro load centers",
+            "share": 41,
+            "shareText": "41%",
+            "investment": "940",
+            "yoy": "+12.1%",
+            "highlight": false
+          },
+          {
+            "group": "Hydro-thermal balancing",
+            "share": 30,
+            "shareText": "30%",
+            "investment": "690",
+            "yoy": "+8.6%",
+            "highlight": false
+          },
+          {
+            "group": "Industrial microgrids (园区微网)",
+            "share": 21,
+            "shareText": "21%",
+            "investment": "620 (EaaS)",
+            "yoy": "+28.5% · Fastest",
+            "highlight": true
+          }
+        ],
+        "note": "Note: industrial microgrid spend reflects Energy-as-a-Service contracts (620 USD 10m); other corridors reflect utility capex.",
+        "conclusion": "Solar corridors enter repeat buildouts; industrial microgrids (21% penetrated; +28.5% EaaS) offer the widest whitespace."
+      }
+    },
+    {
+      "type": "outlookEconomicsSlide",
+      "layoutId": "readout-rail",
+      "data": {
+        "eyebrow": "07 · ECONOMICS   UNIT PROFITABILITY",
+        "title": "Recurring software fees and grid-forming PCS—not bare cells—drive margins",
+        "subtitle": "Basis: 90-supplier synthetic panel · Nominal USD · Data through 2026-12-31 · Trailing 12 months",
+        "runningTitle": "Grid-Scale Storage Outlook 2027 · Investment Committee Edition",
+        "columns": [
+          {
+            "title": "Grid EMS platforms",
+            "tag": "Margin engine",
+            "thesis": "Automated arbitrage and fleet telemetry lock in multi-year SaaS fees with high renewal.",
+            "metrics": [
+              { "value": "58%", "label": "Recurring fleet fee share" },
+              { "value": "71%", "label": "Software gross margin" },
+              { "value": "116%", "label": "Net revenue retention (NRR)" }
+            ]
+          },
+          {
+            "title": "Grid-forming PCS",
+            "thesis": "Utility compliance testing creates durable barriers; backlog covers over a year of revenue.",
+            "metrics": [
+              { "value": "640", "label": "USD 10m tier-1 backlog" },
+              { "value": "11.4 mo", "label": "Order book coverage" },
+              { "value": "41%", "label": "Hardware gross margin" }
+            ]
+          },
+          {
+            "title": "Cell pack assemblers",
+            "thesis": "Overcapacity compresses pack pricing; volume growth alone no longer lifts EBITDA.",
+            "metrics": [
+              { "value": "1,980", "label": "USD 10m cell pack revenue" },
+              { "value": "19%", "label": "Pack gross margin" },
+              { "value": "$74", "label": "Avg. LFP pack USD / kWh" }
+            ]
+          }
+        ],
+        "railHeading": "KEY READOUTS",
+        "readouts": [
+          { "value": "49%", "caption": "Top-10 PCS share (+4pp YoY)", "tone": "navy" },
+          { "value": "116%", "caption": "Grid EMS platform NRR", "tone": "navy" },
+          { "value": "71% vs 19%", "caption": "EMS vs. pack gross margin", "tone": "cobalt" },
+          { "value": "-11.4%", "caption": "LFP pack ASP YoY ($74/kWh)", "tone": "red" }
+        ],
+        "synthesis": "M&A (last 12 months): 54 deals totaling 148 (USD 10m); 69% acquired EMS telemetry, virtual power plants, or grid-forming IP."
+      }
+    },
+    {
+      "type": "outlookFourcolSlide",
+      "layoutId": "four-columns",
+      "data": {
+        "eyebrow": "08 · SYSTEM PILLARS   TECHNICAL MOATS",
+        "title": "Four technical moats separate utility leaders from commodity vendors",
+        "subtitle": "Basis: utility RFP scoring weights across 14 markets · Synthetic technical benchmark · 2027E procurement standards",
+        "runningTitle": "Grid-Scale Storage Outlook 2027 · Investment Committee Edition",
+        "pillars": [
+          {
+            "tag": "01",
+            "icon": "bolt",
+            "title": "Synthetic inertia",
+            "metric": "<12 ms",
+            "body": "Sub-cycle voltage and frequency response lets inverters stabilize low-inertia grids without synchronous condensers."
+          },
+          {
+            "tag": "02",
+            "icon": "cpu",
+            "title": "Bidding telemetry",
+            "metric": "+18% rev",
+            "body": "Co-optimizing day-ahead energy, ancillary reserves, and degradation lift raises annualized IRR by 240 bps."
+          },
+          {
+            "tag": "03",
+            "icon": "shield-check",
+            "title": "Thermal safety",
+            "metric": "Zero prop.",
+            "body": "Cell-level liquid cooling and gas-vent diagnostics satisfy metropolitan fire codes and cut insurance premiums."
+          },
+          {
+            "tag": "04",
+            "icon": "battery-charging",
+            "title": "Cycle warranty",
+            "metric": "12,000 cyc",
+            "body": "20-year augmentation guarantees backed by real-time state-of-health models unlock non-recourse project debt."
+          }
+        ],
+        "mintTakeaway": "Bankability premium: vendors clearing all four technical screens win 74% of tier-1 utility tenders at +6pp margin spread.",
+        "lavenderTakeaway": "Watch item: rapid sodium-ion pilot deployments could enter 2-hour stationary applications by 2029 without altering PCS moats."
+      }
+    },
+    {
+      "type": "outlookScenarioSlide",
+      "layoutId": "fan-left",
+      "data": {
+        "eyebrow": "09 · SCENARIOS   2027–2031",
+        "title": "2031 base case: 8,400 (USD 10m); interconnection speed is most sensitive",
+        "subtitle": "Basis: probability-weighted range, not a point forecast · Straight bands connect two endpoints · Units: USD 10m",
+        "runningTitle": "Grid-Scale Storage Outlook 2027 · Investment Committee Edition",
+        "fanHeading": "2027E → 2031E scenario range (USD 10m; probabilities)",
+        "assumptionsHeading": "Scenario assumptions (2031E)",
+        "yMin": 4500,
+        "yMax": 10500,
+        "startYear": "2027E",
+        "endYear": "2031E",
+        "startValue": 4850,
+        "startLabel": "4,850 (2027E current)",
+        "upside": { "value": 10100, "label": "10,100 (Upside 25%)", "cagr": "20.1% CAGR" },
+        "base": { "value": 8400, "label": "8,400 (Base 50%)", "cagr": "14.7% CAGR" },
+        "downside": { "value": 6700, "label": "6,700 (Downside 25%)", "cagr": "8.4% CAGR" },
+        "assumptions": [
+          {
+            "title": "Upside case (25%)",
+            "detail": "Queue wait 16 mo | 4h share 72%\nMedian levered IRR 13.8%"
+          },
+          {
+            "title": "Base case (50%)",
+            "detail": "Queue wait 22 mo | 4h share 62%\nMedian levered IRR 11.4%"
+          },
+          {
+            "title": "Downside case (25%)",
+            "detail": "Queue wait 32 mo | Tariff shock +15%\nMedian levered IRR 8.2%"
+          }
+        ],
+        "crossRef": "Allocation weights adjust at queue thresholds (slide 12).",
+        "sensitivityHeaders": ["Sensitivity test", "Variable change", "2031 impact"],
+        "sensitivityRows": [
+          {
+            "test": "Interconnection queue",
+            "change": "±4 months vs. base",
+            "impact": "2031 market moves ≈ ±740 (USD 10m) in opposite direction"
+          },
+          {
+            "test": "LFP cell pack ASP",
+            "change": "Further 12% decline",
+            "impact": "4-hour project share +4pp (lower capex accelerates EPC FID)"
+          }
+        ]
+      }
+    },
+    {
+      "type": "outlookRiskSlide",
+      "layoutId": "rule-top",
+      "data": {
+        "eyebrow": "10 · RISKS   PROBABILITY RANKED",
+        "title": "Transformer delays and tariffs lead risks; all five carry clear thresholds",
+        "subtitle": "Basis: 2027–2029 occurrence estimates · Synthetic nominal USD impact · No single risk breaks base case",
+        "runningTitle": "Grid-Scale Storage Outlook 2027 · Investment Committee Edition",
+        "downgradeRule": "Downgrade rule: trim base case if any two top risks breach thresholds for two consecutive quarterly reviews.",
+        "headers": [
+          "Risk (probability)",
+          "Quantified impact",
+          "Mitigation threshold (deadline)",
+          "Owner",
+          "Progress"
+        ],
+        "risks": [
+          {
+            "name": "Transformer bottleneck",
+            "probability": "45%",
+            "impact": "2028 energization slip: 4–6 months",
+            "threshold": "Multi-vendor frame slots ≥80% by 2027Q3",
+            "owner": "Grid ops",
+            "progressLabel": "68% contracted",
+            "progressPct": 68
+          },
+          {
+            "name": "Cross-border cell tariffs",
+            "probability": "35%",
+            "impact": "Project capex lift: +9% on imports",
+            "threshold": "Regional pack assembly ≥55% by 2028Q1",
+            "owner": "Supply lead",
+            "progressLabel": "52% localized",
+            "progressPct": 52
+          },
+          {
+            "name": "Merchant spread compression",
+            "probability": "30%",
+            "impact": "Uncontracted IRR cut: -210 bps",
+            "threshold": "Tolling / capacity floor ≥65% of MW",
+            "owner": "Commercial",
+            "progressLabel": "74% contracted",
+            "progressPct": 74
+          },
+          {
+            "name": "Grid cyber compliance",
+            "probability": "25%",
+            "impact": "Dispatch halt risk: 180 (USD 10m)",
+            "threshold": "100% NERC/IEC audit pass by 2027Q4",
+            "owner": "Security",
+            "progressLabel": "46% audited",
+            "progressPct": 46
+          },
+          {
+            "name": "Thermal event permitting",
+            "probability": "20%",
+            "impact": "Metro siting delay: 6–9 months",
+            "threshold": "NFPA-855A clearance across 100% bids",
+            "owner": "Safety lead",
+            "progressLabel": "82% certified",
+            "progressPct": 82
+          }
+        ],
+        "note": "Note: every risk pairs a measurable trigger with an accountable owner; mint bars show verified completion share."
+      }
+    },
+    {
+      "type": "outlookDossierSlide",
+      "layoutId": "triptych-plates",
+      "data": {
+        "eyebrow": "11 · FIELD DOSSIER   REFERENCE STATIONS",
+        "title": "Three flagship stations prove 4-hour dispatch and grid-forming economics",
+        "subtitle": "Basis: synthetic benchmark stations · Replace vector plates via PowerPoint Shape Fill → Picture on *_Fill_* rectangles",
+        "runningTitle": "Grid-Scale Storage Outlook 2027 · Investment Committee Edition",
+        "exhibitHeading": "Editable station plates (Select S10_Picture*_Fill_* in PowerPoint to insert site photography)",
+        "plates": [
+          {
+            "code": "SITE 01 · WEST TEXAS CORRIDOR",
+            "title": "Desert Mesa 400 MWh BESS",
+            "metric": "12.4% levered IRR · 4.0 hr",
+            "caption": "Co-located solar-plus-storage station with 65% tolled capacity and automated sub-second frequency response.",
+            "motif": "storage",
+            "emphasis": true
+          },
+          {
+            "code": "SITE 02 · NORTH SEA LANDING",
+            "title": "Dogger Coast 250 MW Substation",
+            "metric": "99.3% availability · 11 ms",
+            "caption": "Grid-forming inverter bank absorbing offshore wind ramps and avoiding 140 GWh of annual curtailment.",
+            "motif": "substation",
+            "emphasis": false
+          },
+          {
+            "code": "SITE 03 · PORT INDUSTRIAL PARK",
+            "title": "Harbor Microgrid (港口微网)",
+            "metric": "+28.5% EaaS growth · 18 mo",
+            "caption": "Modular shore-power and crane peak-shaving array funded under a 10-year fixed availability subscription.",
+            "motif": "terminal",
+            "emphasis": false
+          }
+        ]
+      }
+    },
+    {
+      "type": "outlookResolutionSlide",
+      "layoutId": "gates-bottom",
+      "data": {
+        "eyebrow": "12 · RESOLUTION   PENDING APPROVAL",
+        "title": "12-month overweight: grid EMS + grid-forming PCS; two-stage rebalance",
+        "subtitle": "Scope: clean-grid infrastructure sleeve · Target weights · Execution: 2027-02 to 2027-12 · Basis: 2028E forecasts",
+        "runningTitle": "Grid-Scale Storage Outlook 2027 · Investment Committee Edition",
+        "headers": ["Infrastructure layer", "Target weight", "Change", "Rationale (key metrics)"],
+        "rows": [
+          {
+            "segment": "Grid EMS & software",
+            "stance": "Overweight",
+            "weight": "35%",
+            "change": "+10pp",
+            "tone": "positive",
+            "rationale": "2028E growth 22.3% | Recurring mix 58% | Gross margin 71%"
+          },
+          {
+            "segment": "Grid-forming PCS",
+            "stance": "Overweight",
+            "weight": "30%",
+            "change": "+8pp",
+            "tone": "positive",
+            "rationale": "Growth 17.7% | Backlog 11.4 mo | Gross margin 41%"
+          },
+          {
+            "segment": "BESS cell packs",
+            "stance": "Underweight",
+            "weight": "20%",
+            "change": "-10pp",
+            "tone": "negative",
+            "rationale": "Growth 8.8% | Pack ASP -11.4% | Margin pressure persists"
+          },
+          {
+            "segment": "Site EPC & O&M",
+            "stance": "Underweight",
+            "weight": "15%",
+            "change": "-8pp",
+            "tone": "negative",
+            "rationale": "Growth 12.9% | Transformer bottlenecks cap throughput"
+          }
+        ],
+        "total": {
+          "label": "Total check",
+          "weight": "100%",
+          "change": "0",
+          "rationale": "Adds +18pp offset cuts -18pp; total sleeve weight unchanged"
+        },
+        "cadenceHeading": "Execution cadence · Two-stage gates",
+        "startCaption": "02 · Resolution effective\nLaunch on IC sign-off",
+        "gates": [
+          {
+            "pos": 0.5,
+            "title": "06-30 Gate 1",
+            "detail": "50% reallocated",
+            "stageLabel": "Stage 1 · Shift liquid EMS & PCS first"
+          },
+          {
+            "pos": 1.0,
+            "title": "12-15 Gate 2",
+            "detail": "100% complete",
+            "stageLabel": "Stage 2 · Complete remaining 50%"
+          }
+        ],
+        "triggerText": "Trigger: pause rebalance and reset base case if median interconnection wait exceeds 30 months or tolling floor falls below 55%."
+      }
+    }
+  ]
+}

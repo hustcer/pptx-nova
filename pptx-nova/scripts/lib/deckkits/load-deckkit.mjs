@@ -29,6 +29,7 @@ import * as creamPoster from '../../../assets/deckkits/cream-poster/cream-poster
 import * as ivoryYearbook from '../../../assets/deckkits/ivory-yearbook/ivory-yearbook.kit.mjs'
 import * as copperMemo from '../../../assets/deckkits/copper-memo/copper-memo.kit.mjs'
 import * as ceruleanNote from '../../../assets/deckkits/cerulean-note/cerulean-note.kit.mjs'
+import * as mintOutlook from '../../../assets/deckkits/mint-outlook/mint-outlook.kit.mjs'
 import { deckkitModulePath } from './module-path.mjs'
 
 // Static registry of bundled DeckKit modules so runtime code never performs
@@ -65,6 +66,7 @@ const BUNDLED_DECKKIT_MODULES = new Map([
   ['ivory-yearbook', ivoryYearbook],
   ['copper-memo', copperMemo],
   ['cerulean-note', ceruleanNote],
+  ['mint-outlook', mintOutlook],
 ])
 
 export function bundledDeckkitIds() {

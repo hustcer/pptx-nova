@@ -1,0 +1,212 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "outlookBridgeSlide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eyebrow",
+    "title",
+    "subtitle",
+    "runningTitle",
+    "chartHeading",
+    "railHeading",
+    "items",
+    "drivers",
+    "note"
+  ],
+  "properties": {
+    "eyebrow": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.133,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 20,
+        "widthIn": 12.133,
+        "heightIn": 0.48,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.133,
+        "heightIn": 0.26,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "runningTitle": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 8.533,
+        "heightIn": 0.25,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "chartHeading": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13,
+        "widthIn": 7.25,
+        "heightIn": 0.31,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "railHeading": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 13,
+        "widthIn": 4.583,
+        "heightIn": 0.31,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    },
+    "yMax": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "x-slotRole": "control",
+      "x-slotProbeOmit": true
+    },
+    "items": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "value", "kind"],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 1.6925000000000001,
+              "heightIn": 0.3,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "value": {
+            "type": "number",
+            "x-slotRole": "control",
+            "x-slotProbeSequence": [1000, 150, 100, 1250]
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["total", "step"],
+            "x-slotRole": "control",
+            "x-slotProbeSequence": ["total", "step", "step", "total"]
+          }
+        }
+      }
+    },
+    "drivers": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tag", "kicker", "metric", "detail"],
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotRole": "control",
+            "x-slotProbeValue": "01",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 0.32,
+              "heightIn": 0.26,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "kicker": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 2.35368,
+              "heightIn": 0.42,
+              "lineHeight": 1.5,
+              "maxLines": 1
+            }
+          },
+          "metric": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 23,
+              "widthIn": 1.84932,
+              "heightIn": 0.42,
+              "lineHeight": 1.18,
+              "maxLines": 1
+            }
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 10.5,
+              "widthIn": 2.83825,
+              "heightIn": 0.5,
+              "lineHeight": 1.5,
+              "maxLines": 2
+            }
+          },
+          "icon": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "x-slotRole": "control",
+            "x-slotProbeOmit": true
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 12.133,
+        "heightIn": 0.34,
+        "lineHeight": 1.5,
+        "maxLines": 1
+      }
+    }
+  }
+}

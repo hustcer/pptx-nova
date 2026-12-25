@@ -153,6 +153,7 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 | [Ivory Yearbook](ivory-yearbook/examples/content.json)                 | 0.1.0 | 封面、实地档案三联（2 页 4 图位）                                    | 阶梯纸雕   |
 | [Copper Memo](copper-memo/examples/content.json)                       | 0.1.0 | 封面（plate-right）、实地档案三联（2 页 4 图位）                     | 斜切铜版   |
 | [Cerulean Note](cerulean-note/examples/content.json)                   | 0.1.0 | 封面（plate-right）、实地档案三联（2 页 4 图位）                     | 冰蓝线绘   |
+| [Mint Outlook](mint-outlook/examples/content.json)                     | 0.1.0 | 封面（plate-right）、实地档案三联（2 页 4 图位）                     | 薄荷线绘   |
 
 不透明图片能覆盖底图和比例。透明图片或留白会露出底图，可在选择窗格中隐藏同页 `S…_Picture1` 后带有后缀的底图和 `Guide`，保留无后缀的图片控件。图注独立可改。
 
@@ -429,3 +430,12 @@ promotion。
 `noteSectionSlide` 与 `noteDecisionSlide` 支持可选 Tabler 语义图标，`noteDossierSlide` 与封面 `plate-right` 提供轻量可编辑冰蓝线绘图位（`*_Fill_*`），
 可在 PowerPoint 中直接“形状填充 → 图片”换图。当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](cerulean-note/intent.md) 及
 [benchmark review](../../benchmarks/visual/cases/cerulean-note/golden-corridor/review.md)。
+
+`mint-outlook` 0.1.0 为纯白纸底与午夜蓝／薄荷绿／薰衣草紫层级的机构年度展望与投委会套件（`mint-outlook/v1`），提供 12 种页面职责、
+24 种注册构图；以连续纯白底（`#FFFFFF`）、午夜蓝观点标题与重规则线（`#000533`）、电光钴蓝重点强调（`#001AFF`）、
+霓虹薄荷信号标记与执行门槛（`#1EFF8F`）、软薄荷圆角结论条（`#A5FFD2`/`#D2FFE9`）及薰衣草紫对比轨道（`#A29AFF`/`#DAD7FF`，纸面文字加深为 WCAG AA `#5147B8`）组织叙事，
+仅在 `outlookSectionSlide`（`navy-mosaic`）保留满版午夜蓝底与薄荷绿箭头磁贴／圆角马赛克，涵盖配平瀑布桥、原生多系列折线图与簇状柱图、
+开放细线原生表（默认无图标、零竖线、单段单元格）、三栏盈利结构与指标栏、四栏专题与浅薄荷聚焦面板、三路径情景扇形图、风险进度台账及两阶段执行门禁轴，支持中文、英文与混排；
+`outlookBridgeSlide` 与 `outlookFourcolSlide` 支持可选 Tabler 语义图标，`outlookDossierSlide` 与封面 `plate-right` 提供轻量可编辑薄荷线绘图位（`*_Fill_*`），
+可在 PowerPoint 中直接“形状填充 → 图片”换图。当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](mint-outlook/intent.md) 及
+[benchmark review](../../benchmarks/visual/cases/mint-outlook/golden-storage/review.md)。

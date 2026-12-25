@@ -416,7 +416,19 @@
               "noteTradeoffSlide",
               "noteQaSlide",
               "noteDossierSlide",
-              "noteDecisionSlide"
+              "noteDecisionSlide",
+              "outlookCoverSlide",
+              "outlookSectionSlide",
+              "outlookBridgeSlide",
+              "outlookTrendSlide",
+              "outlookColumnSlide",
+              "outlookMatrixSlide",
+              "outlookEconomicsSlide",
+              "outlookFourcolSlide",
+              "outlookScenarioSlide",
+              "outlookRiskSlide",
+              "outlookDossierSlide",
+              "outlookResolutionSlide"
             ]
           },
           "data": {

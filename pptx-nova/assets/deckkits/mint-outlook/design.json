@@ -1,0 +1,432 @@
+{
+  "schemaVersion": "pptx-nova-design/v1",
+  "id": "mint-outlook",
+  "version": "0.1.0",
+  "canvas": {
+    "widthIn": 13.333,
+    "heightIn": 7.5
+  },
+  "fonts": {
+    "display": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "body": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    },
+    "numeral": {
+      "latin": "Inter",
+      "eastAsian": "Noto Sans SC"
+    }
+  },
+  "colors": {
+    "paper": "FFFFFF",
+    "surfaceSoft": "F3F5FA",
+    "navy": "000533",
+    "cobalt": "001AFF",
+    "azure": "1783FF",
+    "mint": "1EFF8F",
+    "mintPanel": "A5FFD2",
+    "mintTint": "D2FFE9",
+    "lavender": "A29AFF",
+    "lavTrack": "DAD7FF",
+    "lavSoft": "ECEBFF",
+    "lavText": "5147B8",
+    "slate": "4E5668",
+    "muted": "5A6275",
+    "rule": "D5DAE4",
+    "green": "166B3C",
+    "red": "B82E24",
+    "teal": "4FA392",
+    "amber": "B48A3E",
+    "inkSub": "D6D3FF"
+  },
+  "textFrame": {
+    "marginLeft": "0in",
+    "marginRight": "0in",
+    "marginTop": "0in",
+    "marginBottom": "0in"
+  },
+  "roles": {
+    "surface": "paper",
+    "text": "navy",
+    "rule": "rule",
+    "series": "azure",
+    "focus": "cobalt"
+  },
+  "theme": {
+    "colors": {
+      "lt1": "paper",
+      "dk1": "navy",
+      "lt2": "surfaceSoft",
+      "dk2": "slate",
+      "accent1": "cobalt",
+      "accent2": "mint",
+      "accent3": "lavender",
+      "accent4": "azure",
+      "accent5": "teal",
+      "accent6": "green",
+      "hlink": "cobalt",
+      "folHlink": "lavText"
+    },
+    "fonts": {
+      "major": "display",
+      "minor": "body"
+    }
+  },
+  "refurbish": {
+    "palette": {
+      "background": "paper",
+      "text": "navy",
+      "muted": "muted",
+      "accent": "cobalt",
+      "line": "rule",
+      "surface": "mintTint"
+    },
+    "fonts": {
+      "display": "display",
+      "body": "body",
+      "cjk": "body"
+    }
+  },
+  "rules": [
+    {
+      "id": "palette",
+      "check": "allowed-colors"
+    },
+    {
+      "id": "fonts",
+      "check": "allowed-fonts"
+    },
+    {
+      "id": "effects",
+      "check": "forbidden-effects",
+      "values": ["shadow", "glow", "reflection", "softEdge"]
+    },
+    {
+      "id": "bounds",
+      "check": "bounds"
+    },
+    {
+      "id": "readable",
+      "check": "font-floor",
+      "minPt": 10.5
+    },
+    {
+      "id": "outlook-language",
+      "check": "outlook-language"
+    }
+  ],
+  "outlook": {
+    "family": "mint-outlook/v1",
+    "typeScale": {
+      "cover": 36,
+      "sectionNum": 52,
+      "sectionTitle": 32,
+      "kpiBig": 32,
+      "kpiMed": 23,
+      "title": 20,
+      "subhead": 13,
+      "subtitle": 10.5,
+      "body": 11,
+      "table": 10.5,
+      "chart": 10.5,
+      "label": 10.5,
+      "meta": 10.5
+    },
+    "rulePt": 0.75,
+    "families": {
+      "outlookCoverSlide": {
+        "role": "cover",
+        "variants": {
+          "executive-cover": {
+            "regions": {
+              "hero": [0.6, 1.12, 12.133, 2.02],
+              "kpis": [0.6, 3.55, 12.133, 1.56],
+              "decision": [0.6, 5.26, 12.133, 1.48]
+            }
+          },
+          "plate-right": {
+            "regions": {
+              "hero": [0.6, 1.12, 7.65, 2.26],
+              "kpis": [0.6, 3.62, 7.65, 1.54],
+              "decision": [8.65, 1.0, 4.083, 5.72]
+            }
+          }
+        },
+        "capacity": {
+          "kpis": [2, 2]
+        }
+      },
+      "outlookSectionSlide": {
+        "role": "section",
+        "variants": {
+          "navy-mosaic": {
+            "regions": {
+              "hero": [0.6, 0.9, 7.25, 3.22],
+              "questions": [0.6, 4.32, 7.25, 2.42],
+              "mosaic": [8.35, 0.95, 4.383, 5.82]
+            }
+          },
+          "mint-band": {
+            "regions": {
+              "hero": [0.6, 0.9, 8.75, 2.72],
+              "questions": [0.6, 3.84, 8.75, 2.86],
+              "mosaic": [9.75, 0.95, 2.983, 5.82]
+            }
+          }
+        },
+        "capacity": {
+          "questions": [2, 3]
+        }
+      },
+      "outlookBridgeSlide": {
+        "role": "bridge",
+        "variants": {
+          "bridge-left": {
+            "regions": {
+              "waterfall": [0.6, 1.52, 7.25, 4.78],
+              "drivers": [8.15, 1.52, 4.583, 4.78],
+              "note": [0.6, 6.44, 12.133, 0.34]
+            }
+          },
+          "bridge-top": {
+            "regions": {
+              "waterfall": [0.6, 1.52, 12.133, 3.06],
+              "drivers": [0.6, 4.74, 12.133, 1.58],
+              "note": [0.6, 6.44, 12.133, 0.34]
+            }
+          }
+        },
+        "capacity": {
+          "items": [4, 6],
+          "drivers": [3, 4]
+        }
+      },
+      "outlookTrendSlide": {
+        "role": "trend",
+        "variants": {
+          "chart-left": {
+            "regions": {
+              "chart": [0.6, 1.52, 7.25, 4.78],
+              "ranking": [8.15, 1.52, 4.583, 3.55],
+              "conclusion": [8.15, 5.2, 4.583, 1.08],
+              "note": [0.6, 6.44, 12.133, 0.34]
+            }
+          },
+          "chart-right": {
+            "regions": {
+              "ranking": [0.6, 1.52, 4.583, 3.55],
+              "conclusion": [0.6, 5.2, 4.583, 1.08],
+              "chart": [5.48, 1.52, 7.253, 4.78],
+              "note": [0.6, 6.44, 12.133, 0.34]
+            }
+          }
+        },
+        "capacity": {
+          "chart.categories": [2, 5],
+          "chart.series": [2, 4],
+          "ranking": [3, 4]
+        }
+      },
+      "outlookColumnSlide": {
+        "role": "column",
+        "variants": {
+          "chart-right": {
+            "regions": {
+              "argument": [0.6, 1.52, 5.45, 3.55],
+              "conclusion": [0.6, 5.2, 5.45, 1.08],
+              "chart": [6.35, 1.52, 6.383, 4.78],
+              "note": [0.6, 6.44, 12.133, 0.34]
+            }
+          },
+          "chart-left": {
+            "regions": {
+              "chart": [0.6, 1.52, 6.383, 4.78],
+              "argument": [7.28, 1.52, 5.453, 3.55],
+              "conclusion": [7.28, 5.2, 5.453, 1.08],
+              "note": [0.6, 6.44, 12.133, 0.34]
+            }
+          }
+        },
+        "capacity": {
+          "chart.categories": [3, 6],
+          "chart.series": [1, 2],
+          "arguments": [2, 3]
+        }
+      },
+      "outlookMatrixSlide": {
+        "role": "matrix",
+        "variants": {
+          "bars-inline": {
+            "regions": {
+              "table": [0.6, 1.56, 12.133, 3.74],
+              "note": [0.6, 5.44, 12.133, 0.3],
+              "conclusion": [0.6, 5.84, 12.133, 0.86]
+            }
+          },
+          "summary-rail": {
+            "regions": {
+              "table": [0.6, 1.56, 8.65, 4.52],
+              "note": [0.6, 6.2, 8.65, 0.5],
+              "conclusion": [9.55, 1.56, 3.183, 5.14]
+            }
+          }
+        },
+        "capacity": {
+          "rows": [3, 5]
+        }
+      },
+      "outlookEconomicsSlide": {
+        "role": "economics",
+        "variants": {
+          "readout-rail": {
+            "regions": {
+              "columns": [0.6, 1.62, 9.26, 4.44],
+              "readouts": [10.18, 1.62, 2.553, 4.44],
+              "synthesis": [0.6, 6.24, 12.133, 0.62]
+            }
+          },
+          "readout-band": {
+            "regions": {
+              "readouts": [0.6, 1.56, 12.133, 1.16],
+              "columns": [0.6, 2.94, 12.133, 3.14],
+              "synthesis": [0.6, 6.24, 12.133, 0.62]
+            }
+          }
+        },
+        "capacity": {
+          "columns": [3, 3],
+          "readouts": [3, 4]
+        }
+      },
+      "outlookFourcolSlide": {
+        "role": "fourcol",
+        "variants": {
+          "four-columns": {
+            "regions": {
+              "pillars": [0.6, 1.56, 12.133, 3.68],
+              "panels": [0.6, 5.42, 12.133, 1.32]
+            }
+          },
+          "focus-panel": {
+            "regions": {
+              "pillars": [0.6, 1.56, 12.133, 3.92],
+              "panels": [0.6, 5.66, 12.133, 1.08]
+            }
+          }
+        },
+        "capacity": {
+          "pillars": [4, 4]
+        }
+      },
+      "outlookScenarioSlide": {
+        "role": "scenario",
+        "variants": {
+          "fan-left": {
+            "regions": {
+              "fan": [0.6, 1.5, 7.85, 3.8],
+              "assumptions": [8.75, 1.5, 3.983, 3.8],
+              "sensitivity": [0.6, 5.44, 12.133, 1.38]
+            }
+          },
+          "fan-wide": {
+            "regions": {
+              "fan": [0.6, 1.48, 12.133, 3.02],
+              "assumptions": [0.6, 4.66, 5.75, 2.18],
+              "sensitivity": [6.65, 4.66, 6.083, 2.18]
+            }
+          }
+        },
+        "capacity": {
+          "assumptions": [3, 3],
+          "sensitivityRows": [2, 3]
+        }
+      },
+      "outlookRiskSlide": {
+        "role": "risk",
+        "variants": {
+          "rule-top": {
+            "regions": {
+              "banner": [0.6, 1.48, 12.133, 0.46],
+              "table": [0.6, 2.08, 12.133, 4.28],
+              "note": [0.6, 6.48, 12.133, 0.32]
+            }
+          },
+          "rule-rail": {
+            "regions": {
+              "table": [0.6, 1.52, 8.85, 4.82],
+              "banner": [9.75, 1.52, 2.983, 4.82],
+              "note": [0.6, 6.48, 12.133, 0.32]
+            }
+          }
+        },
+        "capacity": {
+          "risks": [4, 5]
+        }
+      },
+      "outlookDossierSlide": {
+        "role": "dossier",
+        "variants": {
+          "triptych-plates": {
+            "regions": {
+              "gallery": [0.6, 1.54, 12.133, 5.24]
+            }
+          },
+          "feature-split": {
+            "regions": {
+              "gallery": [0.6, 1.54, 12.133, 5.24]
+            }
+          }
+        },
+        "capacity": {
+          "plates": [2, 3]
+        }
+      },
+      "outlookResolutionSlide": {
+        "role": "resolution",
+        "variants": {
+          "gates-bottom": {
+            "regions": {
+              "table": [0.6, 1.52, 12.133, 3.04],
+              "cadence": [0.6, 4.7, 12.133, 1.48],
+              "trigger": [0.6, 6.28, 12.133, 0.56]
+            }
+          },
+          "gates-right": {
+            "regions": {
+              "table": [0.6, 1.52, 8.05, 4.62],
+              "cadence": [8.95, 1.52, 3.783, 4.62],
+              "trigger": [0.6, 6.28, 12.133, 0.56]
+            }
+          }
+        },
+        "capacity": {
+          "rows": [3, 4],
+          "gates": [2, 3]
+        }
+      }
+    }
+  },
+  "semanticIcons": {
+    "bindings": [
+      {
+        "slideType": "outlookBridgeSlide",
+        "items": "drivers",
+        "target": "DrTag{i}",
+        "placement": "replace",
+        "color": "cobalt",
+        "sizeIn": 0.24
+      },
+      {
+        "slideType": "outlookFourcolSlide",
+        "items": "pillars",
+        "target": "PillarTag{i}",
+        "placement": "replace",
+        "color": "cobalt",
+        "sizeIn": 0.24
+      }
+    ]
+  }
+}

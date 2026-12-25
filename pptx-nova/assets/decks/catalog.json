@@ -416,6 +416,26 @@
       "status": "available"
     },
     {
+      "id": "mint-outlook-showcase",
+      "name": "mint-outlook DeckKit Showcase",
+      "type": "deckkit-showcase",
+      "deckkit": "mint-outlook",
+      "caseId": "mint-outlook.golden-storage",
+      "path": "../examples/deckkits/mint-outlook/deck.pptx",
+      "preview": "../examples/deckkits/mint-outlook/contact-sheet.webp",
+      "content": "../examples/deckkits/mint-outlook/content.json",
+      "summary": "../examples/deckkits/mint-outlook/summary.json",
+      "bestFor": [
+        "annual sector outlook",
+        "institutional investment research",
+        "market attribution and scenario modeling",
+        "portfolio rebalance resolution deck",
+        "年度行业展望与机构投研",
+        "情景分析与投委会决议汇报"
+      ],
+      "status": "preview"
+    },
+    {
       "id": "monochrome-showcase",
       "name": "monochrome DeckKit Showcase",
       "type": "deckkit-showcase",

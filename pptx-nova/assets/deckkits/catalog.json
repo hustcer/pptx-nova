@@ -13596,6 +13596,494 @@
       ],
       "examples": ["cerulean-note/examples/content.json"],
       "designContract": "cerulean-note/design.json"
+    },
+    {
+      "id": "mint-outlook",
+      "version": "0.1.0",
+      "path": "mint-outlook/mint-outlook.kit.mjs",
+      "primitiveDependency": "core-primitives@0.1.0",
+      "readiness": "candidate",
+      "qualityProfile": {
+        "minFontPt": 10.5,
+        "labelFontPt": 10.5,
+        "sourceFontPt": 10.5,
+        "baseline": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+      },
+      "defaultFor": [],
+      "bestFor": [
+        "annual sector outlook",
+        "institutional investment research",
+        "market attribution and scenario modeling",
+        "portfolio rebalance resolution deck",
+        "年度行业展望与机构投研",
+        "情景分析与投委会决议汇报"
+      ],
+      "coverage": {
+        "languages": ["zh", "en", "mixed"],
+        "density": ["normal", "dense"],
+        "slideTypes": [
+          "outlookCoverSlide",
+          "outlookSectionSlide",
+          "outlookBridgeSlide",
+          "outlookTrendSlide",
+          "outlookColumnSlide",
+          "outlookMatrixSlide",
+          "outlookEconomicsSlide",
+          "outlookFourcolSlide",
+          "outlookScenarioSlide",
+          "outlookRiskSlide",
+          "outlookDossierSlide",
+          "outlookResolutionSlide"
+        ]
+      },
+      "supportedSlideTypes": [
+        "outlookCoverSlide",
+        "outlookSectionSlide",
+        "outlookBridgeSlide",
+        "outlookTrendSlide",
+        "outlookColumnSlide",
+        "outlookMatrixSlide",
+        "outlookEconomicsSlide",
+        "outlookFourcolSlide",
+        "outlookScenarioSlide",
+        "outlookRiskSlide",
+        "outlookDossierSlide",
+        "outlookResolutionSlide"
+      ],
+      "visualGrammar": {
+        "schemaVersion": "pptx-nova-visual-grammar/v1",
+        "positioning": "Crisp white institutional annual outlook powered by midnight-navy assertions, electric-cobalt highlights, neon-mint signals, soft-mint rounded conclusion panels, and cool-lavender comparative tracks.",
+        "mood": ["institutional", "analytical", "modern", "authoritative"],
+        "layoutPrinciples": [
+          "Ground the cover and all body slides on continuous crisp white (#FFFFFF) with upper-left eyebrows (y=0.40in), bold midnight-navy assertions, and centered hairline footers.",
+          "Reserve full-bleed midnight navy (#000533) exclusively for outlookSectionSlide (navy-mosaic) with the signature #1EFF8F arrow tile and mint/lavender rounded-square mosaic.",
+          "Use open horizontal-rule native tables (heavy 1.5pt #000533 header and subtotal rules, zero vertical borders, zero default icons) and 1–2 single-block rounded mint/lavender conclusion panels per slide—never tiled card walls."
+        ],
+        "signatureElements": [
+          "two-tone cover title (#000533 + #001AFF cobalt emphasis), mint/lavender square KPI markers, 3-square brand swatch, and pale-mint (#D2FFE9) rounded decision bar",
+          "midnight-navy section divider (#000533) with #1EFF8F arrow tile and 3x3 mint/lavender/cobalt rounded-square mosaic",
+          "data-derived reconciled #1783FF waterfall bridge paired with driver deltas and optional Tabler semantic icons",
+          "native 2D multi-series line charts and clustered/single column charts paired with increment rankings and rounded #A5FFD2 / #DAD7FF conclusion panels",
+          "open horizontal-rule ranked matrices and risk registers with inline #A29AFF / #1EFF8F bars on #DAD7FF tracks",
+          "3-column structural economics with heavy #000533 top rules and vertical hairline Key Readouts rail",
+          "4-column thematic survey and right pale-mint (#D2FFE9) focus panel with optional Tabler semantic icons",
+          "data-derived #DAD7FF scenario fan (dashed lavender upside, solid cobalt base, dashed slate downside) paired with open native sensitivity table",
+          "allocation resolution table with semantic green/red weights, mint-bordered execution gate squares, and lightweight editable pictureFill dossier plates (*_Fill_*)"
+        ],
+        "typography": {
+          "display": "Inter Bold and Noto Sans SC (strictly upright)",
+          "body": "Inter Regular and Noto Sans SC (strictly upright)",
+          "numeric": "Upright Inter Regular and Bold"
+        },
+        "colorSystem": {
+          "background": [
+            "continuous crisp white (#FFFFFF) on cover and all body slides",
+            "midnight navy (#000533) reserved strictly for outlookSectionSlide (navy-mosaic)"
+          ],
+          "primary": [
+            "midnight navy (#000533) for titles, heavy table rules, primary ink, and key figures",
+            "readable muted slate (#4E5668 / #5A6275) for subtitles, eyebrows, notes, and axis ticks"
+          ],
+          "accent": [
+            "electric cobalt (#001AFF) for cover highlight phrase, base-case line, and semantic icons",
+            "bright azure (#1783FF) for waterfall bridge bars and primary chart series",
+            "neon mint (#1EFF8F) for signal markers, active progress bars, execution gates, and section arrow tile",
+            "soft mint (#A5FFD2 / #D2FFE9) and cool lavender (#A29AFF / #DAD7FF; #5147B8 WCAG-AA lavender ink on white) for conclusion panels, bar tracks, and scenario fans"
+          ],
+          "semantic": [
+            "accessible green (#166B3C) and crimson (#B82E24) reserved strictly for positive/negative performance, Overweight/Underweight stances, and ASP shifts"
+          ]
+        },
+        "slideRhythm": {
+          "anchor": ["outlookCoverSlide", "outlookSectionSlide", "outlookResolutionSlide"],
+          "quantitative": [
+            "outlookBridgeSlide",
+            "outlookTrendSlide",
+            "outlookColumnSlide",
+            "outlookScenarioSlide"
+          ],
+          "diagnostic": ["outlookMatrixSlide", "outlookEconomicsSlide", "outlookRiskSlide"],
+          "narrative": ["outlookFourcolSlide", "outlookDossierSlide"]
+        },
+        "compositionRules": [
+          "Every body slide leads with a full institutional assertion title, basis/units subtitle, and bottom running footer.",
+          "Limit rounded conclusion or rule panels (#A5FFD2 / #D2FFE9 / #DAD7FF) to 1–2 focal blocks per slide; never split body content into card grids.",
+          "Keep all native tables open with horizontal rules only (zero vertical borders, zero default icons, single-paragraph cells)."
+        ],
+        "avoid": [
+          "serif titles or italicized Latin/CJK runs",
+          "full-bleed dark navy or neon-mint grounds on ordinary body slides",
+          "card walls or rounded-rectangle grids around ordinary body bullets",
+          "per-point text clutter overlapping multi-series line charts or vertical borders in native tables"
+        ]
+      },
+      "layoutContract": {
+        "slideTypes": {
+          "outlookCoverSlide": {
+            "assetSlots": {
+              "plate1": {
+                "kind": "pictureFill",
+                "acceptsAsset": false,
+                "placeholderBehavior": "Editable transparent pictureFill rectangle (*_Fill_*) on plate-right layout when meta.photoMode is placeholder; use PowerPoint Shape Fill -> Picture."
+              }
+            },
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.codeLine",
+              "data.titleLine1",
+              "data.titleLine2Prefix",
+              "data.titleLine2Accent",
+              "data.subtitle",
+              "data.kpis",
+              "data.metaLeft",
+              "data.metaRight",
+              "data.decisionTag",
+              "data.decisionText",
+              "data.source",
+              "data.runningTitle"
+            ],
+            "allowedLayoutIds": ["auto", "executive-cover", "plate-right"],
+            "semanticIconSlots": []
+          },
+          "outlookSectionSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.sectionNumber",
+              "data.title",
+              "data.summary",
+              "data.questionsHeading",
+              "data.questions",
+              "data.runningTitle"
+            ],
+            "allowedLayoutIds": ["auto", "navy-mosaic", "mint-band"],
+            "semanticIconSlots": []
+          },
+          "outlookBridgeSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.runningTitle",
+              "data.chartHeading",
+              "data.railHeading",
+              "data.items",
+              "data.drivers",
+              "data.note"
+            ],
+            "allowedLayoutIds": ["auto", "bridge-left", "bridge-top"],
+            "semanticIconSlots": [
+              {
+                "path": "data.drivers[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "outlookTrendSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.runningTitle",
+              "data.chartHeading",
+              "data.rankHeading",
+              "data.chart",
+              "data.ranking",
+              "data.conclusion",
+              "data.note"
+            ],
+            "allowedLayoutIds": ["auto", "chart-left", "chart-right"],
+            "semanticIconSlots": []
+          },
+          "outlookColumnSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.runningTitle",
+              "data.argumentHeading",
+              "data.arguments",
+              "data.conclusion",
+              "data.chartHeading",
+              "data.chart",
+              "data.note"
+            ],
+            "allowedLayoutIds": ["auto", "chart-right", "chart-left"],
+            "semanticIconSlots": []
+          },
+          "outlookMatrixSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.runningTitle",
+              "data.headers",
+              "data.barMax",
+              "data.rows",
+              "data.note",
+              "data.conclusion"
+            ],
+            "allowedLayoutIds": ["auto", "bars-inline", "summary-rail"],
+            "semanticIconSlots": []
+          },
+          "outlookEconomicsSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.runningTitle",
+              "data.columns",
+              "data.railHeading",
+              "data.readouts",
+              "data.synthesis"
+            ],
+            "allowedLayoutIds": ["auto", "readout-rail", "readout-band"],
+            "semanticIconSlots": []
+          },
+          "outlookFourcolSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.runningTitle",
+              "data.pillars",
+              "data.mintTakeaway",
+              "data.lavenderTakeaway"
+            ],
+            "allowedLayoutIds": ["auto", "four-columns", "focus-panel"],
+            "semanticIconSlots": [
+              {
+                "path": "data.pillars[].icon",
+                "family": "tabler-outline",
+                "defaultStrokeWidth": 1.2,
+                "maxStrokeWidth": 1.5
+              }
+            ]
+          },
+          "outlookScenarioSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.runningTitle",
+              "data.fanHeading",
+              "data.assumptionsHeading",
+              "data.yMin",
+              "data.yMax",
+              "data.startYear",
+              "data.endYear",
+              "data.startValue",
+              "data.startLabel",
+              "data.upside",
+              "data.base",
+              "data.downside",
+              "data.assumptions",
+              "data.crossRef",
+              "data.sensitivityHeaders",
+              "data.sensitivityRows"
+            ],
+            "allowedLayoutIds": ["auto", "fan-left", "fan-wide"],
+            "semanticIconSlots": []
+          },
+          "outlookRiskSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.runningTitle",
+              "data.downgradeRule",
+              "data.headers",
+              "data.risks",
+              "data.note"
+            ],
+            "allowedLayoutIds": ["auto", "rule-top", "rule-rail"],
+            "semanticIconSlots": []
+          },
+          "outlookDossierSlide": {
+            "assetSlots": {
+              "plate1": {
+                "kind": "pictureFill",
+                "acceptsAsset": false,
+                "placeholderBehavior": "Editable transparent pictureFill rectangle (*_Fill_*) when meta.photoMode is placeholder; use PowerPoint Shape Fill -> Picture."
+              },
+              "plate2": {
+                "kind": "pictureFill",
+                "acceptsAsset": false,
+                "placeholderBehavior": "Editable transparent pictureFill rectangle (*_Fill_*) when meta.photoMode is placeholder; use PowerPoint Shape Fill -> Picture."
+              },
+              "plate3": {
+                "kind": "pictureFill",
+                "acceptsAsset": false,
+                "placeholderBehavior": "Editable transparent pictureFill rectangle (*_Fill_*) when meta.photoMode is placeholder; use PowerPoint Shape Fill -> Picture."
+              }
+            },
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.runningTitle",
+              "data.exhibitHeading",
+              "data.plates"
+            ],
+            "allowedLayoutIds": ["auto", "triptych-plates", "feature-split"],
+            "semanticIconSlots": []
+          },
+          "outlookResolutionSlide": {
+            "requiredSlots": [
+              "data.eyebrow",
+              "data.title",
+              "data.subtitle",
+              "data.runningTitle",
+              "data.headers",
+              "data.rows",
+              "data.total",
+              "data.cadenceHeading",
+              "data.startCaption",
+              "data.gates",
+              "data.triggerText"
+            ],
+            "allowedLayoutIds": ["auto", "gates-bottom", "gates-right"],
+            "semanticIconSlots": []
+          }
+        }
+      },
+      "diversityGate": {
+        "minUniqueTypes": 4,
+        "maxConsecutiveSameGroup": 2,
+        "requiredGroups": ["anchor", "quantitative"],
+        "groups": {
+          "anchor": ["outlookCoverSlide", "outlookSectionSlide", "outlookResolutionSlide"],
+          "quantitative": [
+            "outlookBridgeSlide",
+            "outlookTrendSlide",
+            "outlookColumnSlide",
+            "outlookScenarioSlide"
+          ],
+          "diagnostic": ["outlookMatrixSlide", "outlookEconomicsSlide", "outlookRiskSlide"],
+          "narrative": ["outlookFourcolSlide", "outlookDossierSlide"]
+        },
+        "thresholds": []
+      },
+      "density": {
+        "soft": {
+          "titleMaxChars": 78
+        },
+        "hard": {
+          "titleMaxChars": 110
+        }
+      },
+      "validatedWith": {
+        "xdoc": "0.39.0 (81bec861)",
+        "report": "mint-outlook/intent.md"
+      },
+      "quality": {
+        "knownBlockingLimits": [],
+        "lastBenchmark": "2026-12-25",
+        "vision": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "lowBuckets": {
+            "total": 0,
+            "styleAllowed": 0,
+            "baselineKnown": 0,
+            "new": 0,
+            "changed": 0,
+            "resolved": 0,
+            "reviewable": 0,
+            "baselineUnavailableCases": 1,
+            "baselineUpdatedCases": 0
+          }
+        },
+        "manualHardDefects": 0,
+        "benchmark": {
+          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
+          "date": "2026-12-25",
+          "source": {
+            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
+            "out": ".tmp/deckkit-mint-outlook/benchmark/01"
+          },
+          "minimumRequiredKinds": ["golden"],
+          "requiredKinds": ["golden"],
+          "gatedKinds": ["golden"],
+          "passed": true,
+          "vision": {
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "lowBuckets": {
+              "total": 0,
+              "styleAllowed": 0,
+              "baselineKnown": 0,
+              "new": 0,
+              "changed": 0,
+              "resolved": 0,
+              "reviewable": 0,
+              "baselineUnavailableCases": 1,
+              "baselineUpdatedCases": 0
+            }
+          },
+          "cases": [
+            {
+              "caseId": "mint-outlook.golden-storage",
+              "kind": "golden",
+              "passed": true,
+              "summaryPath": ".tmp/deckkit-mint-outlook/benchmark/01/mint-outlook/golden-storage/summary.json",
+              "reviewPath": "pptx-nova/benchmarks/visual/cases/mint-outlook/golden-storage/review.md",
+              "validation": {
+                "valid": true,
+                "errors": 0,
+                "warnings": 0,
+                "fitDiagnostics": 0,
+                "blockingFitDiagnostics": 0
+              },
+              "dryRun": {
+                "high": 0,
+                "medium": 0
+              },
+              "vision": {
+                "high": 0,
+                "medium": 0,
+                "low": 0,
+                "lowBuckets": {
+                  "total": 0,
+                  "styleAllowed": 0,
+                  "baselineKnown": 0,
+                  "new": 0,
+                  "changed": 0,
+                  "resolved": 0,
+                  "reviewable": 0,
+                  "baselineUnavailable": true,
+                  "baselineUpdated": false
+                }
+              },
+              "previews": {
+                "count": 12,
+                "expectedCount": 12,
+                "nonEmpty": true,
+                "countEqualsSlides": true
+              },
+              "contactSheet": {
+                "nonEmpty": true,
+                "bytes": 399000
+              },
+              "patchOps": 1335,
+              "p50TotalMs": 193.45
+            }
+          ],
+          "blockers": []
+        }
+      },
+      "knownLimits": [
+        "Based on prospect-annual/design.md and prospect-annual.jpg (16:9 canvas; reconstructed all 8 reference panels + design.md Part B dark-navy mosaic section divider, native column chart, four-column/focus-panel survey, and editable architectural dossier, expanded to 12 roles / 24 registered layouts).",
+        "Deepened lavender text on white to WCAG-AA #5147B8 (7.13:1) while preserving #A29AFF for bars/lines/swatches; enforced a 10.5pt font floor, upright Inter + Noto Sans SC typography, single-paragraph open native table cells, and non-overlapping multi-series line chart legends.",
+        "Use PowerPoint Shape Fill on named *_Fill_* rectangles in the Selection Pane to insert photos on outlookDossierSlide or outlookCoverSlide (plate-right); imageSlots manifest binding is not registered.",
+        "Data-derived waterfall bridges, scenario fan polygons/lines, inline matrix/risk progress bars, and execution gate timelines do not auto-sync on manual PowerPoint edits; regenerate from content.json to synchronize.",
+        "Inter and Noto Sans SC fonts are not embedded; hosts without a separate static bold CJK font render bold Chinese via synthetic weight (resolvedWeight: 400) and require visual recheck."
+      ],
+      "examples": ["mint-outlook/examples/content.json"],
+      "designContract": "mint-outlook/design.json"
     }
   ]
 }

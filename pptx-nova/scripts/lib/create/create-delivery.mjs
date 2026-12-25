@@ -164,6 +164,9 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
           ? `<input type="checkbox" id="s${p.slide}"><label for="s${p.slide}">Show contrast regions</label>`
           : ''
         const notes = [
+          ...(summary.composition?.prompts ?? [])
+            .filter((item) => item.slides.includes(p.slide))
+            .map((item) => `${item.id} (slides ${item.slides.join(', ')}): ${item.question}`),
           ...issues.map(contrastNote),
           ...(gate.textFit?.findings ?? []).filter((f) => f.slide === p.slide).map(textFitNote),
         ]
@@ -177,7 +180,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
   summary.artifacts.previews = artifacts.canonicalDir
   summary.artifacts.contactSheet = null
   summary.review.instructions = gate.machineChecksPassed
-    ? 'Open review.html or every canonical PNG; write design_review.json with slide-specific craft observations; record --candidate/--manifest/--design-review visual review, then rerun with --finalize --visual-review. No final output exists yet.'
+    ? 'Compare review.html or every canonical PNG with the visual reference. Record slide-specific observations and comparison in design_review.json, answering quality.json composition prompts. Record --candidate/--manifest/--design-review visual review, then rerun with --finalize --visual-review. No final output exists yet.'
     : 'Open review.html or every canonical PNG to diagnose findings; repair authoritative inputs and regenerate in a fresh run directory. This failed candidate cannot be finalized or published.'
   const phase = summary.phases.findLast((p) => p.name === 'preview-render')
   if (gate.machineChecksPassed && gate.textFit?.outcome === 'review')
@@ -224,6 +227,7 @@ export function validateCreateDelivery(summary, args, artifacts) {
     review: args.visualReview,
     expectedMode: summary.contrastMode,
     expectedDesignMode: lock.artDirection?.mode ?? '',
+    expectedComposition: JSON.parse(readFileSync(artifacts.quality, 'utf8')).composition,
   })
   writeFileSync(artifacts.visualGate, JSON.stringify(gate, null, 2) + '\n')
   if (!gate.deliveryAuthorized)

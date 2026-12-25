@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, resolve, relative, isAbsolute } from 'node:path'
 import { validateDesignReview } from './design-quality.mjs'
+import { verifyComparison } from '../create/composition.mjs'
 import { inspectContrast } from './rendered-contrast.mjs'
 import { inspectTextFit, requireTextFitReview, textFitNote } from './text-fit.mjs'
 
@@ -332,7 +333,14 @@ function bindArtifacts(manifestPath, candidatePath, manifest, manifestSha256) {
 
 export function evaluateVisualEvidence(
   manifestPath,
-  { candidate = '', reference = '', review = '', expectedDesignMode = '', expectedMode } = {},
+  {
+    candidate = '',
+    reference = '',
+    review = '',
+    expectedDesignMode = '',
+    expectedMode,
+    expectedComposition,
+  } = {},
 ) {
   const bytes = readFileSync(manifestPath)
   const manifest = JSON.parse(bytes)
@@ -388,6 +396,7 @@ export function evaluateVisualEvidence(
           expectedDesignMode ?? '',
         )
         if (designErrors.length) throw new Error(designErrors.join('; '))
+        verifyComparison(expectedComposition, value)
         report.status = 'passed'
         report.deliveryAuthorized = true
       } catch (error) {

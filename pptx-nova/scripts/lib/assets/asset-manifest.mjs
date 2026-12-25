@@ -168,7 +168,7 @@ function normalizeEntry(entry, manifest, manifestPath) {
   const pixels = entry.pptxUse?.sourcePixels
   if (!slot.ratio && pixels === undefined) {
     throw new Error(
-      `image asset "${id}" must declare pptxUse.ratio (for example 16:9) before it can fill a DeckKit slot`,
+      `image asset "${id}" must declare pptxUse.ratio (an allowed source ratio) or, for upright PNG/JPEG, pptxUse.sourcePixels with measured width and height before it can fill a DeckKit slot`,
     )
   }
   if (slot.ratio && !IMAGE_RATIOS.has(String(slot.ratio))) {

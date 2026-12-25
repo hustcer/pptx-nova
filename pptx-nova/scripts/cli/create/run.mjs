@@ -532,7 +532,7 @@ function buildAgentSummary(summary) {
             designPlan: summary.artifacts.designPlan,
             designCheck: summary.artifacts.designCheck,
             designReadback: summary.artifacts.designReadback,
-            ...(existsSync(summary.artifacts.designSemantic)
+            ...(summary.artifacts.designSemantic && existsSync(summary.artifacts.designSemantic)
               ? { designSemantic: summary.artifacts.designSemantic }
               : {}),
           }
@@ -659,6 +659,9 @@ function runBuild(summary, args, artifacts) {
   })
   const patch = readJson(artifacts.patch)
   const quality = readJson(artifacts.quality)
+  summary.composition = quality.composition
+  for (const { id, slides, question } of quality.composition.prompts)
+    summary.warnings.push(`Design review ${id} (slides ${slides.join(', ')}): ${question}`)
   requireGate(summary, 'build', Array.isArray(patch?.ops) && patch.ops.length > 0, {
     patchOps: patch?.ops?.length ?? 0,
     qualityStatus: quality?.status ?? null,

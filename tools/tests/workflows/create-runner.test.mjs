@@ -111,6 +111,7 @@ test('create runner retains diagnostic previews on old runtimes without publishi
   ])
   const compactResult = readCreateResult(result)
   const summary = readCreateSummary(result)
+  assert.doesNotMatch(result.stderr, /DEP0187/)
   const phaseNames = summary.phases.map((phase) => phase.name)
   const gateNames = summary.gates.map((gate) => gate.name)
 
@@ -319,6 +320,19 @@ test('create runner finalizes only the same reviewed canonical candidate without
   reviewed.designReview.signatureMoment = {
     slide: 1,
     description: 'The rendered comparison reveals the product split',
+  }
+  delete reviewed.designReview.comparison
+  writeJson(review, reviewed)
+  const noComparison = runNodeStatus([...args, '--finalize', '--visual-review', review], 1)
+  assert.match(JSON.parse(noComparison.stdout).error.message, /comparison\.reference/)
+  assert.equal(JSON.parse(readFileSync(summary.artifacts.visualGate)).deliveryAuthorized, false)
+  assert.equal(existsSync(output), false)
+  reviewed.designReview.comparison = {
+    reference: 'Synthetic Swiss comparison',
+    kept: 'One aligned column of figures',
+    departure: 'Shorter labels match this fixture',
+    revision: 'Slide 1 retains the unbroken axis labels',
+    responses: {},
   }
   writeJson(review, reviewed)
   const original = readFileSync(content)

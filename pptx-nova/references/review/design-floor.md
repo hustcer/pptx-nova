@@ -26,6 +26,10 @@ node <skill-root>/scripts/cli/design/context.mjs \
   --workflow create --brief '<user task>' --language zh --json
 ```
 
+For an explicitly requested Create kit pass `--deckkit <id>`. If that specific kit is a candidate,
+use `--target candidate` for this advisory context command and record the exception. Keep the
+delivery filter for automatic selection and retain all final checks.
+
 Use `--workflow edit --slides 2,4-5 --inspect source-inspect.json --intent typeset` for an authorized
 local refinement; no new kit is selected. Use `--workflow refurbish --deckkit <explicit-target>`
 for a named target. These options describe the existing task; they cannot expand its authorization.

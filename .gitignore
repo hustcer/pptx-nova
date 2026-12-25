@@ -1,6 +1,6 @@
-
 .tmp/
 *.pptx
+!pptx-nova/assets/examples/deckkits/*/deck.pptx
 .planning/
 .pptx-nova/
 findings.md

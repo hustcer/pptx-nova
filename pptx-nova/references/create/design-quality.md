@@ -14,6 +14,59 @@ Use the [shared design floor](../review/design-floor.md) for task-context prepar
 paths, scoped refinement intents and cross-workflow visual judgment. The Create-specific lock and
 review contract below remains authoritative for new decks.
 
+## Design the story before selecting layouts
+
+Use the following process even for a short prompt. Scale research to the task. Keep the existing
+outline, lock, quality report and review as working documents. No additional approval is needed.
+
+1. **Audience and purpose.** State what a specific viewer should understand, recognize, feel or
+   be able to do afterwards. Turn the topic into one question that the closing page answers.
+2. **Evidence.** Read supplied material and verify unfamiliar factual claims from appropriate
+   sources when permitted. Follow [source safety](../policies/source-content-safety.md). Identify
+   concrete observations, comparisons, mechanisms and limitations. Keep a source trail. A weak
+   evidence base calls for narrower claims or better research, never invented chart data.
+3. **Sequence.** Write the point and visual proof of each beat in the outline before naming a
+   layout. Read only the titles in order. Merge interchangeable beats or give them different
+   responsibilities. For a fixed page count use the freed space for a worked example, detail,
+   counterexample or application. Preserve the user's required content and order.
+4. **Expression.** In each lock slide use `purpose`, `proofObject` and `layoutIntent` to describe
+   what the audience will see and where to look. Show change with comparable states, space with
+   a view or diagram, exact lookups with a table, scale with a meaningful quantity. A single
+   arresting image can carry a page. A pause has to earn its space. Remove any caption that only
+   repeats the headline. Test if the page still teaches something with the body covered.
+5. **Art direction.** Open the actual showcase and the best comparable user reference. Identify
+   what gives them distinction (type contrast, rhythm, framing, material, detail). Keep the
+   named kit's default palette, typography and signature treatments unless the user or source
+   identity calls for a departure. Record the reason in the lock. A topical color association
+   alone is insufficient. Apply one subject-specific device across the story, such as a recurring
+   point of view, a detail returned to at a different scale, or a staged explanation.
+6. **Compose.** Match those responsibilities to registered components, picture slots, native
+   charts/tables, typography and coordinated adjacent layouts. Preserve kit geometry and native
+   semantics. If one page cannot carry the idea, redistribute across adjacent pages or use the
+   maintained extension path. Never inject arbitrary ops into choreography. Compare photo candidates
+   at the actual crop. Check resolution, light, busy edges, licensing, subject visibility and
+   whether each picture proves its caption. Reject near-duplicates without a narrative reason.
+7. **Prove and refine.** For ambitious or unfamiliar work test the opening, most difficult
+   explanation and a contrasting spread with real copy and assets in a separate pilot directory.
+   Reuse a suitable existing proof for small familiar jobs. During the usual motion build pass
+   `--quality-json <pilot-dir>/quality.json`. Review `composition.forms` and `composition.prompts`
+   before the full run. They flag consecutive similar large-picture arrangements (even mirrored)
+   and repeated source paths. They also flag a lone Han character after an explicit break in
+   a long line. They cannot see automatic wrapping, image content, small details or text-only monotony.
+   Inspect those independently. Move from overview to reading size, repair the source, then
+   inspect the new renders. Compare the opening, strongest proof and weakest page with the
+   reference at equal size. If only the topic words changed, revisit the art direction.
+
+For all new standard Create runs, in the hash-bound
+`design_review.json`, add a top-level `comparison` alongside the six criteria. Fill `reference`
+with the inspected sample and relevant feature, `kept` with visible inheritance on specific pages,
+`departure` with a deliberate change and its benefit, and `revision` with the weakest page's
+before/after observation or concrete grounds to keep it. If no sample exists, identify the actual
+pilot or brief used and disclose the limitation. Add `responses` keyed by every final
+`quality.json.composition.prompts[].id`, explaining the crop, contrast or continuity on the
+listed slides. Use an empty object for no prompts. The standard runner verifies coverage on
+finalize. This checks the record only. It cannot decide whether the design succeeds.
+
 ## Decide before filling slots
 
 1. Choose the viewer's success: `persuade` (product/sales/decision), `read` (understand evidence),
@@ -99,6 +152,13 @@ observations and a copied example are not review. State remaining external limit
   "candidateSha256": "<current candidate SHA-256>",
   "manifestSha256": "<current visual-evidence/manifest.json SHA-256>",
   "mode": "persuade",
+  "comparison": {
+    "reference": "<sample name and design feature examined>",
+    "kept": "<what the rendered pages retain and where>",
+    "departure": "<deliberate difference, or why close fidelity is needed>",
+    "revision": "<visible before/after change or reason to keep the weakest page>",
+    "responses": {}
+  },
   "direction": {
     "audience": "Developers evaluating document integration",
     "idea": "One document expands into three product surfaces",

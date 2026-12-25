@@ -40,12 +40,12 @@ main assumptions in the final summary.
 
 1. Create run directory and check final output collision; for DeckKit-first runs prefer
    `cli/runtime/init-run.mjs`.
-2. Generate or normalize `outline.json`.
-3. Generate `deck_lock.json` with canvas, DeckKit, theme/style, font, color,
+2. Follow [story and art direction](design-quality.md#design-the-story-before-selecting-layouts).
+   Record the audience question, evidence and sequence in `outline.json`.
+3. Honor a named kit or select an eligible kit with a meaningful brief and actual samples.
+4. Generate `deck_lock.json` with art direction, canvas, DeckKit, theme/style, font, color,
    language, page-type decisions, and for persuasive decks the lightweight
    narrative fields from `narrative-quality.md`.
-4. Select a production/default DeckKit through `deckkit-mode.md`, with a meaningful scenario/brief
-   and actual rendered examples. Record `artDirection` using `design-quality.md`.
 5. Write `content.json`, filling suitable registered semantic icon slots. Record reveal order and
    useful cross-page continuity in the existing lock using `presentation-expression.md`; a
    one-sentence prompt receives the same design judgment without extra questions.

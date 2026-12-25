@@ -1,4 +1,6 @@
+
 .tmp/
+*.pptx
 .planning/
 .pptx-nova/
 findings.md

@@ -19,6 +19,13 @@ The evidence workflow uses the same checks in `evidence.mjs verify` and accepts
 
 ## Inputs
 
+For every new standard Create build, use the [reference comparison](design-quality.md#design-the-story-before-selecting-layouts)
+in the design review. The runner binds `quality.json` and requires a response for each
+`composition.prompts` id when publishing. Older bound reports without that section retain
+their existing review contract. If only observations are missing, inspect the existing evidence,
+complete the review and finalize again without rebuilding. A standalone visual gate checks
+visual evidence only and cannot replace the standard runner's bound quality check.
+
 For a Create run intended for delivery, prepare:
 
 - `content.json` matching the selected DeckKit content contract;

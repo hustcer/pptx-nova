@@ -306,6 +306,12 @@ These rules apply to all new decks, including Express and Studio:
 - Review actual renders. Bind `design_review.json` to candidate/manifest hashes, with slide-specific
   observations and the weakest page; pass `--design-review` to the Create visual review. Repair craft
   failures before publication. Record validation does not certify beauty; never invent observations.
+- Give every new deck, including Express, the full design process in
+  [design quality](references/create/design-quality.md#design-the-story-before-selecting-layouts).
+  Understand audience and evidence, storyboard the visual argument, then map it to the kit.
+  Preserve a named kit's default identity unless the brief warrants a change. Compare actual
+  renders against the strongest relevant sample, revise weak pages, and document the result.
+  New standard Create builds require a `comparison` in the bound design review before publishing.
 - Prepare `outline.json`, then `deck_lock.json`, before `content.json -> DeckKit -> patch -> xdoc -> PPTX -> validation`.
 - Match source responsibilities to registered slots before drafting; never invent metrics, dates,
   owners or allocations merely to fill a layout. Follow `references/create/deckkit-mode.md` for gaps.

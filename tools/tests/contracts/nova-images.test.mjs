@@ -111,6 +111,10 @@ test('raster headers and real source dimensions preserve legacy allowlist bounda
     ).get('a')
   writeFileSync(file('a.png'), png(1376, 768))
   assert.equal(get().ratio, '1376:768')
+  const pixels = entry.pptxUse.sourcePixels
+  delete entry.pptxUse.sourcePixels
+  assert.throws(get, /pptxUse\.ratio.*PNG\/JPEG.*pptxUse\.sourcePixels.*width and height/)
+  entry.pptxUse.sourcePixels = pixels
   entry.pptxUse.ratio = '16:9'
   assert.throws(get, /mismatch/)
   delete entry.pptxUse.ratio

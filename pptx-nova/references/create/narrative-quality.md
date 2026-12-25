@@ -320,3 +320,93 @@ each numbered connection in the exported file. New locks also check line style, 
 and attachment geometry. Old plain connectors count as zero native arrows. Recompose to
 upgrade, then dry-run and verify against the exact executable.
 Review the full deck and follow the normal delivery gates.
+
+## Quarterly request story
+
+Use this opt-in path for a six-slide Chinese Cartesian review of quarterly traffic,
+success rate and **estimated** failures. It supports one year, all requests per quarter,
+static reading and native charts. Use the ordinary Create workflow for other measures,
+denominators, decks with external assets, or custom page structures.
+
+Prepare a separate source file such as `requests.json`. Replace the synthetic values,
+opening question, source pointers and label with verified inputs. The pointers identify
+observations for review. The runner does not fetch them. Each row may override `source`.
+Keep both periods identical, supply ratios between 0 and 1, and declare the input decimal
+precision. Each key must occur exactly once per series. Row order may differ.
+
+```json
+{
+  "sourceLabel": "合成数据",
+  "keys": ["Q1", "Q2", "Q3", "Q4"],
+  "requests": {
+    "source": "example#/volume",
+    "period": "FY2025",
+    "population": "all requests in each quarter",
+    "unit": "thousand_requests",
+    "decimals": 0,
+    "rows": [
+      { "key": "Q1", "value": 100 },
+      { "key": "Q2", "value": 110 },
+      { "key": "Q3", "value": 125 },
+      { "key": "Q4", "value": 150 }
+    ]
+  },
+  "success": {
+    "source": "example#/success",
+    "period": "FY2025",
+    "population": "all requests in each quarter",
+    "unit": "ratio",
+    "decimals": 3,
+    "rows": [
+      { "key": "Q1", "value": 0.96 },
+      { "key": "Q2", "value": 0.97 },
+      { "key": "Q3", "value": 0.98 },
+      { "key": "Q4", "value": 0.985 }
+    ]
+  },
+  "statements": [
+    { "kind": "verbatim", "text": "请求量增加时，失败次数是否也增加了？" },
+    { "kind": "computed", "metric": "estimatedFailures", "from": "Q1", "to": "Q4" },
+    { "kind": "review", "text": "能把变化归因于一次升级吗？" }
+  ]
+}
+```
+
+Use `合成数据` for synthetic values or `业务数据` for business data. Start with one
+verbatim statement and include one computed Q1 to Q4 comparison. The planner keeps
+the original wording in the evidence and uses a neutral question on the cover.
+Mark causal interpretations and proposed actions as `review`. They stay out of the
+deck. Counts are rounded once after multiplying requests by the failure ratio.
+Check the original figures and rounding limits before relying on a small difference.
+
+```bash
+node scripts/cli/create/story.mjs --requests requests.json review-01
+node scripts/cli/create/run.mjs --request-source requests.json \
+  --content review-01/content.json --lock review-01/deck_lock.json \
+  --run-dir review-01 --output review-01/output.pptx --json
+```
+
+Add `--technical` after `--requests` to introduce the denominator first, or `--single`
+to show only the failure chart on slide 4. Inspect `request-evidence.json` for keyed
+observations, calculated claims and zero-based object bindings. The runner binds the outline, mapping and
+`request-source.json` snapshot. It also checks the independent file and reads back the notes
+on slides 4 and 6 and the Q4 emphasis on slide 4. Check all canonical PNGs and answer
+`request-verbatim`, `request-action` and every `request-review-N` in `designReview.comparison.responses`,
+where N indexes the original statements from zero. Explain the evidentiary limits.
+Use the [standard finalization steps](create-runner.md) with the same source arguments.
+
+For a revision, save the revised input separately, rerun the planner in a **new**
+directory and pass both `--previous-deck current.pptx` and
+`--previous-binding review-01/create-binding.json` to the runner and again on finalize.
+Use the user's actual current file and a trusted local binding from the original run.
+Keep the old run intact and use the same options. Before publication, only the exact
+bound candidate path qualifies as a draft. After publication, supply the current working
+PPTX. The runner checks the previous snapshot against the bound input hash, verifies
+the plan and compares slide order, fonts, timing and unaffected shapes. Review `changedObjects` in
+`create-run-summary.json` alongside the new evidence. Always choose a new output.
+
+If the current PPTX differs or provenance cannot be verified, stop Create. Use the
+reported `edit-handoff.json` and its current inspect result, refreshing inspect if
+missing or stale. Check proposed targets against the current file. Follow [the Edit contract](../edit/edit-contract.md), resolve targets
+again, and stop on ambiguous or missing objects. Preserve unrelated edits. Never replay
+the previous patch or substitute an old candidate for the user's working file.

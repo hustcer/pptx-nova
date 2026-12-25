@@ -9,6 +9,7 @@ import { validateDeckkitContent as validateContent } from '../../../assets/deckk
 import { createAssetContext, readAssetManifest } from '../../lib/assets/asset-manifest.mjs'
 import { resolveFilesystemPath } from '../../lib/runtime/filesystem-paths.mjs'
 import { loadDeckkitModule } from '../../lib/deckkits/load-deckkit.mjs'
+import { attachRequestNotes } from '../../lib/create/request-story.mjs'
 import { bindStoryLinks } from '../../lib/create/story-links.mjs'
 import { inspectComposition } from '../../lib/create/composition.mjs'
 
@@ -141,7 +142,10 @@ try {
   const assets = args.assets
     ? createAssetContext(readAssetManifest(args.assets), args.assets)
     : null
-  const result = bindStoryLinks(content, deckkitModule.createDeck(content, { assets }))
+  const result = attachRequestNotes(
+    content,
+    bindStoryLinks(content, deckkitModule.createDeck(content, { assets })),
+  )
   const patch = result.patch ?? result
   const quality = assessDeckQuality({ patch, deckkit })
   quality.composition = inspectComposition(patch, content.slides.length, result.designContract)

@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
+import { verifyRequestObjects, verifyStableObjects } from '../../lib/create/request-readback.mjs'
+import { requestPrompts } from '../../lib/create/request-story.mjs'
+import { guardRequestFiles, verifyRequestSource } from '../../lib/create/request-delivery.mjs'
 import { directedStory } from '../../lib/create/story-links.mjs'
 import { compositionNote } from '../../lib/create/composition.mjs'
 import { verifyStoryLinks } from '../../lib/create/link-readback.mjs'
@@ -13,6 +16,7 @@ import { ensureRenderContext } from '../../lib/review/render-context.mjs'
 import { DESIGN_MODES } from '../../lib/review/design-quality.mjs'
 import {
   copyFileSync,
+  linkSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -43,6 +47,7 @@ import {
 import {
   canonicalCreatePreview,
   validateCreateDelivery,
+  verifyCreateInputs,
 } from '../../lib/create/create-delivery.mjs'
 import { composeChoreography } from '../../lib/animation/animation-choreography.mjs'
 import {
@@ -70,6 +75,9 @@ const usage = `Usage:
 
 Options:
   --deckkit <id>          DeckKit id. Defaults to content.meta.deckkit when omitted.
+  --request-source <path> Original quarterly requests JSON, also required on finalize.
+  --previous-deck <path>  Current PPTX when revising a request story.
+  --previous-binding <path> Previous trusted create-binding.json. A missing binding or changed PPTX requires Edit.
   --content <path>        DeckKit content JSON.
   --lock <path>           deck_lock.json for drift checks.
   --assets <path>         Optional assets_manifest.json.
@@ -142,6 +150,9 @@ function parseArgs(argv) {
 }
 
 const valueFlags = {
+  '--request-source': 'requestSource',
+  '--previous-deck': 'previousDeck',
+  '--previous-binding': 'previousBinding',
   '--deckkit': 'deckkit',
   '--content': 'content',
   '--lock': 'lock',
@@ -299,6 +310,8 @@ function normalizeArgs(inputArgs) {
     output: resolveFilesystemPath(inputArgs.output, cwd),
     xdocBin: normalizeExecutablePath(inputArgs.xdocBin, cwd),
   }
+  for (const key of ['requestSource', 'previousDeck', 'previousBinding'])
+    if (inputArgs[key]) args[key] = resolveFilesystemPath(inputArgs[key], cwd)
   args.runDir = inputArgs.runDir
     ? resolveFilesystemPath(inputArgs.runDir, cwd)
     : defaultRunDir(args, cwd)
@@ -660,6 +673,11 @@ function runBuild(summary, args, artifacts) {
   })
   const patch = readJson(artifacts.patch)
   const quality = readJson(artifacts.quality)
+  if (args.requestSource) {
+    const source = verifyRequestSource(args, artifacts)
+    quality.composition.prompts.push(...requestPrompts(source))
+    writeFileSync(artifacts.quality, JSON.stringify(quality, null, 2) + '\n')
+  }
   summary.composition = quality.composition
   for (const prompt of quality.composition.prompts)
     summary.warnings.push('Design review ' + compositionNote(prompt))
@@ -994,7 +1012,12 @@ function publishCandidate(summary, args, artifacts) {
   const start = performance.now()
   try {
     copyFileSync(artifacts.candidate, tempOutput)
-    renameSync(tempOutput, args.output)
+    if (args.requestSource) {
+      verifyCreateInputs(args, artifacts)
+      if (fileSha256(tempOutput) !== fileSha256(artifacts.candidate))
+        throw Error('Candidate changed during publication')
+      linkSync(tempOutput, args.output)
+    } else renameSync(tempOutput, args.output)
   } finally {
     rmSync(tempOutput, { force: true })
   }
@@ -1014,11 +1037,13 @@ function publishCandidate(summary, args, artifacts) {
 function runCreate(inputArgs) {
   const runStarted = performance.now()
   const { args, contentJson } = normalizeArgs(inputArgs)
+  const artifacts = artifactPaths(args.runDir)
+  const revision = guardRequestFiles(args, contentJson, artifacts)
   validatePaths(args)
   mkdirSync(args.runDir, { recursive: true })
   ensureRenderContext(args.runDir)
-  const artifacts = artifactPaths(args.runDir)
   if (args.finalize) {
+    verifyRequestSource(args, artifacts)
     const summary = readJson(artifacts.summary)
     validateCreateDelivery(summary, args, artifacts)
     const imageReport = verifyPictures(args, artifacts)
@@ -1032,6 +1057,7 @@ function runCreate(inputArgs) {
       const deckReviewHash = verifyDeckDelivery(args, artifacts, imageReport)
       if (deckReviewHash) summary.imageBinding.deckReviewHash = deckReviewHash
     }
+    if (args.requestSource) guardRequestFiles(args, contentJson, artifacts)
     publishCandidate(summary, args, artifacts)
     summary.status = 'delivered'
     summary.deliveryReady = true
@@ -1050,6 +1076,12 @@ function runCreate(inputArgs) {
       'This run already contains canonical evidence; use --finalize or a fresh run directory',
     )
   const summary = initialSummary(args, contentJson, artifacts)
+  if (revision) {
+    const changedObjects = revision.changed
+    summary.changedObjects = changedObjects
+    if (changedObjects.length)
+      summary.warnings.push('Review changed request objects: ' + changedObjects.join(', '))
+  }
 
   try {
     const { artDirection } = readJson(args.lock)
@@ -1081,6 +1113,15 @@ function runCreate(inputArgs) {
     runDryRun(summary, args, artifacts)
     runApply(summary, args, artifacts)
     runDesignReadback(summary, args, artifacts)
+    if (revision)
+      verifyStableObjects(revision.inspect, readJson(artifacts.designInspect), revision.changed)
+    if (args.requestSource)
+      requireGate(
+        summary,
+        'request-readback',
+        true,
+        verifyRequestObjects(artifacts.candidate, readJson(artifacts.patch)),
+      )
     if (directedStory(contentJson)) {
       try {
         const counts = verifyStoryLinks(
@@ -1111,6 +1152,7 @@ function runCreate(inputArgs) {
           sha256: imageReport.binding,
         }
       canonicalCreatePreview(summary, args, artifacts, runJsonPhase)
+      verifyRequestSource(args, artifacts)
       requireGate(summary, 'canonical-create', true, {
         count: summary.slideCount,
         expectedCount: summary.slideCount,

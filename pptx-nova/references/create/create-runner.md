@@ -19,6 +19,11 @@ The evidence workflow uses the same checks in `evidence.mjs verify` and accepts
 
 ## Inputs
 
+For a [quarterly request story](narrative-quality.md#quarterly-request-story), use
+`story.mjs --requests` and pass `--request-source` to Create and finalize. For revisions
+also supply the current `--previous-deck` and trusted `--previous-binding`. A changed file
+requires Edit. Keep the previous run and use a fresh directory and output.
+
 For every new standard Create build, use the [reference comparison](design-quality.md#design-the-story-before-selecting-layouts)
 in the design review. The runner binds `quality.json` and requires a response for each
 `composition.prompts` id when publishing. Older bound reports without that section retain

@@ -82,7 +82,7 @@ component API and integration boundary; it does not apply a patch or bypass the 
   assemble the reviewed native objects and picture backgrounds, and publish a hash-bound PPTX.
   See [image reconstruction](../references/create/image-reconstruction.md).
 
-- `cli/create/story.mjs` - prepare a [decision story](../references/create/narrative-quality.md#decision-story) from business measures, a route and accountable actions.
+- `cli/create/story.mjs` - prepare a [decision story](../references/create/narrative-quality.md#decision-story) from business measures, a route and accountable actions. Use `--requests` for the [quarterly request story](../references/create/narrative-quality.md#quarterly-request-story).
 - `cli/create/evidence.mjs` - prepare and verify [long-form evidence](../references/create/narrative-quality.md#long-form-evidence-review) in a freeform Create patch.
 - `cli/create/run.mjs` - execute the standard DeckKit-first create
   pipeline from existing `content.json` and `deck_lock.json`, with optional

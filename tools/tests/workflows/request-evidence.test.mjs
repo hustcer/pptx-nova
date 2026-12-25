@@ -1,15 +1,23 @@
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { verifyComparison } from '../../../pptx-nova/scripts/lib/review/design-quality.mjs'
+import {
+  verifyRequestObjects,
+  verifyStableObjects,
+  resolveRequestTargets,
+} from '../../../pptx-nova/scripts/lib/create/request-readback.mjs'
+import {
+  planRequestStory,
+  changedRequestObjects,
+  checkRequestStory,
+  requestPrompts,
+} from '../../../pptx-nova/scripts/lib/create/request-story.mjs'
+import { existsSync, readdirSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { runNode, skillPath, writeJson } from '../helpers/common.mjs'
-import {
-  operationsSource as input,
-  operationsPlan,
-  operationsDrift,
-  task,
-} from '../helpers/operations-pilot.mjs'
+import { fileIdentity, runNodeStatus, runNode, skillPath, writeJson } from '../helpers/common.mjs'
+import { operationsSource as input, task } from '../helpers/operations-pilot.mjs'
 import { requestEvidence } from '../../../pptx-nova/scripts/lib/create/request-evidence.mjs'
 test('frozen operations brief matches the original Cartesian exhibit', () => {
   const source = input()
@@ -85,35 +93,39 @@ test('no free-form formula evaluation or unsupported comparison', () => {
   facts.statements[1].metric = 'requests * success'
   assert.throws(() => requestEvidence(facts), /Unsupported/)
 })
+const title = (p) =>
+  p.ops.find((o) => o.op === 'set-text-frame' && o.shape.name === 'S3_Title' && o.text)
 test('revision invalidates a stale conclusion even with current chart values', () => {
-  const original = operationsPlan(input())
-  const revised = operationsPlan(input(true))
-  assert.deepEqual(operationsDrift(revised, revised.patch), [])
-  assert.deepEqual(operationsDrift(revised, original.patch), [
+  const original = planRequestStory(input())
+  const revised = planRequestStory(input(true))
+  assert.deepEqual(changedRequestObjects(revised, revised.patch), [])
+  assert.deepEqual(changedRequestObjects(revised, original.patch), [
     'S2_Body',
     'S2_ExhibitChart0',
     'S3_Title',
     'S3_Body',
+    'S3_ExhibitChartLabel1',
     'S3_ExhibitChart1',
     'S5_Title',
+    'S3_Notes',
+    'S5_Notes',
+    'S3_ExhibitChart1.emphasis',
   ])
   const stale = structuredClone(revised.patch)
-  const title = (p) =>
-    p.ops.find((o) => o.op === 'set-text-frame' && o.shape.name === 'S3_Title' && o.text)
   title(stale).text = title(original.patch).text
-  assert.deepEqual(operationsDrift(revised, stale), ['S3_Title'])
+  assert.deepEqual(changedRequestObjects(revised, stale), ['S3_Title'])
   const missing = structuredClone(revised.patch)
   missing.ops = missing.ops.filter((op) => op.name !== 'S3_ExhibitChart1')
-  assert.deepEqual(operationsDrift(revised, missing), ['S3_ExhibitChart1'])
+  assert.deepEqual(changedRequestObjects(revised, missing), ['S3_ExhibitChart1'])
 })
 test('alternate reading orders preserve facts and two distinct comparison views', () => {
-  const operations = operationsPlan(input()),
-    technical = operationsPlan(input(), { technical: true })
+  const operations = planRequestStory(input()),
+    technical = planRequestStory(input(), { technical: true })
   assert.notEqual(operations.lock.artDirection.audience, technical.lock.artDirection.audience)
   assert.deepEqual(operations.evidence, technical.evidence)
   assert.deepEqual(operations.content.slides[1], technical.content.slides[2])
   assert.deepEqual(operations.content.slides[2], technical.content.slides[1])
-  const single = operationsPlan(input(), { paired: false })
+  const single = planRequestStory(input(), { paired: false })
   const charts = (plan) => plan.content.slides[3].data.specimen.charts
   assert.deepEqual(charts(single), [charts(operations)[1]])
   assert.equal(single.content.slides.length, task.pages)
@@ -142,53 +154,253 @@ test('synthetic route brief keeps stable stations, endpoints and the bypassed fo
   assert.ok(route.questions.every((q) => q.question.trim() && q.answer.trim()))
 })
 
-for (const variant of ['original', 'revised', 'technical', 'single']) {
-  test('Cartesian operations pilot: ' + variant, { skip: !process.env.XDOC_TEST_BIN }, (t) => {
-    const runDir = mkdtempSync(join(tmpdir(), 'nova-operations-' + variant + '-'))
-    t.diagnostic(runDir)
-    const finalPptx = join(runDir, 'final.pptx')
-    const source = input(variant === 'revised')
-    const plan = operationsPlan(source, {
-      technical: variant === 'technical',
-      paired: variant !== 'single',
-    })
-    const { lock, content, evidence, bindings } = plan
-    lock.output = { runDir, finalPptx }
-    const file = (name) => join(runDir, name + '.json')
-    for (const [name, obj] of Object.entries({
-      input: source,
-      content,
-      deck_lock: lock,
-      outline: lock.slides,
-      evidence,
-      bindings,
-    }))
-      writeJson(file(name), obj)
-    const result = runNode(
-      [
-        skillPath('scripts/cli/create/run.mjs'),
-        '--xdoc-bin',
-        process.env.XDOC_TEST_BIN,
-        '--content',
-        file('content'),
-        '--lock',
-        file('deck_lock'),
-        '--run-dir',
-        runDir,
-        '--output',
-        finalPptx,
-        '--progress',
-        'off',
-        '--json',
-      ],
-      { env: { ...process.env, XDOC_FIELD_DATE: '2026-12-25' } },
+const cli = (name) => skillPath('scripts/cli/create/' + name + '.mjs')
+const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
+function prepare(root, variant) {
+  const runDir = join(root, variant)
+  const file = (name) => join(runDir, name + '.json')
+  const source = join(root, variant + '.json')
+  writeJson(source, input(variant === 'revised'))
+  const options =
+    variant === 'single' ? ['--single'] : variant === 'technical' ? ['--technical'] : []
+  runNode([cli('story'), '--requests', ...options, source, runDir])
+  const output = join(runDir, 'output.pptx')
+  const args = [
+    cli('run'),
+    '--content',
+    file('content'),
+    '--lock',
+    file('deck_lock'),
+    '--run-dir',
+    runDir,
+    '--output',
+    output,
+    '--progress',
+    'off',
+    '--json-full',
+  ]
+  return { runDir, output, source, file, args, candidate: join(runDir, 'candidate.pptx') }
+}
+test('request CLI binds the source snapshot, final patch and stale title independently', () => {
+  const root = mkdtempSync(join(tmpdir(), 'nova-request-'))
+  const { file, args, source } = prepare(root, 'revised')
+  const patch = file('patch')
+  runNode([cli('build'), '--deckkit', 'cartesian', file('content'), '-o', patch])
+  const check = [
+    cli('check-lock'),
+    '--content',
+    file('content'),
+    '--lock',
+    file('deck_lock'),
+    '--patch',
+    patch,
+    '--json',
+  ]
+  const report = JSON.parse(runNode(check).stdout)
+  const { bindings, evidence } = read(file('request-evidence'))
+  assert.deepEqual(report.summary.requestStory, {
+    bindings: bindings.length,
+    sourceHash: evidence.sourceHash,
+  })
+  const original = planRequestStory(input())
+  const built = read(patch)
+  const stale = structuredClone(built)
+  title(stale).text = title(original.patch).text
+  writeJson(patch, stale)
+  const failed = JSON.parse(runNodeStatus(check, 1).stdout)
+  assert.ok(
+    failed.errors.some((e) => e.code === 'request-story-drift' && e.message.includes('S3_Title')),
+  )
+  const lock = read(file('deck_lock')),
+    content = read(file('content'))
+  assert.throws(
+    () => checkRequestStory(lock, content, built, input()),
+    /S3_Title.*S5_Title.*S3_Notes.*emphasis/,
+  )
+  const extra = structuredClone(built)
+  extra.ops.push({ op: 'set-run', slide: 3, shape: { name: 'S3_Title' }, text: 'late override' })
+  assert.throws(() => checkRequestStory(lock, content, extra), /patch drift/)
+  delete lock.requestStory
+  assert.throws(() => checkRequestStory(lock, content, built), /Missing request/)
+  assert.match(runNodeStatus(args, 1).stdout, /requires --request-source/)
+  assert.match(
+    runNodeStatus([...args, '--request-source', source, '--overwrite'], 1).stdout,
+    /new output path/,
+  )
+})
+test('request judgments stay out of slides and need individual responses', () => {
+  const source = input()
+  const { patch } = planRequestStory(source)
+  const prompts = requestPrompts(source)
+  const unsafe = input(true)
+  unsafe.statements[0].text = '升级让估算失败次数减少至 2790 次，建议马上推广。'
+  const corrected = planRequestStory(unsafe)
+  assert.equal(corrected.evidence.claims[0].text, unsafe.statements[0].text)
+  assert.ok(!JSON.stringify(corrected.patch).includes('2790'))
+  assert.match(corrected.content.slides[0].data.subtitle, /？$/)
+  assert.throws(
+    () => planRequestStory({ ...unsafe, sourceLabel: unsafe.statements[0].text }),
+    /sourceLabel/,
+  )
+  assert.deepEqual(
+    prompts.map((p) => p.id),
+    ['request-verbatim', 'request-action', 'request-review-2', 'request-review-3'],
+  )
+  const comparison = {
+    reference: 'Source',
+    kept: 'Comparison',
+    departure: 'Two charts',
+    revision: 'Updated title',
+    responses: {},
+  }
+  for (const { id } of prompts) {
+    assert.throws(
+      () => verifyComparison({ prompts }, { designReview: { comparison } }),
+      new RegExp(id),
     )
-    const report = JSON.parse(result.stdout)
-    assert.equal(report.machineGatesPassed, true)
-    assert.equal(report.deliveryReady, false)
-    const read = (name) => JSON.parse(readFileSync(file(name), 'utf8'))
-    assert.deepEqual(operationsDrift(plan, read('patch')), [])
-    assert.equal(read('design-readback').checkedCharts, variant === 'single' ? 3 : 4)
-    assert.deepEqual(read('design-readback').issues, [])
+    comparison.responses[id] = 'Reviewed limitations in source'
+  }
+  for (const claim of source.statements.filter((c) => c.kind === 'review'))
+    assert.ok(!JSON.stringify(patch).includes(claim.text))
+  source.success.population = source.requests.population = 'users'
+  assert.throws(() => planRequestStory(source), /denominator/)
+})
+const live = { skip: !process.env.XDOC_TEST_BIN }
+const runtime = { env: { ...process.env, XDOC_FIELD_DATE: '2026-12-25' } }
+function buildLive(root, variant, previous) {
+  const run = prepare(root, variant)
+  const { args, source, candidate, file } = run
+  args.push('--xdoc-bin', process.env.XDOC_TEST_BIN, '--request-source', source)
+  if (previous)
+    args.push(
+      '--previous-deck',
+      previous.candidate,
+      '--previous-binding',
+      previous.file('create-binding'),
+    )
+  const report = JSON.parse(runNode(args, runtime).stdout)
+  assert.equal(report.machineGatesPassed, true)
+  assert.equal(report.deliveryReady, false)
+  assert.ok(
+    report.gates.some(
+      (g) => g.name === 'request-readback' && g.passed && g.notes === 2 && g.emphasis === 1,
+    ),
+  )
+  assert.ok(read(file('quality')).composition.prompts.some((p) => p.id === 'request-review-3'))
+  assert.deepEqual(changedRequestObjects(read(file('request-evidence')), read(file('patch'))), [])
+  assert.equal(read(file('design-readback')).checkedCharts, variant === 'single' ? 3 : 4)
+  assert.deepEqual(read(file('design-readback')).issues, [])
+  assert.ok(existsSync(candidate))
+  return { ...run, report }
+}
+let originalRun
+function original() {
+  if (!originalRun)
+    originalRun = buildLive(mkdtempSync(join(tmpdir(), 'nova-operations-update-')), 'original')
+  return originalRun
+}
+test('Cartesian operations pilot: original', live, (t) => t.diagnostic(original().runDir))
+for (const variant of ['technical', 'single']) {
+  test('Cartesian operations pilot: ' + variant, live, (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'nova-operations-' + variant + '-'))
+    t.diagnostic(root)
+    buildLive(root, variant)
   })
 }
+test('Cartesian operations pilot: revised', live, (t) => {
+  const previous = original()
+  const root = join(previous.runDir, '..')
+  t.diagnostic(root)
+  const revised = buildLive(root, 'revised', previous)
+  const { file, report, args, output, source, candidate } = revised
+  const expected = changedRequestObjects(
+    read(file('request-evidence')),
+    read(previous.file('patch')),
+  )
+  assert.equal(expected.length, 10)
+  assert.deepEqual(report.changedObjects, expected)
+  const before = read(previous.file('design-inspect')),
+    after = read(file('design-inspect'))
+  const story = read(file('deck_lock')).requestStory
+  const duplicate = structuredClone(after)
+  const shapes = duplicate.slides[3].shapes
+  shapes.push({ ...shapes.find((s) => s.name === 'S3_Title'), id: 999 })
+  assert.equal(resolveRequestTargets(duplicate, story), null)
+  const fontDrift = structuredClone(after)
+  fontDrift.slides[3].shapes.find((s) => s.name === 'S3_Title').fontFacts[0].font.name = 'Other'
+  assert.throws(() => verifyStableObjects(before, fontDrift, expected), /Unrelated/)
+  after.slides[0].shapes.reverse()
+  assert.throws(() => verifyStableObjects(before, after, expected), /Unrelated/)
+  const wrong = read(file('patch'))
+  wrong.ops.find(
+    (o) => o.op === 'set-chart' && o.series?.[0]?.points?.length,
+  ).series[0].points[0].fill.color = 'FFFFFF'
+  assert.throws(() => verifyRequestObjects(candidate, wrong), /emphasis mismatch/)
+  wrong.ops.find((o) => o.op === 'set-slide-notes').text = 'stale'
+  assert.throws(() => verifyRequestObjects(candidate, wrong), /notes mismatch/)
+  const finalize = [...args, '--finalize', '--visual-review', file('unreviewed')]
+  writeJson(source, input())
+  assert.match(runNodeStatus(finalize, 1, runtime).stdout, /S3_Title.*S5_Title/)
+  writeJson(source, input(true))
+  const mapping = read(file('request-evidence'))
+  writeJson(file('request-evidence'), { ...mapping, bindings: [] })
+  assert.match(runNodeStatus(finalize, 1, runtime).stdout, /mapping changed/)
+  writeJson(file('request-evidence'), mapping)
+  const missingPrevious = finalize.filter(
+    (a) =>
+      ![
+        '--previous-deck',
+        previous.candidate,
+        '--previous-binding',
+        previous.file('create-binding'),
+      ].includes(a),
+  )
+  assert.match(
+    runNodeStatus(missingPrevious, 1, runtime).stdout,
+    /inputs or machine evidence changed/,
+  )
+  const snapshot = previous.file('request-source')
+  writeJson(snapshot, input(true))
+  assert.match(runNodeStatus(finalize, 1, runtime).stdout, /Use Edit/)
+  writeJson(snapshot, input())
+  const move = join(root, 'move.json')
+  writeJson(move, {
+    schemaVersion: 'pptx-patch/v1',
+    ops: [{ op: 'set-shape', slide: 0, shape: { name: 'S0_Title' }, dx: '0.05in' }],
+  })
+  const moved = join(root, 'moved.pptx')
+  execFileSync(
+    process.env.XDOC_TEST_BIN,
+    ['pptx', 'apply', '--input', previous.candidate, '-p', move, '-o', moved, '--json'],
+    runtime,
+  )
+  const identity = fileIdentity(moved)
+  const handoff = prepare(root, 'handoff')
+  const retry = [
+    ...handoff.args,
+    '--request-source',
+    handoff.source,
+    '--xdoc-bin',
+    process.env.XDOC_TEST_BIN,
+    '--previous-deck',
+    moved,
+  ]
+  for (const attempt of [
+    retry,
+    [...retry, '--previous-binding', previous.file('create-binding')],
+    finalize.map((a) => (a === previous.candidate ? moved : a)),
+  ]) {
+    assert.match(runNodeStatus(attempt, 1, runtime).stdout, /Use Edit/)
+  }
+  const dirs = readdirSync(handoff.runDir).filter((n) => n.startsWith('edit-handoff-'))
+  assert.equal(dirs.length, 2)
+  for (const dir of dirs) {
+    const next = read(join(handoff.runDir, dir, 'edit-handoff.json'))
+    assert.equal(next.workflow, 'edit')
+    assert.ok(next.targets?.some((t) => t.name === 'S3_Title'))
+    assert.equal(next.sha256, identity.sha256)
+    assert.equal(read(next.inspectPath).slides.length, 6)
+  }
+  assert.deepEqual(fileIdentity(moved), identity)
+  assert.ok(!existsSync(output) && !existsSync(handoff.candidate))
+})

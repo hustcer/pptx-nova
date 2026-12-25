@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { checkRequestStory } from '../../lib/create/request-story.mjs'
 import { reviewRisks, checkReview } from '../../lib/create/review-evidence.mjs'
 import { checkStory } from '../../lib/create/decision-story.mjs'
 import { SKILL_ROOT as skillRoot } from '../../lib/runtime/skill-paths.mjs'
@@ -1341,6 +1342,12 @@ function main() {
   } catch (error) {
     push(errors, 'review-evidence', error.message)
   }
+  let requestStory
+  try {
+    requestStory = checkRequestStory(lock, content, patch)
+  } catch (error) {
+    push(errors, 'request-story-drift', error.message)
+  }
   let decisionStory
   try {
     decisionStory = checkStory(lock, content, patch)
@@ -1368,6 +1375,7 @@ function main() {
       patchOps: patch?.ops?.length ?? 0,
       sessionRules: sessionRules?.rules?.length ?? 0,
       ...(reviewEvidence ? { reviewEvidence } : {}),
+      ...(requestStory ? { requestStory } : {}),
       ...(decisionStory ? { decisionStory } : {}),
     },
     errors,

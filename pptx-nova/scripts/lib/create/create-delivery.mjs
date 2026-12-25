@@ -12,8 +12,21 @@ import {
   fileSha256,
 } from '../review/canonical-visual-evidence.mjs'
 
+function requestInputs(args) {
+  if (!args.requestSource) return {}
+  return {
+    requestSource: args.requestSource,
+    previousDeck: args.previousDeck,
+    previousBinding: args.previousBinding,
+    sourceSnapshot: join(args.runDir, 'request-source.json'),
+    outline: join(args.runDir, 'outline.json'),
+    requestMapping: join(args.runDir, 'request-evidence.json'),
+  }
+}
+
 export function recordCreateInputs(args, artifacts) {
   const paths = [
+    ...Object.values(requestInputs(args)),
     args.content,
     args.lock,
     args.assets,
@@ -45,6 +58,7 @@ export function recordCreateInputs(args, artifacts) {
   return {
     schemaVersion: 'pptx-nova-create-binding/v1',
     output: args.output,
+    ...requestInputs(args),
     content: args.content,
     lock: args.lock,
     assets: args.assets,

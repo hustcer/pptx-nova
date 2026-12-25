@@ -1,0 +1,43 @@
+{
+  "id": "operations",
+  "audience": "运营负责人",
+  "pages": 6,
+  "assets": ["cartesian/examples/native-exhibits-content.json"],
+  "source": {
+    "kind": "synthetic",
+    "pointer": "/slides/3/data/specimen/charts/0/data",
+    "period": "same simulated year (year unspecified)",
+    "keys": ["Q1", "Q2", "Q3", "Q4"],
+    "population": "all requests in each quarter",
+    "requests": {
+      "name": "Requests",
+      "unit": "thousand_requests",
+      "decimals": 0,
+      "values": [120, 185, 240, 310]
+    },
+    "success": {
+      "name": "Success",
+      "unit": "ratio",
+      "decimals": 3,
+      "values": [0.94, 0.965, 0.98, 0.991]
+    }
+  },
+  "precisionNote": "精度按合成输入的最细小数位记录，不代表实测误差。假设各季度成功率以该季度全部请求为分母。",
+  "statements": [
+    { "kind": "verbatim", "text": "请求量上升时，失败请求次数也上升了吗？" },
+    { "kind": "computed", "metric": "estimatedFailures", "from": "Q1", "to": "Q4" },
+    { "kind": "review", "text": "失败请求是否来自更少的用户？没有去重信息，不能推断。" },
+    { "kind": "review", "text": "变化能否归因于一次升级？缺少对照依据。" }
+  ],
+  "required": ["按季度保留请求量和成功率", "展示估算公式、口径与限制", "标明合成数据"],
+  "questions": [
+    { "question": "首尾季度的估算失败次数如何变化？", "answer": "从 7200 次降至 2790 次。" },
+    { "question": "能否据此判断受影响人数？", "answer": "不能，分母是请求次数。" }
+  ],
+  "expected": { "counts": [7200, 6475, 4800, 2790], "delta": -4410, "direction": "decrease" },
+  "revision": {
+    "key": "Q4",
+    "success": 0.97,
+    "expected": { "counts": [7200, 6475, 4800, 9300], "delta": 2100, "direction": "increase" }
+  }
+}

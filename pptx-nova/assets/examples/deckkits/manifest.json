@@ -3292,13 +3292,13 @@
       "files": {
         "deck": {
           "path": "cerulean-note/deck.pptx",
-          "bytes": 52345,
-          "sha256": "6e630abaa799293a80f626e4aeb97457cc5c9b01e4997cf109005cf9267babd2"
+          "bytes": 53742,
+          "sha256": "d93ac96d41058031efe141d01bc16e495883a492305cf9457163943ba6c588e8"
         },
         "contactSheet": {
           "path": "cerulean-note/contact-sheet.webp",
-          "bytes": 314272,
-          "sha256": "61f429915e399f2595ebb63fe0ca2c45a3c40b787e7093583d522960d146d503",
+          "bytes": 315870,
+          "sha256": "1a28fdae154cd3588d9db66854513f7afa91a76b5356579eaa0e4c99dab19a2f",
           "quality": 85
         },
         "content": {
@@ -3309,12 +3309,12 @@
         "brief": {
           "path": "cerulean-note/brief.md",
           "bytes": 819,
-          "sha256": "fdcae5356cd261f0375c9559c3e4f9bdd0c53eeb5670ff716b5c039494f82455"
+          "sha256": "ff4ba79581aaf6ecbf9d8360013dce5d5763f636e6bc974ae191cf56e22b4a78"
         },
         "summary": {
           "path": "cerulean-note/summary.json",
           "bytes": 2720,
-          "sha256": "64314d9d60cd1337c6a80a74c4dd44a968d97a0ea565acd5b96a0376157589de"
+          "sha256": "37f709ebfa3dadee1066299f24b3cbd1c3a3954c41a3cf5ab8f9f02a6c0f70c8"
         }
       },
       "validation": {
@@ -3326,7 +3326,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 1548
+        "ops": 1669
       },
       "vision": {
         "status": "success",

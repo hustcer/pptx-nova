@@ -19,13 +19,13 @@
   },
   "patch": {
     "schemaVersion": "pptx-patch/v1",
-    "ops": 1548
+    "ops": 1669
   },
   "dryRun": {
     "status": "success",
     "warnings": 0,
     "changedParts": 37,
-    "opResults": 1548,
+    "opResults": 1669,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -37,7 +37,7 @@
     "status": "success",
     "warnings": 0,
     "changedParts": 37,
-    "opResults": 1548,
+    "opResults": 1669,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -96,12 +96,12 @@
       "command": "cwebp -quiet -q 85 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 426716,
-      "sha256": "1e0ad6fda1643c0f49e29a4c64bf80f67e91a35d8a288485d671cf69430f1ba4"
+      "bytes": 429178,
+      "sha256": "5bcd34de4d9932741cd1a8c4a68eb0e27df12336c6704e8c8183c0b70d5b2c60"
     },
     "webp": {
-      "bytes": 314272,
-      "sha256": "61f429915e399f2595ebb63fe0ca2c45a3c40b787e7093583d522960d146d503"
+      "bytes": 315870,
+      "sha256": "1a28fdae154cd3588d9db66854513f7afa91a76b5356579eaa0e4c99dab19a2f"
     }
   }
 }

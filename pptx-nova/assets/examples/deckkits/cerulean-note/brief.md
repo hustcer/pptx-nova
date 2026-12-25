@@ -4,7 +4,7 @@ DeckKit: `cerulean-note`
 Showcase case: `cerulean-note.golden-corridor`
 Readiness: `candidate`
 Slides: 12
-Patch ops: 1548
+Patch ops: 1669
 Title: NorthSea Cold-Chain & Shore-Power
 
 ## Best For

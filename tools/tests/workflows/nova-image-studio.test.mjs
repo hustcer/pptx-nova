@@ -56,7 +56,15 @@ function formalFixture(f, run) {
   const art = run.summary.artifacts
   const design = f.file('design.json'),
     visual = f.file('visual.json')
-  writeJson(design, designReviewFixture(captureVisualBinding(art.canonicalManifest, art.candidate)))
+  const review = designReviewFixture(captureVisualBinding(art.canonicalManifest, art.candidate))
+  review.comparison = {
+    reference: 'Synthetic Image Studio reference slide',
+    kept: 'Single image beside the title',
+    departure: 'Use the selected fixture image variant',
+    revision: 'Checked the slide 1 crop after variant selection',
+    responses: {},
+  }
+  writeJson(design, review)
   const checks =
     'titleWrap bodyReadability alignment spacing contrast chartTableLegibility repeatedLayoutRhythm placeholderResidue footerPageChrome assetFit'.split(
       ' ',

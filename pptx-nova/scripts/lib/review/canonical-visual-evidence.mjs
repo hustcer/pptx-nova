@@ -1,8 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, resolve, relative, isAbsolute } from 'node:path'
-import { validateDesignReview } from './design-quality.mjs'
-import { verifyComparison } from '../create/composition.mjs'
+import { validateDesignReview, verifyComparison } from './design-quality.mjs'
 import { inspectContrast } from './rendered-contrast.mjs'
 import { inspectTextFit, requireTextFitReview, textFitNote } from './text-fit.mjs'
 

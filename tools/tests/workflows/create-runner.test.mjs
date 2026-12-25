@@ -200,7 +200,9 @@ test('create runner finalizes only the same reviewed canonical candidate without
   const content = join(runDir, 'content.json')
   const lock = join(runDir, 'deck_lock.json')
   const output = join(root, 'final.pptx')
-  writeJson(content, swissColumnContent())
+  const deck = swissColumnContent()
+  deck.slides[0].data.items[0].body = '山路转过一道石\n壁。'
+  writeJson(content, deck)
   writeJson(lock, {
     ...swissColumnLock({ finalPptx: output, runDir }),
     artDirection: { mode: 'persuade' },
@@ -257,6 +259,12 @@ test('create runner finalizes only the same reviewed canonical candidate without
   assert.equal(summary.agentSummary.gates.preview.gate, 'passed')
   assert.equal(summary.agentSummary.gates.preview.pages, 1)
   assert.equal(summary.agentSummary.textFit.fontCounts.substituted, 1)
+  const { prompts } = JSON.parse(readFileSync(summary.artifacts.quality)).composition
+  assert.deepEqual(
+    prompts.map((p) => p.id),
+    ['last-line-1'],
+  )
+  assert.match(readFileSync(summary.artifacts.reviewGallery, 'utf8'), /last-line-1/)
   assert.match(
     readFileSync(summary.artifacts.reviewGallery, 'utf8'),
     /font-substituted.*Inter → Helvetica/,
@@ -334,6 +342,13 @@ test('create runner finalizes only the same reviewed canonical candidate without
     revision: 'Slide 1 retains the unbroken axis labels',
     responses: {},
   }
+  writeJson(review, reviewed)
+  const unanswered = runNodeStatus([...args, '--finalize', '--visual-review', review], 1)
+  assert.match(JSON.parse(unanswered.stdout).error.message, /last-line-1 on slides 1/)
+  assert.equal(JSON.parse(readFileSync(summary.artifacts.visualGate)).deliveryAuthorized, false)
+  assert.equal(existsSync(output), false)
+  reviewed.designReview.comparison.responses['last-line-1'] =
+    'The isolated character is intentional.'
   writeJson(review, reviewed)
   const original = readFileSync(content)
   writeFileSync(content, original.toString() + ' ')

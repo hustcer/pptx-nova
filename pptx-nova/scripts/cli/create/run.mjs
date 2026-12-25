@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { directedStory } from '../../lib/create/story-links.mjs'
+import { compositionNote } from '../../lib/create/composition.mjs'
 import { verifyStoryLinks } from '../../lib/create/link-readback.mjs'
 import { checkNativeReadback, nativeOps } from '../../lib/create/native-readback.mjs'
 import { fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
@@ -660,8 +661,8 @@ function runBuild(summary, args, artifacts) {
   const patch = readJson(artifacts.patch)
   const quality = readJson(artifacts.quality)
   summary.composition = quality.composition
-  for (const { id, slides, question } of quality.composition.prompts)
-    summary.warnings.push(`Design review ${id} (slides ${slides.join(', ')}): ${question}`)
+  for (const prompt of quality.composition.prompts)
+    summary.warnings.push('Design review ' + compositionNote(prompt))
   requireGate(summary, 'build', Array.isArray(patch?.ops) && patch.ops.length > 0, {
     patchOps: patch?.ops?.length ?? 0,
     qualityStatus: quality?.status ?? null,

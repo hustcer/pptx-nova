@@ -9,6 +9,30 @@ export const DESIGN_CRITERIA = [
 ]
 export const DESIGN_MODES = ['persuade', 'read', 'operate', 'experience']
 const text = (value) => typeof value === 'string' && value.trim().length > 0
+const observation = (value) => text(value) && !/^<[^<>]+>$/.test(value.trim())
+
+// Legacy frozen builds have no composition report.
+export function verifyComparison(composition, review) {
+  if (composition === undefined) return
+  const comparison = review?.designReview?.comparison
+  for (const key of ['reference', 'kept', 'departure', 'revision']) {
+    if (!observation(comparison?.[key]))
+      throw Error('Missing or placeholder design review comparison.' + key)
+  }
+  const prompts = composition?.prompts
+  if (!Array.isArray(prompts)) throw Error('Missing build composition report')
+  const { responses } = comparison
+  if (!responses || typeof responses !== 'object' || Array.isArray(responses))
+    throw Error('comparison.responses must be an object keyed by composition prompt ID')
+  const expected = new Set(prompts.map(({ id }) => id))
+  for (const id of Object.keys(responses))
+    if (!expected.has(id)) throw Error('Unexpected comparison.responses key: ' + id)
+  for (const { id, slides } of prompts) {
+    if (!observation(responses[id]))
+      throw Error('Review ' + id + ' on slides ' + slides.join(', ') + ' in comparison.responses')
+  }
+}
+
 const validSlide = (slide, count) => Number.isInteger(slide) && slide >= 1 && slide <= count
 
 export function validateDesignReview(review, binding, expectedMode = null) {

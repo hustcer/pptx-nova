@@ -51,7 +51,8 @@ outline, lock, quality report and review as working documents. No additional app
    Reuse a suitable existing proof for small familiar jobs. During the usual motion build pass
    `--quality-json <pilot-dir>/quality.json`. Review `composition.forms` and `composition.prompts`
    before the full run. They flag consecutive similar large-picture arrangements (even mirrored)
-   and repeated source paths. They also flag a lone Han character after an explicit break in
+   and repeated source paths. For repeated pictures, use `occurrences` to locate each slide and
+   shape in the review gallery. The prompts also flag a lone Han character after an explicit break in
    a long line. They cannot see automatic wrapping, image content, small details or text-only monotony.
    Inspect those independently. Move from overview to reading size, repair the source, then
    inspect the new renders. Compare the opening, strongest proof and weakest page with the
@@ -64,7 +65,8 @@ with the inspected sample and relevant feature, `kept` with visible inheritance 
 before/after observation or concrete grounds to keep it. If no sample exists, identify the actual
 pilot or brief used and disclose the limitation. Add `responses` keyed by every final
 `quality.json.composition.prompts[].id`, explaining the crop, contrast or continuity on the
-listed slides. Use an empty object for no prompts. The standard runner verifies coverage on
+listed slides. Use exactly the current IDs, or an empty object for no prompts. Replace all
+angle-bracket placeholders with observations. The standard runner verifies coverage on
 finalize. This checks the record only. It cannot decide whether the design succeeds.
 
 ## Decide before filling slots

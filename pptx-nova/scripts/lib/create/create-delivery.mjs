@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { designHash, loadDesignContract } from '../../../assets/deckkits/shared/design-contract.mjs'
 import { join, resolve } from 'node:path'
+import { compositionNote } from './composition.mjs'
 import { verifyRenderContext } from '../review/render-context.mjs'
 import { contrastArgs, contrastNote } from '../review/rendered-contrast.mjs'
 import { auditReceiptArgs } from '../review/audit-detail.mjs'
@@ -166,7 +167,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
         const notes = [
           ...(summary.composition?.prompts ?? [])
             .filter((item) => item.slides.includes(p.slide))
-            .map((item) => `${item.id} (slides ${item.slides.join(', ')}): ${item.question}`),
+            .map((item) => compositionNote(item, p.slide)),
           ...issues.map(contrastNote),
           ...(gate.textFit?.findings ?? []).filter((f) => f.slide === p.slide).map(textFitNote),
         ]

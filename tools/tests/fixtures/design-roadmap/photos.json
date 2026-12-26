@@ -1,0 +1,17 @@
+{
+  "earth": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg",
+    "sha256": "51049ed4e34514880bfbe39d34e2dd2c56e31f55919e7f4f0b34ef1698cb9f50",
+    "credit": "NASA / Apollo 17",
+    "anchor": [0.5, 0.5],
+    "span": 0.72
+  },
+  "rise": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/NASA-Apollo8-Dec24-Earthrise.jpg",
+    "sha256": "5c93f40c97f7ebe274fba769f90077cf8f7b0a33f54278d9996c66381a34ec1f",
+    "credit": "NASA / Apollo 8",
+    "anchor": [0.566, 0.519],
+    "span": 0.68,
+    "downloadSha256": "24fd2a4f833534ca6741ed96d03b028ac1d8fda2cd129ded4d208535f541d4da"
+  }
+}

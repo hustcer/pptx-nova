@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+import { verifyRouteStudy } from '../../lib/create/route-readback.mjs'
+import { createAssetContext } from '../../lib/assets/asset-manifest.mjs'
+import { isRouteStudy, verifyStudyPhoto } from '../../lib/create/route-study.mjs'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { verifyRequestObjects, verifyStableObjects } from '../../lib/create/request-readback.mjs'
 import { requestPrompts } from '../../lib/create/request-story.mjs'
@@ -609,14 +612,27 @@ function runCapabilityProbe(summary, args, artifacts, repairMode, content) {
       'xdoc capability schema is degraded; runner continued and will rely on direct command results as gate evidence.',
     )
   }
-  if (directedStory(content)) {
+  if (isRouteStudy(content)) {
+    const { photo } = readJson(args.lock).routeStudy.task
+    const features = photo ? ['shape', 'media'] : ['shape']
+    for (const feature of features) {
+      const entry = report.capabilities?.capabilityTruth?.entries?.find(
+        (e) => e.feature === feature && e.subset === 'native-authoring',
+      )
+      const status = entry?.axes ? entry.axes.create?.status : entry?.status
+      requireGate(summary, 'route-' + feature + '-authoring', status === 'supported', {
+        message: 'The static route study requires supported native ' + feature + ' creation.',
+      })
+    }
+  }
+  if (directedStory(content) || isRouteStudy(content)) {
     const arrow = report.capabilities?.connectorArrows?.['add-connector']
     requireGate(
       summary,
       'native-arrow-contract',
-      arrow?.headEnd.types.includes('none') &&
-        arrow.tailEnd.types.includes('triangle') &&
-        arrow.tailEnd.widths.includes('large'),
+      arrow?.headEnd?.types?.includes('none') &&
+        arrow.tailEnd?.types?.includes('triangle') &&
+        arrow.tailEnd?.widths?.includes('large'),
       {
         message:
           'This story needs add-connector.line.headEnd and tailEnd. Use an xdoc build that discloses native arrows.',
@@ -662,8 +678,9 @@ function runValidation(summary, args, artifacts) {
   }
 }
 
-function runBuild(summary, args, artifacts) {
+function runBuild(summary, args, artifacts, content) {
   const buildArgs = [BUILD_SCRIPT, '--deckkit', args.deckkit]
+  if (isRouteStudy(content)) buildArgs.push('--route-lock', args.lock)
   if (args.assets) buildArgs.push('--assets', args.assets)
   buildArgs.push(args.content, '-o', artifacts.patch, '--quality-json', artifacts.quality)
   runPlainPhase(summary, {
@@ -1046,6 +1063,10 @@ function runCreate(inputArgs) {
     verifyRequestSource(args, artifacts)
     const summary = readJson(artifacts.summary)
     validateCreateDelivery(summary, args, artifacts)
+    if (isRouteStudy(contentJson)) {
+      const { photo } = readJson(args.lock).routeStudy.task
+      if (photo) verifyStudyPhoto(photo, createAssetContext(readJson(args.assets), args.assets))
+    }
     const imageReport = verifyPictures(args, artifacts)
     if (summary.imageBinding || imageReport) {
       if (
@@ -1108,11 +1129,25 @@ function runCreate(inputArgs) {
     })
     runCapabilityProbe(summary, args, artifacts, binding?.policy?.renderedContrast, contentJson)
     runValidation(summary, args, artifacts)
-    runBuild(summary, args, artifacts)
+    runBuild(summary, args, artifacts, contentJson)
     runCheckLock(summary, args, artifacts)
     runDryRun(summary, args, artifacts)
     runApply(summary, args, artifacts)
     runDesignReadback(summary, args, artifacts)
+    if (isRouteStudy(contentJson)) {
+      const { views } = readJson(args.lock).routeStudy
+      requireGate(
+        summary,
+        'route-readback',
+        true,
+        verifyRouteStudy(
+          artifacts.candidate,
+          readJson(artifacts.designInspect),
+          readJson(artifacts.patch),
+          views,
+        ),
+      )
+    }
     if (revision)
       verifyStableObjects(revision.inspect, readJson(artifacts.designInspect), revision.changed)
     if (args.requestSource)

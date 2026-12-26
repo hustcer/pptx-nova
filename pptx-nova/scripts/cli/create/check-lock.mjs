@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { isRouteStudy, buildRouteStudy } from '../../lib/create/route-study.mjs'
+import { isDeepStrictEqual } from 'node:util'
 import { checkRequestStory } from '../../lib/create/request-story.mjs'
 import { reviewRisks, checkReview } from '../../lib/create/review-evidence.mjs'
 import { checkStory } from '../../lib/create/decision-story.mjs'
@@ -1341,6 +1343,18 @@ function main() {
     reviewEvidence = checkReview(lock, patch)
   } catch (error) {
     push(errors, 'review-evidence', error.message)
+  }
+  if (isRouteStudy(content) || Object.hasOwn(lock, 'routeStudy')) {
+    try {
+      const expected = buildRouteStudy(
+        content,
+        lock,
+        assets ? createAssetContext(assets, args.assets) : null,
+      )
+      if (!isDeepStrictEqual(expected.patch, patch)) throw Error('Route study patch drift')
+    } catch (error) {
+      push(errors, 'route-study-drift', error.message)
+    }
   }
   let requestStory
   try {

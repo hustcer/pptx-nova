@@ -1,0 +1,167 @@
+{
+  "run": "m2-xFvkti",
+  "date": "2026-12-26",
+  "xdoc": "0.39.0 (62108557)",
+  "node": "v24.23.0",
+  "platform": "darwin",
+  "design": "cartesian 2.2.0",
+  "modelCalls": 0,
+  "records": {
+    "A3/operations": {
+      "sourceHash": "def853c3cc10772cb048f21bfa01c325139aec8f47891a8f470697405ec181cb",
+      "candidateHash": "2f61e5cfd98747aa3e2de17f3c7711166646b2f33d70771d745c31f6111d0a4b",
+      "elapsedMs": 2579,
+      "createCalls": 1,
+      "phaseCalls": 11,
+      "storyCalls": 1,
+      "renderedFonts": [
+        "Arial Unicode MS → Arial Unicode MS (matched)",
+        "Songti SC → Songti SC (matched)",
+        "Inter → Inter (matched)",
+        "Inter → Arial Unicode MS (glyph-fallback)",
+        "Playfair Display → Playfair Display (matched)"
+      ],
+      "vision": {
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    },
+    "A3/route": {
+      "sourceHash": "88e64b2c1922e830d6a0bbda5db9aee957f1d0249e9f93514f005c3f24e0ab0f",
+      "candidateHash": "24dfe8452f422e8163d5b897545f944207e6f4cb4cf370fa5862e5c95e8b0be9",
+      "elapsedMs": 2184,
+      "createCalls": 1,
+      "phaseCalls": 10,
+      "storyCalls": 0,
+      "renderedFonts": [
+        "Inter → Inter (matched)",
+        "Arial Unicode MS → Arial Unicode MS (matched)",
+        "Songti SC → Songti SC (matched)",
+        "Playfair Display → Playfair Display (matched)"
+      ],
+      "vision": {
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    },
+    "route7/route": {
+      "sourceHash": "88e64b2c1922e830d6a0bbda5db9aee957f1d0249e9f93514f005c3f24e0ab0f",
+      "candidateHash": "ef0693f5d423d83f8dc1b1301d378c6ea6505ac43f1b5bc2ed97e01083eaaa5f",
+      "elapsedMs": 2141,
+      "createCalls": 1,
+      "phaseCalls": 10,
+      "storyCalls": 0,
+      "renderedFonts": [
+        "Inter → Inter (matched)",
+        "Arial Unicode MS → Arial Unicode MS (matched)",
+        "Songti SC → Songti SC (matched)",
+        "Playfair Display → Playfair Display (matched)"
+      ],
+      "vision": {
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    },
+    "route7/alternate": {
+      "sourceHash": "c6820938c5a48c292af2398cf13c010a6f43a8b39c47f450c4ae76269fd99b41",
+      "candidateHash": "1180216685b3bc497bb07812bbc1b7c3b0cf95be17effa75a84d01d17d097ed8",
+      "elapsedMs": 1949,
+      "createCalls": 1,
+      "phaseCalls": 10,
+      "storyCalls": 0,
+      "renderedFonts": [
+        "Inter → Inter (matched)",
+        "Arial Unicode MS → Arial Unicode MS (matched)",
+        "Songti SC → Songti SC (matched)",
+        "Playfair Display → Playfair Display (matched)"
+      ],
+      "vision": {
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    },
+    "photos7/earth": {
+      "sourceHash": "a167b607f0f6160f5e11786f0d94579c145334b4356880722048d188f53fccd2",
+      "candidateHash": "14a5d86c76dffb6aacf5a301cb366271ea5a368136d0d9924946852a68691d73",
+      "elapsedMs": 3186,
+      "createCalls": 1,
+      "phaseCalls": 10,
+      "storyCalls": 0,
+      "renderedFonts": [
+        "Arial Unicode MS → Arial Unicode MS (matched)",
+        "Songti SC → Songti SC (matched)",
+        "Inter → Inter (matched)",
+        "Playfair Display → Playfair Display (matched)"
+      ],
+      "vision": {
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    },
+    "photos7/rise": {
+      "sourceHash": "11ab0ab2ff41e059ba20b12e6ab57e85d7d95c27091460257b602d887238bf47",
+      "candidateHash": "4d5233954c02448e2a2bdcdefb106b6e7e9b0e26548e12d21e1ebe52ea0315b4",
+      "elapsedMs": 2111,
+      "createCalls": 1,
+      "phaseCalls": 10,
+      "storyCalls": 0,
+      "renderedFonts": [
+        "Arial Unicode MS → Arial Unicode MS (matched)",
+        "Songti SC → Songti SC (matched)",
+        "Inter → Inter (matched)",
+        "Playfair Display → Playfair Display (matched)"
+      ],
+      "vision": {
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    }
+  },
+  "replay": {
+    "run": "deckkit-cartesian-ynrceR/replay",
+    "records": {
+      "baseline/operations": {
+        "original": "A3/operations",
+        "sourceHash": "def853c3cc10772cb048f21bfa01c325139aec8f47891a8f470697405ec181cb",
+        "elapsedMs": 2808,
+        "matchingPages": 6
+      },
+      "baseline/route": {
+        "original": "A3/route",
+        "sourceHash": "4e44aaba116907ffcb2423c24be4a05ed07fdf79247d6dc069c3babad5ec19e7",
+        "elapsedMs": 2104,
+        "matchingPages": 3
+      },
+      "route/route": {
+        "original": "route7/route",
+        "sourceHash": "4e44aaba116907ffcb2423c24be4a05ed07fdf79247d6dc069c3babad5ec19e7",
+        "elapsedMs": 2216,
+        "matchingPages": 3
+      },
+      "route/alternate": {
+        "original": "route7/alternate",
+        "sourceHash": "5c20492376426696e127e4b15be4c8052c8beab807d3976af43b0aaa8a7c23ce",
+        "elapsedMs": 1994,
+        "matchingPages": 3
+      },
+      "photos/earth": {
+        "original": "photos7/earth",
+        "sourceHash": "8419bef37dd260a6851274ca007f3bb0accf6c62051ece6bb32bfc2bfc749dac",
+        "elapsedMs": 3236,
+        "matchingPages": 3
+      },
+      "photos/rise": {
+        "original": "photos7/rise",
+        "sourceHash": "2daf3ae1ec93103423d17307e81e45684a961b6d095eed3252366eb0be9556e0",
+        "elapsedMs": 2174,
+        "matchingPages": 3
+      }
+    }
+  }
+}

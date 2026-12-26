@@ -1,5 +1,52 @@
 // Native specimens share Cartesian chrome; content never supplies executable operations.
 import { designFont } from '../shared/design-contract.mjs'
+
+// Private three-view study on the wide stage. This slot belongs to the study
+// lock only. It is never accepted in ordinary cartesianSceneSlide.imageSlots.
+export const routeExhibit = {
+  type: 'cartesianSceneSlide',
+  photo: {
+    slotId: 'route.subject',
+    kind: 'photo',
+    fitPolicy: 'cover',
+    gap: 0.38,
+    detailSize: 2.72,
+  },
+  overview: { width: 1.05, height: 0.92, size: 16, top: 0.06 },
+  detail: { width: 1.84, height: 1, size: 19, top: 0.06 },
+  comparison: { width: 0.78, height: 0.77, size: 13, top: 0.62, gap: 0.48 },
+  heading: { width: 1.6, height: 0.42, center: 0.22, size: 13 },
+  strokeWidth: '2.3pt',
+  strokeColors: ['accent', 'specimen0'],
+}
+
+export function styleRouteExhibit(design, ops, { views, task }) {
+  const { bg, ink, line, card } = design.colors
+  for (const [slide, view] of views.entries()) {
+    const stations = new Map(view.panels.flatMap((p) => p.stations.map((n) => [n.name, n.id])))
+    const headings = new Set(view.panels.map((p) => p.heading).filter(Boolean))
+    const pending = new Set([...stations.keys(), ...headings])
+    for (const op of ops) {
+      if (op.slide !== slide) continue
+      const name = op.shape?.name
+      if (op.op === 'set-run' && name === 'S' + slide + '_Source') op.font.color = ink
+      const heading = headings.has(name)
+      if (!heading && !stations.has(name)) continue
+      const strong = stations.get(name) === task.source.focus
+      if (op.op === 'set-shape') {
+        pending.delete(name)
+        if (strong) op.fill.color = ink
+        op.line.color = heading ? bg : strong ? ink : line
+      }
+      if (op.op === 'set-run') {
+        if (strong) op.font.color = card
+        if (op.paragraph === 0) op.font.bold = true
+      }
+    }
+    if (pending.size) throw Error('Unresolved route exhibit nodes: ' + [...pending].join(', '))
+  }
+}
+
 const CHARTS = new Set([
   'column',
   'column-3d',

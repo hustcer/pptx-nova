@@ -59,7 +59,7 @@ function frame(shape) {
     [x + w, y + h / 2],
   ]
 }
-function indexPage(tree, renames = []) {
+export function indexPage(tree, renames = []) {
   const entries = []
   const shapes = one(one(tree, 'cSld', P), 'spTree', P)
   for (const shape of shapes.children) {
@@ -94,15 +94,35 @@ function indexPage(tree, renames = []) {
     return item
   }
 }
-function checkLine(props, expected, name) {
+// A freeform's points are local to its frame. A reflection can reverse a
+// route while preserving every local command and the inspected bounding box.
+export function checkFreeformArrow(item, expected) {
+  const props = one(item.shape, 'spPr', P)
+  const xf = one(props, 'xfrm')
+  need(
+    Number(attr(xf, 'rot') ?? 0) === 0 &&
+      ['flipH', 'flipV'].every((k) => ['0', 'false'].includes(attr(xf, k) ?? '0')) &&
+      children(props, 'noFill').length === 1 &&
+      children(props, 'custGeom').length === 1,
+    'transformed route stroke ' + item.name,
+  )
+  const path = one(one(one(props, 'custGeom'), 'pathLst'), 'path')
+  need(['1', 'true'].includes(attr(path, 'stroke') ?? '1'), 'invisible path ' + item.name)
+  checkLine(props, expected, item.name, { freeform: true })
+}
+function checkLine(props, expected, name, { freeform = false } = {}) {
   const line = one(props, 'ln')
   const color = one(one(line, 'solidFill'), 'srgbClr')
   const dash = children(line, 'prstDash')
-  need(
-    attr(one(line, 'headEnd'), 'type') === 'none' &&
+  const ends = freeform
+    ? !children(line, 'headEnd').length && !children(line, 'tailEnd').length
+    : attr(one(line, 'headEnd'), 'type') === 'none' &&
+      expected.tailEnd?.type &&
       attr(one(line, 'tailEnd'), 'type') === expected.tailEnd.type &&
       attr(one(line, 'tailEnd'), 'w') === 'lg' &&
-      (attr(one(line, 'tailEnd'), 'len') ?? 'med') === 'med' &&
+      (attr(one(line, 'tailEnd'), 'len') ?? 'med') === 'med'
+  need(
+    ends &&
       !children(line, 'noFill').length &&
       !children(line, 'custDash').length &&
       Number(attr(line, 'w')) === Math.round(parseFloat(expected.width) * 12700) &&

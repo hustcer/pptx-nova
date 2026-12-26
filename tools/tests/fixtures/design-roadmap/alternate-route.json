@@ -1,0 +1,40 @@
+{
+  "id": "dispatch",
+  "audience": "现场调度人员",
+  "pages": 3,
+  "assets": [],
+  "brief": "只看出货路线，确认提议的直连会绕过哪一步。",
+  "source": {
+    "kind": "synthetic",
+    "coordinates": "schematic",
+    "direction": "ordered",
+    "focus": "D",
+    "places": [
+      { "id": "A", "label": "入口", "x": 0, "y": 0 },
+      { "id": "B", "label": "分拣", "x": 3, "y": 0 },
+      { "id": "D", "label": "装箱", "x": 9, "y": 2 },
+      { "id": "E", "label": "出口", "x": 12, "y": 0 }
+    ],
+    "before": ["A", "B", "D", "E"],
+    "after": ["A", "B", "E"]
+  },
+  "copyFor": { "path": ["A 入口", "B 分拣", "D 装箱", "E 出口"], "bypass": "D" },
+  "copy": [
+    {
+      "label": "01   /   全貌",
+      "title": "出货前在哪一站装箱？",
+      "body": "从 A 入口到 B 分拣，再到 D 装箱，最后从 E 出口发运。"
+    },
+    {
+      "label": "02   /   局部交接",
+      "title": "分拣后先装箱，再发运",
+      "body": "B、D、E 的箭头表示交接顺序，不表示实际行走方向。"
+    },
+    {
+      "label": "03   /   同尺度对照",
+      "title": "直连 B 和 E，会绕过 D",
+      "body": "左为原路线，右为提议路线。装箱移到哪里，仍需确认。"
+    }
+  ],
+  "caption": "合成场地示意   /   非实测比例，不据此推算距离或时间"
+}

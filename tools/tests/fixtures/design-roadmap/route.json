@@ -29,6 +29,7 @@
     "before": ["A", "B", "C", "D", "E"],
     "after": ["A", "B", "D", "E"]
   },
+  "copyFor": { "path": ["A 入口", "B 分拣", "C 复核", "D 装箱", "E 出口"], "bypass": "C" },
   "copy": [
     {
       "label": "01   /   全貌",

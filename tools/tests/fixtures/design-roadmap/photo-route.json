@@ -1,0 +1,40 @@
+{
+  "id": "photo-route",
+  "audience": "图像编辑",
+  "pages": 3,
+  "assets": [],
+  "brief": "以地球照片为例，解释图像归档流程提案少了哪一项核对。",
+  "source": {
+    "kind": "synthetic",
+    "coordinates": "topology",
+    "direction": "ordered",
+    "focus": "R",
+    "places": [
+      { "id": "I", "label": "选图" },
+      { "id": "S", "label": "裁切" },
+      { "id": "R", "label": "复审" },
+      { "id": "P", "label": "归档" }
+    ],
+    "before": ["I", "S", "R", "P"],
+    "after": ["I", "S", "P"]
+  },
+  "copyFor": { "path": ["I 选图", "S 裁切", "R 复审", "P 归档"], "bypass": "R" },
+  "copy": [
+    {
+      "label": "01   /   影像归档",
+      "title": "一张照片怎样进入档案？",
+      "body": "以地球影像为例。先选图，再裁切，保留复审记录后归档。"
+    },
+    {
+      "label": "02   /   局部核对",
+      "title": "裁切后，先复审再归档",
+      "body": "检查局部取景是否仍能辨认地球。图外的流程编号不表示拍摄位置。"
+    },
+    {
+      "label": "03   /   流程对照",
+      "title": "裁切后直送归档，会跳过 R",
+      "body": "左为原流程，右为拟议流程。复审由谁承担，仍需确认。"
+    }
+  ],
+  "caption": "归档流程示意   /   间隔不代表工作时长"
+}

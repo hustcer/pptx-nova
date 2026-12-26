@@ -6,6 +6,15 @@ import { resolveCartesianDeck } from './layouts.mjs'
 
 // Rendering executes resolved component frames; it does not select page types.
 export function createCartesianDeck(design, content, options = {}) {
+  const { patch, layouts, warnings } = composeCartesianDeck(design, content, options)
+  const result = finishDesign(design, content, patch, layouts)
+  result.warnings = warnings
+  return result
+}
+
+// Keep the development exhibit on the same resolved stage. Its extra objects
+// must be included before finishDesign captures the plan and runs checks.
+export function composeCartesianDeck(design, content, options = {}) {
   const resolved = resolveCartesianDeck(design, content),
     p = createOps({ textbox: design.textFrame }),
     b = design.cartesian
@@ -238,12 +247,5 @@ export function createCartesianDeck(design, content, options = {}) {
       } else throw Error(`Unregistered Cartesian component ${c.kind}`)
     }
   }
-  const result = finishDesign(
-    design,
-    content,
-    { schemaVersion: 'pptx-patch/v1', ops: p.ops },
-    resolved.layouts,
-  )
-  result.warnings = resolved.warnings
-  return result
+  return { patch: { schemaVersion: 'pptx-patch/v1', ops: p.ops }, ...resolved }
 }

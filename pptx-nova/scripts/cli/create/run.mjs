@@ -1,4 +1,11 @@
 #!/usr/bin/env node
+import {
+  bindDecision,
+  decisionPrompts,
+  reviewPrompts,
+  verifyDecision,
+} from '../../lib/create/decision-proof.mjs'
+import { checkTrialPair, renderTrial, trialBoard } from '../../lib/create/trial-render.mjs'
 import { verifyRouteStudy } from '../../lib/create/route-readback.mjs'
 import { createAssetContext } from '../../lib/assets/asset-manifest.mjs'
 import { isRouteStudy, verifyStudyPhoto } from '../../lib/create/route-study.mjs'
@@ -31,6 +38,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
+import { randomUUID } from 'node:crypto'
 import { performance } from 'node:perf_hooks'
 import {
   PhaseFailure,
@@ -79,6 +87,9 @@ const usage = `Usage:
 
 Options:
   --deckkit <id>          DeckKit id. Defaults to content.meta.deckkit when omitted.
+  --proof-source <path>  Two-option comparison source for lock.decisionProof. Repeat at finalize.
+  --explore-with <dir>   Compare with another static content.json and deck_lock.json, selection only.
+  --selected-trial <dir> Rebuild the selected a/ or b/ trial and verify its pages.
   --request-source <path> Original quarterly requests JSON, also required on finalize.
   --previous-deck <path>  Current PPTX when revising a request story.
   --previous-binding <path> Previous trusted create-binding.json. A missing binding or changed PPTX requires Edit.
@@ -143,6 +154,19 @@ function parseArgs(argv) {
       throw new Error(`Unknown option: ${arg}\n\n${usage}`)
     }
   }
+  if (
+    args.exploreWith &&
+    (!args.runDir ||
+      args.selectedTrial ||
+      args.assets ||
+      args.choreography ||
+      args.requestSource ||
+      args.imageBinding ||
+      args.overwrite)
+  )
+    throw Error('Exploration requires a fresh --run-dir and two static, asset-free input sets')
+  if (args.finalize && (args.exploreWith || args.selectedTrial))
+    throw Error('Trial options are build-only')
   if (!args.content) throw new Error(`--content is required.\n\n${usage}`)
   if (!args.lock) throw new Error(`--lock is required.\n\n${usage}`)
   if (!args.output) throw new Error(`--output is required.\n\n${usage}`)
@@ -154,6 +178,9 @@ function parseArgs(argv) {
 }
 
 const valueFlags = {
+  '--proof-source': 'proofSource',
+  '--explore-with': 'exploreWith',
+  '--selected-trial': 'selectedTrial',
   '--request-source': 'requestSource',
   '--previous-deck': 'previousDeck',
   '--previous-binding': 'previousBinding',
@@ -314,7 +341,13 @@ function normalizeArgs(inputArgs) {
     output: resolveFilesystemPath(inputArgs.output, cwd),
     xdocBin: normalizeExecutablePath(inputArgs.xdocBin, cwd),
   }
-  for (const key of ['requestSource', 'previousDeck', 'previousBinding'])
+  for (const key of [
+    'requestSource',
+    'previousDeck',
+    'previousBinding',
+    'proofSource',
+    'selectedTrial',
+  ])
     if (inputArgs[key]) args[key] = resolveFilesystemPath(inputArgs[key], cwd)
   args.runDir = inputArgs.runDir
     ? resolveFilesystemPath(inputArgs.runDir, cwd)
@@ -332,6 +365,7 @@ function validatePaths(args) {
   for (const [label, path] of [
     ['content', args.content],
     ['deck lock', args.lock],
+    ...(args.proofSource ? [['proof source', args.proofSource]] : []),
     ...(args.assets ? [['assets manifest', args.assets]] : []),
     ...(args.choreography ? [['choreography', args.choreography]] : []),
   ]) {
@@ -341,6 +375,15 @@ function validatePaths(args) {
   }
   if (extname(args.output).toLowerCase() !== '.pptx') {
     throw new Error(`--output must be a .pptx file: ${args.output}`)
+  }
+  if (args.proofSource) {
+    const source = statSync(args.proofSource, { bigint: true })
+    const paths = artifactPaths(args.runDir)
+    for (const path of [...Object.values(paths), paths.candidate + '.xdoc.json', args.output]) {
+      const dest = statSync(path, { bigint: true, throwIfNoEntry: false })
+      if (dest && dest.dev === source.dev && dest.ino === source.ino)
+        throw Error('Proof source must not be a run artifact or output')
+    }
   }
   if (!existsSync(dirname(args.output))) {
     throw new Error(`final output directory does not exist: ${dirname(args.output)}`)
@@ -692,9 +735,25 @@ function runBuild(summary, args, artifacts, content) {
   })
   const patch = readJson(artifacts.patch)
   const quality = readJson(artifacts.quality)
-  if (args.requestSource) {
-    const source = verifyRequestSource(args, artifacts)
-    quality.composition.prompts.push(...requestPrompts(source))
+  const lock = readJson(args.lock)
+  const prompts = reviewPrompts(lock, content.slides.length)
+  if (args.requestSource) prompts.unshift(...requestPrompts(verifyRequestSource(args, artifacts)))
+  if (args.proofSource) {
+    quality.decisionProof = bindDecision(readJson(args.proofSource), lock, content, patch)
+    prompts.push(...decisionPrompts(quality.decisionProof))
+  }
+  if (args.selectedTrial)
+    prompts.push({
+      id: 'trial-selection',
+      slides: content.slides.map((_, i) => i + 1),
+      question:
+        'Which variant did you keep, what visible difference mattered, and what did you verify in the full rebuild?',
+    })
+  if (prompts.length) {
+    // A fresh review is required even if the question changed but the pixels did not.
+    if (args.selectedTrial || args.proofSource || lock.decisionReview)
+      quality.composition.reviewId = randomUUID()
+    quality.composition.prompts.push(...prompts)
     writeFileSync(artifacts.quality, JSON.stringify(quality, null, 2) + '\n')
   }
   summary.composition = quality.composition
@@ -747,6 +806,7 @@ function runCheckLock(summary, args, artifacts) {
     '--json',
   ]
   if (args.assets) checkArgs.push('--assets', args.assets)
+  if (args.proofSource) checkArgs.push('--proof-source', args.proofSource)
   const report = runJsonPhase(summary, {
     name: 'check-lock',
     bin: process.execPath,
@@ -846,13 +906,17 @@ function runDesignReadback(summary, args, artifacts) {
   const patch = readJson(artifacts.patch)
   const native = nativeOps(patch).length > 0
   const design = existsSync(artifacts.designPlan)
-  if (!design && !native) return
+  if (!design && !native && !args.proofSource && !args.trial && !args.selectedTrial) return
   const inspect = runJsonPhase(summary, {
     name: 'design-inspect',
     bin: args.xdocBin,
     args: ['pptx', 'inspect', artifacts.candidate, '--json'],
     artifact: artifacts.designInspect,
   })
+  if (args.proofSource) {
+    const proof = readJson(artifacts.quality).decisionProof
+    requireGate(summary, 'decision-readback', true, verifyDecision(proof, inspect))
+  }
   if (native) {
     const facts = checkNativeReadback(patch, inspect, artifacts.candidate)
     requireGate(summary, 'native-semantic-readback', !facts.issues.length, {
@@ -1059,6 +1123,9 @@ function runCreate(inputArgs) {
   const artifacts = artifactPaths(args.runDir)
   const revision = guardRequestFiles(args, contentJson, artifacts)
   validatePaths(args)
+  const lock = readJson(args.lock)
+  if (Object.hasOwn(lock, 'decisionProof') !== Boolean(args.proofSource))
+    throw Error('decisionProof and --proof-source must be supplied together')
   mkdirSync(args.runDir, { recursive: true })
   ensureRenderContext(args.runDir)
   if (args.finalize) {
@@ -1094,6 +1161,8 @@ function runCreate(inputArgs) {
       buildAgentSummary,
     })
   }
+  if (existsSync(join(args.runDir, 'trial.json')))
+    throw Error('A trial directory cannot be used for delivery. Use a fresh run.')
   if (existsSync(artifacts.canonicalManifest))
     throw new Error(
       'This run already contains canonical evidence; use --finalize or a fresh run directory',
@@ -1107,7 +1176,7 @@ function runCreate(inputArgs) {
   }
 
   try {
-    const { artDirection } = readJson(args.lock)
+    const { artDirection } = lock
     const binding = verifyInputs(args)
     if (artDirection !== undefined && !DESIGN_MODES.includes(artDirection?.mode)) {
       throw new PhaseFailure(
@@ -1130,6 +1199,14 @@ function runCreate(inputArgs) {
         'Use design-context.json and actual rendered pages to judge hierarchy, proof scale and rhythm.',
     })
     runCapabilityProbe(summary, args, artifacts, binding?.policy?.renderedContrast, contentJson)
+    if (
+      (args.selectedTrial ||
+        args.proofSource ||
+        args.trial ||
+        Object.hasOwn(lock, 'decisionReview')) &&
+      !summary.canonicalCreateAvailable
+    )
+      throw Error('Decision and trial workflows require canonical Create support')
     runValidation(summary, args, artifacts)
     runBuild(summary, args, artifacts, contentJson)
     runCheckLock(summary, args, artifacts)
@@ -1183,7 +1260,13 @@ function runCreate(inputArgs) {
       requireGate(summary, 'image-readback', true, { count: imageReport.rows.length })
     }
     runVision(summary, args, artifacts)
-    if (summary.canonicalCreateAvailable) {
+    if (args.trial) {
+      summary.trial = renderTrial(summary, args, artifacts, runJsonPhase, args.trial.previous)
+      summary.mode = 'trial'
+      summary.status = 'selection-only'
+      summary.review.instructions =
+        'Compare the trial gallery. Rebuild the selected input through full Create.'
+    } else if (summary.canonicalCreateAvailable) {
       if (imageReport)
         summary.imageBinding = {
           sha256: imageReport.binding,
@@ -1202,8 +1285,12 @@ function runCreate(inputArgs) {
       )
     }
 
-    summary.status = summary.canonicalCreateAvailable ? 'needs-visual-review' : 'needs-human-review'
-    summary.machineGatesPassed = true
+    if (!args.trial) {
+      summary.status = summary.canonicalCreateAvailable
+        ? 'needs-visual-review'
+        : 'needs-human-review'
+      summary.machineGatesPassed = true
+    }
     summary.deliveryReady = false
     return finalizeRunnerSummary(summary, {
       summaryPath: artifacts.summary,
@@ -1240,6 +1327,30 @@ function printHuman(summary) {
     process.stdout.write(`- error: ${summary.error.phase}: ${summary.error.message}\n`)
 }
 
+function explore(input) {
+  const dir = resolveFilesystemPath(input.runDir)
+  const other = resolveFilesystemPath(input.exploreWith)
+  const second = { content: join(other, 'content.json'), lock: join(other, 'deck_lock.json') }
+  checkTrialPair(
+    readJson(input.content),
+    readJson(second.content),
+    readJson(input.lock),
+    readJson(second.lock),
+  )
+  mkdirSync(dir)
+  const a = runCreate({ ...input, runDir: join(dir, 'a'), trial: {} }).trial
+  const b = runCreate({ ...input, ...second, runDir: join(dir, 'b'), trial: { previous: a } }).trial
+  return {
+    mode: 'trial',
+    status: 'selection-only',
+    deliveryReady: false,
+    machineGatesPassed: false,
+    runDir: dir,
+    gallery: trialBoard(dir, a, b),
+    rendered: { a: a.rendered, b: b.rendered },
+    reused: b.keys.flatMap((_, i) => (b.rendered.includes(i + 1) ? [] : [i + 1])),
+  }
+}
 let parsedArgs = null
 try {
   parsedArgs = parseArgs(process.argv.slice(2))
@@ -1248,13 +1359,18 @@ try {
     jsonOutput: parsedArgs.json,
     context: { tool: 'cli/create/run', deckkit: parsedArgs.deckkit || 'from-content' },
   })
-  const summary = runCreate(parsedArgs)
-  if (parsedArgs.json) {
-    const output = parsedArgs.jsonFull
-      ? summary
-      : buildRuntimeAgentResult(summary, { schemaVersion: AGENT_RESULT_SCHEMA_VERSION })
-    process.stdout.write(`${JSON.stringify(output, null, 2)}\n`)
-  } else printHuman(summary)
+  if (parsedArgs.exploreWith) {
+    const result = explore(parsedArgs)
+    process.stdout.write(JSON.stringify(result, null, 2) + '\n')
+  } else {
+    const summary = runCreate(parsedArgs)
+    if (parsedArgs.json) {
+      const output = parsedArgs.jsonFull
+        ? summary
+        : buildRuntimeAgentResult(summary, { schemaVersion: AGENT_RESULT_SCHEMA_VERSION })
+      process.stdout.write(`${JSON.stringify(output, null, 2)}\n`)
+    } else printHuman(summary)
+  }
 } catch (error) {
   const summary = error.summary ?? {
     schemaVersion: 'pptx-nova-create-run/v1',

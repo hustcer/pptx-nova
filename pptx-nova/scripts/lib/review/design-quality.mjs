@@ -15,6 +15,10 @@ const observation = (value) => text(value) && !/^<[^<>]+>$/.test(value.trim())
 export function verifyComparison(composition, review) {
   if (composition === undefined) return
   const comparison = review?.designReview?.comparison
+  if (composition?.reviewId && comparison?.reviewId !== composition.reviewId)
+    throw Error(
+      'Stale review. Answer the current prompts and record comparison.reviewId from quality.json',
+    )
   for (const key of ['reference', 'kept', 'departure', 'revision']) {
     if (!observation(comparison?.[key]))
       throw Error('Missing or placeholder design review comparison.' + key)

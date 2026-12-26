@@ -42,6 +42,8 @@ main assumptions in the final summary.
    `cli/runtime/init-run.mjs`.
 2. Follow [story and art direction](design-quality.md#design-the-story-before-selecting-layouts).
    Record the audience question, evidence and sequence in `outline.json`.
+   For a decision, [plan the opening and proof](decision-proof.md) in the same pass.
+   Preserve a fixed cover or closing order. Put the answer and its test on the permitted pages.
 3. Honor a named kit or select an eligible kit with a meaningful brief and actual samples.
 4. Generate `deck_lock.json` with art direction, canvas, DeckKit, theme/style, font, color,
    language, page-type decisions, and for persuasive decks the lightweight

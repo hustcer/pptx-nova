@@ -15,6 +15,7 @@ and preservation rules; creation, editing and specialized workflows consume the 
 New-deck preparation, DeckKit selection, narrative and design authoring:
 
 - [Standard create runner](create/create-runner.md) — Standard Create runner contract, compact output, performance, progressive preparation and failure routing
+- [Decision review](create/decision-proof.md) — Opening and proof questions, exact two-option comparisons, local text repair and optional layout trials
 - [Express preparation](create/create-express.md) — Quick deck generation from a simple prompt
 - [Design quality](create/design-quality.md) — Audience modes, art direction, rendered kit selection, craft floor and candidate-bound design review for every Create
 - [Presentation expression](create/presentation-expression.md) — Default semantic icons, native builds/transitions, content-led focal moments and Morph for every Create, including one-sentence Express

@@ -1,3 +1,4 @@
+import { pixelScope } from '../../pptx-nova/scripts/lib/create/repair-scope.mjs'
 import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -98,32 +99,7 @@ export function applyScoped(dir, source, sourceHash, pages, makePlan) {
   return { original, final, out, step }
 }
 
-export function pixelScope(a, b, size, boxes) {
-  need(a && b && a.width === b.width && a.height === b.height, 'Incompatible slide images')
-  const rects = boxes.map(({ xEmu, yEmu, wEmu, hEmu }) => [
-    Math.floor((a.width * xEmu) / size.wEmu),
-    Math.floor((a.height * yEmu) / size.hEmu),
-    Math.ceil((a.width * (xEmu + wEmu)) / size.wEmu),
-    Math.ceil((a.height * (yEmu + hEmu)) / size.hEmu),
-  ])
-  let changed = 0
-  const bounds = [a.width, a.height, 0, 0]
-  for (let y = 0; y < a.height; y++)
-    for (let x = 0; x < a.width; x++) {
-      if (a.pixel(x, y) === b.pixel(x, y) && a.alpha(x, y) === b.alpha(x, y)) continue
-      need(
-        rects.some(([l, t, r, d]) => x >= l && y >= t && x < r && y < d),
-        'Pixel drift beyond target',
-      )
-      changed++
-      bounds[0] = Math.min(bounds[0], x)
-      bounds[1] = Math.min(bounds[1], y)
-      bounds[2] = Math.max(bounds[2], x)
-      bounds[3] = Math.max(bounds[3], y)
-    }
-  need(changed > 0, 'No visible change')
-  return { changed, bounds }
-}
+export { pixelScope }
 
 export function auditScope({ dir, source, out, step }, selected) {
   const audit = join(dir, 'visual-evidence'),

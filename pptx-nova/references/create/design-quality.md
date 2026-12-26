@@ -69,6 +69,21 @@ listed slides. Use exactly the current IDs, or an empty object for no prompts. R
 angle-bracket placeholders with observations. The standard runner verifies coverage on
 finalize. This checks the record only. It cannot decide whether the design succeeds.
 
+## Give the reader a way to check the decision
+
+For a decision brief, write down what the viewer can act on after the opening and what
+they can independently check at the close. Respect a fixed sequence or a deliberate reveal.
+On a comparison, show the alternatives together with the same metric, units, period and
+denominator. Distinguish an observed lead from an action that needs further assumptions.
+State a tie or a limitation when the source warrants it. Keep both the visual anchor and
+the evidence legible at presentation size. A confident headline above tiny numbers fails.
+
+During the existing PNG review, cover the verdict and reconstruct it from the visible proof.
+Then read the opening alone. Check the option, direction and action against the original
+brief. [Decision review](decision-proof.md) records both answers in the same review.
+This adds no separate model round. For a product story, preserve the image or material
+detail that makes the subject recognizable while locating the comparison beside it.
+
 ## Decide before filling slots
 
 1. Choose the viewer's success: `persuade` (product/sales/decision), `read` (understand evidence),
@@ -135,6 +150,11 @@ result to the visual anchor and to the brief. Ask:
 - Does the cover promise a compelling story, and do the interior pages deliver it?
 - Which slide is weakest, and what concrete change would make it worth presenting?
 
+Before revising, name the visible defect, the smallest affected object, the new fact or
+reading improvement it would provide, and what must stay intact. If the reader can already
+answer and verify the decision, leave the copy alone. Change a second object only if a
+distinct problem remains. Compare both the repaired area and its surroundings.
+
 Batch the fixes revealed by one review. Repair content/layout/kit at its source, rerender changed
 pages as needed, then produce a fresh final candidate when inputs changed. Do not inflate scores,
 rename repetitive layouts, add decorative icons, or shrink text to make the evidence pass. A
@@ -147,6 +167,10 @@ SHA-256 values from `captureVisualBinding()` or the files themselves. This is a 
 record; the validator checks completeness, binding and unresolved findings, not whether an image
 is beautiful. All six observations must refer to actual slides; bare `pass`, invented visual
 observations and a copied example are not review. State remaining external limitations separately.
+
+For decision briefs and trial selections with `quality.json` → `composition.reviewId`, include
+that exact value as `comparison.reviewId` alongside the new answers. An earlier review cannot
+be reused even when the slides look identical.
 
 ```json
 {

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { bindDecision, reviewPrompts } from '../../lib/create/decision-proof.mjs'
 import { isRouteStudy, buildRouteStudy } from '../../lib/create/route-study.mjs'
 import { isProductStudy, buildProductStudy } from '../../lib/create/product-study.mjs'
 import { isDeepStrictEqual } from 'node:util'
@@ -103,6 +104,7 @@ const usage = `Usage:
 Options:
   --lock <path>        Required run-level design lock.
   --assets <path>      Optional assets_manifest.json.
+  --proof-source <path> Required with decisionProof, content and patch.
   --content <path>     Optional DeckKit content manifest.
   --patch <path>       Optional xdoc patch envelope.
   --strict-colors      Treat colors not declared in deck_lock.json as errors.
@@ -143,6 +145,9 @@ function parseArgs(argv) {
       args.strictFonts = true
     } else if (arg === '--lock') {
       args.lock = resolve(valueAfter(argv, i, arg))
+      i += 1
+    } else if (arg === '--proof-source') {
+      args.proofSource = valueAfter(argv, i, arg)
       i += 1
     } else if (arg === '--assets') {
       args.assets = resolve(valueAfter(argv, i, arg))
@@ -1322,6 +1327,16 @@ function main() {
   ])
 
   checkLock(lock, errors, warnings)
+  try {
+    reviewPrompts(lock, lock.slides?.length)
+    if (Object.hasOwn(lock, 'decisionProof') || args.proofSource) {
+      if (!args.proofSource || !content || !patch)
+        throw Error('decisionProof needs --proof-source, --content and --patch')
+      bindDecision(readJson(args.proofSource, 'comparison source'), lock, content, patch)
+    }
+  } catch (error) {
+    push(errors, 'decision-proof', error.message)
+  }
   if (!assets && referencedAssets.size > 0) {
     push(
       errors,

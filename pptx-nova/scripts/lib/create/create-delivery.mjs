@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { designHash, loadDesignContract } from '../../../assets/deckkits/shared/design-contract.mjs'
 import { join, resolve } from 'node:path'
+import { checkSelection } from './trial-render.mjs'
+import { planDecision } from './decision-proof.mjs'
 import { compositionNote } from './composition.mjs'
 import { verifyRenderContext } from '../review/render-context.mjs'
 import { contrastArgs, contrastNote } from '../review/rendered-contrast.mjs'
@@ -25,8 +27,14 @@ function requestInputs(args) {
 }
 
 export function recordCreateInputs(args, artifacts) {
+  const expectsRouteMorph =
+    artifacts.routeMorph &&
+    JSON.parse(readFileSync(args.choreography, 'utf8')).ops.some(
+      (op) => op.op === 'set-slide-transition' && op.kind === 'morph',
+    )
   const paths = [
     ...Object.values(requestInputs(args)),
+    args.proofSource,
     args.content,
     args.lock,
     args.assets,
@@ -42,6 +50,9 @@ export function recordCreateInputs(args, artifacts) {
     artifacts.apply,
     artifacts.vision,
     artifacts.candidate,
+    artifacts.routeContinuity,
+    artifacts.routeMotionSchema,
+    expectsRouteMorph && artifacts.routeMorph,
     artifacts.canonicalManifest,
     artifacts.renderContext,
     ...[artifacts.designContext].filter((p) => p && existsSync(p)),
@@ -59,6 +70,7 @@ export function recordCreateInputs(args, artifacts) {
     schemaVersion: 'pptx-nova-create-binding/v1',
     output: args.output,
     ...requestInputs(args),
+    ...(args.proofSource ? { proofSource: args.proofSource } : {}),
     content: args.content,
     lock: args.lock,
     assets: args.assets,
@@ -144,6 +156,13 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
   )
   if (binding.slideCount !== summary.slideCount)
     throw new Error('canonical slide count does not match content')
+  if (args.selectedTrial) checkSelection(summary, args, artifacts, manifest)
+  if (args.proofSource) {
+    const source = planDecision(JSON.parse(readFileSync(args.proofSource, 'utf8')))
+    const bound = JSON.parse(readFileSync(artifacts.quality, 'utf8')).decisionProof
+    if (source.sourceHash !== bound.sourceHash)
+      throw Error('Decision proof source changed during Create')
+  }
   if (summary.imageBinding) summary.imageBinding.manifest = binding.manifestSha256
   const { targets = [], ...counts } = gate.renderedContrast ?? { mode: 'off' }
   summary.renderedContrast = {
@@ -171,6 +190,11 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
   }
   const gallery =
     '<!doctype html><meta charset="utf-8"><title>Candidate review</title><style>body{background:#ddd;font:16px sans-serif}figure{margin:20px auto;max-width:1200px}img{display:block;width:100%;height:auto}div{position:relative}span{position:absolute;display:none;outline:2px solid #db2350;box-shadow:0 0 0 4px white;pointer-events:none}input:checked~div span{display:block}</style>' +
+    (summary.composition?.reviewId
+      ? '<p>Record comparison.reviewId = <code>' +
+        escape(summary.composition.reviewId) +
+        '</code> with the new answers.</p>'
+      : '') +
     pages
       .map((p) => {
         const issues = bySlide.get(p.slide) ?? []
@@ -198,6 +222,9 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
     ? 'Compare review.html or every canonical PNG with the visual reference. Record slide-specific observations and comparison in design_review.json, answering quality.json composition prompts. Record --candidate/--manifest/--design-review visual review, then rerun with --finalize --visual-review. No final output exists yet.'
     : 'Open review.html or every canonical PNG to diagnose findings; repair authoritative inputs and regenerate in a fresh run directory. This failed candidate cannot be finalized or published.'
   const phase = summary.phases.findLast((p) => p.name === 'preview-render')
+  if (gate.machineChecksPassed && summary.composition?.reviewId)
+    summary.review.instructions +=
+      ' Record quality.json composition.reviewId as comparison.reviewId in the fresh design review.'
   if (gate.machineChecksPassed && gate.textFit?.outcome === 'review')
     summary.review.instructions +=
       ' Inspect highlighted text fit findings before recording --check textFit=pass.'
@@ -218,16 +245,22 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
 
 // A deterministic study can reproduce identical candidate and manifest bytes.
 // Only a review of this final build's lock may release it.
-export function verifyStudyReview(lock, args, artifacts) {
-  if (!Object.hasOwn(lock, 'designStudy')) return
-  if (lock.designStudy?.stage !== 'final') throw Error('A design trial cannot be finalized')
+export function verifyStudyReview(lock, args, artifacts, composition) {
+  const study = Object.hasOwn(lock, 'designStudy')
+  if (!study && !composition?.reviewId) return
+  if (study && lock.designStudy?.stage !== 'final')
+    throw Error('A design trial cannot be finalized')
   const review = JSON.parse(readFileSync(args.visualReview, 'utf8'))
   if (
-    review.designReview?.studyLockSha256 !== fileSha256(args.lock) ||
+    (study && review.designReview?.studyLockSha256 !== fileSha256(args.lock)) ||
     review.artifacts?.candidate !== artifacts.candidate ||
     review.artifacts?.manifest !== artifacts.canonicalManifest
   )
-    throw Error('Review the final design study and bind its own lock')
+    throw Error(
+      study
+        ? 'Review the final design study and bind its own lock'
+        : 'Review the full rebuild and its decision questions in this run directory',
+    )
 }
 export function validateCreateDelivery(summary, args, artifacts) {
   if (
@@ -250,13 +283,14 @@ export function validateCreateDelivery(summary, args, artifacts) {
   verifyCreateInputs(args, artifacts)
   verifyRenderContext(JSON.parse(readFileSync(artifacts.canonicalManifest, 'utf8')))
   const lock = JSON.parse(readFileSync(args.lock, 'utf8'))
-  verifyStudyReview(lock, args, artifacts)
+  const { composition } = JSON.parse(readFileSync(artifacts.quality, 'utf8'))
+  verifyStudyReview(lock, args, artifacts, composition)
   const gate = evaluateVisualEvidence(artifacts.canonicalManifest, {
     candidate: artifacts.candidate,
     review: args.visualReview,
     expectedMode: summary.contrastMode,
     expectedDesignMode: lock.artDirection?.mode ?? '',
-    expectedComposition: JSON.parse(readFileSync(artifacts.quality, 'utf8')).composition,
+    expectedComposition: composition,
   })
   writeFileSync(artifacts.visualGate, JSON.stringify(gate, null, 2) + '\n')
   if (!gate.deliveryAuthorized)

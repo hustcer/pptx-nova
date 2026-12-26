@@ -19,6 +19,11 @@ The evidence workflow uses the same checks in `evidence.mjs verify` and accepts
 
 ## Inputs
 
+For decision briefs, follow [decision review](decision-proof.md) before writing the lock.
+Choose free-form review or the exact two-observation contract. Only the latter requires
+`--proof-source` on build and finalize. The same reference covers optional `--explore-with`
+and `--selected-trial` for static alternatives. Keep ordinary Create for a single clear direction.
+
 For a [quarterly request story](narrative-quality.md#quarterly-request-story), use
 `story.mjs --requests` and pass `--request-source` to Create and finalize. For revisions
 also supply the current `--previous-deck` and trusted `--previous-binding`. A changed file

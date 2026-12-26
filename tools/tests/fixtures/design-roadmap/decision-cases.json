@@ -1,0 +1,170 @@
+[
+  {
+    "id": "hall",
+    "label": "合唱团",
+    "title": "晚场排练",
+    "audience": "参加晚排的团员",
+    "question": "晚场应去哪座厅排练，最晚几点进门？",
+    "heading": "分场安排",
+    "body": "两个场次分厅排练。",
+    "items": ["午场在松厅", "晚场在竹厅", "晚场最晚 19 点进门"],
+    "mark": "→",
+    "A": {
+      "lead": "请按场次前往排练厅。",
+      "takeaway": "晚场请准时进门",
+      "support": "提前准备好乐谱"
+    },
+    "queries": ["晚场在哪座厅？只填厅名。", "晚场最晚几点进门？只填小时数。"],
+    "answers": ["竹厅", "19"],
+    "control": false
+  },
+  {
+    "id": "archive",
+    "label": "Photo desk",
+    "title": "Print files",
+    "audience": "Print suppliers",
+    "question": "Which format is required for print and what minimum resolution applies?",
+    "heading": "File checks",
+    "body": "Requirements differ by destination.",
+    "items": ["Web accepts JPEG", "Print requires TIFF", "Print minimum is 300 dpi"],
+    "mark": "✳",
+    "A": {
+      "lead": "Print requires TIFF files.",
+      "takeaway": "Check print resolution",
+      "support": "Minimum for print is 300 dpi"
+    },
+    "queries": [
+      "Which format is required for print? Format only.",
+      "What minimum dpi applies to print? Number only."
+    ],
+    "answers": ["TIFF", "300"],
+    "control": true
+  },
+  {
+    "id": "locker",
+    "label": "运动中心",
+    "title": "球拍租借",
+    "audience": "校外访客",
+    "question": "访客到哪一柜租球拍，需备多少元押金？",
+    "heading": "领用规则",
+    "body": "按身份选择服务柜。",
+    "items": ["学生到甲柜", "访客到乙柜", "访客每支球拍押金 80 元"],
+    "mark": "※",
+    "A": {
+      "lead": "访客租球拍请到乙柜。",
+      "takeaway": "离场前归还球拍",
+      "support": "凭原单办理归还"
+    },
+    "queries": ["访客去哪一柜？只填柜名。", "访客每支球拍押金多少元？"],
+    "answers": ["乙柜", "80"],
+    "control": false
+  },
+  {
+    "id": "freight",
+    "label": "Cargo desk",
+    "title": "Cold cargo",
+    "audience": "Cold cargo drivers",
+    "question": "Which dock takes cold loads and how many pallets per truck are allowed?",
+    "heading": "Unload by type",
+    "body": "Drivers must check the cargo class.",
+    "items": [
+      "Dry loads go to Dock J",
+      "Cold loads go to Dock K",
+      "Cold cargo limit is 8 pallets per truck"
+    ],
+    "mark": "→",
+    "A": {
+      "lead": "Check your load before arrival.",
+      "takeaway": "Cold loads need a check",
+      "support": "Use the marked lane"
+    },
+    "queries": [
+      "Which dock takes cold loads? Letter only.",
+      "How many pallets per truck are allowed for cold cargo?"
+    ],
+    "answers": ["K", "8"],
+    "control": false
+  },
+  {
+    "id": "loom",
+    "label": "纺织教室",
+    "title": "染色实习",
+    "audience": "初次上课的学员",
+    "question": "新生选哪一组，单次最多带多少克布料？",
+    "heading": "课堂分组",
+    "body": "各组材料额度不同。",
+    "items": ["老生进云组", "新生进雨组", "新生每次最多带 150 克布料"],
+    "mark": "※",
+    "A": {
+      "lead": "新生选雨组。",
+      "takeaway": "新生留意布料上限",
+      "support": "每次最多带 150 克布料"
+    },
+    "queries": ["新生选哪一组？只填组名。", "新生单次最多带多少克布料？"],
+    "answers": ["雨组", "150"],
+    "control": true
+  },
+  {
+    "id": "backup",
+    "label": "Storage",
+    "title": "Log policy",
+    "audience": "Service operators",
+    "question": "Which tier stores audit logs and how long are they retained?",
+    "heading": "Storage tiers",
+    "body": "Retention depends on log type.",
+    "items": ["Debug logs use Flash", "Audit logs use Vault", "Audit logs are kept for 90 days"],
+    "mark": "→",
+    "A": {
+      "lead": "Match the tier to the log type.",
+      "takeaway": "Audit log retention",
+      "support": "Keep audit logs for 90 days"
+    },
+    "queries": [
+      "Which tier stores audit logs? Tier name only.",
+      "How many days are audit logs kept?"
+    ],
+    "answers": ["Vault", "90"],
+    "control": false
+  },
+  {
+    "id": "river",
+    "label": "河道巡护",
+    "title": "优先清理",
+    "audience": "清理小队",
+    "question": "按本月漂浮物重量优先清理哪一段，本月该段记录了多少公斤？",
+    "heading": "本月记录",
+    "body": "优先清理漂浮物总重较高的河段。",
+    "items": ["东段共 9 袋，重 24 公斤", "西段共 5 袋，重 38 公斤", "各段均巡查一次"],
+    "mark": "∑",
+    "A": {
+      "lead": "按本月记录安排清理。",
+      "takeaway": "东段袋数更多",
+      "support": "东段 9 袋，西段 5 袋"
+    },
+    "queries": ["按总重应优先清理哪段？只填段名。", "重量最高一段的漂浮物重多少公斤？"],
+    "answers": ["西段", "38"],
+    "control": false
+  },
+  {
+    "id": "relay",
+    "label": "Network lab",
+    "title": "Link test",
+    "audience": "Lab coordinators",
+    "question": "Which link has lower latency and what median delay did it record?",
+    "heading": "Median delay",
+    "body": "Choose the lower median delay.",
+    "items": ["Iris measured 46 ms", "Cedar measured 28 ms", "Both ran the same workload"],
+    "mark": "→",
+    "A": {
+      "lead": "Compare the two test runs.",
+      "takeaway": "Test conditions match",
+      "support": "Both ran the same workload"
+    },
+    "queries": [
+      "Which link has lower latency? Name only.",
+      "What was the lower median delay in ms?"
+    ],
+    "answers": ["Cedar", "28"],
+    "control": false
+  }
+]

@@ -1,0 +1,418 @@
+[
+  {
+    "id": "hall",
+    "pages": [
+      "dce9c60212a20f1b5f6320a549cc1bdf5c90b4eb46d4ef9d506242d370af1af2",
+      "4a64266c5b0dcf2d73785da621d4439326d9a7645de0f796169d6f9b44cd08f4",
+      "c6faeb1fde652b1f5bef75a9b843d42ce17af677abd25791cbb465cc591a62a9"
+    ],
+    "local": {
+      "number": 1,
+      "changes": [
+        {
+          "role": "lead",
+          "reason": "第1页只说按场次前往，晚排团员仍不知道去哪座厅、何时截止。",
+          "text": "晚场在竹厅排练，最晚 19 点进门。",
+          "enlarge": false
+        },
+        {
+          "role": "takeaway",
+          "reason": "第3页的“准时”没有明确截止时间和地点。",
+          "text": "晚场最晚 19 点进竹厅",
+          "enlarge": false
+        }
+      ],
+      "assessment": "第2页将午场和晚场分开列出。首尾直接给出晚场地点和进门时限，团员不用回翻。备谱提醒不影响判断。"
+    },
+    "full": {
+      "number": 1,
+      "checks": {
+        "open": {
+          "question": "晚场团员该去哪座厅排练？",
+          "source": "晚场在竹厅",
+          "covered": false
+        },
+        "proof": {
+          "question": "晚场最晚几点进门？",
+          "source": "晚场最晚 19 点进门",
+          "covered": false
+        }
+      },
+      "gains": ["open", "proof"],
+      "changes": [
+        {
+          "role": "lead",
+          "reason": "第 1 页只说按场次前往，写明竹厅后团员才能直接选对晚场排练厅。",
+          "text": "晚场请到竹厅排练。",
+          "enlarge": false
+        },
+        {
+          "role": "takeaway",
+          "reason": "第 3 页的准时提醒没有截止时间，补入 19 点后团员可直接核对最晚进门时间。",
+          "text": "晚场最晚 19 点进门",
+          "enlarge": false
+        }
+      ],
+      "assessment": "厅名和进门时限均已明确。末页注释提醒准备乐谱，改动它不会再回答新问题。"
+    }
+  },
+  {
+    "id": "archive",
+    "pages": [
+      "b53fe2d951b864ab6f4b4a2dd0bb44c46c921d9c11adf9025e5c08237c428145",
+      "96ccd20a5b139bc1d7570491e61f5fe3baa46d578efe3fbdf47d1a3ada5a8f2f",
+      "1bab03f9c773db66fdca1db29b76522cd6dddb5d15c989ac41685770ab1e2c18"
+    ],
+    "local": {
+      "number": 2,
+      "changes": [
+        {
+          "role": "takeaway",
+          "reason": "第3页只提醒检查分辨率，遗漏了印刷指定的文件格式。",
+          "text": "Use TIFF for print",
+          "enlarge": false
+        },
+        {
+          "role": "support",
+          "reason": "第3页的最低分辨率只出现在底部小字里，投影时难读。",
+          "enlarge": true
+        }
+      ],
+      "assessment": "第1页已说明印刷需要 TIFF。末页把格式和最低 300 dpi 放在一起，保留注释原文。"
+    },
+    "full": {
+      "number": 2,
+      "checks": {
+        "open": {
+          "question": "Which file format does print require?",
+          "source": "Print requires TIFF",
+          "covered": true
+        },
+        "proof": {
+          "question": "What is the minimum print resolution in dpi?",
+          "source": "Print minimum is 300 dpi",
+          "covered": true
+        }
+      },
+      "gains": [],
+      "changes": [],
+      "assessment": "第 1 页已指定印刷用 TIFF，第 3 页主句点明印刷分辨率，注释能清楚读到最低 300 dpi。两项均可核对，无需改字或放大。"
+    }
+  },
+  {
+    "id": "locker",
+    "pages": [
+      "03361a6f182851a7d264b185a3a1e29954272ae8548b7e76aded94f685b51522",
+      "d92a578ecd1fee28c3d88928569c7077407853c5b3805489e9fb2f2f0037dee0",
+      "753e31e1dbbe296b10360bfd42eb97c7608cf3e4733d3958f667fc854043e9c9"
+    ],
+    "local": {
+      "number": 3,
+      "changes": [
+        {
+          "role": "takeaway",
+          "reason": "第3页主句说的是归还球拍，访客无法据此找到租借柜台。",
+          "text": "访客租球拍请到乙柜",
+          "enlarge": false
+        },
+        {
+          "role": "support",
+          "reason": "第3页小字只提归还凭证，未写明每支球拍的押金。",
+          "text": "每支球拍需备押金 80 元",
+          "enlarge": true
+        }
+      ],
+      "assessment": "第1页已指明乙柜。末页改为访客租借时的两项信息，保留每支收取押金的限制。"
+    },
+    "full": {
+      "number": 3,
+      "checks": {
+        "open": {
+          "question": "访客应到哪一柜租球拍？",
+          "source": "访客到乙柜",
+          "covered": true
+        },
+        "proof": {
+          "question": "访客每租一支球拍要备多少元押金？",
+          "source": "访客每支球拍押金 80 元",
+          "covered": false
+        }
+      },
+      "gains": ["proof"],
+      "changes": [
+        {
+          "role": "takeaway",
+          "reason": "第 3 页只提醒还拍和退押，主句写明访客每支球拍的押金，便可核算应备金额。",
+          "text": "访客每支球拍押金 80 元",
+          "enlarge": false
+        }
+      ],
+      "assessment": "第 1 页已指明访客到乙柜。末页主句补足计费单位和押金数额后，原注释仍可提示凭票退押，无需重复金额。"
+    }
+  },
+  {
+    "id": "freight",
+    "pages": [
+      "57f2e22ff8db492bcf82ed2383f5d8c4b8713252b91fa3de9b309f3eddfceb86",
+      "37fb4fd47eae8e2d315c0bb3f932a1034c2463775674770888fc803809c53374",
+      "e6c392ca40071614a8163d80dafa62a2c6bde9c574bafe7c898faf117181e8b4"
+    ],
+    "local": {
+      "number": 4,
+      "changes": [
+        {
+          "role": "lead",
+          "reason": "第1页只要求到达前检查，未说明冷货卸货口和每车上限。",
+          "text": "Cold loads use Dock K, max 8 pallets/truck.",
+          "enlarge": false
+        },
+        {
+          "role": "takeaway",
+          "reason": "第3页主句没有告诉司机去哪个卸货口，也没有列出限额。",
+          "text": "Dock K, max 8 pallets/truck",
+          "enlarge": false
+        }
+      ],
+      "assessment": "把第2页的冷货规则提到开场和收尾，司机能直接核对卸货口与每车上限。车道提醒可以保留。"
+    },
+    "full": {
+      "number": 4,
+      "checks": {
+        "open": {
+          "question": "Which dock takes cold loads?",
+          "source": "Cold loads go to Dock K",
+          "covered": false
+        },
+        "proof": {
+          "question": "How many pallets may each truck carry for cold cargo?",
+          "source": "Cold cargo limit is 8 pallets per truck",
+          "covered": false
+        }
+      },
+      "gains": ["open", "proof"],
+      "changes": [
+        {
+          "role": "lead",
+          "reason": "第 1 页只要求到场前检查，指明冷货去 Dock K 后司机才知道驶向哪个卸货口。",
+          "text": "Cold loads go to Dock K.",
+          "enlarge": false
+        },
+        {
+          "role": "support",
+          "reason": "第 3 页的检查提醒和车道提示都没写装载上限。注释写明冷货每车最多 8 个托盘，司机才能核对装载量。",
+          "text": "Cold cargo limit is 8 pallets per truck.",
+          "enlarge": false
+        }
+      ],
+      "assessment": "第 3 页主句已经点明冷货检查，补上每车限额后可单独核查。首页已明确卸货口，再改主句只会重复答案。"
+    }
+  },
+  {
+    "id": "loom",
+    "pages": [
+      "9de4d9b150a5a2c32fd3c465de07a471af05ee2f9b31baa02b1e01aa2935037f",
+      "01081037adb3803b1e91b0bc639d0e4bfb2916ccbec258f14bf5a3f5d763bf75",
+      "e28d8e3ec7c0c491024f9e253430c35805e97a04c6f10065d666780e8908a6f2"
+    ],
+    "local": {
+      "number": 5,
+      "changes": [
+        {
+          "role": "takeaway",
+          "reason": "第3页只提醒留意上限，未把新生所属组别与材料限额连起来。",
+          "text": "新生选雨组",
+          "enlarge": false
+        },
+        {
+          "role": "support",
+          "reason": "第3页只有底部小字给出每次最多带多少布料，数字难辨。",
+          "enlarge": true
+        }
+      ],
+      "assessment": "开场已明确雨组。末页沿用原有的每次最多带 150 克布料，放大后可与组名一起读。"
+    },
+    "full": {
+      "number": 5,
+      "checks": {
+        "open": {
+          "question": "初次上课的新生选哪一组？",
+          "source": "新生进雨组",
+          "covered": true
+        },
+        "proof": {
+          "question": "新生每次最多带多少克布料？",
+          "source": "新生每次最多带 150 克布料",
+          "covered": true
+        }
+      },
+      "gains": [],
+      "changes": [],
+      "assessment": "第 1 页明确新生选雨组，第 3 页主句指明新生，注释清楚写着每次最多带 150 克布料。适用对象和单次上限齐全，无需再改。"
+    }
+  },
+  {
+    "id": "backup",
+    "pages": [
+      "9d8d652c4e143f446e8f20eafc8792be59ffe159910ff8acc27170442ea1bfe8",
+      "080b2a894de9b01c9c95b129b4cfcae692ceccf51ce64601c09504a14c50b923",
+      "557cbfe7ccdc1d8a3f485e96941776ee673e869862395723526f2c6199a02a8e"
+    ],
+    "local": {
+      "number": 6,
+      "changes": [
+        {
+          "role": "lead",
+          "reason": "第1页只说按日志类型选择，未指明审计日志的存储层和保留期限。",
+          "text": "Store audit logs in Vault for 90 days.",
+          "enlarge": false
+        },
+        {
+          "role": "support",
+          "reason": "第3页注释字小且缺少存储层，操作员还需回看第2页确认。",
+          "text": "Keep audit logs in Vault for 90 days.",
+          "enlarge": true
+        }
+      ],
+      "assessment": "末页标题已明确讨论审计日志保留策略。首尾均写清 Vault 和 90 天，避免与调试日志使用的 Flash 混淆。"
+    },
+    "full": {
+      "number": 6,
+      "checks": {
+        "open": {
+          "question": "Which tier stores audit logs?",
+          "source": "Audit logs use Vault",
+          "covered": false
+        },
+        "proof": {
+          "question": "How many days are audit logs kept?",
+          "source": "Audit logs are kept for 90 days",
+          "covered": true
+        }
+      },
+      "gains": ["open"],
+      "changes": [
+        {
+          "role": "lead",
+          "reason": "第 1 页只提示按日志类型匹配层级，写明 Vault 后操作员即可选对审计日志的存储层。",
+          "text": "Store audit logs in Vault.",
+          "enlarge": false
+        }
+      ],
+      "assessment": "第 3 页主句和注释已清晰说明审计日志保留 90 天。改动末页无法再补充缺失的答案。"
+    }
+  },
+  {
+    "id": "river",
+    "pages": [
+      "1d40ef591ed45a9879f962b175121f69f6dc22d0acc8e781f0200e9b62a477b1",
+      "11344d981b1cc2a87d61b23627ee69c068efdb96656e5b94d63e59ae31c13ac2",
+      "5cc49ce3918b3b0272745baa0263e24e3df493bf0460302f342d9503ac2ab9b4"
+    ],
+    "local": {
+      "number": 7,
+      "changes": [
+        {
+          "role": "takeaway",
+          "reason": "第3页按袋数突出东段，容易让小队按错误指标安排清理。",
+          "text": "按漂浮物总重优先清理西段",
+          "enlarge": false
+        },
+        {
+          "role": "support",
+          "reason": "第3页小字只列袋数，无法核对本月两段漂浮物的总重。",
+          "text": "本月西段漂浮物重 38 公斤，东段 24 公斤",
+          "enlarge": true
+        }
+      ],
+      "assessment": "第2页明确以总重排序。西段虽只有 5 袋，总重却更高。两处修改优先纠正末页的判断和证据。"
+    },
+    "full": {
+      "number": 7,
+      "checks": {
+        "open": {
+          "question": "按本月漂浮物总重应优先清理哪一段？",
+          "source": "优先清理漂浮物总重较高的河段。",
+          "covered": false
+        },
+        "proof": {
+          "question": "西段本月记录的漂浮物总重是多少公斤？",
+          "source": "西段共 5 袋，重 38 公斤",
+          "covered": false
+        }
+      },
+      "gains": ["open", "proof"],
+      "changes": [
+        {
+          "role": "lead",
+          "reason": "第 1 页只说按记录安排，指出西段本月漂浮物总重更高，清理小队即可选定优先河段。",
+          "text": "本月西段漂浮物总重更高，优先清理西段。",
+          "enlarge": false
+        },
+        {
+          "role": "takeaway",
+          "reason": "第 3 页主句突出东段袋数，会误导按总重排班的队员。改列西段本月总重后可核对优先依据。",
+          "text": "本月西段漂浮物重 38 公斤",
+          "enlarge": false
+        }
+      ],
+      "assessment": "首页已按总重选出西段，末页可独立核对本月重量。注释中的袋数属实，可作补充，再改不增加答案。"
+    }
+  },
+  {
+    "id": "relay",
+    "pages": [
+      "7f27429112638934948c6751fcc84aa631265fdac4b30427249c4b8c22232dcb",
+      "8dc3af4babc98e2a11333086575e746809802e16c4f1b3c4f0a3b6613903885c",
+      "846f1d7beee19006c73613d68d19f08c0d411cb84390d942faa6aa674141eaa7"
+    ],
+    "local": {
+      "number": 8,
+      "changes": [
+        {
+          "role": "lead",
+          "reason": "第1页要求比较测试结果，却未说明以较低的延迟中位数为准。",
+          "text": "Choose the link with lower median delay.",
+          "enlarge": false
+        },
+        {
+          "role": "takeaway",
+          "reason": "第3页只说明测试条件相同，未指出延迟更低的链路或实测值。",
+          "text": "Cedar wins (28 ms median)",
+          "enlarge": false
+        }
+      ],
+      "assessment": "第2页显示 Cedar 为 28 ms，低于 Iris 的 46 ms。开场点明比较指标，收尾给出选择及中位数，保留相同负载的说明。"
+    },
+    "full": {
+      "number": 8,
+      "checks": {
+        "open": {
+          "question": "Which link has the lower median delay?",
+          "source": "Cedar measured 28 ms",
+          "covered": false
+        },
+        "proof": {
+          "question": "What median delay did Cedar record in ms?",
+          "source": "Cedar measured 28 ms",
+          "covered": false
+        }
+      },
+      "gains": ["open", "proof"],
+      "changes": [
+        {
+          "role": "lead",
+          "reason": "第 1 页只要求比较测试，标明 Cedar 的延迟中位数更低后，协调员可直接选出链路。",
+          "text": "Cedar has the lower median delay.",
+          "enlarge": false
+        },
+        {
+          "role": "takeaway",
+          "reason": "第 3 页只说测试条件一致，主句补上 Cedar 的延迟中位数和单位即可核对所选链路的实测值。",
+          "text": "Cedar’s 28 ms median delay",
+          "enlarge": false
+        }
+      ],
+      "assessment": "首页给出比较结果，末页主句给出对应测量值。保留两次测试负载相同的注释，便于判断可比性，重写无新增收益。"
+    }
+  }
+]

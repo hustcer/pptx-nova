@@ -216,6 +216,19 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
   return gate
 }
 
+// A deterministic study can reproduce identical candidate and manifest bytes.
+// Only a review of this final build's lock may release it.
+export function verifyStudyReview(lock, args, artifacts) {
+  if (!Object.hasOwn(lock, 'designStudy')) return
+  if (lock.designStudy?.stage !== 'final') throw Error('A design trial cannot be finalized')
+  const review = JSON.parse(readFileSync(args.visualReview, 'utf8'))
+  if (
+    review.designReview?.studyLockSha256 !== fileSha256(args.lock) ||
+    review.artifacts?.candidate !== artifacts.candidate ||
+    review.artifacts?.manifest !== artifacts.canonicalManifest
+  )
+    throw Error('Review the final design study and bind its own lock')
+}
 export function validateCreateDelivery(summary, args, artifacts) {
   if (
     summary.mode !== 'create' ||
@@ -237,6 +250,7 @@ export function validateCreateDelivery(summary, args, artifacts) {
   verifyCreateInputs(args, artifacts)
   verifyRenderContext(JSON.parse(readFileSync(artifacts.canonicalManifest, 'utf8')))
   const lock = JSON.parse(readFileSync(args.lock, 'utf8'))
+  verifyStudyReview(lock, args, artifacts)
   const gate = evaluateVisualEvidence(artifacts.canonicalManifest, {
     candidate: artifacts.candidate,
     review: args.visualReview,

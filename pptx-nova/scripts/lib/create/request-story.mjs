@@ -10,7 +10,12 @@ const reviewSlides = [proofSlide + 1, closingSlide + 1]
 const requestStyle = 'pptx-nova-request-story/v1#'
 export const isRequestStory = (content) => content?.meta?.style?.startsWith?.(requestStyle) === true
 
-export function planRequestStory(input, { technical = false, paired = true } = {}) {
+export function planRequestStory(
+  input,
+  { technical = false, paired = true, showDelta = false, trend = false } = {},
+) {
+  if (typeof trend !== 'boolean' || (trend && !paired)) throw Error('Trend needs paired exhibits')
+  if (typeof showDelta !== 'boolean') throw Error('Invalid proof direction')
   if (typeof technical !== 'boolean' || typeof paired !== 'boolean')
     throw Error('Invalid request story options')
   if (!['合成数据', '业务数据'].includes(input?.sourceLabel))
@@ -38,7 +43,12 @@ export function planRequestStory(input, { technical = false, paired = true } = {
     ? '如何从季度请求总量和成功率估算失败次数？'
     : '从 Q1 到 Q4，估算失败次数如何变化？'
   const source = input.sourceLabel + '   /   分母为各季度全部请求'
-  const scope = { technical, paired }
+  const scope = {
+    technical,
+    paired,
+    ...(showDelta ? { showDelta } : {}),
+    ...(trend ? { trend } : {}),
+  }
   const chart = (name, unit, values) => ({
     kind: 'column',
     caption: name + '  /  ' + unit,
@@ -159,7 +169,8 @@ export function planRequestStory(input, { technical = false, paired = true } = {
     'wide',
     {
       label: '首尾对照',
-      title: result,
+      title:
+        showDelta && change.delta !== 0 ? result + ' ' + Math.abs(change.delta) + ' 次' : result,
       body:
         '请求总量从 ' +
         first.requests +
@@ -171,7 +182,10 @@ export function planRequestStory(input, { technical = false, paired = true } = {
         last.estimatedFailures +
         ' 次。',
       source,
-      specimen: { kind: 'charts', charts: paired ? [volumes, failures] : [failures] },
+      specimen: {
+        kind: 'charts',
+        charts: paired ? [trend ? { ...volumes, kind: 'line' } : volumes, failures] : [failures],
+      },
     },
     question,
     paired ? '同序双图，各读各的纵轴' : '先读主图，再核对请求量',

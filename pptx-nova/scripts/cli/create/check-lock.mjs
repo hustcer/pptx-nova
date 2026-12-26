@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { isRouteStudy, buildRouteStudy } from '../../lib/create/route-study.mjs'
+import { isProductStudy, buildProductStudy } from '../../lib/create/product-study.mjs'
 import { isDeepStrictEqual } from 'node:util'
 import { checkRequestStory } from '../../lib/create/request-story.mjs'
 import { reviewRisks, checkReview } from '../../lib/create/review-evidence.mjs'
@@ -1354,6 +1355,15 @@ function main() {
       if (!isDeepStrictEqual(expected.patch, patch)) throw Error('Route study patch drift')
     } catch (error) {
       push(errors, 'route-study-drift', error.message)
+    }
+  }
+  if (isProductStudy(content) || Object.hasOwn(lock, 'productStudy')) {
+    try {
+      const expected = buildProductStudy(content, lock)
+      if (!isDeepStrictEqual(JSON.parse(JSON.stringify(expected.patch)), patch))
+        throw Error('Product study patch drift')
+    } catch (error) {
+      push(errors, 'product-study-drift', error.message)
     }
   }
   let requestStory

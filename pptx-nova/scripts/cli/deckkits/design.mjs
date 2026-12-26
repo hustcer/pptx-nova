@@ -11,6 +11,7 @@ import { validateDeckkitContent } from '../../../assets/deckkits/shared/validate
 import { registeredDesignFamily } from '../../../assets/deckkits/shared/design-family-registry.mjs'
 import { readNativeCharts } from '../../lib/pptx/native-chart-readback.mjs'
 import { loadDeckkitModule } from '../../lib/deckkits/load-deckkit.mjs'
+import { productContract, verifyProductTitle } from '../../lib/create/product-study.mjs'
 
 const usage = `Usage:
   node <skill-root>/scripts/cli/deckkits/design.mjs --deckkit <id> [--content content.json] [--output report.json]
@@ -46,10 +47,12 @@ try {
       throw new Error('Readback requires --plan, --patch and --inspect; omit --content')
     }
     const plan = read(args.plan)
-    if (plan.contractHash !== designHash(d) || plan.designId !== d.id) {
+    const contract = plan.productStudy ? productContract(d, plan.productStudy) : d
+    if (plan.contractHash !== designHash(contract) || plan.designId !== d.id) {
       throw new Error('Design contract changed since build; rebuild and inspect the same candidate')
     }
     const inspect = read(args.inspect)
+    if (plan.productStudy) verifyProductTitle(inspect.slides, plan.productStudy)
     const patch = read(args.patch)
     const nativeCharts =
       patch.ops.some((op) => op.op === 'add-chart') && typeof inspect.input === 'string'

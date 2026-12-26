@@ -1,0 +1,284 @@
+import { pageKeys, preview, fontMetrics } from '../../lib/study-preview.mjs'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { directionPlan } from '../../lib/design-directions.mjs'
+import { evidence, read } from '../../lib/study-evidence.mjs'
+import { planRequestStory } from '../../../pptx-nova/scripts/lib/create/request-story.mjs'
+import {
+  planRouteStudy,
+  buildRouteStudy,
+} from '../../../pptx-nova/scripts/lib/create/route-study.mjs'
+import { verifyStudyReview } from '../../../pptx-nova/scripts/lib/create/create-delivery.mjs'
+import { operationsSource } from '../helpers/operations-pilot.mjs'
+import { runNode, runNodeStatus, writeJson, fileIdentity } from '../helpers/common.mjs'
+
+const temp = () => mkdtempSync(join(tmpdir(), 'design-study-'))
+test('same facts support two proof directions and a reversible headline tied to notes', () => {
+  const paired = directionPlan('operations', 'paired').plan
+  const single = directionPlan('operations', 'single').plan
+  assert.deepEqual(paired.evidence, single.evidence)
+  assert.equal(single.content.slides[3].data.specimen.charts.length, 1)
+  assert.equal(paired.content.slides[3].data.specimen.charts.length, 2)
+  for (const [revision, expected] of [
+    [false, '减少 4410 次'],
+    [true, '增加 2100 次'],
+  ]) {
+    const plan = planRequestStory(operationsSource(revision), { showDelta: true })
+    assert.ok(plan.content.slides[3].data.title.endsWith(expected))
+    assert.ok(
+      plan.patch.ops
+        .find((o) => o.op === 'set-slide-notes' && o.slide === 3)
+        .text.includes(expected),
+    )
+  }
+})
+test('comparison-first rebinds local connectors, coordinates and photo crops to the actual page', () => {
+  for (const name of ['path', 'compare']) {
+    const { content, lock } = directionPlan('route', name, true).plan
+    const local = name === 'path' ? 1 : 2
+    assert.match(content.slides[local].data.title, /谁来复核/)
+    const links = buildRouteStudy(content, lock).patch.ops.filter((o) => o.op === 'add-connector')
+    assert.equal(links.length, 2)
+    for (const l of links) {
+      assert.equal(l.slide, local)
+      assert.ok(l.begin.shape.name.startsWith('S' + local + '_'))
+    }
+  }
+  const task = read(new URL('../fixtures/design-roadmap/photo-route.json', import.meta.url))
+  task.comparisonFirst = true
+  task.photo = {
+    id: 'subject',
+    sha256: 'a'.repeat(64),
+    credit: 'fixture',
+    span: 0.5,
+    anchor: [0.5, 0.5],
+  }
+  const { views } = planRouteStudy(task).lock.routeStudy
+  assert.deepEqual(
+    views.map((v) => v.picture?.crop.left),
+    [undefined, 0, 0.25],
+  )
+})
+test('an identical PPTX cannot transfer a trial judgment to final delivery', () => {
+  const dir = temp(),
+    args = { lock: join(dir, 'lock.json'), visualReview: join(dir, 'review.json') }
+  const files = { candidate: 'final', canonicalManifest: 'manifest' }
+  const lock = { designStudy: { stage: 'trial' } }
+  assert.throws(() => verifyStudyReview(lock, args, files), /trial/)
+  lock.designStudy.stage = 'final'
+  writeJson(args.lock, lock)
+  const review = {
+    designReview: { studyLockSha256: fileIdentity(args.lock).sha256 },
+    artifacts: { candidate: 'trial', manifest: 'manifest' },
+  }
+  writeJson(args.visualReview, review)
+  assert.throws(() => verifyStudyReview(lock, args, files), /own lock/)
+  review.artifacts.candidate = 'final'
+  writeJson(args.visualReview, review)
+  verifyStudyReview(lock, args, files)
+  writeJson(args.lock, { ...lock, changed: true })
+  assert.throws(() => verifyStudyReview(lock, args, files), /own lock/)
+})
+test(
+  'live trials, feedback and fresh full rebuild reject evidence drift',
+  { skip: !process.env.XDOC_TEST_BIN },
+  () => {
+    const root = temp()
+    for (const topic of ['route', 'operations']) {
+      const dir = join(root, topic),
+        file = (k) => join(dir, k + '.json')
+      const cmd = (mode) => ['tools/design-study.mjs', mode, topic, dir]
+      runNode(cmd('trials'))
+      const form = read(file('selection-template'))
+      const winner = topic === 'route' ? 'path' : 'single'
+      writeJson(file('choice'), { ...form, winner })
+      assert.match(
+        runNodeStatus([...cmd('revise'), file('choice')], 1).stderr,
+        /Incomplete design feedback/,
+      )
+      writeJson(file('choice'), {
+        ...form,
+        winner,
+        overview: 'sequence',
+        reading: 'primary',
+        detail: 'axis',
+        tradeoff: 'density',
+        change: 'caption',
+        hypothesis: 'readability',
+      })
+      runNode([...cmd('revise'), file('choice')])
+      writeJson(file('review'), {
+        ...read(file('confirmation-template')),
+        use: 'revision',
+        observation: 'test only',
+      })
+      runNode([...cmd('rebuild'), file('review')])
+      const { final, chosen } = read(file('decision'))
+      assert.equal(final.pptx, chosen.pptx)
+      assert.notEqual(final.lock, chosen.lock)
+      const candidate = join(dir, 'final', winner)
+      const png = join(candidate, 'visual-evidence/candidate/slide-1.png')
+      writeFileSync(png, readFileSync(png).subarray(0, 10))
+      assert.throws(() => evidence(candidate), /Visual checks|Changed page/)
+    }
+  },
+)
+
+test('preview reuse binds page position, theme, native objects and render context', () => {
+  const { patch } = directionPlan('operations', 'paired').plan
+  const slides = Array.from({ length: 6 }, (_, i) => ({ index: i }))
+  const context = { date: '2026-12-26', binary: 'one', declared: 'Inter', source: 'fixed' }
+  const a = pageKeys(context, patch, slides)
+  const b = pageKeys(context, directionPlan('operations', 'single').plan.patch, slides)
+  assert.deepEqual(
+    a.flatMap((k, i) => (k === b[i] ? [] : [i + 1])),
+    [4],
+  )
+  for (const key of Object.keys(context)) {
+    const changed = pageKeys({ ...context, [key]: 'changed' }, patch, slides)
+    assert.ok(a.every((k, i) => changed[i] !== k))
+  }
+  const edited = structuredClone(patch)
+  edited.ops[0].colors.lt1 = 'FFFFFF'
+  assert.ok(pageKeys(context, edited, slides).every((k, i) => k !== a[i]))
+  slides[0].x = 100
+  assert.notEqual(pageKeys(context, patch, slides)[0], a[0])
+  edited.ops.push({ op: 'add-image', slide: 0 })
+  assert.throws(() => pageKeys(context, edited, slides), /Unsupported preview/)
+})
+
+test(
+  'scoped trials bind reused pages and force a new canonical rebuild',
+  { skip: !process.env.XDOC_TEST_BIN },
+  () => {
+    const dir = join(temp(), 'ops')
+    const cmd = (mode, ...args) => ['tools/design-study.mjs', mode, 'operations', dir, ...args]
+    const file = (k) => join(dir, k + '.json')
+    runNode(cmd('explore'))
+    const [paired, single] = read(file('trials'))
+    assert.deepEqual(single.rendered, [4])
+    assert.equal(single.pages[1], paired.pages[1])
+    assert.throws(() => evidence(join(dir, 'trial', 'single')))
+    const { selection, confirmation } = read(
+      new URL('../fixtures/design-roadmap/design-observations.json', import.meta.url),
+    ).topics.operations
+    writeJson(file('choice'), { ...selection, study: read(file('selection-template')).study })
+    runNode(cmd('revise', file('choice')))
+    writeJson(file('confirm'), {
+      ...confirmation,
+      study: read(file('confirmation-template')).study,
+    })
+    runNode(cmd('rebuild', file('confirm')))
+    const result = read(file('decision'))
+    assert.equal(result.createCalls, 1)
+    assert.equal(result.previewCalls, 3)
+    assert.equal(result.renderedPages, 14)
+    assert.equal(result.reusedPages, 10)
+    assert.deepEqual(result.final.pages, result.chosen.pages)
+    evidence(join(dir, 'final', 'paired'))
+    writeFileSync(join(dir, 'trial', 'single', 'gallery', 'slide-2.png'), 'changed')
+    assert.match(runNodeStatus(cmd('rebuild', file('confirm')), 1).stderr, /Changed preview page/)
+  },
+)
+
+test('preview stops before apply or render when semantic evidence is unsafe', (t) => {
+  const previous = process.env.XDOC_TEST_BIN
+  t.after(() => {
+    if (previous === undefined) delete process.env.XDOC_TEST_BIN
+    else process.env.XDOC_TEST_BIN = previous
+  })
+  process.env.XDOC_TEST_BIN = process.execPath
+  const { source, plan } = directionPlan('operations', 'paired')
+  const ok = { status: 'success', semanticIssues: [], visualRisks: [] }
+  const vision = { ...ok, summary: { bySeverity: { high: 0, medium: 0 } } }
+  const summary = { passed: true, issueCount: 0, sourceRuleCount: 82, normalizedRuleCount: 81 }
+  for (const [at, invalid, message] of [
+    [0, { ...ok, semanticIssues: [{}] }, /Unsafe preview dry-run/],
+    [1, { ...ok, visualRisks: [{ severity: 'medium' }] }, /Unsafe preview apply/],
+    [3, vision, /vision blockers/],
+    ...[{ passed: false }, { issueCount: 1 }, { sourceRuleCount: 81 }].map((delta) => [
+      3,
+      { ...vision, semanticSummary: { ...summary, ...delta } },
+      /vision blockers/,
+    ]),
+  ]) {
+    const reports = [ok, ok, { slides: plan.content.slides.map(() => ({})) }]
+    reports[at] = invalid
+    let calls = 0
+    const runner = { xdoc: () => JSON.stringify(reports[calls++]) }
+    assert.throws(
+      () =>
+        preview(
+          'operations',
+          'trial',
+          'paired',
+          false,
+          join(temp(), 'candidate'),
+          source,
+          plan,
+          null,
+          runner,
+        ),
+      message,
+    )
+    assert.equal(calls, at + 1)
+  }
+})
+
+test(
+  'full and scoped trials reproduce the same native decks, slides and font metrics',
+  { skip: process.env.DESIGN_REPLAY_LIVE !== '1' },
+  () => {
+    const root = temp()
+    const { topics } = read(
+      new URL('../fixtures/design-roadmap/design-observations.json', import.meta.url),
+    )
+    for (const [topic, data] of Object.entries(topics)) {
+      const [full, scoped] = ['trials', 'explore'].map((mode) => {
+        const dir = join(root, topic + '-' + mode)
+        const file = (name) => join(dir, name + '.json')
+        const run = (action, ...args) =>
+          runNode(['tools/design-study.mjs', action, topic, dir, ...args])
+        run(mode)
+        for (const [action, field] of [
+          ['revise', 'selection'],
+          ['rebuild', 'confirmation'],
+        ]) {
+          writeJson(file(field + '-input'), {
+            ...data[field],
+            study: read(file(field + '-template')).study,
+          })
+          run(action, file(field + '-input'))
+        }
+        const decision = read(file('decision'))
+        return {
+          dir,
+          rows: [...read(file('trials')), read(file('repair')).repair, decision.final],
+          decision,
+        }
+      })
+      assert.equal(full.rows[0].source, data.source)
+      assert.equal(full.rows.length, scoped.rows.length)
+      assert.ok(scoped.decision.renderedPages < full.decision.renderedPages)
+      for (const [i, row] of full.rows.entries()) {
+        const other = scoped.rows[i]
+        for (const key of ['version', 'date', 'content', 'patch', 'pages', 'pptx'])
+          assert.deepEqual(row[key], other[key], topic + ' ' + key)
+        if (!other.preview) continue
+        const dir = join(full.dir, row.folder, row.name)
+        const manifest = read(join(dir, 'visual-evidence/manifest.json'))
+        assert.deepEqual(
+          other.metrics,
+          row.pages.map((_, i) => fontMetrics(manifest, i + 1)),
+        )
+        assert.deepEqual(
+          read(join(dir, 'design-inspect.json')).slides,
+          read(join(scoped.dir, row.folder, row.name, 'inspect.json')).slides,
+        )
+      }
+    }
+  },
+)

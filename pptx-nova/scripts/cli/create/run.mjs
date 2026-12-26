@@ -2,6 +2,7 @@
 import { verifyRouteStudy } from '../../lib/create/route-readback.mjs'
 import { createAssetContext } from '../../lib/assets/asset-manifest.mjs'
 import { isRouteStudy, verifyStudyPhoto } from '../../lib/create/route-study.mjs'
+import { isProductStudy } from '../../lib/create/product-study.mjs'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { verifyRequestObjects, verifyStableObjects } from '../../lib/create/request-readback.mjs'
 import { requestPrompts } from '../../lib/create/request-story.mjs'
@@ -681,6 +682,7 @@ function runValidation(summary, args, artifacts) {
 function runBuild(summary, args, artifacts, content) {
   const buildArgs = [BUILD_SCRIPT, '--deckkit', args.deckkit]
   if (isRouteStudy(content)) buildArgs.push('--route-lock', args.lock)
+  if (isProductStudy(content)) buildArgs.push('--product-lock', args.lock)
   if (args.assets) buildArgs.push('--assets', args.assets)
   buildArgs.push(args.content, '-o', artifacts.patch, '--quality-json', artifacts.quality)
   runPlainPhase(summary, {

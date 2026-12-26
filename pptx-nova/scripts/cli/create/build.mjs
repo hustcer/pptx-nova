@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { isRouteStudy, buildRouteStudy } from '../../lib/create/route-study.mjs'
+import { isProductStudy, buildProductStudy } from '../../lib/create/product-study.mjs'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import {
@@ -49,6 +50,9 @@ function parseArgs(argv) {
       process.exit(0)
     } else if (arg === '--deckkit') {
       args.deckkit = valueAfter(argv, i, arg)
+      i += 1
+    } else if (arg === '--product-lock') {
+      args.productLock = resolveFilesystemPath(valueAfter(argv, i, arg))
       i += 1
     } else if (arg === '--route-lock') {
       // Internal handoff from the Create runner for the bounded development study.
@@ -149,12 +153,19 @@ try {
     : null
   if (isRouteStudy(content) !== Boolean(args.routeLock))
     throw Error('Route study requires its matching lock through the Create runner')
-  const result = args.routeLock
-    ? buildRouteStudy(content, readJson(args.routeLock), assets)
-    : attachRequestNotes(
-        content,
-        bindStoryLinks(content, deckkitModule.createDeck(content, { assets })),
-      )
+  if (
+    isProductStudy(content) !== Boolean(args.productLock) ||
+    (args.productLock && (assets || deckkit !== 'cartesian'))
+  )
+    throw Error('Product study requires its matching lock without images')
+  const result = args.productLock
+    ? buildProductStudy(content, readJson(args.productLock))
+    : args.routeLock
+      ? buildRouteStudy(content, readJson(args.routeLock), assets)
+      : attachRequestNotes(
+          content,
+          bindStoryLinks(content, deckkitModule.createDeck(content, { assets })),
+        )
   const patch = result.patch ?? result
   const quality = assessDeckQuality({ patch, deckkit })
   quality.composition = inspectComposition(patch, content.slides.length, result.designContract)

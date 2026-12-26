@@ -1,0 +1,161 @@
+{
+  "run": "m3-r2Pcdu/reviewed",
+  "topics": {
+    "operations": {
+      "selection": {
+        "study": "32e98054cee107d7edb21b92e8161805ace9d7ea44534f3c5174bde1ca350257",
+        "winner": "paired",
+        "overview": "第 2、3 页已依次介绍规模、比率，第 4 页再用全宽单图会重复第 2 页的轮廓。双图的升降并置改变了节奏。",
+        "reading": "运营负责人要判断请求量和失败次数是否同向。双图能就地核对，不用翻回第 2 页。",
+        "detail": "第 4 页黑色 Q4 与图例分离，两图单位为千次和次，各自从零起算。",
+        "tradeoff": "单图末季更醒目，但要读说明才知道流量的方向。",
+        "hypothesis": "图上显示方向，读者仍需心算差值。把首尾差放在题头能减轻负担。",
+        "change": "仅在第 4 页标题显示由同口径估算次数算出的差值，备注跟随。",
+        "gap": ""
+      },
+      "confirmation": {
+        "study": "ca98dd5678fb308d2e66e41cbeb65571e2f9492599ed383ea3bb630dadeb8371",
+        "use": "revision",
+        "observation": "第 4 页题头中 4410 次与 7200 减去 2790 一致，保留估算限定。只有这一页的 PNG 改变，双图轴、图例和末柱均未挪动。"
+      },
+      "source": "3770697d4b6d3f2f2ac6ae6c8cebe186c20ab000dff6c0af4dcdd98607abeb34",
+      "version": "0.39.0 (62108557)",
+      "date": "2026-12-26",
+      "fonts": [
+        "Arial Unicode MS 700 → Arial Unicode MS 400 (matched)",
+        "Songti SC 400 → Songti SC 400 (matched)",
+        "Arial Unicode MS 400 → Arial Unicode MS 400 (matched)",
+        "Inter 400 → Inter 400 (matched)",
+        "Inter 400 → Arial Unicode MS 400 (glyph-fallback)",
+        "Playfair Display 400 → Playfair Display 400 (matched)"
+      ],
+      "elapsedMs": 8883,
+      "createCalls": 4,
+      "rows": [
+        {
+          "folder": "trial",
+          "name": "paired",
+          "pptx": "2f61e5cfd98747aa3e2de17f3c7711166646b2f33d70771d745c31f6111d0a4b",
+          "elapsedMs": 2283,
+          "phaseCalls": 11
+        },
+        {
+          "folder": "trial",
+          "name": "single",
+          "pptx": "d019290e1fb4d8b512d63bbdb871b6ac022df3770993ceff829d9cb6967d3ff6",
+          "elapsedMs": 2138,
+          "phaseCalls": 11
+        },
+        {
+          "folder": "revision",
+          "name": "paired",
+          "pptx": "4032b03b854fc962a54f2733e8401adb69d130b439b0111f270a6801c1723083",
+          "elapsedMs": 2229,
+          "phaseCalls": 11
+        },
+        {
+          "folder": "final",
+          "name": "paired",
+          "pptx": "4032b03b854fc962a54f2733e8401adb69d130b439b0111f270a6801c1723083",
+          "elapsedMs": 2233,
+          "phaseCalls": 11
+        }
+      ],
+      "changedPages": [4],
+      "final": {
+        "manifest": "c9bf2a6b45d034c90df32255f65d250e47c76e7cb3d8c97719d7bc1d3f3dc114",
+        "lock": "687e958eb68b42c05bc6b0221165b471723b2927c62dcf58b68750a08a4eba9f",
+        "pages": [
+          "03f339d0497ad466a7b5cbec6162fe058e223ddd6ca06a2585ad90c5323eace1",
+          "cc83acd751891ffc15dc4a96364b162098ae127c0215d8ea3911b57ebf9228f3",
+          "33017ad262af98a69d88b555574a159a41a2b498bafdfcaad8c315336dc4c288",
+          "5ffb0684c6bfdf59b12ce7ac887f3af6479b6fd8102b1cb67d7c0f2be789e00a",
+          "45f655c2e9474dd299894088a879f8c4e2092746438f4ccab938c17e1aa78d59",
+          "405dce7990cce9347bee44290c9051ee88ea033efadc4e3a25f0621e23080625"
+        ],
+        "status": "delivered"
+      },
+      "reuseMs": 2397
+    },
+    "route": {
+      "selection": {
+        "study": "01c3534911642b6eb11f331b4ddb4229281d261340bed405de808ae566702740",
+        "winner": "compare",
+        "overview": "沿路讲解把原案铺到两页后才提出直连。先看双图可一眼发现折返消失。",
+        "reading": "第 1 页提出绕过 C 的问题，第 2 页回原图看位置，第 3 页确认交接责任。",
+        "detail": "提案中的 B、D 间有一条直接箭头，C 在左图两条斜线间，右侧对应处留空。",
+        "tradeoff": "开场站名较小，第二页单图补足。沿路方案的首屏更容易看清圆内的小字。",
+        "hypothesis": "最后又出现 C，观众可能误以为提案仍有复核。需要把保留的原交接和未决责任放在一起。",
+        "change": "仅改第三页标题和说明，保留绑定线与站位。",
+        "gap": ""
+      },
+      "confirmation": {
+        "study": "d3c50a4b6c8290a3be9bd092a9e4b75fcb9242f135379f7cc7478a25003ac605",
+        "use": "revision",
+        "observation": "第 3 页将原有交接和责任未定同时写明，保留 B、C、D 的两条连接线。两行说明没有挤到站名，前两页未改变。"
+      },
+      "source": "22568ee79187b606fdf873f9cafb212b9e26b8f2ac53f1b229f541131fc8ea86",
+      "version": "0.39.0 (62108557)",
+      "date": "2026-12-26",
+      "fonts": [
+        "Inter 700 → Inter 700 (matched)",
+        "Arial Unicode MS 700 → Arial Unicode MS 400 (matched)",
+        "Songti SC 400 → Songti SC 400 (matched)",
+        "Playfair Display 400 → Playfair Display 400 (matched)",
+        "Arial Unicode MS 400 → Arial Unicode MS 400 (matched)",
+        "Inter 400 → Inter 400 (matched)"
+      ],
+      "elapsedMs": 10154,
+      "createCalls": 5,
+      "rows": [
+        {
+          "folder": "trial",
+          "name": "baseline",
+          "pptx": "24dfe8452f422e8163d5b897545f944207e6f4cb4cf370fa5862e5c95e8b0be9",
+          "elapsedMs": 1975,
+          "phaseCalls": 10
+        },
+        {
+          "folder": "trial",
+          "name": "path",
+          "pptx": "ef0693f5d423d83f8dc1b1301d378c6ea6505ac43f1b5bc2ed97e01083eaaa5f",
+          "elapsedMs": 2070,
+          "phaseCalls": 10
+        },
+        {
+          "folder": "trial",
+          "name": "compare",
+          "pptx": "3da516a44cac2ef8fd79b3582e9a162a76e585035fd6f0cf48003c68d6bd0ea4",
+          "elapsedMs": 2029,
+          "phaseCalls": 10
+        },
+        {
+          "folder": "revision",
+          "name": "compare",
+          "pptx": "d2c744d094f04e96616d4a014516d47446110c404176544186c195e2f5897dad",
+          "elapsedMs": 2011,
+          "phaseCalls": 10
+        },
+        {
+          "folder": "final",
+          "name": "compare",
+          "pptx": "d2c744d094f04e96616d4a014516d47446110c404176544186c195e2f5897dad",
+          "elapsedMs": 2069,
+          "phaseCalls": 10
+        }
+      ],
+      "changedPages": [3],
+      "final": {
+        "manifest": "982c1791447aea9359eaf4bd8853d837943803c6cf31a74206c64c7c01e54a04",
+        "lock": "9365f6e9621b9f4ac32f07acb635454199452e87550f0cc43d5217990f681525",
+        "pages": [
+          "d3d427f65984a91ae4f84a80580445b943437b39cf6a3f35a3a61da2029c849f",
+          "8d6cb462b8a8db868a11a41b15a69860db3ace11064f5db451692878cb3d00ee",
+          "fcbdf50501190f501cb8960b9f517f2a74f075d0bd7253d2cc65c8d9c2b33c19"
+        ],
+        "status": "delivered"
+      },
+      "reuseMs": 2148
+    }
+  }
+}

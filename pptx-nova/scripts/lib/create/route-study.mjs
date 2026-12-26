@@ -41,8 +41,11 @@ function validate(task) {
     'copyFor',
     'caption',
     'photo',
+    'comparisonFirst',
   ])
   const { source, copy, caption, photo } = task
+  if (task.comparisonFirst !== undefined && typeof task.comparisonFirst !== 'boolean')
+    throw Error('Invalid route reading order')
   fields(source, [
     'kind',
     'coordinates',
@@ -161,14 +164,19 @@ export function planRouteStudy(task) {
     const p = places.find((p) => p.id === id)
     return topology ? { ...p, x: i, y: 0 } : p
   })
-  const outline = copy.map((page, i) => ({
-    type,
-    title: page.title,
-    purpose: page.body,
-    layoutIntent: page.label + (photo && i < 2 ? '   ·   ' + photo.credit : ''),
-    rhythm: ['anchor', 'breathing', 'dense'][i],
-    proofObject: { kind: i === 1 || topology ? 'logical' : 'physical', proves: page.body },
-  }))
+  // Copy belongs to a view. Bind names and photo crops after ordering the views.
+  const order = task.comparisonFirst ? [2, 0, 1] : [0, 1, 2]
+  const outline = order.map((i) => {
+    const page = copy[i]
+    return {
+      type,
+      title: page.title,
+      purpose: page.body,
+      layoutIntent: page.label + (photo && i < 2 ? '   ·   ' + photo.credit : ''),
+      rhythm: ['anchor', 'breathing', 'dense'][i],
+      proofObject: { kind: i === 1 || topology ? 'logical' : 'physical', proves: page.body },
+    }
+  })
   const specimens = []
   const views = outline.map((_, slide) => {
     const nodes = [],
@@ -198,8 +206,8 @@ export function planRouteStudy(task) {
       nodes.push(box)
       return 'S' + slide + '_ExhibitNode' + (nodes.length - 1)
     }
-    const local = slide === 1,
-      compare = slide === 2
+    const local = order[slide] === 1,
+      compare = order[slide] === 2
     const inset = photo && !compare ? height + style.photo.gap : 0
     const layout = compare ? style.comparison : local ? style.detail : style.overview
     function panel(path, x, w, heading) {
@@ -268,7 +276,7 @@ export function planRouteStudy(task) {
     artDirection: {
       mode: 'read',
       audience: task.audience,
-      idea: '全貌、交接、同尺度对照',
+      idea: task.comparisonFirst ? '同尺度对照、全貌、交接' : '全貌、交接、同尺度对照',
       restraint: task.caption,
     },
     canvas: { format: 'ppt169', width: '13.333in', height: '7.5in' },

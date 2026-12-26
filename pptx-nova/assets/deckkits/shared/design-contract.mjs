@@ -28,7 +28,6 @@ const CHECKS = new Set([
   'bounds',
   'font-floor',
   'single-accent-focus',
-  'editorial-language',
   'strategy-language',
   'annual-language',
   ...registeredDesignChecks,
@@ -111,7 +110,6 @@ export function assertDesignContract(design) {
     if (!Object.hasOwn(design.fonts, role)) throw new Error(`Unknown font role: ${role}`)
   if (
     !design.evidence &&
-    !design.editorial &&
     !design.strategy &&
     !design.annual &&
     !design.biennale &&
@@ -160,36 +158,6 @@ export function assertDesignContract(design) {
     assertFrame(design, frame, 'header')
   if (design.evidence && design.evidence.scientificBelow >= design.evidence.scientificAbove) {
     throw new Error('Scientific format thresholds must be ordered')
-  }
-  if (design.editorial) {
-    if (!design.fonts.body) throw new Error('Editorial renderer requires a body font role')
-    for (const [key, frame] of Object.entries(design.editorial.chrome)) {
-      if (Array.isArray(frame)) assertFrame(design, frame, `chrome.${key}`)
-    }
-    for (const token of Object.values(design.editorial.contrast)) {
-      if (!Object.hasOwn(design.colors, token)) throw new Error(`Unknown editorial token: ${token}`)
-    }
-    for (const [type, family] of Object.entries(design.editorial.families)) {
-      if (family.mode === 'dark' && !['summary', 'decision'].includes(family.role))
-        throw new Error(`${type}: dark pages require summary/decision roles`)
-      for (const [id, variant] of Object.entries(family.variants)) {
-        const expected = {
-          cover: ['title', 'abstract', 'metrics', 'watermark', 'band'],
-          summary: ['main', 'side'],
-          trend: ['main', 'detail'],
-          matrix: ['main'],
-          ranking: ['main', 'side'],
-          decision: ['main'],
-        }[family.role]
-        for (const name of expected)
-          if (!variant.regions[name]) throw new Error(`${type}.${id}: missing region ${name}`)
-        for (const name of Object.keys(variant.regions))
-          if (!expected.includes(name) && !(family.role === 'trend' && name === 'support'))
-            throw new Error(`${type}.${id}: unknown region ${name}`)
-        for (const [key, frame] of Object.entries(variant.regions))
-          assertFrame(design, frame, `${type}.${id}.${key}`)
-      }
-    }
   }
   if (design.strategy) {
     const strategy = design.strategy
@@ -595,33 +563,6 @@ export function checkDesignPatch(design, patch) {
           }
         }
       }
-      if (rule.check === 'editorial-language') {
-        if (op.op === 'add-chart' && !['bar', 'column', 'line'].includes(op.kind))
-          issue(rule, `Unregistered editorial chart ${op.kind}`, index)
-        if (op.op === 'set-chart') {
-          if (op.view3D) issue(rule, '3D is forbidden', index)
-          for (const axis of op.axes ?? []) {
-            if (
-              (axis.gridlines && !axis.gridlines.noLine) ||
-              (axis.minorGridlines && !axis.minorGridlines.noLine)
-            )
-              issue(rule, 'Chart gridlines are forbidden', index)
-            if (
-              axis.axis === 'value' &&
-              (axis.ticks?.visible === true || parseFloat(axis.line?.width ?? '0') > 0)
-            )
-              issue(rule, 'Visible value axis is forbidden', index)
-          }
-        }
-        if (op.op === 'set-table' && (op.style?.horizontalBanding || op.style?.verticalBanding))
-          issue(rule, 'Table banding is forbidden', index)
-        for (const cell of op.cells ?? [])
-          for (const key of ['left', 'right']) {
-            const border = cell.style?.borders?.[key]
-            if (border && !border.noLine && parseFloat(border.width ?? '1') > 0)
-              issue(rule, 'Dense vertical table rules are forbidden', index)
-          }
-      }
       if (rule.check === 'forbidden-operations' && rule.values.includes(op.op) && !semanticIcon) {
         issue(rule, `Forbidden operation ${op.op}`, index)
       }
@@ -649,7 +590,7 @@ export function checkDesignPatch(design, patch) {
           issue(rule, `Unapproved color ${v}`, index)
         if (v && typeof v === 'object') {
           if (
-            ['editorial-language', 'strategy-language', 'annual-language'].includes(rule.check) &&
+            ['strategy-language', 'annual-language'].includes(rule.check) &&
             key === 'fill' &&
             v.type !== 'solid' &&
             v.type !== 'none'

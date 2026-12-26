@@ -105,20 +105,28 @@ test('DeckKit quality resolves the topmost containing panel without hiding real 
   assert.equal(contrastIssues[0].metrics.backgroundColor, '111111')
 })
 
-test('official broadside example has no blocking build-quality issues', async () => {
-  const { assessDeckQuality } = await import(
-    skillUrl('assets/deckkits/shared/core-primitives.kit.mjs')
-  )
-  const { createDeck } = await import(skillUrl('assets/deckkits/broadside/broadside.kit.mjs'))
-  const content = JSON.parse(
-    readFileSync(skillPath('assets/deckkits/broadside/examples/content.json'), 'utf8'),
-  )
-  const { patch } = createDeck(content)
-  const quality = assessDeckQuality({ patch, deckkit: 'broadside' })
-
-  assert.equal(quality.issues.filter((issue) => issue.severity === 'error').length, 0)
-  assert.notEqual(quality.status, 'error')
-})
+for (const [id, example] of [
+  ['broadside', 'content'],
+  ['citron-press', 'content'],
+  ['editorial-photo', 'placeholder-content'],
+]) {
+  test(`official ${id} ${example} has no blocking build-quality issues`, async () => {
+    const { assessDeckQuality } = await import(
+      skillUrl('assets/deckkits/shared/core-primitives.kit.mjs')
+    )
+    const { createDeck } = await import(skillUrl(`assets/deckkits/${id}/${id}.kit.mjs`))
+    const content = JSON.parse(
+      readFileSync(skillPath(`assets/deckkits/${id}/examples/${example}.json`), 'utf8'),
+    )
+    const { patch } = createDeck(content)
+    const quality = assessDeckQuality({ patch, deckkit: id })
+    assert.deepEqual(
+      quality.issues.filter((issue) => issue.severity === 'error'),
+      [],
+    )
+    assert.notEqual(quality.status, 'error')
+  })
+}
 
 test('broadside bar chart uses explicit accents without an implicit trailing accent', async () => {
   const { createDeck } = await import(skillUrl('assets/deckkits/broadside/broadside.kit.mjs'))

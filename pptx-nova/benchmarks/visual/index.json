@@ -157,15 +157,6 @@
       "reviewPath": "cases/biennale-yellow/evidence-variants/review.md"
     },
     {
-      "id": "black-gold.golden-design",
-      "deckkit": "black-gold",
-      "kind": "golden",
-      "contentPath": "../../assets/deckkits/black-gold/examples/content.json",
-      "buildPath": "../../assets/deckkits/black-gold/examples/build.mjs",
-      "expectedPath": "cases/black-gold/golden-design/expected.json",
-      "reviewPath": "cases/black-gold/golden-design/review.md"
-    },
-    {
       "id": "green-slate.golden-design",
       "deckkit": "green-slate",
       "kind": "golden",
@@ -237,15 +228,6 @@
       "buildPath": "../../assets/deckkits/sky-compass/examples/build.mjs",
       "expectedPath": "cases/sky-compass/golden-operations/expected.json",
       "reviewPath": "cases/sky-compass/golden-operations/review.md"
-    },
-    {
-      "id": "violet-momentum.golden-operations",
-      "deckkit": "violet-momentum",
-      "kind": "golden",
-      "contentPath": "../../assets/deckkits/violet-momentum/examples/content.json",
-      "buildPath": "../../assets/deckkits/violet-momentum/examples/build.mjs",
-      "expectedPath": "cases/violet-momentum/golden-operations/expected.json",
-      "reviewPath": "cases/violet-momentum/golden-operations/review.md"
     },
     {
       "id": "teal-journal.golden-handbook",

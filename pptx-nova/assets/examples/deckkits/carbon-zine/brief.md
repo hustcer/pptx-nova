@@ -2,7 +2,7 @@
 
 DeckKit: `carbon-zine`
 Showcase case: `carbon-zine.golden-nocturne`
-Readiness: `candidate`
+Readiness: `production`
 Slides: 12
 Patch ops: 1463
 Title: NOCTURNE TRANSIT ANNUAL ARCHIVE

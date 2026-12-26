@@ -5,7 +5,6 @@ import { PINK_FAMILY } from '../pink-script/registry.mjs'
 import { JOURNAL_FAMILY } from '../teal-journal/registry.mjs'
 import { AQUA_FAMILY } from '../aqua-civic/registry.mjs'
 import { RESEARCH_FAMILY } from '../blue-research/registry.mjs'
-import { VIOLET_FAMILY } from '../violet-momentum/registry.mjs'
 import { SKY_FAMILY } from '../sky-compass/registry.mjs'
 import { AMBER_FAMILY } from '../amber-ledger/registry.mjs'
 import { PULSE_FAMILY } from '../midnight-pulse/registry.mjs'
@@ -37,7 +36,6 @@ export const DESIGN_FAMILIES = [
   RESEARCH_FAMILY,
   JOURNAL_FAMILY,
   AQUA_FAMILY,
-  VIOLET_FAMILY,
   SKY_FAMILY,
   PULSE_FAMILY,
   AMBER_FAMILY,

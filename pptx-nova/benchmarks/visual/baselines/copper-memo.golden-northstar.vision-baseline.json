@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "pptx-nova-vision-baseline/v1",
+  "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
+  "deckkit": "copper-memo",
+  "caseId": "copper-memo.golden-northstar",
+  "kind": "golden",
+  "generatedAt": "2026-12-26T12:18:18.681Z",
+  "review": {
+    "status": "accepted",
+    "source": "--update-baseline",
+    "note": "Current low-severity issues are accepted as the DeckKit visual baseline."
+  },
+  "stylePolicy": {
+    "schemaVersion": "pptx-nova-vision-style-policy/v1",
+    "source": "catalog.qualityProfile",
+    "minFontPt": 10.5,
+    "labelFontPt": 10.5,
+    "sourceFontPt": 10.5,
+    "note": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
+  },
+  "summary": {
+    "low": {
+      "total": 6,
+      "styleAllowed": 0,
+      "reviewed": 6,
+      "byFamily": {
+        "composition": 6
+      }
+    }
+  },
+  "issues": [
+    {
+      "severity": "low",
+      "family": "composition",
+      "kind": "arrangement-imbalance",
+      "slideIndex": 3,
+      "target": "S3_KpiVal0",
+      "messageKey": "card-is-not-top-aligned-with-its-row",
+      "metrics": {
+        "deltaEmu": 237744,
+        "rowSize": 4
+      },
+      "identity": "2b19ca06bd1d1dc08781",
+      "fingerprint": "f29517dd0adfddf2024b",
+      "source": {
+        "shapeName": "S3_KpiVal0",
+        "shapeId": 28
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "composition",
+      "kind": "arrangement-imbalance",
+      "slideIndex": 3,
+      "target": "S3_DonutCap",
+      "messageKey": "card-is-not-top-aligned-with-its-row",
+      "metrics": {
+        "deltaEmu": 91440,
+        "rowSize": 3
+      },
+      "identity": "8342931f8f85010c4876",
+      "fingerprint": "4bf2594215863d6668f9",
+      "source": {
+        "shapeName": "S3_DonutCap",
+        "shapeId": 17
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "composition",
+      "kind": "arrangement-imbalance",
+      "slideIndex": 3,
+      "target": "S3_LineCap",
+      "messageKey": "card-is-not-top-aligned-with-its-row",
+      "metrics": {
+        "deltaEmu": 91440,
+        "rowSize": 3
+      },
+      "identity": "ea6eef6e678a27cda43e",
+      "fingerprint": "ff86cf871173b9e8da66",
+      "source": {
+        "shapeName": "S3_LineCap",
+        "shapeId": 20
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "composition",
+      "kind": "arrangement-imbalance",
+      "slideIndex": 7,
+      "target": "S7_ScLbl0",
+      "messageKey": "card-is-not-top-aligned-with-its-row",
+      "metrics": {
+        "deltaEmu": 128016,
+        "rowSize": 4
+      },
+      "identity": "3cfe57c07e8cc8fb27fa",
+      "fingerprint": "cbbd9fba7aa894e37aaf",
+      "source": {
+        "shapeName": "S7_ScLbl0",
+        "shapeId": 37
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "composition",
+      "kind": "arrangement-imbalance",
+      "slideIndex": 7,
+      "target": "S7_ScLbl1",
+      "messageKey": "card-is-not-top-aligned-with-its-row",
+      "metrics": {
+        "deltaEmu": 128016,
+        "rowSize": 4
+      },
+      "identity": "3475c1483d07edd15585",
+      "fingerprint": "12167ab699179b8dc868",
+      "source": {
+        "shapeName": "S7_ScLbl1",
+        "shapeId": 39
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    },
+    {
+      "severity": "low",
+      "family": "composition",
+      "kind": "arrangement-imbalance",
+      "slideIndex": 7,
+      "target": "S7_ScLbl2",
+      "messageKey": "card-is-not-top-aligned-with-its-row",
+      "metrics": {
+        "deltaEmu": 128016,
+        "rowSize": 4
+      },
+      "identity": "268cf98ea981cacdece3",
+      "fingerprint": "5387cb77414dd67b6311",
+      "source": {
+        "shapeName": "S7_ScLbl2",
+        "shapeId": 41
+      },
+      "disposition": "reviewed-low",
+      "reason": "accepted by benchmark --update-baseline"
+    }
+  ]
+}

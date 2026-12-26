@@ -1,10 +1,10 @@
 {
   "schemaVersion": "pptx-nova-vision-baseline/v1",
   "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
-  "deckkit": "black-gold",
-  "caseId": "black-gold.golden-design",
+  "deckkit": "ivory-yearbook",
+  "caseId": "ivory-yearbook.golden-rail",
   "kind": "golden",
-  "generatedAt": "2026-10-21T10:51:56.875Z",
+  "generatedAt": "2026-12-26T12:18:13.639Z",
   "review": {
     "status": "accepted",
     "source": "--update-baseline",
@@ -13,10 +13,10 @@
   "stylePolicy": {
     "schemaVersion": "pptx-nova-vision-style-policy/v1",
     "source": "catalog.qualityProfile",
-    "minFontPt": 10,
-    "labelFontPt": 10,
-    "sourceFontPt": 10,
-    "note": "Contract-driven typography with a 10pt floor; actual render review remains required."
+    "minFontPt": 10.5,
+    "labelFontPt": 10.5,
+    "sourceFontPt": 10.5,
+    "note": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
   },
   "summary": {
     "low": {

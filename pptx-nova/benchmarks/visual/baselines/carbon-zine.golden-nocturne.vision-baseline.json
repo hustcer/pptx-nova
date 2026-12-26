@@ -1,10 +1,10 @@
 {
   "schemaVersion": "pptx-nova-vision-baseline/v1",
   "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
-  "deckkit": "violet-momentum",
-  "caseId": "violet-momentum.golden-operations",
+  "deckkit": "carbon-zine",
+  "caseId": "carbon-zine.golden-nocturne",
   "kind": "golden",
-  "generatedAt": "2026-10-25T09:14:25.904Z",
+  "generatedAt": "2026-12-26T12:18:07.493Z",
   "review": {
     "status": "accepted",
     "source": "--update-baseline",
@@ -13,10 +13,10 @@
   "stylePolicy": {
     "schemaVersion": "pptx-nova-vision-style-policy/v1",
     "source": "catalog.qualityProfile",
-    "minFontPt": 11.5,
-    "labelFontPt": 11.5,
-    "sourceFontPt": 11.5,
-    "note": "Contract-driven typography with a 11.5pt floor; actual render review remains required."
+    "minFontPt": 10.5,
+    "labelFontPt": 10.5,
+    "sourceFontPt": 10.5,
+    "note": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
   },
   "summary": {
     "low": {

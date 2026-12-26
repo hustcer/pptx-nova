@@ -1,4 +1,4 @@
-# Aqua Civic · 1.0.0 · candidate
+# Aqua Civic · 1.0.0 · production
 
 Use this for a field report, public programme review or an operational retrospective. Begin with
 [the synthetic example](examples/content.json). Replace the proposition, dates, labels, units,

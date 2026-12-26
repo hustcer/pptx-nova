@@ -3838,317 +3838,6 @@
       "designContract": "biennale-yellow/design.json"
     },
     {
-      "id": "black-gold",
-      "version": "0.2.0",
-      "path": "black-gold/black-gold.kit.mjs",
-      "primitiveDependency": "core-primitives@0.1.0",
-      "readiness": "production",
-      "designContract": "black-gold/design.json",
-      "qualityProfile": {
-        "minFontPt": 10,
-        "labelFontPt": 10,
-        "sourceFontPt": 10,
-        "baseline": "Contract-driven typography with a 10pt floor; actual render review remains required."
-      },
-      "defaultFor": [],
-      "bestFor": ["investment research", "financial periodical", "evidence-led executive briefing"],
-      "coverage": {
-        "languages": ["en", "zh", "mixed"],
-        "density": ["normal", "dense"],
-        "slideTypes": [
-          "ledgerCoverSlide",
-          "ledgerSummarySlide",
-          "ledgerTrendSlide",
-          "ledgerMatrixSlide",
-          "ledgerRankingSlide",
-          "ledgerDecisionSlide"
-        ]
-      },
-      "supportedSlideTypes": [
-        "ledgerCoverSlide",
-        "ledgerSummarySlide",
-        "ledgerTrendSlide",
-        "ledgerMatrixSlide",
-        "ledgerRankingSlide",
-        "ledgerDecisionSlide"
-      ],
-      "visualGrammar": {
-        "schemaVersion": "pptx-nova-visual-grammar/v1",
-        "positioning": "Grayscale financial-periodical order with one gold focus and dark judgment stages.",
-        "mood": ["restrained", "institutional", "evidence-led"],
-        "layoutPrinciples": [
-          "White evidence, dark summary/action only.",
-          "Direct numeric labels, hairline tables and one gold focus."
-        ],
-        "signatureElements": ["top rule", "KPI rail", "watermark", "basis band"],
-        "typography": {
-          "display": "Arial and Microsoft YaHei",
-          "body": "Arial and Microsoft YaHei",
-          "mono": "Arial"
-        },
-        "colorSystem": {
-          "background": ["white", "charcoal"],
-          "primary": ["ink"],
-          "accent": ["gold"],
-          "secondary": ["copper for risk/exit only"]
-        },
-        "slideRhythm": {
-          "anchor": ["ledgerCoverSlide"],
-          "judgment": ["ledgerSummarySlide", "ledgerDecisionSlide"],
-          "evidence": ["ledgerTrendSlide", "ledgerMatrixSlide", "ledgerRankingSlide"]
-        },
-        "compositionRules": [
-          "No raster backgrounds or decorative icons.",
-          "No y-axis/gridlines.",
-          "Gold focus is counted structurally; area requires visual review."
-        ],
-        "avoid": ["card grids", "decorative images", "3D and shadow"]
-      },
-      "layoutContract": {
-        "schemaVersion": "pptx-nova-layout-contract/v1",
-        "severity": "warning",
-        "deliverySeverity": "error",
-        "customOps": {
-          "allowed": false,
-          "severity": "error"
-        },
-        "slideTypes": {
-          "ledgerCoverSlide": {
-            "requiredSlots": [
-              "data.title",
-              "data.source",
-              "data.asOf",
-              "data.unit",
-              "data.masthead",
-              "data.date",
-              "data.abstract",
-              "data.watermark",
-              "data.disclosure",
-              "data.metrics"
-            ],
-            "allowedLayoutIds": ["auto", "snapshot"],
-            "semanticIconSlots": []
-          },
-          "ledgerSummarySlide": {
-            "requiredSlots": [
-              "data.title",
-              "data.basis",
-              "data.source",
-              "data.asOf",
-              "data.unit",
-              "data.verdict",
-              "data.label",
-              "data.judgments",
-              "data.metrics"
-            ],
-            "allowedLayoutIds": ["auto", "judgments"],
-            "semanticIconSlots": [
-              {
-                "path": "data.judgments[].icon",
-                "family": "tabler-outline",
-                "defaultStrokeWidth": 1.2,
-                "maxStrokeWidth": 1.5
-              }
-            ]
-          },
-          "ledgerTrendSlide": {
-            "requiredSlots": [
-              "data.title",
-              "data.basis",
-              "data.source",
-              "data.asOf",
-              "data.unit",
-              "data.verdict",
-              "data.chart",
-              "data.notes"
-            ],
-            "allowedLayoutIds": ["auto", "wide", "rail", "paired"],
-            "semanticIconSlots": []
-          },
-          "ledgerMatrixSlide": {
-            "requiredSlots": [
-              "data.title",
-              "data.basis",
-              "data.source",
-              "data.asOf",
-              "data.unit",
-              "data.verdict",
-              "data.headers",
-              "data.rows",
-              "data.totalLabel"
-            ],
-            "allowedLayoutIds": ["auto", "ledger", "compact"],
-            "semanticIconSlots": []
-          },
-          "ledgerRankingSlide": {
-            "requiredSlots": [
-              "data.title",
-              "data.basis",
-              "data.source",
-              "data.asOf",
-              "data.unit",
-              "data.verdict",
-              "data.chart",
-              "data.metrics"
-            ],
-            "allowedLayoutIds": ["auto", "rail", "wide"],
-            "semanticIconSlots": []
-          },
-          "ledgerDecisionSlide": {
-            "requiredSlots": [
-              "data.title",
-              "data.basis",
-              "data.source",
-              "data.asOf",
-              "data.unit",
-              "data.verdict",
-              "data.label",
-              "data.actions",
-              "data.decision"
-            ],
-            "allowedLayoutIds": ["auto", "triggers"],
-            "semanticIconSlots": []
-          }
-        }
-      },
-      "diversityGate": {
-        "schemaVersion": "pptx-nova-layout-diversity/v1",
-        "severity": "warning",
-        "deliverySeverity": "error",
-        "groups": {
-          "anchor": ["ledgerCoverSlide"],
-          "judgment": ["ledgerSummarySlide", "ledgerDecisionSlide"],
-          "evidence": ["ledgerTrendSlide", "ledgerMatrixSlide", "ledgerRankingSlide"]
-        },
-        "maxConsecutiveSameGroup": 8,
-        "thresholds": []
-      },
-      "density": {
-        "soft": {
-          "titleMaxChars": 130
-        },
-        "hard": {
-          "titleMaxChars": 130
-        }
-      },
-      "validatedWith": {
-        "s8fy": ">=10",
-        "visionCheck": "Golden and robustness matrix: zero high/medium/low findings",
-        "pngReview": "Agent reviewed eight representative pages plus variant/stress/mixed/non-finance cases; candidate only"
-      },
-      "quality": {
-        "knownBlockingLimits": [],
-        "manualHardDefects": 0,
-        "lastBenchmark": "2026-10-24",
-        "vision": {
-          "high": 0,
-          "medium": 0,
-          "low": 0,
-          "lowBuckets": {
-            "total": 0,
-            "styleAllowed": 0,
-            "baselineKnown": 0,
-            "new": 0,
-            "changed": 0,
-            "resolved": 0,
-            "reviewable": 0,
-            "baselineUnavailableCases": 0,
-            "baselineUpdatedCases": 0
-          }
-        },
-        "benchmark": {
-          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-10-24",
-          "source": {
-            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-production-20261024-otJsel/benchmark"
-          },
-          "minimumRequiredKinds": ["golden"],
-          "requiredKinds": ["golden"],
-          "gatedKinds": ["golden"],
-          "passed": true,
-          "vision": {
-            "high": 0,
-            "medium": 0,
-            "low": 0,
-            "lowBuckets": {
-              "total": 0,
-              "styleAllowed": 0,
-              "baselineKnown": 0,
-              "new": 0,
-              "changed": 0,
-              "resolved": 0,
-              "reviewable": 0,
-              "baselineUnavailableCases": 0,
-              "baselineUpdatedCases": 0
-            }
-          },
-          "cases": [
-            {
-              "caseId": "black-gold.golden-design",
-              "kind": "golden",
-              "passed": true,
-              "summaryPath": ".tmp/deckkit-production-20261024-otJsel/benchmark/black-gold/golden-design/summary.json",
-              "reviewPath": "pptx-nova/benchmarks/visual/cases/black-gold/golden-design/review.md",
-              "validation": {
-                "valid": true,
-                "errors": 0,
-                "warnings": 0,
-                "fitDiagnostics": 0,
-                "blockingFitDiagnostics": 0
-              },
-              "dryRun": {
-                "high": 0,
-                "medium": 0
-              },
-              "vision": {
-                "high": 0,
-                "medium": 0,
-                "low": 0,
-                "lowBuckets": {
-                  "total": 0,
-                  "styleAllowed": 0,
-                  "baselineKnown": 0,
-                  "new": 0,
-                  "changed": 0,
-                  "resolved": 0,
-                  "reviewable": 0,
-                  "baselineUnavailable": false,
-                  "baselineUpdated": false
-                }
-              },
-              "previews": {
-                "count": 8,
-                "expectedCount": 8,
-                "nonEmpty": true,
-                "countEqualsSlides": true
-              },
-              "contactSheet": {
-                "nonEmpty": true,
-                "bytes": 190265
-              },
-              "patchOps": 591,
-              "p50TotalMs": 128.29
-            }
-          ],
-          "blockers": []
-        }
-      },
-      "knownLimits": [
-        "Migrated from design prose and an eight-panel reference image; not a pixel-identical reproduction.",
-        "Finance content policy is separate and opt-in.",
-        "Dual-unit trend uses aligned native charts: combo model projection omits secondary group in tested runtime.",
-        "Fonts must be available in the renderer.",
-        "Gold pixel area and PowerPoint parity require separate verification."
-      ],
-      "examples": [
-        {
-          "name": "black-gold-reference",
-          "contentPath": "black-gold/examples/content.json"
-        }
-      ]
-    },
-    {
       "id": "green-slate",
       "version": "0.2.0",
       "path": "green-slate/green-slate.kit.mjs",
@@ -7082,401 +6771,6 @@
       "designContract": "sky-compass/design.json"
     },
     {
-      "id": "violet-momentum",
-      "version": "0.3.0",
-      "path": "violet-momentum/violet-momentum.kit.mjs",
-      "designContract": "violet-momentum/design.json",
-      "primitiveDependency": "core-primitives@0.1.0",
-      "readiness": "production",
-      "qualityProfile": {
-        "minFontPt": 11.5,
-        "labelFontPt": 11.5,
-        "sourceFontPt": 11.5,
-        "baseline": "Contract-driven typography with a 11.5pt floor; actual render review remains required."
-      },
-      "defaultFor": [],
-      "bestFor": [
-        "operating review",
-        "quarterly performance",
-        "project progress",
-        "evidence-led decisions"
-      ],
-      "coverage": {
-        "languages": ["zh", "en", "mixed"],
-        "density": ["normal", "dense"],
-        "slideTypes": [
-          "violetCoverSlide",
-          "violetSummarySlide",
-          "violetScorecardSlide",
-          "violetTrendSlide",
-          "violetAttributionSlide",
-          "violetDiagnosisSlide",
-          "violetProjectsSlide",
-          "violetActionsSlide",
-          "violetSectionSlide",
-          "violetRatingSlide"
-        ]
-      },
-      "supportedSlideTypes": [
-        "violetCoverSlide",
-        "violetSummarySlide",
-        "violetScorecardSlide",
-        "violetTrendSlide",
-        "violetAttributionSlide",
-        "violetDiagnosisSlide",
-        "violetProjectsSlide",
-        "violetActionsSlide",
-        "violetSectionSlide",
-        "violetRatingSlide"
-      ],
-      "visualGrammar": {
-        "schemaVersion": "pptx-nova-visual-grammar/v1",
-        "positioning": "Electric violet operational editorial",
-        "mood": ["Crisp", "Corporate", "Evidence-led"],
-        "layoutPrinciples": [
-          "Judgment leads; evidence follows",
-          "Open rules and whitespace; no decorative cards"
-        ],
-        "signatureElements": [
-          "Near-black split verdict cover",
-          "Single violet native columns",
-          "Converging additive total bubble",
-          "Outlined progress",
-          "Milestone nodes and decision rails",
-          "Outlined position dots"
-        ],
-        "compositionRules": [
-          "Use registered variants according to capacity",
-          "Keep source, period and units content-owned"
-        ],
-        "avoid": ["Gradients", "Shadows", "Multicolor data", "Rasterized charts"],
-        "typography": {
-          "display": "Tahoma / Noto Sans SC",
-          "body": "Tahoma / Noto Sans SC",
-          "hierarchy": "Weight, size and space"
-        },
-        "colorSystem": {
-          "paper": "FFFFFF",
-          "ink": "121212",
-          "accent": "5114F6",
-          "muted": "626262"
-        },
-        "slideRhythm": {
-          "anchor": ["violetCoverSlide", "violetSectionSlide"],
-          "judgment": ["violetSummarySlide", "violetDiagnosisSlide", "violetActionsSlide"],
-          "evidence": [
-            "violetScorecardSlide",
-            "violetTrendSlide",
-            "violetAttributionSlide",
-            "violetProjectsSlide",
-            "violetRatingSlide"
-          ]
-        }
-      },
-      "layoutContract": {
-        "schemaVersion": "pptx-nova-layout-contract/v1",
-        "slideTypes": {
-          "violetCoverSlide": {
-            "requiredSlots": [
-              "data.title",
-              "data.eyebrow",
-              "data.description",
-              "data.verdict",
-              "data.metricHeading",
-              "data.period",
-              "data.source",
-              "data.metrics"
-            ],
-            "allowedLayoutIds": ["auto", "split", "band"],
-            "semanticIconSlots": []
-          },
-          "violetSummarySlide": {
-            "requiredSlots": [
-              "data.period",
-              "data.basis",
-              "data.source",
-              "data.verdict",
-              "data.title",
-              "data.judgment",
-              "data.description",
-              "data.headers",
-              "data.metrics"
-            ],
-            "allowedLayoutIds": ["auto", "rail", "band"],
-            "semanticIconSlots": []
-          },
-          "violetScorecardSlide": {
-            "requiredSlots": [
-              "data.period",
-              "data.basis",
-              "data.source",
-              "data.verdict",
-              "data.title",
-              "data.headers",
-              "data.rows"
-            ],
-            "allowedLayoutIds": ["auto", "wide"],
-            "semanticIconSlots": []
-          },
-          "violetTrendSlide": {
-            "requiredSlots": [
-              "data.period",
-              "data.basis",
-              "data.source",
-              "data.verdict",
-              "data.title",
-              "data.seriesName",
-              "data.unit",
-              "data.points",
-              "data.boundaryIndex",
-              "data.beforeLabel",
-              "data.afterLabel",
-              "data.notes",
-              "data.events"
-            ],
-            "allowedLayoutIds": ["auto", "rail", "wide"],
-            "semanticIconSlots": []
-          },
-          "violetAttributionSlide": {
-            "requiredSlots": [
-              "data.period",
-              "data.basis",
-              "data.source",
-              "data.verdict",
-              "data.title",
-              "data.notes",
-              "data.drivers",
-              "data.total",
-              "data.totalLabel",
-              "data.unit"
-            ],
-            "allowedLayoutIds": ["auto", "converge", "stack"],
-            "semanticIconSlots": []
-          },
-          "violetDiagnosisSlide": {
-            "requiredSlots": [
-              "data.period",
-              "data.basis",
-              "data.source",
-              "data.verdict",
-              "data.title",
-              "data.context",
-              "data.cases"
-            ],
-            "allowedLayoutIds": ["auto", "columns", "rows"],
-            "semanticIconSlots": [
-              {
-                "path": "data.cases[].icon",
-                "family": "tabler-outline",
-                "defaultStrokeWidth": 1.2,
-                "maxStrokeWidth": 1.5
-              }
-            ]
-          },
-          "violetProjectsSlide": {
-            "requiredSlots": [
-              "data.period",
-              "data.basis",
-              "data.source",
-              "data.verdict",
-              "data.title",
-              "data.projects"
-            ],
-            "allowedLayoutIds": ["auto", "rows", "columns"],
-            "semanticIconSlots": []
-          },
-          "violetActionsSlide": {
-            "requiredSlots": [
-              "data.period",
-              "data.basis",
-              "data.source",
-              "data.verdict",
-              "data.title",
-              "data.phases",
-              "data.decisions",
-              "data.decisionHeading"
-            ],
-            "allowedLayoutIds": ["auto", "timeline", "stack"],
-            "semanticIconSlots": [
-              {
-                "path": "data.decisions[].icon",
-                "family": "tabler-outline",
-                "defaultStrokeWidth": 1.2,
-                "maxStrokeWidth": 1.5
-              }
-            ]
-          },
-          "violetSectionSlide": {
-            "requiredSlots": [
-              "data.index",
-              "data.title",
-              "data.description",
-              "data.source",
-              "data.period"
-            ],
-            "allowedLayoutIds": ["auto", "full"],
-            "semanticIconSlots": []
-          },
-          "violetRatingSlide": {
-            "requiredSlots": [
-              "data.period",
-              "data.basis",
-              "data.source",
-              "data.verdict",
-              "data.title",
-              "data.ratings"
-            ],
-            "allowedLayoutIds": ["auto", "rows", "columns"],
-            "semanticIconSlots": []
-          }
-        },
-        "severity": "warning",
-        "deliverySeverity": "error",
-        "customOps": {
-          "allowed": false,
-          "severity": "warning",
-          "deliverySeverity": "error"
-        }
-      },
-      "diversityGate": {
-        "schemaVersion": "pptx-nova-layout-diversity/v1",
-        "severity": "warning",
-        "deliverySeverity": "error",
-        "maxConsecutiveSameGroup": 5,
-        "groups": {
-          "anchor": ["violetCoverSlide", "violetSectionSlide"],
-          "judgment": ["violetSummarySlide", "violetDiagnosisSlide", "violetActionsSlide"],
-          "evidence": [
-            "violetScorecardSlide",
-            "violetTrendSlide",
-            "violetAttributionSlide",
-            "violetProjectsSlide",
-            "violetRatingSlide"
-          ]
-        },
-        "thresholds": []
-      },
-      "density": {
-        "soft": {
-          "titleMaxChars": 90
-        },
-        "hard": {
-          "titleMaxChars": 140
-        }
-      },
-      "validatedWith": {
-        "xdoc": "0.15.0 (9ee8ef0c)",
-        "report": "../../benchmarks/visual/cases/violet-momentum/golden-operations/review.md",
-        "powerPoint": "PowerPoint for Mac: accepted ten-slide v0.2.0 golden clean-opened without Repair; complete native PDF export inspected. Other hosts and edit/save behavior not re-certified in this run."
-      },
-      "quality": {
-        "manualHardDefects": 0,
-        "knownBlockingLimits": [],
-        "lastBenchmark": "2026-10-25",
-        "vision": {
-          "high": 0,
-          "medium": 0,
-          "low": 0,
-          "lowBuckets": {
-            "total": 0,
-            "styleAllowed": 0,
-            "baselineKnown": 0,
-            "new": 0,
-            "changed": 0,
-            "resolved": 0,
-            "reviewable": 0,
-            "baselineUnavailableCases": 0,
-            "baselineUpdatedCases": 0
-          }
-        },
-        "benchmark": {
-          "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-10-25",
-          "source": {
-            "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-promotion-1792927651117/benchmark"
-          },
-          "minimumRequiredKinds": ["golden"],
-          "requiredKinds": ["golden"],
-          "gatedKinds": ["golden"],
-          "passed": true,
-          "vision": {
-            "high": 0,
-            "medium": 0,
-            "low": 0,
-            "lowBuckets": {
-              "total": 0,
-              "styleAllowed": 0,
-              "baselineKnown": 0,
-              "new": 0,
-              "changed": 0,
-              "resolved": 0,
-              "reviewable": 0,
-              "baselineUnavailableCases": 0,
-              "baselineUpdatedCases": 0
-            }
-          },
-          "cases": [
-            {
-              "caseId": "violet-momentum.golden-operations",
-              "kind": "golden",
-              "passed": true,
-              "summaryPath": ".tmp/deckkit-promotion-1792927651117/benchmark/violet-momentum/golden-operations/summary.json",
-              "reviewPath": "pptx-nova/benchmarks/visual/cases/violet-momentum/golden-operations/review.md",
-              "validation": {
-                "valid": true,
-                "errors": 0,
-                "warnings": 0,
-                "fitDiagnostics": 0,
-                "blockingFitDiagnostics": 0
-              },
-              "dryRun": {
-                "high": 0,
-                "medium": 0
-              },
-              "vision": {
-                "high": 0,
-                "medium": 0,
-                "low": 0,
-                "lowBuckets": {
-                  "total": 0,
-                  "styleAllowed": 0,
-                  "baselineKnown": 0,
-                  "new": 0,
-                  "changed": 0,
-                  "resolved": 0,
-                  "reviewable": 0,
-                  "baselineUnavailable": false,
-                  "baselineUpdated": false
-                }
-              },
-              "previews": {
-                "count": 10,
-                "expectedCount": 10,
-                "nonEmpty": true,
-                "countEqualsSlides": true
-              },
-              "contactSheet": {
-                "nonEmpty": true,
-                "bytes": 209545
-              },
-              "patchOps": 1018,
-              "p50TotalMs": 116.8
-            }
-          ],
-          "blockers": []
-        }
-      },
-      "knownLimits": [
-        "Based on an eight-panel electric-violet-business reference image and design specification; all example values are explicitly synthetic.",
-        "No photograph asset ingestion, forecast segments or arbitrary existing-deck refurbishment is registered.",
-        "Native chart data is editable. Independent chart annotations, progress shapes and total bubbles must be regenerated from content after manual data edits.",
-        "Tahoma and Noto Sans SC must be available; fonts are not bundled.",
-        "Attainment, status wording and metric definitions belong to content; the visual skin does not infer business policy."
-      ],
-      "examples": ["violet-momentum/examples/content.json"]
-    },
-    {
       "id": "teal-journal",
       "version": "1.4.0",
       "path": "teal-journal/teal-journal.kit.mjs",
@@ -9133,7 +8427,7 @@
       "path": "monochrome/monochrome.kit.mjs",
       "designContract": "monochrome/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
-      "readiness": "candidate",
+      "readiness": "production",
       "qualityProfile": {
         "minFontPt": 10.5,
         "labelFontPt": 10.5,
@@ -9394,18 +8688,18 @@
       "quality": {
         "manualHardDefects": 0,
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-12-24",
+        "lastBenchmark": "2026-12-26",
         "vision": {
           "high": 0,
           "medium": 0,
-          "low": 3,
+          "low": 2,
           "lowBuckets": {
-            "total": 3,
+            "total": 2,
             "styleAllowed": 0,
-            "baselineKnown": 3,
+            "baselineKnown": 2,
             "new": 0,
             "changed": 0,
-            "resolved": 0,
+            "resolved": 1,
             "reviewable": 0,
             "baselineUnavailableCases": 0,
             "baselineUpdatedCases": 0
@@ -9413,10 +8707,10 @@
         },
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-12-24",
+          "date": "2026-12-26",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-monochrome-guides-1798081324281/benchmark/05"
+            "out": ".tmp/deckkit-monochrome-m39-retire-5y0Ppw/benchmark/01"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -9425,14 +8719,14 @@
           "vision": {
             "high": 0,
             "medium": 0,
-            "low": 3,
+            "low": 2,
             "lowBuckets": {
-              "total": 3,
+              "total": 2,
               "styleAllowed": 0,
-              "baselineKnown": 3,
+              "baselineKnown": 2,
               "new": 0,
               "changed": 0,
-              "resolved": 0,
+              "resolved": 1,
               "reviewable": 0,
               "baselineUnavailableCases": 0,
               "baselineUpdatedCases": 0
@@ -9443,7 +8737,7 @@
               "caseId": "monochrome.golden-library",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-monochrome-guides-1798081324281/benchmark/05/monochrome/golden-library/summary.json",
+              "summaryPath": ".tmp/deckkit-monochrome-m39-retire-5y0Ppw/benchmark/01/monochrome/golden-library/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/monochrome/golden-library/review.md",
               "validation": {
                 "valid": true,
@@ -9459,14 +8753,14 @@
               "vision": {
                 "high": 0,
                 "medium": 0,
-                "low": 3,
+                "low": 2,
                 "lowBuckets": {
-                  "total": 3,
+                  "total": 2,
                   "styleAllowed": 0,
-                  "baselineKnown": 3,
+                  "baselineKnown": 2,
                   "new": 0,
                   "changed": 0,
-                  "resolved": 0,
+                  "resolved": 1,
                   "reviewable": 0,
                   "baselineUnavailable": false,
                   "baselineUpdated": false
@@ -9483,7 +8777,7 @@
                 "bytes": 252348
               },
               "patchOps": 1096,
-              "p50TotalMs": 530.16
+              "p50TotalMs": 258.83
             }
           ],
           "blockers": []
@@ -9510,7 +8804,7 @@
       "path": "editorial-photo/editorial-photo.kit.mjs",
       "designContract": "editorial-photo/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
-      "readiness": "candidate",
+      "readiness": "production",
       "qualityProfile": {
         "minFontPt": 10,
         "labelFontPt": 10,
@@ -9544,7 +8838,7 @@
           "Change distance across the sequence"
         ],
         "signatureElements": [
-          "Petrol title plate",
+          "Espresso ink on ivory paper",
           "Persimmon signal rule",
           "Independent image captions",
           "Georgia display with numbered folios"
@@ -9559,6 +8853,25 @@
           "statement": ["photoStatementSlide"],
           "narrative": ["photoStorySlide", "photoPairSlide", "photoGridSlide"],
           "evidence": ["photoStatSlide", "photoChartSlide", "photoTableSlide"]
+        },
+        "typography": {
+          "display": "Georgia / Songti SC",
+          "body": "Inter / PingFang SC",
+          "hierarchy": "Serif headlines, sans-serif observations and independent captions"
+        },
+        "colorSystem": {
+          "paper": "FFFCF5",
+          "ink": "2C1C18",
+          "body": "564139",
+          "accent": "AF390D",
+          "mint": "FFE8BD",
+          "line": "DCC8B3",
+          "white": "FFFFFF",
+          "mist": "FFF2D9",
+          "sea": "96350E",
+          "signal": "FFB632",
+          "print_orange": "F26421",
+          "print_red": "AA3212"
         }
       },
       "layoutContract": {
@@ -9748,30 +9061,30 @@
       },
       "quality": {
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-12-24",
+        "lastBenchmark": "2026-12-26",
         "vision": {
           "high": 0,
           "medium": 0,
-          "low": 13,
+          "low": 1,
           "lowBuckets": {
-            "total": 13,
+            "total": 1,
             "styleAllowed": 0,
-            "baselineKnown": 13,
+            "baselineKnown": 1,
             "new": 0,
             "changed": 0,
             "resolved": 0,
             "reviewable": 0,
-            "baselineUnavailableCases": 1,
-            "baselineUpdatedCases": 0
+            "baselineUnavailableCases": 0,
+            "baselineUpdatedCases": 2
           }
         },
         "manualHardDefects": 0,
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-12-24",
+          "date": "2026-12-26",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-editorial-photo-1798079209/benchmark/04"
+            "out": ".tmp/deckkit-editorial-photo-m39-retire-5y0Ppw/benchmark/02"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -9780,17 +9093,17 @@
           "vision": {
             "high": 0,
             "medium": 0,
-            "low": 13,
+            "low": 1,
             "lowBuckets": {
-              "total": 13,
+              "total": 1,
               "styleAllowed": 0,
-              "baselineKnown": 13,
+              "baselineKnown": 1,
               "new": 0,
               "changed": 0,
               "resolved": 0,
               "reviewable": 0,
-              "baselineUnavailableCases": 1,
-              "baselineUpdatedCases": 0
+              "baselineUnavailableCases": 0,
+              "baselineUpdatedCases": 2
             }
           },
           "cases": [
@@ -9798,7 +9111,7 @@
               "caseId": "editorial-photo.golden-library",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-editorial-photo-1798079209/benchmark/04/editorial-photo/golden-library/summary.json",
+              "summaryPath": ".tmp/deckkit-editorial-photo-m39-retire-5y0Ppw/benchmark/02/editorial-photo/golden-library/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/editorial-photo/golden-library/review.md",
               "validation": {
                 "valid": true,
@@ -9823,8 +9136,8 @@
                   "changed": 0,
                   "resolved": 0,
                   "reviewable": 0,
-                  "baselineUnavailable": true,
-                  "baselineUpdated": false
+                  "baselineUnavailable": false,
+                  "baselineUpdated": true
                 }
               },
               "previews": {
@@ -9838,13 +9151,13 @@
                 "bytes": 233510
               },
               "patchOps": 473,
-              "p50TotalMs": 104.51
+              "p50TotalMs": 110.41
             },
             {
               "caseId": "editorial-photo.golden-placeholder",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-editorial-photo-1798079209/benchmark/04/editorial-photo/golden-placeholder/summary.json",
+              "summaryPath": ".tmp/deckkit-editorial-photo-m39-retire-5y0Ppw/benchmark/02/editorial-photo/golden-placeholder/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/editorial-photo/golden-placeholder/review.md",
               "validation": {
                 "valid": true,
@@ -9860,17 +9173,17 @@
               "vision": {
                 "high": 0,
                 "medium": 0,
-                "low": 13,
+                "low": 1,
                 "lowBuckets": {
-                  "total": 13,
+                  "total": 1,
                   "styleAllowed": 0,
-                  "baselineKnown": 13,
+                  "baselineKnown": 1,
                   "new": 0,
                   "changed": 0,
                   "resolved": 0,
                   "reviewable": 0,
                   "baselineUnavailable": false,
-                  "baselineUpdated": false
+                  "baselineUpdated": true
                 }
               },
               "previews": {
@@ -9883,8 +9196,8 @@
                 "nonEmpty": true,
                 "bytes": 274512
               },
-              "patchOps": 691,
-              "p50TotalMs": 97.64
+              "patchOps": 696,
+              "p50TotalMs": 107.39
             }
           ],
           "blockers": []
@@ -9914,7 +9227,7 @@
       "version": "1.0.0",
       "path": "aqua-civic/aqua-civic.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
-      "readiness": "candidate",
+      "readiness": "production",
       "qualityProfile": {
         "minFontPt": 10.5,
         "labelFontPt": 10.5,
@@ -10153,7 +9466,7 @@
       },
       "quality": {
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-12-24",
+        "lastBenchmark": "2026-12-26",
         "vision": {
           "high": 0,
           "medium": 0,
@@ -10167,16 +9480,16 @@
             "resolved": 0,
             "reviewable": 0,
             "baselineUnavailableCases": 0,
-            "baselineUpdatedCases": 1
+            "baselineUpdatedCases": 0
           }
         },
         "manualHardDefects": 0,
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-12-24",
+          "date": "2026-12-26",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-aqua-civic-2412/benchmark/02"
+            "out": ".tmp/deckkit-aqua-civic-m39-retire-5y0Ppw/benchmark/01"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -10195,7 +9508,7 @@
               "resolved": 0,
               "reviewable": 0,
               "baselineUnavailableCases": 0,
-              "baselineUpdatedCases": 1
+              "baselineUpdatedCases": 0
             }
           },
           "cases": [
@@ -10203,7 +9516,7 @@
               "caseId": "aqua-civic.golden-river",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-aqua-civic-2412/benchmark/02/aqua-civic/golden-river/summary.json",
+              "summaryPath": ".tmp/deckkit-aqua-civic-m39-retire-5y0Ppw/benchmark/01/aqua-civic/golden-river/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/aqua-civic/golden-river/review.md",
               "validation": {
                 "valid": true,
@@ -10229,7 +9542,7 @@
                   "resolved": 0,
                   "reviewable": 0,
                   "baselineUnavailable": false,
-                  "baselineUpdated": true
+                  "baselineUpdated": false
                 }
               },
               "previews": {
@@ -10243,7 +9556,7 @@
                 "bytes": 191097
               },
               "patchOps": 1115,
-              "p50TotalMs": 177.45
+              "p50TotalMs": 131.91
             }
           ],
           "blockers": []
@@ -10261,7 +9574,7 @@
       "version": "0.1.2",
       "path": "stone-folio/stone-folio.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
-      "readiness": "candidate",
+      "readiness": "production",
       "qualityProfile": {
         "minFontPt": 10.5,
         "labelFontPt": 10.5,
@@ -10471,7 +9784,7 @@
       },
       "quality": {
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-12-24",
+        "lastBenchmark": "2026-12-26",
         "vision": {
           "high": 0,
           "medium": 0,
@@ -10484,17 +9797,17 @@
             "changed": 0,
             "resolved": 0,
             "reviewable": 0,
-            "baselineUnavailableCases": 1,
-            "baselineUpdatedCases": 0
+            "baselineUnavailableCases": 0,
+            "baselineUpdatedCases": 1
           }
         },
-        "manualHardDefects": null,
+        "manualHardDefects": 0,
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-12-24",
+          "date": "2026-12-26",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-stone-folio-slide3-01/benchmark/01"
+            "out": ".tmp/deckkit-stone-folio-m39-retire-5y0Ppw/benchmark/02"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -10512,8 +9825,8 @@
               "changed": 0,
               "resolved": 0,
               "reviewable": 0,
-              "baselineUnavailableCases": 1,
-              "baselineUpdatedCases": 0
+              "baselineUnavailableCases": 0,
+              "baselineUpdatedCases": 1
             }
           },
           "cases": [
@@ -10521,7 +9834,7 @@
               "caseId": "stone-folio.golden-hall",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-stone-folio-slide3-01/benchmark/01/stone-folio/golden-hall/summary.json",
+              "summaryPath": ".tmp/deckkit-stone-folio-m39-retire-5y0Ppw/benchmark/02/stone-folio/golden-hall/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/stone-folio/golden-hall/review.md",
               "validation": {
                 "valid": true,
@@ -10546,8 +9859,8 @@
                   "changed": 0,
                   "resolved": 0,
                   "reviewable": 0,
-                  "baselineUnavailable": true,
-                  "baselineUpdated": false
+                  "baselineUnavailable": false,
+                  "baselineUpdated": true
                 }
               },
               "previews": {
@@ -10561,7 +9874,7 @@
                 "bytes": 224604
               },
               "patchOps": 894,
-              "p50TotalMs": 111.11
+              "p50TotalMs": 119.91
             }
           ],
           "blockers": []
@@ -10579,7 +9892,7 @@
       "version": "0.1.0",
       "path": "carbon-zine/carbon-zine.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
-      "readiness": "candidate",
+      "readiness": "production",
       "qualityProfile": {
         "minFontPt": 10.5,
         "labelFontPt": 10.5,
@@ -10928,7 +10241,7 @@
       },
       "quality": {
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-12-24",
+        "lastBenchmark": "2026-12-26",
         "vision": {
           "high": 0,
           "medium": 0,
@@ -10941,17 +10254,17 @@
             "changed": 0,
             "resolved": 0,
             "reviewable": 0,
-            "baselineUnavailableCases": 1,
-            "baselineUpdatedCases": 0
+            "baselineUnavailableCases": 0,
+            "baselineUpdatedCases": 1
           }
         },
         "manualHardDefects": 0,
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-12-24",
+          "date": "2026-12-26",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-carbon-zine/benchmark/01"
+            "out": ".tmp/deckkit-carbon-zine-m39-retire-5y0Ppw/benchmark/02"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -10969,8 +10282,8 @@
               "changed": 0,
               "resolved": 0,
               "reviewable": 0,
-              "baselineUnavailableCases": 1,
-              "baselineUpdatedCases": 0
+              "baselineUnavailableCases": 0,
+              "baselineUpdatedCases": 1
             }
           },
           "cases": [
@@ -10978,7 +10291,7 @@
               "caseId": "carbon-zine.golden-nocturne",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-carbon-zine/benchmark/01/carbon-zine/golden-nocturne/summary.json",
+              "summaryPath": ".tmp/deckkit-carbon-zine-m39-retire-5y0Ppw/benchmark/02/carbon-zine/golden-nocturne/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/carbon-zine/golden-nocturne/review.md",
               "validation": {
                 "valid": true,
@@ -11003,8 +10316,8 @@
                   "changed": 0,
                   "resolved": 0,
                   "reviewable": 0,
-                  "baselineUnavailable": true,
-                  "baselineUpdated": false
+                  "baselineUnavailable": false,
+                  "baselineUpdated": true
                 }
               },
               "previews": {
@@ -11018,7 +10331,7 @@
                 "bytes": 362369
               },
               "patchOps": 1463,
-              "p50TotalMs": 144.9
+              "p50TotalMs": 173.39
             }
           ],
           "blockers": []
@@ -11038,7 +10351,7 @@
       "version": "0.1.0",
       "path": "citron-press/citron-press.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
-      "readiness": "candidate",
+      "readiness": "production",
       "qualityProfile": {
         "minFontPt": 10.5,
         "labelFontPt": 10.5,
@@ -11372,7 +10685,7 @@
       },
       "quality": {
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-12-24",
+        "lastBenchmark": "2026-12-26",
         "vision": {
           "high": 0,
           "medium": 0,
@@ -11385,17 +10698,17 @@
             "changed": 0,
             "resolved": 0,
             "reviewable": 0,
-            "baselineUnavailableCases": 1,
-            "baselineUpdatedCases": 0
+            "baselineUnavailableCases": 0,
+            "baselineUpdatedCases": 1
           }
         },
         "manualHardDefects": 0,
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-12-24",
+          "date": "2026-12-26",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-citron-press/benchmark/02"
+            "out": ".tmp/deckkit-citron-press-m39-retire-5y0Ppw/benchmark/02"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -11413,8 +10726,8 @@
               "changed": 0,
               "resolved": 0,
               "reviewable": 0,
-              "baselineUnavailableCases": 1,
-              "baselineUpdatedCases": 0
+              "baselineUnavailableCases": 0,
+              "baselineUpdatedCases": 1
             }
           },
           "cases": [
@@ -11422,7 +10735,7 @@
               "caseId": "citron-press.golden-almanac",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-citron-press/benchmark/02/citron-press/golden-almanac/summary.json",
+              "summaryPath": ".tmp/deckkit-citron-press-m39-retire-5y0Ppw/benchmark/02/citron-press/golden-almanac/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/citron-press/golden-almanac/review.md",
               "validation": {
                 "valid": true,
@@ -11447,8 +10760,8 @@
                   "changed": 0,
                   "resolved": 0,
                   "reviewable": 0,
-                  "baselineUnavailable": true,
-                  "baselineUpdated": false
+                  "baselineUnavailable": false,
+                  "baselineUpdated": true
                 }
               },
               "previews": {
@@ -11459,10 +10772,10 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 406232
+                "bytes": 405986
               },
               "patchOps": 1323,
-              "p50TotalMs": 198.58
+              "p50TotalMs": 274.35
             }
           ],
           "blockers": []
@@ -11482,7 +10795,7 @@
       "version": "0.1.0",
       "path": "ivory-yearbook/ivory-yearbook.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
-      "readiness": "candidate",
+      "readiness": "production",
       "qualityProfile": {
         "minFontPt": 10.5,
         "labelFontPt": 10.5,
@@ -11839,7 +11152,7 @@
       },
       "quality": {
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-12-24",
+        "lastBenchmark": "2026-12-26",
         "vision": {
           "high": 0,
           "medium": 0,
@@ -11852,17 +11165,17 @@
             "changed": 0,
             "resolved": 0,
             "reviewable": 0,
-            "baselineUnavailableCases": 1,
-            "baselineUpdatedCases": 0
+            "baselineUnavailableCases": 0,
+            "baselineUpdatedCases": 1
           }
         },
         "manualHardDefects": 0,
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-12-24",
+          "date": "2026-12-26",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-ivory-yearbook/benchmark/01"
+            "out": ".tmp/deckkit-ivory-yearbook-m39-retire-5y0Ppw/benchmark/02"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -11880,8 +11193,8 @@
               "changed": 0,
               "resolved": 0,
               "reviewable": 0,
-              "baselineUnavailableCases": 1,
-              "baselineUpdatedCases": 0
+              "baselineUnavailableCases": 0,
+              "baselineUpdatedCases": 1
             }
           },
           "cases": [
@@ -11889,7 +11202,7 @@
               "caseId": "ivory-yearbook.golden-rail",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-ivory-yearbook/benchmark/01/ivory-yearbook/golden-rail/summary.json",
+              "summaryPath": ".tmp/deckkit-ivory-yearbook-m39-retire-5y0Ppw/benchmark/02/ivory-yearbook/golden-rail/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/ivory-yearbook/golden-rail/review.md",
               "validation": {
                 "valid": true,
@@ -11914,8 +11227,8 @@
                   "changed": 0,
                   "resolved": 0,
                   "reviewable": 0,
-                  "baselineUnavailable": true,
-                  "baselineUpdated": false
+                  "baselineUnavailable": false,
+                  "baselineUpdated": true
                 }
               },
               "previews": {
@@ -11929,7 +11242,7 @@
                 "bytes": 398046
               },
               "patchOps": 1540,
-              "p50TotalMs": 145.57
+              "p50TotalMs": 149.67
             }
           ],
           "blockers": []
@@ -11949,7 +11262,7 @@
       "version": "0.1.0",
       "path": "copper-memo/copper-memo.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
-      "readiness": "candidate",
+      "readiness": "production",
       "qualityProfile": {
         "minFontPt": 10.5,
         "labelFontPt": 10.5,
@@ -12327,7 +11640,7 @@
       },
       "quality": {
         "knownBlockingLimits": [],
-        "lastBenchmark": "2026-12-24",
+        "lastBenchmark": "2026-12-26",
         "vision": {
           "high": 0,
           "medium": 0,
@@ -12335,22 +11648,22 @@
           "lowBuckets": {
             "total": 6,
             "styleAllowed": 0,
-            "baselineKnown": 0,
-            "new": 6,
+            "baselineKnown": 6,
+            "new": 0,
             "changed": 0,
             "resolved": 0,
-            "reviewable": 6,
-            "baselineUnavailableCases": 1,
-            "baselineUpdatedCases": 0
+            "reviewable": 0,
+            "baselineUnavailableCases": 0,
+            "baselineUpdatedCases": 1
           }
         },
         "manualHardDefects": 0,
         "benchmark": {
           "schemaVersion": "pptx-nova-deckkit-quality-benchmark/v1",
-          "date": "2026-12-24",
+          "date": "2026-12-26",
           "source": {
             "visualIndex": "pptx-nova/benchmarks/visual/index.json",
-            "out": ".tmp/deckkit-copper-memo/benchmark/02"
+            "out": ".tmp/deckkit-copper-memo-m39-retire-5y0Ppw/benchmark/02"
           },
           "minimumRequiredKinds": ["golden"],
           "requiredKinds": ["golden"],
@@ -12363,13 +11676,13 @@
             "lowBuckets": {
               "total": 6,
               "styleAllowed": 0,
-              "baselineKnown": 0,
-              "new": 6,
+              "baselineKnown": 6,
+              "new": 0,
               "changed": 0,
               "resolved": 0,
-              "reviewable": 6,
-              "baselineUnavailableCases": 1,
-              "baselineUpdatedCases": 0
+              "reviewable": 0,
+              "baselineUnavailableCases": 0,
+              "baselineUpdatedCases": 1
             }
           },
           "cases": [
@@ -12377,7 +11690,7 @@
               "caseId": "copper-memo.golden-northstar",
               "kind": "golden",
               "passed": true,
-              "summaryPath": ".tmp/deckkit-copper-memo/benchmark/02/copper-memo/golden-northstar/summary.json",
+              "summaryPath": ".tmp/deckkit-copper-memo-m39-retire-5y0Ppw/benchmark/02/copper-memo/golden-northstar/summary.json",
               "reviewPath": "pptx-nova/benchmarks/visual/cases/copper-memo/golden-northstar/review.md",
               "validation": {
                 "valid": true,
@@ -12397,13 +11710,13 @@
                 "lowBuckets": {
                   "total": 6,
                   "styleAllowed": 0,
-                  "baselineKnown": 0,
-                  "new": 6,
+                  "baselineKnown": 6,
+                  "new": 0,
                   "changed": 0,
                   "resolved": 0,
-                  "reviewable": 6,
-                  "baselineUnavailable": true,
-                  "baselineUpdated": false
+                  "reviewable": 0,
+                  "baselineUnavailable": false,
+                  "baselineUpdated": true
                 }
               },
               "previews": {
@@ -12414,10 +11727,10 @@
               },
               "contactSheet": {
                 "nonEmpty": true,
-                "bytes": 474568
+                "bytes": 473592
               },
-              "patchOps": 1903,
-              "p50TotalMs": 148.79
+              "patchOps": 1919,
+              "p50TotalMs": 149.44
             }
           ],
           "blockers": []

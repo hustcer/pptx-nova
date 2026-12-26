@@ -2,7 +2,7 @@
 
 DeckKit: `citron-press`
 Showcase case: `citron-press.golden-almanac`
-Readiness: `candidate`
+Readiness: `production`
 Slides: 12
 Patch ops: 1323
 

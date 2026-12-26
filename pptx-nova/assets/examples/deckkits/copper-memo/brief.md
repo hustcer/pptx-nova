@@ -2,7 +2,7 @@
 
 DeckKit: `copper-memo`
 Showcase case: `copper-memo.golden-northstar`
-Readiness: `candidate`
+Readiness: `production`
 Slides: 12
 Patch ops: 1919
 Title: Asset Acquisition IC Final Review

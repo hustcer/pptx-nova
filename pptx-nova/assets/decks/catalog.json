@@ -56,7 +56,7 @@
       "content": "../examples/deckkits/aqua-civic/content.json",
       "summary": "../examples/deckkits/aqua-civic/summary.json",
       "bestFor": ["field report", "civic impact", "纪实年报", "公益报告", "行动复盘"],
-      "status": "preview"
+      "status": "available"
     },
     {
       "id": "biennale-yellow-showcase",
@@ -75,19 +75,6 @@
         "museum exhibition narrative",
         "arts residency showcase"
       ],
-      "status": "available"
-    },
-    {
-      "id": "black-gold-showcase",
-      "name": "black-gold DeckKit Showcase",
-      "type": "deckkit-showcase",
-      "deckkit": "black-gold",
-      "caseId": "black-gold.golden-design",
-      "path": "../examples/deckkits/black-gold/deck.pptx",
-      "preview": "../examples/deckkits/black-gold/contact-sheet.webp",
-      "content": "../examples/deckkits/black-gold/content.json",
-      "summary": "../examples/deckkits/black-gold/summary.json",
-      "bestFor": ["investment research", "financial periodical", "evidence-led executive briefing"],
       "status": "available"
     },
     {
@@ -147,7 +134,7 @@
         "品牌趋势年报",
         "视觉画报"
       ],
-      "status": "preview"
+      "status": "available"
     },
     {
       "id": "cartesian-showcase",
@@ -185,7 +172,7 @@
         "品牌趋势杂志",
         "年度营销复盘"
       ],
-      "status": "preview"
+      "status": "available"
     },
     {
       "id": "clear-impact-showcase",
@@ -255,7 +242,7 @@
         "投委会尽调备忘录",
         "估值与风险评审报告"
       ],
-      "status": "preview"
+      "status": "available"
     },
     {
       "id": "editorial-photo-showcase",
@@ -268,7 +255,7 @@
       "content": "../examples/deckkits/editorial-photo/content.json",
       "summary": "../examples/deckkits/editorial-photo/summary.json",
       "bestFor": ["photo essay", "field report", "illustrated feature", "visual case study"],
-      "status": "preview"
+      "status": "available"
     },
     {
       "id": "green-slate-showcase",
@@ -305,7 +292,7 @@
         "行业年鉴与年度报告",
         "运营复盘与决策汇报"
       ],
-      "status": "preview"
+      "status": "available"
     },
     {
       "id": "long-table-showcase",
@@ -374,7 +361,7 @@
       "content": "../examples/deckkits/monochrome/content.json",
       "summary": "../examples/deckkits/monochrome/summary.json",
       "bestFor": ["research synthesis", "literary report", "policy brief", "bilingual editorial"],
-      "status": "preview"
+      "status": "available"
     },
     {
       "id": "paper-scholar-showcase",
@@ -446,7 +433,7 @@
       "content": "../examples/deckkits/stone-folio/content.json",
       "summary": "../examples/deckkits/stone-folio/summary.json",
       "bestFor": ["editorial review", "architectural portfolio", "品牌复盘", "杂志年报"],
-      "status": "preview"
+      "status": "available"
     },
     {
       "id": "swiss-grid-showcase",
@@ -485,24 +472,6 @@
         "campaign report",
         "旅行手册",
         "年度复盘"
-      ],
-      "status": "available"
-    },
-    {
-      "id": "violet-momentum-showcase",
-      "name": "violet-momentum DeckKit Showcase",
-      "type": "deckkit-showcase",
-      "deckkit": "violet-momentum",
-      "caseId": "violet-momentum.golden-operations",
-      "path": "../examples/deckkits/violet-momentum/deck.pptx",
-      "preview": "../examples/deckkits/violet-momentum/contact-sheet.webp",
-      "content": "../examples/deckkits/violet-momentum/content.json",
-      "summary": "../examples/deckkits/violet-momentum/summary.json",
-      "bestFor": [
-        "operating review",
-        "quarterly performance",
-        "project progress",
-        "evidence-led decisions"
       ],
       "status": "available"
     },

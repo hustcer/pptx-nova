@@ -16,4 +16,4 @@ Omit `meta.photoMode` or set it to `auto` to keep just the editable candlelit no
 
 Chart values are positive integers. Each mix group totals 100. Trend shares allow 0 through 100. Keep category labels short and unique within a series. Rebuild from content after changing numbers so the native charts, rings and adjacent text agree. The optional action icon consumes part of the heading width.
 
-Version 0.1.2 updates `folioTimelineSlide` to full-bleed edge-to-edge columns below the black header bar (top-right page counter, numbered step eyebrows, matching gold tick on the culminating matte column, and caption-above-value lower metrics over the dark `Basin`), preserving schema compatibility and candidate status with no source-preserving refurbishment mapping.
+Version 0.1.2 updates `folioTimelineSlide` to full-bleed edge-to-edge columns below the black header bar (top-right page counter, numbered step eyebrows, matching gold tick on the culminating matte column, and caption-above-value lower metrics over the dark `Basin`), preserving schema compatibility. Production readiness covers creation. There is no source-preserving refurbishment mapping.

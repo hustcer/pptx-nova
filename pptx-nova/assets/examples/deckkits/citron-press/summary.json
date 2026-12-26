@@ -63,17 +63,17 @@
       "changed": 0,
       "resolved": 0,
       "reviewable": 0,
-      "baselineUnavailable": true,
+      "baselineUnavailable": false,
       "baselineUpdated": false
     },
     "lowByFamily": {},
     "newLowByFamily": {},
     "changedLowByFamily": {},
     "baseline": {
-      "schemaVersion": "",
-      "fingerprintVersion": "",
+      "schemaVersion": "pptx-nova-vision-baseline/v1",
+      "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
       "path": "pptx-nova/benchmarks/visual/baselines/citron-press.golden-almanac.vision-baseline.json",
-      "available": false,
+      "available": true,
       "issueCount": 0
     },
     "stylePolicy": {
@@ -96,12 +96,12 @@
       "command": "cwebp -quiet -q 85 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 410666,
-      "sha256": "37bea021d1b726d41d2368457e86e746996daab3a238f5198ff04963a0819837"
+      "bytes": 410490,
+      "sha256": "355c3902817e491c8949d8224cecc863cbdeadac154e8d228ef6276ac165b88a"
     },
     "webp": {
-      "bytes": 237232,
-      "sha256": "f1db6537206b3ab4f418946b6be8b4e8ca88a955343080e5e4ae879b846a91a4"
+      "bytes": 237076,
+      "sha256": "2d5a984a1db2d46b3df67f41500cf98b84110f4ac2449aa61744e408f83dc5d1"
     }
   }
 }

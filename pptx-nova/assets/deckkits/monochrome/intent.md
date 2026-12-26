@@ -2,7 +2,7 @@
 
 通过标准 `design / slots / validate-content / create build / create run` 使用；从同目录
 `examples/content.json` 开始，只写内容与合法 `layoutId`，无需手写坐标。当前版本0.1.0，
-readiness以catalog为准；candidate需要显式选择，不代表production/default交付选型资格。
+当前为 production。交付前仍需按实际字体与内容复核渲染结果。
 
 ## 身份与构图
 

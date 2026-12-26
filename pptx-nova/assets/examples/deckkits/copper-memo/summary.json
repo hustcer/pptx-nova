@@ -58,27 +58,25 @@
     "lowBuckets": {
       "total": 6,
       "styleAllowed": 0,
-      "baselineKnown": 0,
-      "new": 6,
+      "baselineKnown": 6,
+      "new": 0,
       "changed": 0,
       "resolved": 0,
-      "reviewable": 6,
-      "baselineUnavailable": true,
+      "reviewable": 0,
+      "baselineUnavailable": false,
       "baselineUpdated": false
     },
     "lowByFamily": {
       "composition": 6
     },
-    "newLowByFamily": {
-      "composition": 6
-    },
+    "newLowByFamily": {},
     "changedLowByFamily": {},
     "baseline": {
-      "schemaVersion": "",
-      "fingerprintVersion": "",
+      "schemaVersion": "pptx-nova-vision-baseline/v1",
+      "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
       "path": "pptx-nova/benchmarks/visual/baselines/copper-memo.golden-northstar.vision-baseline.json",
-      "available": false,
-      "issueCount": 0
+      "available": true,
+      "issueCount": 6
     },
     "stylePolicy": {
       "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -88,86 +86,7 @@
       "sourceFontPt": 10.5,
       "note": "Contract-driven typography with a 10.5pt floor; actual render review remains required."
     },
-    "newLowSamples": [
-      {
-        "severity": "low",
-        "family": "composition",
-        "kind": "arrangement-imbalance",
-        "slideIndex": 3,
-        "target": "S3_KpiVal0",
-        "metrics": {
-          "deltaEmu": 237744,
-          "rowSize": 4
-        },
-        "identity": "2b19ca06bd1d1dc08781",
-        "fingerprint": "f29517dd0adfddf2024b"
-      },
-      {
-        "severity": "low",
-        "family": "composition",
-        "kind": "arrangement-imbalance",
-        "slideIndex": 3,
-        "target": "S3_DonutCap",
-        "metrics": {
-          "deltaEmu": 91440,
-          "rowSize": 3
-        },
-        "identity": "8342931f8f85010c4876",
-        "fingerprint": "4bf2594215863d6668f9"
-      },
-      {
-        "severity": "low",
-        "family": "composition",
-        "kind": "arrangement-imbalance",
-        "slideIndex": 3,
-        "target": "S3_LineCap",
-        "metrics": {
-          "deltaEmu": 91440,
-          "rowSize": 3
-        },
-        "identity": "ea6eef6e678a27cda43e",
-        "fingerprint": "ff86cf871173b9e8da66"
-      },
-      {
-        "severity": "low",
-        "family": "composition",
-        "kind": "arrangement-imbalance",
-        "slideIndex": 7,
-        "target": "S7_ScLbl0",
-        "metrics": {
-          "deltaEmu": 128016,
-          "rowSize": 4
-        },
-        "identity": "3cfe57c07e8cc8fb27fa",
-        "fingerprint": "cbbd9fba7aa894e37aaf"
-      },
-      {
-        "severity": "low",
-        "family": "composition",
-        "kind": "arrangement-imbalance",
-        "slideIndex": 7,
-        "target": "S7_ScLbl1",
-        "metrics": {
-          "deltaEmu": 128016,
-          "rowSize": 4
-        },
-        "identity": "3475c1483d07edd15585",
-        "fingerprint": "12167ab699179b8dc868"
-      },
-      {
-        "severity": "low",
-        "family": "composition",
-        "kind": "arrangement-imbalance",
-        "slideIndex": 7,
-        "target": "S7_ScLbl2",
-        "metrics": {
-          "deltaEmu": 128016,
-          "rowSize": 4
-        },
-        "identity": "268cf98ea981cacdece3",
-        "fingerprint": "5387cb77414dd67b6311"
-      }
-    ],
+    "newLowSamples": [],
     "changedLowSamples": [],
     "resolvedLowSamples": []
   },

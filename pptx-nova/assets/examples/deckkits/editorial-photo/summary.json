@@ -19,13 +19,13 @@
   },
   "patch": {
     "schemaVersion": "pptx-patch/v1",
-    "ops": 691
+    "ops": 696
   },
   "dryRun": {
     "status": "success",
     "warnings": 0,
     "changedParts": 59,
-    "opResults": 691,
+    "opResults": 696,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -37,7 +37,7 @@
     "status": "success",
     "warnings": 0,
     "changedParts": 59,
-    "opResults": 691,
+    "opResults": 696,
     "visualRisks": {
       "high": 0,
       "medium": 0,
@@ -61,7 +61,7 @@
       "baselineKnown": 1,
       "new": 0,
       "changed": 0,
-      "resolved": 12,
+      "resolved": 0,
       "reviewable": 0,
       "baselineUnavailable": false,
       "baselineUpdated": false
@@ -76,7 +76,7 @@
       "fingerprintVersion": "pptx-nova-vision-fingerprint/v1",
       "path": "pptx-nova/benchmarks/visual/baselines/editorial-photo.golden-placeholder.vision-baseline.json",
       "available": true,
-      "issueCount": 13
+      "issueCount": 1
     },
     "stylePolicy": {
       "schemaVersion": "pptx-nova-vision-style-policy/v1",
@@ -88,104 +88,7 @@
     },
     "newLowSamples": [],
     "changedLowSamples": [],
-    "resolvedLowSamples": [
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 2,
-        "target": "S2_Picture1",
-        "fingerprint": "cad792822aad019ace96"
-      },
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 4,
-        "target": "S4_Picture1",
-        "fingerprint": "9c77067523fb3593ab98"
-      },
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 5,
-        "target": "S5_Picture1",
-        "fingerprint": "33b8f6a431ff580acaef"
-      },
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 7,
-        "target": "S7_Picture1",
-        "fingerprint": "cf4d818b179a0b8542ab"
-      },
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 7,
-        "target": "S7_Picture2",
-        "fingerprint": "a7fe32f4b261c645e5f3"
-      },
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 8,
-        "target": "S8_Picture1",
-        "fingerprint": "77b675ec27e70bfbdee6"
-      },
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 9,
-        "target": "S9_Picture1",
-        "fingerprint": "d8eaaa210589ab0155b4"
-      },
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 10,
-        "target": "S10_Picture1",
-        "fingerprint": "ad8f3141abdac2180cdc"
-      },
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 12,
-        "target": "S12_Picture1",
-        "fingerprint": "90e01fcea1a3f5d69a12"
-      },
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 12,
-        "target": "S12_Picture2",
-        "fingerprint": "32b05c86dac4f1a06f76"
-      },
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 12,
-        "target": "S12_Picture3",
-        "fingerprint": "3bea9a73cdfc1f91ad08"
-      },
-      {
-        "severity": "low",
-        "family": "overlap",
-        "kind": "geometry-overlap",
-        "slideIndex": 14,
-        "target": "S14_Picture1",
-        "fingerprint": "0756cf29566835f68afc"
-      }
-    ]
+    "resolvedLowSamples": []
   },
   "contactSheet": {
     "format": "webp",

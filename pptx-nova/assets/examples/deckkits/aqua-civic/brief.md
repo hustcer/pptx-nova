@@ -2,7 +2,7 @@
 
 DeckKit: `aqua-civic`
 Showcase case: `aqua-civic.golden-river`
-Readiness: `candidate`
+Readiness: `production`
 Slides: 8
 Patch ops: 1115
 Title: Room to Roam

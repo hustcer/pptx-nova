@@ -96,11 +96,9 @@ function semanticIconSlots(schema, base = 'data', doc = schema) {
   }
   return out
 }
-if (registered || design.editorial || design.strategy || design.annual || design.biennale) {
+if (registered || design.strategy || design.annual || design.biennale) {
   const families = (
-    registered
-      ? design[registered.key]
-      : (design.editorial ?? design.strategy ?? design.annual ?? design.biennale)
+    registered ? design[registered.key] : (design.strategy ?? design.annual ?? design.biennale)
   ).families
   const types = [...Object.keys(families), ...(design.biennale ? [design.evidence.slideType] : [])]
   entry.supportedSlideTypes = types

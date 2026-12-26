@@ -2,7 +2,7 @@
 
 DeckKit: `ivory-yearbook`
 Showcase case: `ivory-yearbook.golden-rail`
-Readiness: `candidate`
+Readiness: `production`
 Slides: 12
 Patch ops: 1540
 Title: 2026 GLOBAL RAIL & METRO YEARBOOK

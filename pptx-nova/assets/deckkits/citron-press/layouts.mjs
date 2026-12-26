@@ -222,7 +222,7 @@ export function compose(design, role, r, d, page, preview, layoutId) {
       scale.label,
       dark ? 'black' : 'white',
       true,
-      null,
+      dark ? 'white' : 'black',
       null,
       'left',
       0,

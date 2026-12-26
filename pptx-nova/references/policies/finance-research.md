@@ -1,7 +1,7 @@
 # Optional finance research content policy
 
 Use this reference when the user requests investment research, valuation, allocation or transaction
-analysis. Selecting the Black Gold skin alone does not activate this policy or authorize financial
+analysis. Selecting a visual style alone does not activate this policy or authorize financial
 conclusions. This is an author/reviewer checklist, not an implemented financial validator.
 
 - Distinguish verified observations, estimates and assumptions; retain source, measurement basis,
@@ -14,6 +14,5 @@ conclusions. This is an author/reviewer checklist, not an implemented financial 
 - A requested decision page identifies the decision, conditions, owner and next review/action time.
   The visual action page does not itself establish an investment recommendation.
 
-The current Black Gold adapter checks finite data, source/as-of/unit presence, capacities, layout
-roles and structural style. It does not verify financial arithmetic across prose, market facts,
-valuation validity, legal disclosures or the quality of an investment assertion. Check those separately.
+Check financial arithmetic across prose, market facts, valuation validity, legal disclosures and the
+quality of investment assertions separately from rendering and layout checks.

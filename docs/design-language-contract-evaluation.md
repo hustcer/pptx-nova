@@ -240,7 +240,7 @@ catalog 的风格数值、槽位 budgets、readiness 摘要等尽量从合同与
 
 ### 合同的实际字段片段
 
-下面节选自当前 [black-gold/design.json](../pptx-nova/assets/deckkits/black-gold/design.json)。
+下面节选自历史版本 `681bf1d0:pptx-nova/assets/deckkits/black-gold/design.json`。
 省略的 tokens、字体、其他必需字段使该片段不能单独执行；字段名与检查器已实际存在，完整合同由
 pptx-nova 编译为 xdoc patch。
 

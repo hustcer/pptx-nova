@@ -49,7 +49,7 @@
           {
             "number": "05",
             "title": "Reader Ledgers",
-            "summary": "Shift from one-off receipts to member cohorts; recurring subscribers deliver 58% of gross profit."
+            "summary": "Shift from one-off receipts to member cohorts; club and salon regulars deliver 58% of gross profit."
           },
           {
             "number": "06",
@@ -221,8 +221,8 @@
       "data": {
         "tab": "AUDIENCE MIX",
         "accent": "sage",
-        "title": "Recurring Print-Club Members Anchor 58% of Gross Profit",
-        "subtitle": "Reader cohorts ranked by share of annual gross profit, visit cadence, and retention behavior.",
+        "title": "Print Clubs and Salon Regulars Earn 58% of Gross Profit",
+        "subtitle": "Reader cohorts by share of annual gross profit, visit cadence, and retention behavior.",
         "centerValue": "58%",
         "centerLabel": "Recurring core",
         "seriesName": "Gross Profit Share (%)",

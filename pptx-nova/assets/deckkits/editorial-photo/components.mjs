@@ -110,7 +110,12 @@ function printMat(p, C, layout, slot, name, idx, plate) {
     spread ? edges[idx - 1] : [800, 390, 800, 720, 475, 430],
   )
   // On a continuous spread the upper margin stays clear of all three curves.
-  return { y: spread ? y + 0.19 : y + h - 0.79, color: gold ? C.white : C.ink }
+  return {
+    y: spread ? y + 0.19 : y + h - 0.79,
+    color: gold ? C.white : C.ink,
+    // Give the white guide its own backing on the red freeform edge.
+    backing: gold && !spread ? C.print_red : null,
+  }
 }
 
 function pictureGuide(p, op, design, C, layout, slot, name) {
@@ -148,6 +153,7 @@ function pictureGuide(p, op, design, C, layout, slot, name) {
     }),
     'center',
   )
+  if (label.backing) p.fill(slide, guide, label.backing)
   op('set-shape', {
     shape: { placeholder: 'pic', idx },
     name,

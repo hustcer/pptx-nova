@@ -1,7 +1,6 @@
 import { validateContent } from './core-primitives.kit.mjs'
 import { loadDesignContract } from './design-contract.mjs'
 import { resolveBiennaleDeck } from '../biennale-yellow/layouts.mjs'
-import { resolveEditorialDeck } from '../black-gold/layouts.mjs'
 import { resolveStrategyDeck } from '../green-slate/layouts.mjs'
 import { resolveAnnualDeck } from '../clear-value/layouts.mjs'
 import { registeredDesignFamily } from './design-family-registry.mjs'
@@ -41,7 +40,7 @@ export function validateDeckkitContent(content, options = {}) {
     const design = loadDesignContract(options.deckkit || content.meta.deckkit)
     if (!design) return result
     const registered = registeredDesignFamily(design)
-    if (registered || design.editorial || design.strategy || design.annual || design.biennale) {
+    if (registered || design.strategy || design.annual || design.biennale) {
       // Registered compositions own diversity even when capacity resolution fails.
       // Keep the actual design error without unrelated legacy group blockers.
       result.errors = result.errors.filter((e) => e.type !== 'diversity')
@@ -53,9 +52,7 @@ export function validateDeckkitContent(content, options = {}) {
           ? resolveBiennaleDeck(design, content)
           : design.annual
             ? resolveAnnualDeck(design, content)
-            : design.strategy
-              ? resolveStrategyDeck(design, content)
-              : resolveEditorialDeck(design, content)
+            : resolveStrategyDeck(design, content)
       validateSemanticIconContent(design, content, resolved.layouts)
       if (registered || design.annual || design.biennale) {
         // Annual frames depend on the resolved chart count, column weights and row count.
@@ -72,9 +69,7 @@ export function validateDeckkitContent(content, options = {}) {
             ? 'resolved-biennale-layouts'
             : design.annual
               ? 'resolved-annual-layouts'
-              : design.strategy
-                ? 'resolved-strategy-layouts'
-                : 'resolved-editorial-layouts',
+              : 'resolved-strategy-layouts',
         uniqueCompositions: new Set(resolved.layouts.map((r) => r.fingerprint)).size,
       }
       if (registered || design.biennale)

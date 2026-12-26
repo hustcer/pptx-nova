@@ -1,6 +1,5 @@
 import * as amberLedger from '../../../assets/deckkits/amber-ledger/amber-ledger.kit.mjs'
 import * as biennaleYellow from '../../../assets/deckkits/biennale-yellow/biennale-yellow.kit.mjs'
-import * as blackGold from '../../../assets/deckkits/black-gold/black-gold.kit.mjs'
 import * as blueResearch from '../../../assets/deckkits/blue-research/blue-research.kit.mjs'
 import * as broadside from '../../../assets/deckkits/broadside/broadside.kit.mjs'
 import * as cartesian from '../../../assets/deckkits/cartesian/cartesian.kit.mjs'
@@ -20,7 +19,6 @@ import * as swissGrid from '../../../assets/deckkits/swiss-grid/swiss-grid.kit.m
 import * as tealJournal from '../../../assets/deckkits/teal-journal/teal-journal.kit.mjs'
 import * as stoneFolio from '../../../assets/deckkits/stone-folio/stone-folio.kit.mjs'
 import * as aquaCivic from '../../../assets/deckkits/aqua-civic/aqua-civic.kit.mjs'
-import * as violetMomentum from '../../../assets/deckkits/violet-momentum/violet-momentum.kit.mjs'
 import * as warmClay from '../../../assets/deckkits/warm-clay/warm-clay.kit.mjs'
 import * as carbonZine from '../../../assets/deckkits/carbon-zine/carbon-zine.kit.mjs'
 import * as citronPress from '../../../assets/deckkits/citron-press/citron-press.kit.mjs'
@@ -33,7 +31,6 @@ import { deckkitModulePath } from './module-path.mjs'
 const BUNDLED_DECKKIT_MODULES = new Map([
   ['amber-ledger', amberLedger],
   ['biennale-yellow', biennaleYellow],
-  ['black-gold', blackGold],
   ['blue-research', blueResearch],
   ['broadside', broadside],
   ['cartesian', cartesian],
@@ -53,7 +50,6 @@ const BUNDLED_DECKKIT_MODULES = new Map([
   ['teal-journal', tealJournal],
   ['stone-folio', stoneFolio],
   ['aqua-civic', aquaCivic],
-  ['violet-momentum', violetMomentum],
   ['warm-clay', warmClay],
   ['carbon-zine', carbonZine],
   ['citron-press', citronPress],

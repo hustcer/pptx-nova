@@ -99,15 +99,14 @@ try {
       rules: d.rules,
       registeredSlideTypes: [
         ...Object.keys(
-          (d[registeredDesignFamily(d)?.key] ?? d.biennale ?? d.editorial ?? d.strategy ?? d.annual)
-            ?.families ?? {},
+          (d[registeredDesignFamily(d)?.key] ?? d.biennale ?? d.strategy ?? d.annual)?.families ??
+            {},
         ),
         ...(d.evidence ? [d.evidence.slideType] : []),
       ],
       ...(d.biennale ? { biennale: d.biennale } : {}),
       evidence: d.evidence,
       annual: d.annual,
-      ...(d.editorial ? { editorial: d.editorial } : {}),
       ...(d.strategy ? { strategy: d.strategy } : {}),
       ...(registeredDesignFamily(d)
         ? { [registeredDesignFamily(d).key]: d[registeredDesignFamily(d).key] }

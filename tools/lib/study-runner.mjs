@@ -40,6 +40,10 @@ export function studyRunner(root) {
       write(file('outline'), lock.slides)
       write(file('deck_lock'), lock)
       write(file('content'), content)
+      if (plan.choreography) {
+        write(file('choreography'), plan.choreography)
+        extra.push('--choreography', file('choreography'))
+      }
       if (plan.evidence) {
         const { evidence, bindings } = plan
         write(file('request-source'), source)

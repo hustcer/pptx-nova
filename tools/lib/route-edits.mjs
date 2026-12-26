@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { verifyRouteStudy } from '../../pptx-nova/scripts/lib/create/route-readback.mjs'
+import { verifyRouteGeometry } from '../../pptx-nova/scripts/lib/create/route-readback.mjs'
 import { fileSha256 } from '../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
 
 const read = (dir, file) => JSON.parse(readFileSync(join(dir, file + '.json')))
@@ -105,7 +105,7 @@ export function moveStations(dir, xdoc) {
     assert.deepEqual(report.semanticIssues, [])
   }
   const after = phase('move-inspect', 'inspect', output)
-  const counts = verifyRouteStudy(output, after, read(dir, 'patch'), views)
+  const counts = verifyRouteGeometry(output, after, read(dir, 'patch'), views)
   const changed = []
   for (const [i, page] of after.slides.entries()) {
     const prior = before.slides[i].shapes

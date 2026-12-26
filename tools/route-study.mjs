@@ -5,9 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { moveStations, comparePhotos, compareRoutes } from './lib/route-edits.mjs'
 import { resolveFilesystemPath } from '../pptx-nova/scripts/lib/runtime/filesystem-paths.mjs'
 import { studyRunner } from './lib/study-runner.mjs'
+import { directionPlan } from './lib/design-directions.mjs'
 import { routeExhibit } from '../pptx-nova/assets/deckkits/cartesian/exhibit.mjs'
 import { header } from '../pptx-nova/scripts/lib/images/raster.mjs'
 import { planRouteStudy } from '../pptx-nova/scripts/lib/create/route-study.mjs'
+import { routeChoreography } from '../pptx-nova/scripts/lib/create/route-motion.mjs'
 import { operationsSource } from './tests/helpers/operations-pilot.mjs'
 import { routeBaseline } from './lib/route-baseline.mjs'
 import { fileSha256 } from '../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
@@ -17,9 +19,11 @@ const [mode, directory] = process.argv.slice(2)
 if (
   (mode === 'photos' && !process.argv[4]) ||
   !directory ||
-  !['baseline', 'route', 'photos'].includes(mode)
+  !['baseline', 'route', 'photos', 'continuity', 'motion'].includes(mode)
 )
-  throw Error('Usage: node tools/route-study.mjs baseline|route|photos <fresh-dir> [photo-dir]')
+  throw Error(
+    'Usage: node tools/route-study.mjs baseline|route|photos|continuity|motion <fresh-dir> [photo-dir]',
+  )
 const root = resolveFilesystemPath(directory)
 mkdirSync(root)
 const { create: build, xdoc } = studyRunner(root)
@@ -65,6 +69,12 @@ if (mode === 'baseline') {
   create('operations', operationsSource())
   const task = fixture('route')
   create('route', task, routeBaseline(task))
+}
+
+if (mode === 'continuity' || mode === 'motion') {
+  const { plan } = directionPlan('route', 'compare', true)
+  if (mode === 'motion') plan.choreography = routeChoreography(plan.lock.routeStudy)
+  create('compare', plan.lock.routeStudy.task, plan)
 }
 
 if (mode === 'route') {

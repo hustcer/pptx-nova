@@ -37,6 +37,14 @@ function projection(points, [x, y, w, h], [nw, nh]) {
   }
 }
 
+export function routeViewOrder(task) {
+  const views = ['overview', 'detail', 'comparison']
+  return (task.comparisonFirst ? [2, 0, 1] : [0, 1, 2]).map((index) => ({
+    index,
+    view: views[index],
+  }))
+}
+
 export function planRouteStudy(task) {
   const { before, after, focus, byId, detail } = routeEvidence(task)
   const { source, copy, photo } = task
@@ -46,8 +54,8 @@ export function planRouteStudy(task) {
     return topology ? { ...p, x: i, y: 0 } : p
   })
   // Copy belongs to a view. Bind names and photo crops after ordering the views.
-  const order = task.comparisonFirst ? [2, 0, 1] : [0, 1, 2]
-  const outline = order.map((i) => {
+  const order = routeViewOrder(task)
+  const outline = order.map(({ index: i }) => {
     const page = copy[i]
     return {
       type,
@@ -87,8 +95,8 @@ export function planRouteStudy(task) {
       nodes.push(box)
       return 'S' + slide + '_ExhibitNode' + (nodes.length - 1)
     }
-    const local = order[slide] === 1,
-      compare = order[slide] === 2
+    const local = order[slide].view === 'detail',
+      compare = order[slide].view === 'comparison'
     const inset = photo && !compare ? height + style.photo.gap : 0
     const layout = compare ? style.comparison : local ? style.detail : style.overview
     function panel(path, x, w, heading) {
@@ -279,6 +287,10 @@ export function verifyStudyPhoto(photo, assets) {
   return asset
 }
 
+export function routePathName(slide, panel, from, to) {
+  return 'S' + slide + '_ExhibitPath' + panel + '_' + from + '_' + to
+}
+
 export function buildRouteStudy(content, lock, assets) {
   const { task } = lock.routeStudy
   const plan = planRouteStudy(task)
@@ -312,7 +324,7 @@ export function buildRouteStudy(content, lock, assets) {
       for (const [i, b] of panel.stations.entries()) {
         if (!i) continue
         const a = panel.stations[i - 1],
-          name = 'S' + slide + '_ExhibitPath' + index + '_' + a.id + '_' + b.id
+          name = routePathName(slide, index, a.id, b.id)
         const color = DESIGN.colors[style.strokeColors[index]]
         if (panel.kind === 'logical')
           patch.ops.push(directedLink(slide, name, a.name, b.name, color))

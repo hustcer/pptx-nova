@@ -23,7 +23,7 @@ function one(n, key, ns = A) {
   return items[0]
 }
 const on = (v) => v === '1' || v === 'true'
-function frame(shape) {
+function frame(shape, preset = 'rect') {
   const props = one(shape, 'spPr', P)
   const xf = one(props, 'xfrm'),
     off = one(xf, 'off'),
@@ -49,7 +49,7 @@ function frame(shape) {
     ]
   }
   need(
-    !horizontal && !vertical && w > 0 && h > 0 && attr(one(props, 'prstGeom'), 'prst') === 'rect',
+    !horizontal && !vertical && w > 0 && h > 0 && attr(one(props, 'prstGeom'), 'prst') === preset,
     'invalid node',
   )
   return [
@@ -166,6 +166,21 @@ function copy(item) {
       .flatMap((r) => children(r, 't'))
       .map((t) => t.text)
       .join(''),
+  )
+}
+// Compare the native shape with inspect before using its slide-local ID as evidence.
+export function checkStation(item, shape, label, preset, fill) {
+  const sites = frame(item.shape, preset)
+  const { xEmu: x, yEmu: y, wEmu: w, hEmu: h } = shape.bbox
+  const color = one(one(one(item.shape, 'spPr', P), 'solidFill'), 'srgbClr')
+  need(
+    sites[1][0] === x && sites[0][1] === y && sites[3][0] === x + w && sites[2][1] === y + h,
+    'station frame mismatch ' + item.name,
+  )
+  need(copy(item) === compact(label), 'station label mismatch ' + item.name)
+  need(
+    attr(color, 'val')?.toUpperCase() === fill.toUpperCase() && !color.children.length,
+    'station emphasis mismatch ' + item.name,
   )
 }
 export function verifyStoryLinks(file, lock, patch) {

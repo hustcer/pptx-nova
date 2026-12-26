@@ -1,5 +1,11 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { verifyRouteStudy } from './route-readback.mjs'
+import {
+  routeChoreography,
+  supportsRouteCreation,
+  supportsRouteMotion,
+  verifyRouteMotion,
+} from './route-motion.mjs'
 import { createAssetContext } from '../assets/asset-manifest.mjs'
 import { isRouteStudy, verifyStudyPhoto } from './route-study.mjs'
 import { isProductStudy } from './product-study.mjs'
@@ -20,18 +26,38 @@ export function storyDelivery(args, content, artifacts) {
   if (route) buildArgs.push('--route-lock', args.lock)
   if (isProductStudy(content)) buildArgs.push('--product-lock', args.lock)
 
-  function checkCapabilities(capabilities, gate) {
+  function checkCapabilities(capabilities, gate, run) {
     if (route) {
-      const { photo } = readJson(args.lock).routeStudy.task
+      const study = readJson(args.lock).routeStudy
+      const { photo } = study.task
+      if (args.choreography) {
+        const morph = routeChoreography(study).ops.some((o) => o.kind === 'morph')
+        const schema = run({
+          name: 'route-motion-schema',
+          bin: args.xdocBin,
+          args: [
+            'schema',
+            '--mode',
+            'ops',
+            '--ops',
+            'set-slide-animations,set-slide-transition,set-shape',
+            '--minimal',
+          ],
+          artifact: artifacts.routeMotionSchema,
+        })
+        gate('route-motion-authoring', supportsRouteMotion(schema, capabilities, morph), {
+          message: 'The selected route choreography requires native entrances and transitions.',
+        })
+      }
       const features = photo ? ['shape', 'media'] : ['shape']
       for (const feature of features) {
-        const entry = capabilities?.capabilityTruth?.entries?.find(
-          (e) => e.feature === feature && e.subset === 'native-authoring',
+        gate(
+          'route-' + feature + '-authoring',
+          supportsRouteCreation(capabilities, feature, 'native-authoring'),
+          {
+            message: 'The static route study requires supported native ' + feature + ' creation.',
+          },
         )
-        const status = entry?.axes ? entry.axes.create?.status : entry?.status
-        gate('route-' + feature + '-authoring', status === 'supported', {
-          message: 'The static route study requires supported native ' + feature + ' creation.',
-        })
       }
     }
     if (directed || route) {
@@ -56,19 +82,44 @@ export function storyDelivery(args, content, artifacts) {
     }
   }
 
-  function checkReadback(revision, gate) {
+  function checkReadback(revision, gate, run) {
     if (route) {
-      const { views } = readJson(args.lock).routeStudy
-      gate(
-        'route-readback',
-        true,
-        verifyRouteStudy(
-          artifacts.candidate,
-          readJson(artifacts.designInspect),
-          readJson(artifacts.patch),
-          views,
-        ),
+      const study = readJson(args.lock).routeStudy
+      const inspect = readJson(artifacts.designInspect)
+      const { counts, continuity } = verifyRouteStudy(
+        artifacts.candidate,
+        inspect,
+        readJson(artifacts.patch),
+        study,
       )
+      if (args.choreography) {
+        continuity.motion = verifyRouteMotion(
+          continuity,
+          inspect,
+          routeChoreography(study),
+          (from, to) =>
+            run({
+              name: 'route-morph-check',
+              bin: args.xdocBin,
+              args: [
+                'pptx',
+                'morph-check',
+                artifacts.candidate,
+                '--from-slide',
+                String(from),
+                '--to-slide',
+                String(to),
+                '--json',
+              ],
+              artifact: artifacts.routeMorph,
+            }),
+        )
+        gate('route-motion-readback', true, { pages: continuity.motion.length })
+      }
+      writeFileSync(artifacts.routeContinuity, JSON.stringify(continuity, null, 2) + '\n', {
+        flag: 'wx',
+      })
+      gate('route-readback', true, { ...counts, focus: continuity.focus })
     }
     if (revision)
       verifyStableObjects(revision.inspect, readJson(artifacts.designInspect), revision.changed)

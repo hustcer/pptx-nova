@@ -8,6 +8,8 @@ import {
   planRouteStudy,
 } from '../../../pptx-nova/scripts/lib/create/route-study.mjs'
 import { verifyRouteStudy } from '../../../pptx-nova/scripts/lib/create/route-readback.mjs'
+import { planRouteContinuity } from '../../../pptx-nova/scripts/lib/create/route-continuity.mjs'
+import { directionPlan } from '../../lib/design-directions.mjs'
 import { readPptxPackage } from '../../../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
 import { createAssetContext } from '../../../pptx-nova/scripts/lib/assets/asset-manifest.mjs'
 import { storedZip } from '../helpers/pptx-package.mjs'
@@ -56,6 +58,45 @@ test('Cartesian study retains the baseline claims and the common coordinate fram
   assert.equal(patch.ops.filter((o) => o.op === 'add-freeform').length, 11)
   assert.equal(patch.ops.filter((o) => o.op === 'add-connector').length, 2)
   assert.ok(patch.ops.some((o) => o.name === 'S2_ExhibitPath1_B_D'))
+})
+test('continuity follows the reviewed sequence and keeps proposal instances separate', () => {
+  const { routeStudy } = directionPlan('route', 'compare', true).plan.lock
+  const { pages, adjacent } = planRouteContinuity(routeStudy)
+  assert.deepEqual(
+    pages.map((p) => p.view),
+    ['comparison', 'overview', 'detail'],
+  )
+  const [original, proposal] = pages[0].panels
+  assert.equal(original.role, 'original')
+  assert.equal(proposal.role, 'proposal')
+  assert.notEqual(original.stations[1].name, proposal.stations[1].name)
+  assert.deepEqual(
+    proposal.stations.map((s) => s.id),
+    ['A', 'B', 'D', 'E'],
+  )
+  assert.deepEqual(adjacent[0].retained, ['A', 'B', 'C', 'D', 'E'])
+  assert.deepEqual(adjacent[0].allowedChanges, ['position', 'size'])
+  assert.deepEqual(adjacent[1].retained, ['B', 'C', 'D'])
+  assert.deepEqual(adjacent[1].leaving, ['A', 'E'])
+  assert.ok(adjacent[1].allowedChanges.includes('pathKind'))
+  const [left, right] = routeStudy.views[0].panels
+  left.stations[1].name = right.stations[1].name
+  assert.throws(() => planRouteContinuity(routeStudy), /planned views/)
+})
+test('continuity follows the original traversal even when source storage is shuffled', () => {
+  const task = fixture('alternate-route')
+  task.source.places.reverse()
+  const { routeStudy } = planRouteStudy(task).lock
+  const { pages, adjacent, focus } = planRouteContinuity(routeStudy)
+  assert.equal(focus, 'D')
+  assert.deepEqual(
+    pages.map((p) => p.view),
+    ['overview', 'detail', 'comparison'],
+  )
+  assert.deepEqual(adjacent[0].retained, ['B', 'D', 'E'])
+  assert.deepEqual(adjacent[1].entering, ['A'])
+  routeStudy.views[1].panels[0].stations[1].id = 'C'
+  assert.throws(() => planRouteContinuity(routeStudy), /planned views/)
 })
 test('another route changes focus and segments without a new page type', () => {
   const task = fixture('alternate-route')
@@ -179,12 +220,7 @@ function checkDamagedSlide(dir, pattern, replacement, reason) {
   const load = (name) => read(join(dir, name + '.json'))
   assert.throws(
     () =>
-      verifyRouteStudy(
-        path,
-        load('design-inspect'),
-        load('patch'),
-        load('deck_lock').routeStudy.views,
-      ),
+      verifyRouteStudy(path, load('design-inspect'), load('patch'), load('deck_lock').routeStudy),
     reason,
   )
 }
@@ -196,6 +232,57 @@ function rehearse(mode, photos = []) {
   })
   return dir
 }
+test(
+  'live static continuity binds native IDs, original positions and the bypass gap',
+  live,
+  (t) => {
+    const dir = join(rehearse('continuity'), 'compare')
+    t.diagnostic(dir)
+    const load = (name) => read(join(dir, name + '.json'))
+    const { pages, focus } = load('route-continuity')
+    const inspect = load('design-inspect')
+    const stations = pages.map((p) => p.panels[0].stations.find((s) => s.id === focus))
+    for (const [i, station] of stations.entries()) {
+      const shape = inspect.slides[i].shapes.find((s) => s.id === station.objectId)
+      assert.equal(shape.name, station.name)
+      assert.match(shape.textPreview, /^C\s+复核$/)
+      assert.deepEqual(shape.bbox, station.bbox)
+    }
+    const proposal = pages[0].panels[1]
+    assert.equal(proposal.bypassed.id, focus)
+    const gap = proposal.bypassed.reservedBox
+    assert.equal(gap.yEmu, stations[0].bbox.yEmu)
+    assert.ok(
+      proposal.stations[1].bbox.xEmu < gap.xEmu && gap.xEmu < proposal.stations[2].bbox.xEmu,
+    )
+    const check = () =>
+      verifyRouteStudy(
+        join(dir, 'candidate.pptx'),
+        inspect,
+        load('patch'),
+        load('deck_lock').routeStudy,
+      )
+    const shapes = inspect.slides[1].shapes
+    const node = shapes.find((s) => s.id === stations[1].objectId)
+    node.bbox.xEmu += 100
+    assert.throws(check, /position or size/)
+    node.bbox.xEmu -= 100
+    node.id = shapes[0].id
+    assert.throws(check, /ambiguous route object/)
+    shapes.splice(shapes.indexOf(node), 1)
+    assert.throws(check, /Missing or extra route node/)
+    checkDamagedSlide(dir, /<a:t>复核<\/a:t>/, '<a:t>分拣</a:t>', /station label mismatch/)
+    checkDamagedSlide(dir, /name="S0_ExhibitNode3"/, 'name="S0_ExhibitNode2"', /ambiguous/)
+    checkDamagedSlide(
+      dir,
+      /(name="S0_ExhibitNode3".*?a:solidFill><a:srgbClr val=")\w+"/s,
+      '$1FFFFFF"',
+      /emphasis mismatch/,
+    )
+    const receipt = load('create-binding')
+    assert.ok(receipt.files.some((f) => f.path === join(dir, 'route-continuity.json')))
+  },
+)
 test(
   'live route motion preserves independent paths and reattaches the incoming and outgoing links',
   live,
@@ -232,7 +319,7 @@ test(
           join(dir, 'candidate.pptx'),
           inspect,
           load('patch'),
-          load('deck_lock').routeStudy.views,
+          load('deck_lock').routeStudy,
         ),
       /direction changed/,
     )
@@ -246,6 +333,11 @@ test(
     t.diagnostic(dir)
     assert.equal(read(join(dir, 'photo-comparison.json')).unchanged, 36)
     const root = join(dir, 'rise')
+    const { pages, adjacent } = read(join(root, 'route-continuity.json'))
+    assert.equal(pages[0].picture.sha256, pages[1].picture.sha256)
+    assert.notDeepEqual(pages[0].picture.crop, pages[1].picture.crop)
+    assert.equal(pages[2].picture, undefined)
+    assert.ok(adjacent.every((a) => !a.allowedChanges.includes('pathKind')))
     checkDamagedSlide(
       root,
       /r:embed="[^"]+"/,

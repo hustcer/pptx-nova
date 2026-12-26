@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { bindDecision, reviewPrompts } from '../../lib/create/decision-proof.mjs'
 import { isRouteStudy, buildRouteStudy } from '../../lib/create/route-study.mjs'
+import { routeChoreography } from '../../lib/create/route-motion.mjs'
+import { composeChoreography } from '../../lib/animation/animation-choreography.mjs'
 import { isProductStudy, buildProductStudy } from '../../lib/create/product-study.mjs'
 import { isDeepStrictEqual } from 'node:util'
 import { checkRequestStory } from '../../lib/create/request-story.mjs'
@@ -1367,7 +1369,14 @@ function main() {
         lock,
         assets ? createAssetContext(assets, args.assets) : null,
       )
-      if (!isDeepStrictEqual(expected.patch, patch)) throw Error('Route study patch drift')
+      if (!isDeepStrictEqual(expected.patch, patch)) {
+        const animated = composeChoreography({
+          basePatch: expected.patch,
+          choreography: routeChoreography(lock.routeStudy),
+          slideCount: lock.slides.length,
+        })
+        if (!isDeepStrictEqual(animated, patch)) throw Error('Route study patch drift')
+      }
     } catch (error) {
       push(errors, 'route-study-drift', error.message)
     }

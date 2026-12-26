@@ -3,11 +3,13 @@ import { isDeepStrictEqual } from 'node:util'
 import { readPptxPackage } from '../pptx/pptx-package.mjs'
 import { resolveInPlaceTarget } from '../reconstruction/in-place-target.mjs'
 import { checkDirectedLinks, checkFreeformArrow, indexPage } from './link-readback.mjs'
+import { routeContinuity } from './route-continuity.mjs'
 
 // Standard design readback also checks object frames, editable text and all four crop edges.
-export function verifyRouteStudy(candidate, inspect, patch, views) {
+function readRoute(candidate, inspect, patch, views) {
   const pkg = readPptxPackage(candidate)
   const pages = pkg.slides()
+  const indexes = []
   if (pages.length !== views.length || pages.some((p) => p.hidden))
     throw Error('Missing or hidden route view')
   const counts = { paths: 0, links: 0, photos: 0 }
@@ -25,7 +27,11 @@ export function verifyRouteStudy(candidate, inspect, patch, views) {
         throw Error('Missing route segments')
     }
     const tree = pkg.partTree(part)
-    const find = indexPage(tree)
+    const find = indexPage(
+      tree,
+      ops.filter((o) => o.op === 'set-shape' && o.name),
+    )
+    indexes.push(find)
     for (const panel of view.panels) for (const station of panel.stations) find(station.name)
     checkDirectedLinks(tree, links, find)
     counts.links += links.length
@@ -58,5 +64,15 @@ export function verifyRouteStudy(candidate, inspect, patch, views) {
       counts.photos++
     }
   }
-  return counts
+  return { counts, indexes }
+}
+
+// The movement experiment intentionally leaves the authored station frames.
+export function verifyRouteGeometry(candidate, inspect, patch, views) {
+  return readRoute(candidate, inspect, patch, views).counts
+}
+
+export function verifyRouteStudy(candidate, inspect, patch, study) {
+  const { counts, indexes } = readRoute(candidate, inspect, patch, study.views)
+  return { counts, continuity: routeContinuity(study, inspect, indexes) }
 }

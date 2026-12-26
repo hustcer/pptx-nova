@@ -6,17 +6,11 @@ import {
   verifyDecision,
 } from '../../lib/create/decision-proof.mjs'
 import { checkTrialPair, renderTrial, trialBoard } from '../../lib/create/trial-render.mjs'
-import { verifyRouteStudy } from '../../lib/create/route-readback.mjs'
-import { createAssetContext } from '../../lib/assets/asset-manifest.mjs'
-import { isRouteStudy, verifyStudyPhoto } from '../../lib/create/route-study.mjs'
-import { isProductStudy } from '../../lib/create/product-study.mjs'
+import { storyDelivery } from '../../lib/create/story-delivery.mjs'
+import { isRouteStudy } from '../../lib/create/route-study.mjs'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
-import { verifyRequestObjects, verifyStableObjects } from '../../lib/create/request-readback.mjs'
-import { requestPrompts } from '../../lib/create/request-story.mjs'
 import { guardRequestFiles, verifyRequestSource } from '../../lib/create/request-delivery.mjs'
-import { directedStory } from '../../lib/create/story-links.mjs'
 import { compositionNote } from '../../lib/create/composition.mjs'
-import { verifyStoryLinks } from '../../lib/create/link-readback.mjs'
 import { checkNativeReadback, nativeOps } from '../../lib/create/native-readback.mjs'
 import { fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
 import { selectContrast } from '../../lib/review/rendered-contrast.mjs'
@@ -29,6 +23,7 @@ import {
   copyFileSync,
   linkSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   readdirSync,
@@ -355,13 +350,16 @@ function normalizeArgs(inputArgs) {
   return { args, contentJson }
 }
 
-function validatePaths(args) {
+function validatePaths(args, paths) {
   if (!args.deckkit) throw new Error('--deckkit is required when content.meta.deckkit is missing')
-  if (
-    args.choreography &&
-    [...Object.values(artifactPaths(args.runDir)), args.output].includes(args.choreography)
-  )
+  if (args.choreography && [...Object.values(paths), args.output].includes(args.choreography))
     throw new Error('Choreography must not use a reserved run artifact or final output path')
+  if (!args.finalize) {
+    for (const path of [paths.routeContinuity, paths.routeMotionSchema, paths.routeMorph]) {
+      if (path && lstatSync(path, { throwIfNoEntry: false }))
+        throw Error('Route evidence path already exists; use a fresh run directory: ' + path)
+    }
+  }
   for (const [label, path] of [
     ['content', args.content],
     ['deck lock', args.lock],
@@ -378,7 +376,6 @@ function validatePaths(args) {
   }
   if (args.proofSource) {
     const source = statSync(args.proofSource, { bigint: true })
-    const paths = artifactPaths(args.runDir)
     for (const path of [...Object.values(paths), paths.candidate + '.xdoc.json', args.output]) {
       const dest = statSync(path, { bigint: true, throwIfNoEntry: false })
       if (dest && dest.dev === source.dev && dest.ino === source.ino)
@@ -395,7 +392,8 @@ function validatePaths(args) {
   }
 }
 
-function artifactPaths(runDir) {
+function artifactPaths({ runDir, choreography }, content) {
+  const route = isRouteStudy(content)
   return {
     renderContext: join(runDir, 'render-context.json'),
     capabilities: join(runDir, 'xdoc-capabilities.json'),
@@ -407,6 +405,13 @@ function artifactPaths(runDir) {
     designContract: join(runDir, 'design-contract.json'),
     designCheck: join(runDir, 'design-check.json'),
     designReadback: join(runDir, 'design-readback.json'),
+    ...(route ? { routeContinuity: join(runDir, 'route-continuity.json') } : {}),
+    ...(route && choreography
+      ? {
+          routeMotionSchema: join(runDir, 'route-motion-schema.json'),
+          routeMorph: join(runDir, 'route-morph-check.json'),
+        }
+      : {}),
     imageReadback: join(runDir, 'image-readback.json'),
     designSemantic: join(runDir, 'design-semantic.json'),
     designInspect: join(runDir, 'design-inspect.json'),
@@ -633,7 +638,7 @@ function buildPerformanceSummary(summary, totalMs) {
   })
 }
 
-function runCapabilityProbe(summary, args, artifacts, repairMode, content) {
+function runCapabilityProbe(summary, args, artifacts, repairMode, story) {
   const report = runJsonPhase(summary, {
     name: 'xdoc-capability-probe',
     bin: process.execPath,
@@ -656,33 +661,11 @@ function runCapabilityProbe(summary, args, artifacts, repairMode, content) {
       'xdoc capability schema is degraded; runner continued and will rely on direct command results as gate evidence.',
     )
   }
-  if (isRouteStudy(content)) {
-    const { photo } = readJson(args.lock).routeStudy.task
-    const features = photo ? ['shape', 'media'] : ['shape']
-    for (const feature of features) {
-      const entry = report.capabilities?.capabilityTruth?.entries?.find(
-        (e) => e.feature === feature && e.subset === 'native-authoring',
-      )
-      const status = entry?.axes ? entry.axes.create?.status : entry?.status
-      requireGate(summary, 'route-' + feature + '-authoring', status === 'supported', {
-        message: 'The static route study requires supported native ' + feature + ' creation.',
-      })
-    }
-  }
-  if (directedStory(content) || isRouteStudy(content)) {
-    const arrow = report.capabilities?.connectorArrows?.['add-connector']
-    requireGate(
-      summary,
-      'native-arrow-contract',
-      arrow?.headEnd?.types?.includes('none') &&
-        arrow.tailEnd?.types?.includes('triangle') &&
-        arrow.tailEnd?.widths?.includes('large'),
-      {
-        message:
-          'This story needs add-connector.line.headEnd and tailEnd. Use an xdoc build that discloses native arrows.',
-      },
-    )
-  }
+  story.checkCapabilities(
+    report.capabilities,
+    requireGate.bind(null, summary),
+    runJsonPhase.bind(null, summary),
+  )
   summary.canonicalCreateAvailable =
     report.capabilities?.visualAudit?.modes?.includes('create') === true
   summary.auditDetailModes = report.capabilities?.visualAudit?.detailModes
@@ -722,10 +705,8 @@ function runValidation(summary, args, artifacts) {
   }
 }
 
-function runBuild(summary, args, artifacts, content) {
-  const buildArgs = [BUILD_SCRIPT, '--deckkit', args.deckkit]
-  if (isRouteStudy(content)) buildArgs.push('--route-lock', args.lock)
-  if (isProductStudy(content)) buildArgs.push('--product-lock', args.lock)
+function runBuild(summary, args, artifacts, content, story) {
+  const buildArgs = [BUILD_SCRIPT, '--deckkit', args.deckkit, ...story.buildArgs]
   if (args.assets) buildArgs.push('--assets', args.assets)
   buildArgs.push(args.content, '-o', artifacts.patch, '--quality-json', artifacts.quality)
   runPlainPhase(summary, {
@@ -737,7 +718,7 @@ function runBuild(summary, args, artifacts, content) {
   const quality = readJson(artifacts.quality)
   const lock = readJson(args.lock)
   const prompts = reviewPrompts(lock, content.slides.length)
-  if (args.requestSource) prompts.unshift(...requestPrompts(verifyRequestSource(args, artifacts)))
+  prompts.unshift(...story.reviewPrompts())
   if (args.proofSource) {
     quality.decisionProof = bindDecision(readJson(args.proofSource), lock, content, patch)
     prompts.push(...decisionPrompts(quality.decisionProof))
@@ -1120,9 +1101,10 @@ function publishCandidate(summary, args, artifacts) {
 function runCreate(inputArgs) {
   const runStarted = performance.now()
   const { args, contentJson } = normalizeArgs(inputArgs)
-  const artifacts = artifactPaths(args.runDir)
+  const artifacts = artifactPaths(args, contentJson)
   const revision = guardRequestFiles(args, contentJson, artifacts)
-  validatePaths(args)
+  const story = storyDelivery(args, contentJson, artifacts)
+  validatePaths(args, artifacts)
   const lock = readJson(args.lock)
   if (Object.hasOwn(lock, 'decisionProof') !== Boolean(args.proofSource))
     throw Error('decisionProof and --proof-source must be supplied together')
@@ -1132,10 +1114,7 @@ function runCreate(inputArgs) {
     verifyRequestSource(args, artifacts)
     const summary = readJson(artifacts.summary)
     validateCreateDelivery(summary, args, artifacts)
-    if (isRouteStudy(contentJson)) {
-      const { photo } = readJson(args.lock).routeStudy.task
-      if (photo) verifyStudyPhoto(photo, createAssetContext(readJson(args.assets), args.assets))
-    }
+    story.checkAssets()
     const imageReport = verifyPictures(args, artifacts)
     if (summary.imageBinding || imageReport) {
       if (
@@ -1198,7 +1177,7 @@ function runCreate(inputArgs) {
       reason:
         'Use design-context.json and actual rendered pages to judge hierarchy, proof scale and rhythm.',
     })
-    runCapabilityProbe(summary, args, artifacts, binding?.policy?.renderedContrast, contentJson)
+    runCapabilityProbe(summary, args, artifacts, binding?.policy?.renderedContrast, story)
     if (
       (args.selectedTrial ||
         args.proofSource ||
@@ -1208,46 +1187,12 @@ function runCreate(inputArgs) {
     )
       throw Error('Decision and trial workflows require canonical Create support')
     runValidation(summary, args, artifacts)
-    runBuild(summary, args, artifacts, contentJson)
+    runBuild(summary, args, artifacts, contentJson, story)
     runCheckLock(summary, args, artifacts)
     runDryRun(summary, args, artifacts)
     runApply(summary, args, artifacts)
     runDesignReadback(summary, args, artifacts)
-    if (isRouteStudy(contentJson)) {
-      const { views } = readJson(args.lock).routeStudy
-      requireGate(
-        summary,
-        'route-readback',
-        true,
-        verifyRouteStudy(
-          artifacts.candidate,
-          readJson(artifacts.designInspect),
-          readJson(artifacts.patch),
-          views,
-        ),
-      )
-    }
-    if (revision)
-      verifyStableObjects(revision.inspect, readJson(artifacts.designInspect), revision.changed)
-    if (args.requestSource)
-      requireGate(
-        summary,
-        'request-readback',
-        true,
-        verifyRequestObjects(artifacts.candidate, readJson(artifacts.patch)),
-      )
-    if (directedStory(contentJson)) {
-      try {
-        const counts = verifyStoryLinks(
-          artifacts.candidate,
-          readJson(args.lock),
-          readJson(artifacts.patch),
-        )
-        requireGate(summary, 'native-arrow-readback', true, counts)
-      } catch (err) {
-        requireGate(summary, 'native-arrow-readback', false, { message: err.message })
-      }
-    }
+    story.checkReadback(revision, requireGate.bind(null, summary), runJsonPhase.bind(null, summary))
     const imageReport = verifyPictures(args, artifacts)
     if (imageReport) {
       writeFileSync(artifacts.imageReadback, JSON.stringify(imageReport, null, 2) + '\n')

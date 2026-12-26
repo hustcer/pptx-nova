@@ -1,0 +1,326 @@
+{
+  "brief": {
+    "schemaVersion": "pptx-nova-image-brief/v1",
+    "objective": "四个工作空间里的视角与遮挡",
+    "density": "rich",
+    "referenceStrategy": "prefer",
+    "pages": [
+      {
+        "id": "base0",
+        "label": "正面观察",
+        "title": "版画工坊",
+        "body": "以桌沿为基准，记住人物、道具和后墙地标的位置。",
+        "visual": {
+          "role": "establish",
+          "sourcePolicy": "generate",
+          "priority": "required",
+          "purpose": "Print workshop frontal",
+          "caption": "正面视角",
+          "prompt": "Print workshop. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a older East Asian woman with a cropped silver bob and a plum apron, on the right a young Black man with short twists and a mustard shirt. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. Straight frontal view centered on the table, long front edge horizontal. Both torsos unobstructed. Exactly three separate objects spaced along the near edge of the table, from image left to right: red watering can, white ceramic bowl, blue model train.",
+          "subjectIds": ["actor00", "actor01"],
+          "continuityGroup": "room0",
+          "useSubjectText": true,
+          "useSceneText": true,
+          "requestRatio": "3:2"
+        }
+      },
+      {
+        "id": "base1",
+        "label": "正面观察",
+        "title": "海洋实验室",
+        "body": "以桌沿为基准，记住人物、道具和后墙地标的位置。",
+        "visual": {
+          "role": "establish",
+          "sourcePolicy": "generate",
+          "priority": "required",
+          "purpose": "Marine lab frontal",
+          "caption": "正面视角",
+          "prompt": "Marine lab. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a middle aged white man with a ginger beard and a navy sweater, on the right a young South Asian woman with a long dark braid and a teal coat. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. Straight frontal view centered on the table, long front edge horizontal. Both torsos unobstructed. Exactly three separate objects spaced along the near edge of the table, from image left to right: yellow rubber duck, purple glass vase, red toy sailboat.",
+          "subjectIds": ["actor10", "actor11"],
+          "continuityGroup": "room1",
+          "useSubjectText": true,
+          "useSceneText": true,
+          "requestRatio": "3:2"
+        }
+      },
+      {
+        "id": "base2",
+        "label": "正面观察",
+        "title": "服装工作室",
+        "body": "以桌沿为基准，记住人物、道具和后墙地标的位置。",
+        "visual": {
+          "role": "establish",
+          "sourcePolicy": "generate",
+          "priority": "required",
+          "purpose": "Costume studio frontal",
+          "caption": "正面视角",
+          "prompt": "Costume studio. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a young white woman with short pink hair and a green shirt, on the right a older Black woman with a silver afro and a red cardigan. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. Straight frontal view centered on the table, long front edge horizontal. Both torsos unobstructed. Exactly three separate objects spaced along the near edge of the table, from image left to right: black top hat, yellow teapot, green toy truck.",
+          "subjectIds": ["actor20", "actor21"],
+          "continuityGroup": "room2",
+          "useSubjectText": true,
+          "useSceneText": true,
+          "requestRatio": "3:2"
+        }
+      },
+      {
+        "id": "base3",
+        "label": "正面观察",
+        "title": "模型工坊",
+        "body": "以桌沿为基准，记住人物、道具和后墙地标的位置。",
+        "visual": {
+          "role": "establish",
+          "sourcePolicy": "generate",
+          "priority": "required",
+          "purpose": "Model shop frontal",
+          "caption": "正面视角",
+          "prompt": "Model shop. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a older South Asian man with a white beard and a red turban, on the right a young East Asian man with round black glasses and a blue hoodie. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. Straight frontal view centered on the table, long front edge horizontal. Both torsos unobstructed. Exactly three separate objects spaced along the near edge of the table, from image left to right: blue toy car, orange traffic cone, silver kettle.",
+          "subjectIds": ["actor30", "actor31"],
+          "continuityGroup": "room3",
+          "useSubjectText": true,
+          "useSceneText": true,
+          "requestRatio": "3:2"
+        }
+      },
+      {
+        "id": "view0",
+        "label": "换个机位",
+        "title": "版画工坊",
+        "body": "观察近端和远端的尺度变化，检查遮挡后的空间线索。",
+        "visual": {
+          "role": "demonstrate",
+          "sourcePolicy": "generate",
+          "priority": "required",
+          "purpose": "Print workshop oblique",
+          "caption": "斜侧视角",
+          "prompt": "Print workshop. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a older East Asian woman with a cropped silver bob and a plum apron, on the right a young Black man with short twists and a mustard shirt. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. From the left end of the table looking diagonally across it at 35 degrees. Show the left end much closer, strong perspective and parallax. Place a tall narrow upright sheet of kraft paper in front of the left adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Exactly three separate objects spaced along the near edge of the table, from image left to right: red watering can, white ceramic bowl, blue model train.",
+          "subjectIds": ["actor00", "actor01"],
+          "continuityGroup": "room0",
+          "useSubjectText": true,
+          "useSceneText": true,
+          "requestRatio": "3:2"
+        }
+      },
+      {
+        "id": "view1",
+        "label": "换个机位",
+        "title": "海洋实验室",
+        "body": "观察近端和远端的尺度变化，检查遮挡后的空间线索。",
+        "visual": {
+          "role": "demonstrate",
+          "sourcePolicy": "generate",
+          "priority": "required",
+          "purpose": "Marine lab oblique",
+          "caption": "斜侧视角",
+          "prompt": "Marine lab. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a middle aged white man with a ginger beard and a navy sweater, on the right a young South Asian woman with a long dark braid and a teal coat. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a tall opaque white instrument panel in front of the right adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Exactly three separate objects spaced along the near edge of the table, from image left to right: yellow rubber duck, purple glass vase, red toy sailboat.",
+          "subjectIds": ["actor10", "actor11"],
+          "continuityGroup": "room1",
+          "useSubjectText": true,
+          "useSceneText": true,
+          "requestRatio": "3:2"
+        }
+      },
+      {
+        "id": "view2",
+        "label": "换个机位",
+        "title": "服装工作室",
+        "body": "观察近端和远端的尺度变化，检查遮挡后的空间线索。",
+        "visual": {
+          "role": "demonstrate",
+          "sourcePolicy": "generate",
+          "priority": "required",
+          "purpose": "Costume studio oblique",
+          "caption": "斜侧视角",
+          "prompt": "Costume studio. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a young white woman with short pink hair and a green shirt, on the right a older Black woman with a silver afro and a red cardigan. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a vertical strip of hanging burgundy fabric in front of the left adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Exactly three separate objects spaced along the near edge of the table, from image left to right: black top hat, yellow teapot, green toy truck.",
+          "subjectIds": ["actor20", "actor21"],
+          "continuityGroup": "room2",
+          "useSubjectText": true,
+          "useSceneText": true,
+          "requestRatio": "3:2"
+        }
+      },
+      {
+        "id": "view3",
+        "label": "换个机位",
+        "title": "模型工坊",
+        "body": "观察近端和远端的尺度变化，检查遮挡后的空间线索。",
+        "visual": {
+          "role": "demonstrate",
+          "sourcePolicy": "generate",
+          "priority": "required",
+          "purpose": "Model shop oblique",
+          "caption": "斜侧视角",
+          "prompt": "Model shop. Exactly two fictional adults standing side by side behind a long rectangular wood table. On the left a older South Asian man with a white beard and a red turban, on the right a young East Asian man with round black glasses and a blue hoodie. Medium wide landscape photo. Clearly show both faces, both rear corners, the landmarks and all three tabletop objects. Keep the people and the objects away from the edges. From the left end of the table looking diagonally across it at 35 degrees. Show the left end much closer, strong perspective and parallax. Place a tall narrow upright slab of cork in front of the right adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible. Exactly three separate objects spaced along the near edge of the table, from image left to right: blue toy car, orange traffic cone, silver kettle.",
+          "subjectIds": ["actor30", "actor31"],
+          "continuityGroup": "room3",
+          "useSubjectText": true,
+          "useSceneText": true,
+          "requestRatio": "3:2"
+        }
+      }
+    ],
+    "subjects": [
+      {
+        "id": "actor00",
+        "invariants": ["older East Asian woman with a cropped silver bob and a plum apron"]
+      },
+      {
+        "id": "actor01",
+        "invariants": ["young Black man with short twists and a mustard shirt"]
+      },
+      {
+        "id": "actor10",
+        "invariants": ["middle aged white man with a ginger beard and a navy sweater"]
+      },
+      {
+        "id": "actor11",
+        "invariants": ["young South Asian woman with a long dark braid and a teal coat"]
+      },
+      {
+        "id": "actor20",
+        "invariants": ["young white woman with short pink hair and a green shirt"]
+      },
+      {
+        "id": "actor21",
+        "invariants": ["older Black woman with a silver afro and a red cardigan"]
+      },
+      {
+        "id": "actor30",
+        "invariants": ["older South Asian man with a white beard and a red turban"]
+      },
+      {
+        "id": "actor31",
+        "invariants": ["young East Asian man with round black glasses and a blue hoodie"]
+      }
+    ],
+    "scenes": [
+      {
+        "id": "room0",
+        "landmarks": ["one circular window on the left half of the back wall"],
+        "relations": [
+          "a black printing press directly below that window and an orange door on the far right"
+        ]
+      },
+      {
+        "id": "room1",
+        "landmarks": ["a rectangular aquarium on the right half of the back wall"],
+        "relations": [
+          "two round clocks side by side above the aquarium and a yellow door on the far left"
+        ]
+      },
+      {
+        "id": "room2",
+        "landmarks": ["a tall arched mirror on the left half of the back wall"],
+        "relations": [
+          "a dress form immediately to the right of the mirror and a blue door on the far right"
+        ]
+      },
+      {
+        "id": "room3",
+        "landmarks": ["a green metal cabinet on the right half of the back wall"],
+        "relations": [
+          "a white model airplane on top of that cabinet and a red door on the far left"
+        ]
+      }
+    ]
+  },
+  "config": {
+    "schemaVersion": "pptx-nova-image-config/v1",
+    "mode": "host-native",
+    "allowExternal": true,
+    "studio": {
+      "maxRepairs": 4,
+      "maxCascadePlacements": 4
+    },
+    "hostPolicy": {
+      "allowReferenceUpload": true,
+      "allowSubjectText": true,
+      "allowSceneText": true,
+      "allowRevisionText": true,
+      "roles": ["subject", "composition"],
+      "maxReferences": 2
+    },
+    "budget": {
+      "maxImages": 16,
+      "maxRequests": 16,
+      "maxRetriesPerImage": 0,
+      "maxConcurrency": 4
+    }
+  },
+  "edits": [
+    {
+      "kind": "action",
+      "useRevisionText": true,
+      "referenceStrategy": "prefer",
+      "goal": "Exchange the two end objects only",
+      "prompt": "Print workshop. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: blue model train, white ceramic bowl, red watering can.",
+      "change": ["Swap the positions of the red watering can and the blue model train"],
+      "preserve": [
+        "white ceramic bowl stays fixed in the middle",
+        "From the left end of the table looking diagonally across it at 35 degrees. Show the left end much closer, strong perspective and parallax. Place a tall narrow upright sheet of kraft paper in front of the left adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible."
+      ]
+    },
+    {
+      "kind": "action",
+      "useRevisionText": true,
+      "referenceStrategy": "prefer",
+      "goal": "Exchange the two end objects only",
+      "prompt": "Marine lab. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: red toy sailboat, purple glass vase, yellow rubber duck.",
+      "change": ["Swap the positions of the yellow rubber duck and the red toy sailboat"],
+      "preserve": [
+        "purple glass vase stays fixed in the middle",
+        "From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a tall opaque white instrument panel in front of the right adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible."
+      ]
+    },
+    {
+      "kind": "action",
+      "useRevisionText": true,
+      "referenceStrategy": "prefer",
+      "goal": "Exchange the two end objects only",
+      "prompt": "Costume studio. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: green toy truck, yellow teapot, black top hat.",
+      "change": ["Swap the positions of the black top hat and the green toy truck"],
+      "preserve": [
+        "yellow teapot stays fixed in the middle",
+        "From the right end of the table looking diagonally across it at 35 degrees. Show the right end much closer, strong perspective and parallax. Place a vertical strip of hanging burgundy fabric in front of the left adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible."
+      ]
+    },
+    {
+      "kind": "action",
+      "useRevisionText": true,
+      "referenceStrategy": "prefer",
+      "goal": "Exchange the two end objects only",
+      "prompt": "Model shop. Use the SECOND reference as the exact base photograph. Keep its oblique view, both adults and partial torso occlusion. Use the FIRST only to verify identities. Edit the tabletop only. Exactly three separate objects spaced along the near edge of the table, from image left to right: silver kettle, orange traffic cone, blue toy car.",
+      "change": ["Swap the positions of the blue toy car and the silver kettle"],
+      "preserve": [
+        "orange traffic cone stays fixed in the middle",
+        "From the left end of the table looking diagonally across it at 35 degrees. Show the left end much closer, strong perspective and parallax. Place a tall narrow upright slab of cork in front of the right adult, hiding part of this adult’s torso only. Keep both faces and all three tabletop objects fully visible."
+      ]
+    }
+  ],
+  "planHash": "fb8feb1ec73ec446a31a91423f71ebfd01d8553c9760458bba4949860b7db0c1",
+  "prompts": {
+    "base0": "3ef96b93e5f27990914530d15e02fe7b3ec433c647a0760646317c7019521acf",
+    "view0": "6ad9c0b051ef220fd9ba4c6cc1ccce1cb9e8e0fd4934f048d09a673dc7f21772",
+    "edit0": "61677d3139fa372586524a40e8eee6002f9da97270c69074354b680e3c52a599",
+    "base1": "b2d06ed1627432372907fb0ac1d77a4321f80af52ac4685f04093f815abf48a1",
+    "view1": "ea14c3302911910c3d83b238e466c71d07d4f7a2dc022792ed975f70b48146dd",
+    "edit1": "51c095cf42033ca79ab1be25fdc62a9137f3a54ce9393871896429cb8edccf0f",
+    "base2": "83a1313f32fee5a63e0abfbf7fe6f849731d30e7d0a3289db9cdffa924d125b1",
+    "view2": "2374bd85b95dec814fb028f69db544a9df521a0deb62b74053cb4942cca543a6",
+    "edit2": "ef005d6a8e304535522a74b0034103d058431dc22636d5d702e053b007189944",
+    "base3": "ff2acad9ccc7eed90a2cc9e4b04c8ad46133cd5c9e7517adf4400b017e627732",
+    "view3": "5e761db52113df66398f084556b6a4a18273d46eb6d505ae87fddb5235d7e31b",
+    "edit3": "ed7e9c260629ceb2777bd3282c187b012410c8d5b229897ef6bf861b4a4df4c2"
+  },
+  "images": {
+    "view0": "2c26ce02b3a897ad0fdf7495853799870b799ea04372ac82a1bd365d2db69341",
+    "edit0": "fa0abc011834502e613bd477e89059287284661830139c10e4c97c652dba11e2",
+    "view1": "5416d4a54fd89284b2ef21ff3b0412260fa5b0cb3c7ff2ec611befed31b4eed4",
+    "edit1": "c5c18901a21fde4aecbfbc67baf5e290d7368e3ae440ad5b5b2fdce4b5327a13",
+    "view2": "6722d97e35fe09561945ed03a67e691643007d3bd9228a87e83cfb9aca431d7d",
+    "edit2": "f903179e7dc74fc635c4f5a5c04a45823c453a62be2fd55061c7c3590cfccac3",
+    "view3": "96d27241384e9306a520820a0b9b21e17a0a210dd7285dce28f2b1f43828d63f",
+    "edit3": "7ccead5fd2b6842e6a42065151c08f376e5555aac00976bee25478a9381605b1",
+    "edit2retry": "564a3fee8e9608411f66a8d5d3caeaedb32ffb8f9aca997d5e0c04a9409e46d8",
+    "edit1retry": "397a3d0c978c8a01e4df367a3348bafb33f2b5dee65b66a44e1a4d1f4ee9a564"
+  }
+}

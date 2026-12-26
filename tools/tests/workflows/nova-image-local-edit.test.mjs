@@ -161,10 +161,17 @@ test('local edits preflight provider sizes, aspect ratio, permissions and opaque
   }
   const referencePolicy = { allowReferenceUpload: true, roles: ['composition'], maxReferences: 1 }
   assert.throws(() => tasks({ referencePolicy }), /explicit permission/)
-  assert.match(
-    tasks({ referencePolicy: { ...referencePolicy, allowRevisionText: true } })[0].request.prompt,
-    /5,5,40,40\] → Cyan/,
-  )
+  const allowed = {
+    sizes: [exact],
+    referencePolicy: { ...referencePolicy, allowRevisionText: true },
+  }
+  const constrained = tasks(allowed)[0].request.prompt
+  assert.match(constrained, /5,5,40,40\] → Cyan/)
+  const instruction = localInstructions(p.revisionChecks.localEdit, true)
+  delete p.revisionChecks.localEdit
+  const control = tasks(allowed)[0].request.prompt
+  assert.doesNotMatch(control, /Cyan|104,108/)
+  assert.equal(constrained.replace(instruction + ' ', ''), control)
 })
 
 const root = process.env.NOVA_LOCAL_EDIT_REPLAY
@@ -172,7 +179,7 @@ test(
   'Batch 24 replay checks original hashes, two failures, controls and both repairs',
   { skip: !root },
   () => {
-    const record = json(new URL('../../fixtures/nova-images/stress-results.json', import.meta.url))
+    const { images } = json(new URL('../../fixtures/nova-images/host-layout.json', import.meta.url))
     const cases = [
       [
         [
@@ -205,10 +212,7 @@ test(
     ]
     function load(name, retry = false) {
       const bytes = readFileSync(join(root, retry ? 'jpeg' : '', name + '.png'))
-      assert.equal(
-        digest(bytes),
-        (retry ? record.followup : record).events.find((e) => e.n === name).sha,
-      )
+      assert.equal(digest(bytes), images[name])
       return bytes
     }
     for (const [i, [editable, anchor]] of cases.entries()) {

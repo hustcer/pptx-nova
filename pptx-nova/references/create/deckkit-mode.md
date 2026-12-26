@@ -30,6 +30,10 @@ the topic; they do not choose a visual identity. Missing or unknown intent earns
 and yields a warning. Open the leading eligible rendered examples before committing to a kit.
 Readiness proves engineering eligibility, not taste; explicit style and content fit still win.
 
+Use `--deckkit <id>` to honor a named kit. Unknown or retired IDs fail without substitution.
+For the three supported Create tasks, an [optional content trial](#optional-capability-trials)
+can narrow the shortlist before you inspect examples.
+
 Use the selected DeckKit's `visualGrammar` as the deck's visual contract:
 positioning, mood, signature elements, composition rules, and avoid list.
 For refurbishing or rebuilding an existing deck, that contract also covers the
@@ -201,6 +205,53 @@ with open row (`leadLeft`) and column (`columns`) compositions. Read its
 For formal persuasive decks, also read `narrative-quality.md` before
 `content.json`. The DeckKit chooses visual grammar; the narrative layer chooses
 what each slide must prove.
+
+### Optional capability trials
+
+From the skill root, replace the sample data with the actual task. Both commands accept
+the same trial flags. Omit them to keep ordinary catalog selection.
+
+```bash
+node scripts/cli/deckkits/select.mjs --capability ordered-comparison \
+  --input assets/examples/create/ordered-comparison.json --require native-table --json
+node scripts/cli/design/context.mjs --workflow create --capability directed-path \
+  --input assets/examples/create/directed-path.json --require bound-links,physical-path
+```
+
+Use `--require` for mandatory features. The trial does not infer them from free text.
+These adapters produce Chinese sample copy. Language and density filters still apply to kit coverage.
+
+- `ordered-comparison` takes [quarterly observations](../../assets/examples/create/ordered-comparison.json).
+  Keep Q1–Q4, the same reporting period and the denominator of all requests. Supply volumes in
+  thousands, success ratios, precision and sources. Cartesian places two native charts together
+  (`same-page-charts`). Clear Impact adds a `native-table` and splits the charts across pages.
+- `directed-path` takes a [three-view route](../../assets/examples/create/directed-path.json).
+  Supply 3–5 ordered stations, remove one interior focus in the proposal and review `copyFor`
+  whenever the route changes. Both fits use `bound-links` for the local handoff. A `physical-path`
+  requires Cartesian and supplied coordinates. Schematic positions cannot establish distances.
+  Use `plan` only with survey coordinates and a source reference. Topology carries order only.
+- `overview-detail` accepts the same route. Cartesian preserves the local diagram with
+  `bound-links`. For `photo-crop`, provide `--assets assets_manifest.json` and a task field
+  `photo` with `id` set to `subject`, the actual `sha256`, `credit`, normalized `anchor` [x, y]
+  and `span` below 1. Cartesian accepts spans down to 0.1. Editorial Photo requires at least
+  0.125 because its focal crop allows up to 8× zoom. Use a verified, nearly square `subject.jpg`
+  with measured dimensions, source and license information in slot `route.subject` with
+  `cover` fit. Match the manifest's `source.credit` when supplied. Choose a span small enough
+  to retain horizontal cropping at PPTX precision (1/100000 of the image width per edge).
+  Editorial Photo uses the original and a reframed detail with station labels.
+
+The selector first checks identity, readiness, quality, language, density and slide coverage.
+It tries all eligible registered adapters, checks actual layouts and capacity, then ranks
+matches by the existing score. Inspect `query.capability.inputSha256`, each candidate's
+`capability.reason`, `limits`, `features`, `warnings`, one-based `pages` and `patchSha256`.
+The hashes use canonical JSON v1. Page numbers refer to the trial with the supplied input.
+
+Only `matched` entries qualify. Inspect `rejected` for `missing` (required feature or asset),
+`unfit` (trial or validation failed) and `unknown` (no verified adapter, including external
+catalogs). Entries excluded before trial retain their original eligibility blockers.
+With no match, the selector returns `selected: null` and exits 1. Review the constraints
+before proceeding. A trial creates drawing instructions in memory. Continue through the
+normal Create build, rendering and visual checks for delivery.
 
 ## Production Path
 

@@ -227,6 +227,9 @@ component API and integration boundary; it does not apply a patch or bypass the 
 ## DeckKits
 
 - `cli/deckkits/select.mjs` - select an eligible DeckKit from the bundled catalog.
+  Pin a kit with `--deckkit` or add [optional content trials](../references/create/deckkit-mode.md#optional-capability-trials)
+  using `--capability`, `--input` and optional `--require` or `--assets`.
+  The same trial flags work with `cli/design/context.mjs --workflow create`.
 
 - `cli/deckkits/design.mjs` - discover a DeckKit's design contract, registered layouts,
   content fields, and capacity guidance before authoring content.

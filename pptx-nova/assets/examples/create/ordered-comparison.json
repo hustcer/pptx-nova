@@ -1,0 +1,74 @@
+{
+  "sourceLabel": "合成数据",
+  "keys": ["Q1", "Q2", "Q3", "Q4"],
+  "requests": {
+    "source": "cartesian/examples/native-exhibits-content.json#/slides/3/data/specimen/charts/0/data/series/0/values",
+    "unit": "thousand_requests",
+    "decimals": 0,
+    "period": "same simulated year (year unspecified)",
+    "population": "all requests in each quarter",
+    "rows": [
+      {
+        "key": "Q1",
+        "value": 120
+      },
+      {
+        "key": "Q2",
+        "value": 185
+      },
+      {
+        "key": "Q3",
+        "value": 240
+      },
+      {
+        "key": "Q4",
+        "value": 310
+      }
+    ]
+  },
+  "success": {
+    "source": "cartesian/examples/native-exhibits-content.json#/slides/3/data/specimen/charts/0/data/series/1/values",
+    "unit": "ratio",
+    "decimals": 3,
+    "period": "same simulated year (year unspecified)",
+    "population": "all requests in each quarter",
+    "rows": [
+      {
+        "key": "Q1",
+        "value": 0.94
+      },
+      {
+        "key": "Q2",
+        "value": 0.965
+      },
+      {
+        "key": "Q3",
+        "value": 0.98
+      },
+      {
+        "key": "Q4",
+        "value": 0.991
+      }
+    ]
+  },
+  "statements": [
+    {
+      "kind": "verbatim",
+      "text": "请求量上升时，失败请求次数也上升了吗？"
+    },
+    {
+      "kind": "computed",
+      "metric": "estimatedFailures",
+      "from": "Q1",
+      "to": "Q4"
+    },
+    {
+      "kind": "review",
+      "text": "失败请求是否来自更少的用户？没有去重信息，不能推断。"
+    },
+    {
+      "kind": "review",
+      "text": "变化能否归因于一次升级？缺少对照依据。"
+    }
+  ]
+}

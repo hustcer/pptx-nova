@@ -1,5 +1,6 @@
 import { SKILL_ROOT } from '../runtime/skill-paths.mjs'
-import { readFileSync } from 'node:fs'
+import { describeCapability, trialCapability } from './capability-selection.mjs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import { normalizeVisionLowBuckets } from '../review/vision-baseline.mjs'
 
@@ -286,6 +287,24 @@ export function selectDeckKit(options = {}) {
   args = { ...args, ...resolveScenario(args) }
   const catalog = readJson(args.catalog)
   const evaluated = (catalog.entries ?? []).map((entry) => evaluateEntry(entry, args))
+  const capability = args.capability === undefined ? null : describeCapability(args.capability)
+  const bundled =
+    capability && realpathSync.native(args.catalog) === realpathSync.native(CATALOG_PATH)
+  if (args.deckkit && !evaluated.some((entry) => entry.id === args.deckkit))
+    throw Error("Unknown DeckKit '" + args.deckkit + "'; no substitute was selected")
+  for (const entry of evaluated) {
+    if (args.deckkit && entry.id !== args.deckkit) {
+      entry.blockers.push('Different from explicitly requested DeckKit ' + args.deckkit)
+      entry.eligible = false
+    }
+    if (!entry.eligible || !capability) continue
+    const trial = trialCapability(entry.id, capability, args.capability, bundled)
+    entry.capability = trial
+    if (trial.status !== 'matched') {
+      entry.blockers.push(trial.status + ': ' + trial.reason)
+      entry.eligible = false
+    }
+  }
   const ranked = evaluated
     .filter((entry) => entry.eligible)
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
@@ -304,6 +323,8 @@ export function selectDeckKit(options = {}) {
       density: args.density || null,
       slideTypes: args.slideTypes,
       target: args.target,
+      ...(args.deckkit ? { deckkit: args.deckkit } : {}),
+      ...(capability ? { capability } : {}),
     },
     paths: {
       catalog: relative(SKILL_ROOT, args.catalog),

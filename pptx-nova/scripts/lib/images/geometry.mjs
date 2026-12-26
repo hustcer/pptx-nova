@@ -1,7 +1,16 @@
 import { fitImageRect } from '../../../assets/deckkits/shared/core-primitives.kit.mjs'
 import { ensure } from './common.mjs'
 const unit = (x) => Number.isFinite(x) && x >= 0 && x <= 1
-const clamp = (x, a, b) => Math.max(a, Math.min(x, b))
+
+// Fractions removed from either end of one source axis. The caller owns
+// aspect ratio, subject retention and any rounding required by its output.
+export function focalInterval(focus, span, lo = 0, hi = 1 - span) {
+  ensure(unit(focus) && unit(span) && span > 0, 'Invalid focal interval')
+  ensure(lo >= 0 && hi <= 1 - span && lo <= hi + 1e-12, 'No feasible crop')
+  const start = Math.max(lo, Math.min(focus - span / 2, hi))
+  return [start, 1 - span - start]
+}
+
 export function box(rect) {
   ensure(
     Array.isArray(rect) &&
@@ -61,11 +70,10 @@ export function subjectCrop(
       lo = Math.max(lo, a + k - v)
       hi = Math.min(hi, a + size - k)
     }
-    ensure(lo <= hi + 1e-12, 'No feasible crop')
+    const [leading, trailing] = focalInterval(mode === 'center' ? 0.5 : focalPoint[axis], v, lo, hi)
     // Quantize to OOXML's thousandths of a percent. Recheck both edges after rounding.
-    const offset = clamp((mode === 'center' ? 0.5 : focalPoint[axis]) - v / 2, lo, hi)
-    const start = Math.round(offset * 1e5) / 1e5,
-      end = Math.round((1 - v - offset) * 1e5) / 1e5
+    const start = Math.round(leading * 1e5) / 1e5,
+      end = Math.round(trailing * 1e5) / 1e5
     for (const c of constraints) {
       const a = c.rect[axis],
         size = c.rect[axis + 2]

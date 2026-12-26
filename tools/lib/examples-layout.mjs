@@ -20,6 +20,8 @@ export function auditExamplesLayout(skillRoot) {
     create: [
       'README.md',
       'decision-story.json',
+      'directed-path.json',
+      'ordered-comparison.json',
       'review-brief.mjs',
       'qbr-outline.json',
       'quarterly-report.patch.json',

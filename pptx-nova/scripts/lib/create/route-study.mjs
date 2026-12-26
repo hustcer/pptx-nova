@@ -1,4 +1,4 @@
-// Development study only. Cartesian owns typography, node fit and the stage.
+// The route study also powers optional content trials. Cartesian owns typography, node fit and the stage.
 // No coordinates are inferred from a photograph. All frames below are in inches.
 import { isDeepStrictEqual as same } from 'node:util'
 import { DESIGN } from '../../../assets/deckkits/cartesian/cartesian.kit.mjs'
@@ -10,6 +10,8 @@ import {
 import { finishDesign } from '../../../assets/deckkits/shared/design-contract.mjs'
 import { canonicalSha256V1 } from '../runtime/canonical-json.mjs'
 import { fileSha256 } from '../review/canonical-visual-evidence.mjs'
+import { focalInterval } from '../images/geometry.mjs'
+import { routeEvidence } from './route-evidence.mjs'
 import { directedLink } from './directed-links.mjs'
 
 const marker = 'pptx-nova-route-study/v1#'
@@ -18,126 +20,6 @@ const { type } = style
 const [left, top, width, height] = DESIGN.cartesian.families[type].variants.wide.regions.stage
 const inch = (v) => Number(v.toFixed(6)) + 'in'
 const text = (s) => typeof s === 'string' && s.trim().length > 0
-function fields(obj, allowed) {
-  if (
-    !obj ||
-    typeof obj !== 'object' ||
-    Array.isArray(obj) ||
-    Object.keys(obj).some((k) => !allowed.includes(k))
-  )
-    throw Error('Unsupported route field')
-}
-function validate(task) {
-  fields(task, [
-    'id',
-    'audience',
-    'pages',
-    'assets',
-    'brief',
-    'required',
-    'questions',
-    'source',
-    'copy',
-    'copyFor',
-    'caption',
-    'photo',
-    'comparisonFirst',
-  ])
-  const { source, copy, caption, photo } = task
-  if (task.comparisonFirst !== undefined && typeof task.comparisonFirst !== 'boolean')
-    throw Error('Invalid route reading order')
-  fields(source, [
-    'kind',
-    'coordinates',
-    'direction',
-    'focus',
-    'places',
-    'before',
-    'after',
-    'reference',
-  ])
-  const { coordinates, direction, places, before, after, focus } = source
-  if (
-    !['schematic', 'plan', 'topology'].includes(coordinates) ||
-    direction !== 'ordered' ||
-    !['synthetic', 'survey'].includes(source.kind) ||
-    (coordinates === 'plan' && (source.kind !== 'survey' || !text(source.reference)))
-  )
-    throw Error('Invalid route position basis or direction')
-  if (
-    task.pages !== 3 ||
-    ![task.audience, task.brief, caption].every(text) ||
-    !Array.isArray(copy) ||
-    copy.length !== 3 ||
-    !Array.isArray(task.assets) ||
-    task.assets.length
-  )
-    throw Error('Expected three route views without inline assets')
-  if (coordinates !== 'plan' && !caption.includes('示意'))
-    throw Error('Mark unmeasured routes 示意')
-  for (const page of copy) {
-    fields(page, ['label', 'title', 'body'])
-    if (![page.label, page.title, page.body].every(text)) throw Error('Missing route copy')
-  }
-  // Two headings plus n original and n-1 proposed stations share 12 node slots.
-  if (!Array.isArray(places) || places.length < 3 || places.length > 5)
-    throw Error('Expected three to five stations')
-  const ids = new Set()
-  for (const p of places) {
-    fields(p, coordinates === 'topology' ? ['id', 'label'] : ['id', 'label', 'x', 'y'])
-    if (
-      typeof p.id !== 'string' ||
-      !/^[A-Z0-9]$/.test(p.id) ||
-      ids.has(p.id) ||
-      !text(p.label) ||
-      /[\r\n]/.test(p.label)
-    )
-      throw Error('Invalid station identity or label')
-    if (coordinates !== 'topology' && ![p.x, p.y].every(Number.isFinite))
-      throw Error('Missing station coordinates')
-    ids.add(p.id)
-  }
-  if (
-    !Array.isArray(before) ||
-    before.length !== ids.size ||
-    new Set(before).size !== ids.size ||
-    before.some((id) => !ids.has(id)) ||
-    before.indexOf(focus) <= 0 ||
-    before.at(-1) === focus ||
-    !same(
-      after,
-      before.filter((id) => id !== focus),
-    )
-  )
-    throw Error('Expected an ordered route bypassing exactly its interior focus')
-  const path = before.map((id) => id + ' ' + places.find((p) => p.id === id).label)
-  if (!same(task.copyFor, { path, bypass: focus }))
-    throw Error(
-      'Route changed. Review the three titles, captions and handoffs before updating copyFor.',
-    )
-  if (photo !== undefined) {
-    fields(photo, ['id', 'sha256', 'anchor', 'span', 'credit'])
-    if (
-      photo.id !== 'subject' ||
-      typeof photo.sha256 !== 'string' ||
-      !/^[0-9a-f]{64}$/.test(photo.sha256) ||
-      !text(photo.credit)
-    )
-      throw Error('Invalid photo reference')
-    if (photo.anchor === undefined) {
-      if (photo.span !== undefined) throw Error('Crop needs a verified photo anchor')
-    } else if (
-      !Array.isArray(photo.anchor) ||
-      photo.anchor.length !== 2 ||
-      !photo.anchor.every((v) => Number.isFinite(v) && v >= 0 && v <= 1) ||
-      !Number.isFinite(photo.span) ||
-      photo.span < 0.1 ||
-      photo.span > 1
-    )
-      throw Error('Invalid photo anchor or crop')
-  }
-}
-
 // Each panel uses the full original extent, even when the proposal omits its extreme point.
 function projection(points, [x, y, w, h], [nw, nh]) {
   const xs = points.map((p) => p.x),
@@ -156,12 +38,11 @@ function projection(points, [x, y, w, h], [nw, nh]) {
 }
 
 export function planRouteStudy(task) {
-  validate(task)
+  const { before, after, focus, byId, detail } = routeEvidence(task)
   const { source, copy, photo } = task
-  const { before, after, focus, places } = source
   const topology = source.coordinates === 'topology'
   const points = before.map((id, i) => {
-    const p = places.find((p) => p.id === id)
+    const p = byId.get(id)
     return topology ? { ...p, x: i, y: 0 } : p
   })
   // Copy belongs to a view. Bind names and photo crops after ordering the views.
@@ -246,23 +127,21 @@ export function planRouteStudy(task) {
       panel(before, 0, w, '原路线')
       panel(after, width - w, w, '提议路线')
     } else {
-      const index = before.indexOf(focus)
-      panel(local ? before.slice(index - 1, index + 2) : before, inset, width - inset)
+      panel(local ? detail : before, inset, width - inset)
     }
     const view = { panels }
     if (photo && !compare) {
       const span = local && photo.anchor ? photo.span : 1
       const [ax, ay] = photo.anchor ?? [0.5, 0.5]
-      const offset = (v) => Math.max(0, Math.min(1 - span, v - span / 2))
-      const x = offset(ax),
-        y = offset(ay)
+      const [leftCrop, rightCrop] = focalInterval(ax, span)
+      const [topCrop, bottomCrop] = focalInterval(ay, span)
       const side = local ? style.photo.detailSize : height
       view.picture = {
         slotId: style.photo.slotId,
         id: photo.id,
         sha256: photo.sha256,
         anchor: photo.anchor ?? null,
-        crop: { left: x, top: y, right: 1 - span - x, bottom: 1 - span - y },
+        crop: { left: leftCrop, top: topCrop, right: rightCrop, bottom: bottomCrop },
         frame: [left + (height - side) / 2, top + (height - side) / 2, side, side],
       }
     }
@@ -391,6 +270,9 @@ export function verifyStudyPhoto(photo, assets) {
   )
     throw Error('Expected the registered study photograph')
   if (fileSha256(asset.absolutePath) !== photo.sha256) throw Error('Route photograph changed')
+  const { credit } = asset.entry.source
+  if (text(credit) && credit.trim() !== photo.credit.trim())
+    throw Error('Photo credit differs from the asset manifest')
   const pixels = asset.entry.pptxUse?.sourcePixels
   if (!pixels || Math.abs(pixels.width / pixels.height - 1) > 0.001)
     throw Error('Expected a measured square study photo')

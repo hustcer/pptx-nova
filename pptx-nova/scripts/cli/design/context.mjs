@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import {
+  capabilityFlags,
+  capabilityUsage,
+  readCapabilityOptions,
+} from '../../lib/deckkits/capability-selection.mjs'
 import { prepareDesignContext } from '../../lib/design/context.mjs'
 import { writeJsonOutput } from '../../lib/runtime/output-files.mjs'
 
@@ -8,6 +13,7 @@ const usage = `Usage:
   node <skill-root>/scripts/cli/design/context.mjs --workflow create|edit|refurbish [options]
 
 Options:
+${capabilityUsage}
   --brief <text>         User task; used as data, never as executable instructions.
   --brief-file <path>    Read the task from a UTF-8 file instead of --brief.
   --deckkit <id>         Explicit target kit for Create/Refurbish; never silently substituted.
@@ -46,6 +52,7 @@ function parseSlides(value) {
 try {
   const args = {}
   const valueFlags = new Map([
+    ...capabilityFlags.map((k) => [k, k]),
     ['workflow', 'workflow'],
     ['brief', 'brief'],
     ['brief-file', 'briefFile'],
@@ -98,6 +105,7 @@ try {
       .map((s) => s.trim())
       .filter(Boolean)
   if (args.inspectPath) args.inspect = JSON.parse(readFileSync(resolve(args.inspectPath), 'utf8'))
+  args.capability = readCapabilityOptions(args)
   const report = prepareDesignContext(args)
   if (args.output)
     writeJsonOutput(resolve(args.output), report, {

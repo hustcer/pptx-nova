@@ -3,6 +3,7 @@ import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { CATALOG_PATH, selectDeckKit } from '../deckkits/selection.mjs'
 import { buildLayoutSnapshot } from '../review/layout-snapshot.mjs'
+import { resolveFilesystemPath } from '../runtime/filesystem-paths.mjs'
 import { SKILL_ROOT } from '../runtime/skill-paths.mjs'
 
 export const DESIGN_WORKFLOWS = ['create', 'edit', 'refurbish']
@@ -58,9 +59,10 @@ function capsule(entry, catalogEntries, catalogPath) {
     readiness: entry.readiness,
     scenarioMatched: entry.scenarioMatched,
     coverage: entry.coverage,
+    ...(entry.capability ? { capability: entry.capability } : {}),
     visualGrammar: entry.visualGrammar,
     reference:
-      realpathSync(catalogPath) === realpathSync(CATALOG_PATH)
+      realpathSync.native(catalogPath) === realpathSync.native(CATALOG_PATH)
         ? {
             ...fileReference(
               join(SKILL_ROOT, 'assets/examples/deckkits', entry.id, 'contact-sheet.webp'),
@@ -110,8 +112,19 @@ function shortlist(selection, pinned) {
       throw new Error(`DeckKit '${pinned}' is ineligible: ${entry.blockers.join('; ')}`)
     return [entry]
   }
+  if (!selection.selected && selection.query.capability) {
+    const reasons = selection.rejected
+      .filter((e) => e.capability && e.capability.status !== 'unknown')
+      .map((e) => e.id + ' ' + e.blockers.join(', '))
+    throw Error(
+      'No verified capability match. ' +
+        (reasons.join('; ') || 'Check eligibility and adapter availability'),
+    )
+  }
   if (!selection.selected)
     throw new Error('No eligible DeckKit; inspect rejected coverage and capacity')
+  // A scenario bonus should not hide another verified way to meet the requested constraints.
+  if (selection.query.capability) return selection.ranked.slice(0, 3)
   const chosen = [selection.selected]
   const pool = selection.ranked
     .slice(1)
@@ -174,15 +187,23 @@ export function prepareDesignContext(options = {}) {
   if (!Array.isArray(slides) || slides.some((slide) => !Number.isInteger(slide) || slide < 1))
     throw new Error('slides must contain one-based positive integers')
   const scopedSlides = unique(slides).sort((a, b) => a - b)
+  if (options.capability !== undefined && workflow !== 'create')
+    throw Error('Capability trials require workflow create')
   const incumbent = workflow === 'edit'
   if (incumbent && deckkit)
     throw new Error(
       'Local Edit inherits its incumbent; use authorized refurbishment to replace the visual system',
     )
-  const catalogPath = resolve(options.catalog ?? CATALOG_PATH)
+  const catalogPath = resolveFilesystemPath(options.catalog ?? CATALOG_PATH)
   const pinnedRefurbish = workflow === 'refurbish' && Boolean(deckkit)
   const selection =
-    incumbent || pinnedRefurbish ? null : selectDeckKit({ ...options, catalog: catalogPath })
+    incumbent || pinnedRefurbish
+      ? null
+      : selectDeckKit({
+          ...options,
+          deckkit: options.capability ? deckkit : undefined,
+          catalog: catalogPath,
+        })
   const catalog = incumbent ? null : JSON.parse(readFileSync(catalogPath, 'utf8'))
   const targetEntry = pinnedRefurbish ? catalog.entries.find((entry) => entry.id === deckkit) : null
   if (pinnedRefurbish && !targetEntry)

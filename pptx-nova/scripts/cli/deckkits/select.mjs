@@ -1,11 +1,18 @@
 #!/usr/bin/env node
-import { resolve } from 'node:path'
+import { resolveFilesystemPath } from '../../lib/runtime/filesystem-paths.mjs'
+import {
+  capabilityFlags,
+  capabilityUsage,
+  readCapabilityOptions,
+} from '../../lib/deckkits/capability-selection.mjs'
 import { CATALOG_PATH, VALID_TARGETS, selectDeckKit } from '../../lib/deckkits/selection.mjs'
 
 const usage = `Usage:
   node <skill-root>/scripts/cli/deckkits/select.mjs [options]
 
 Options:
+  --deckkit <id>             Only consider this DeckKit
+${capabilityUsage}
   --scenario <name>          Target scenario, e.g. roadshow or executive consulting
   --brief <text>             Infer a known scenario from a short brief; explicit --scenario wins
   --language <code>          Language coverage requirement, e.g. zh|en|mixed
@@ -45,6 +52,14 @@ function parseArgs(argv) {
       process.exit(0)
     } else if (arg === '--json') {
       args.json = true
+    } else if (
+      arg === '--deckkit' ||
+      (arg.startsWith('--') && capabilityFlags.includes(arg.slice(2)))
+    ) {
+      const key = arg.slice(2)
+      if (Object.hasOwn(args, key)) throw Error('Repeated option: ' + arg)
+      args[key] = valueAfter(argv, i, arg)
+      i++
     } else if (arg === '--scenario') {
       args.scenario = valueAfter(argv, i, arg)
       i += 1
@@ -64,7 +79,7 @@ function parseArgs(argv) {
       args.target = valueAfter(argv, i, arg)
       i += 1
     } else if (arg === '--catalog') {
-      args.catalog = resolve(valueAfter(argv, i, arg))
+      args.catalog = resolveFilesystemPath(valueAfter(argv, i, arg))
       i += 1
     } else {
       throw new Error(`Unknown option: ${arg}\n\n${usage}`)
@@ -74,6 +89,7 @@ function parseArgs(argv) {
   if (!VALID_TARGETS.includes(args.target)) {
     throw new Error(`--target must be one of ${VALID_TARGETS.join('|')}`)
   }
+  args.capability = readCapabilityOptions(args)
   return args
 }
 
@@ -108,6 +124,14 @@ function printHuman(result) {
     process.stdout.write(`- readiness: ${result.selected.readiness}\n`)
     process.stdout.write(`- score: ${result.selected.score}\n`)
     process.stdout.write(`- path: ${result.selected.path}\n`)
+    if (result.query.capability) {
+      process.stdout.write('Content trials only (unrendered):\n')
+      for (const { id, capability: fit } of result.ranked) {
+        process.stdout.write(`${id}: ${fit.reason} ${fit.limits.join(' ')}\n`)
+        for (const page of fit.pages)
+          process.stdout.write(`  #${page.page} ${page.type}/${page.layoutId} — ${page.title}\n`)
+      }
+    }
     if (result.selected.visualGrammar) {
       const grammar = result.selected.visualGrammar
       process.stdout.write(`- visual: ${grammar.positioning || 'missing'}\n`)
@@ -132,7 +156,7 @@ function main() {
   const result = selectDeckKit(args)
   if (args.json) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`)
   else printHuman(result)
-  if (!result.passed) process.exit(1)
+  if (!result.passed) process.exitCode = 1
 }
 
 try {

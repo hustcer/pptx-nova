@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { createDeck, DESIGN } from '../../../assets/deckkits/cartesian/cartesian.kit.mjs'
 import { finishDesign } from '../../../assets/deckkits/shared/design-contract.mjs'
 import { canonicalSha256V1 as hash } from '../runtime/canonical-json.mjs'
-import { requestEvidence } from './request-evidence.mjs'
+import { requestComparison } from './request-comparison.mjs'
 
 export const proofSlide = 3,
   closingSlide = 5
@@ -10,7 +10,7 @@ const reviewSlides = [proofSlide + 1, closingSlide + 1]
 const requestStyle = 'pptx-nova-request-story/v1#'
 export const isRequestStory = (content) => content?.meta?.style?.startsWith?.(requestStyle) === true
 
-export function planRequestStory(
+export function prepareRequestStory(
   input,
   { technical = false, paired = true, showDelta = false, trend = false } = {},
 ) {
@@ -18,69 +18,34 @@ export function planRequestStory(
   if (typeof showDelta !== 'boolean') throw Error('Invalid proof direction')
   if (typeof technical !== 'boolean' || typeof paired !== 'boolean')
     throw Error('Invalid request story options')
-  if (!['合成数据', '业务数据'].includes(input?.sourceLabel))
-    throw Error('Choose 合成数据 or 业务数据 for sourceLabel')
-
-  const evidence = requestEvidence(input)
-  if (evidence.population !== 'all requests in each quarter')
-    throw Error('Expected all requests in each quarter as the denominator')
-  const { rows, claims } = evidence
-  const first = rows[0],
-    last = rows.at(-1)
-  if (!isDeepStrictEqual(input.keys, ['Q1', 'Q2', 'Q3', 'Q4']))
-    throw Error('Request story requires ordered Q1 through Q4')
-  if (
-    claims[0]?.kind !== 'verbatim' ||
-    claims.filter((c) => c.kind === 'verbatim').length !== 1 ||
-    claims.filter((c) => c.kind === 'computed').length !== 1
-  )
-    throw Error('Expected an opening question and one computed comparison')
-  const change = claims.find((c) => c.kind === 'computed')
-  if (!change || change.from !== first.key || change.to !== last.key)
-    throw Error('Expected first to last comparison')
-  const direction = { increase: '增加', decrease: '减少', unchanged: '持平' }[change.direction]
-  const question = technical
-    ? '如何从季度请求总量和成功率估算失败次数？'
-    : '从 Q1 到 Q4，估算失败次数如何变化？'
-  const source = input.sourceLabel + '   /   分母为各季度全部请求'
+  const comparison = requestComparison(input, { technical, showDelta })
+  const { evidence, categories, series, source, opening, proof, formula, close } = comparison
   const scope = {
     technical,
     paired,
     ...(showDelta ? { showDelta } : {}),
     ...(trend ? { trend } : {}),
   }
-  const chart = (name, unit, values) => ({
+  const chart = ({ name, unit, values }) => ({
     kind: 'column',
     caption: name + '  /  ' + unit,
-    data: {
-      categories: rows.map((r) => r.key),
-      series: [{ name, values }],
-    },
+    data: { categories: [...categories], series: [{ name, values }] },
   })
-  const volumes = chart(
-    '请求量',
-    '千次',
-    rows.map((r) => r.requests / 1000),
-  )
-  const percent = (r) => Number((r.success * 100).toFixed(7))
-  const rates = { ...chart('成功率', '%', rows.map(percent)), kind: 'line', yScale: { max: 100 } }
-  const failures = chart(
-    '估算失败请求',
-    '次',
-    rows.map((r) => r.estimatedFailures),
-  )
-  const lastPoint = rows.length - 1
+  const volumes = chart(series.volume)
+  const rates = { ...chart(series.rate), kind: 'line', yScale: { max: 100 } }
+  const failures = chart(series.failures)
+  const lastPoint = categories.length - 1
   failures.seriesStyles = [
     {
       points: [
         {
           point: lastPoint,
-          fill: { type: 'solid', color: DESIGN.colors[change.delta > 0 ? 'specimen1' : 'ink'] },
+          fill: { type: 'solid', color: DESIGN.colors[comparison.delta > 0 ? 'specimen1' : 'ink'] },
         },
       ],
     },
   ]
-  failures.caption += '   ·   Q4 ' + last.estimatedFailures
+  failures.caption += '   ·   Q4 ' + series.failures.values[lastPoint]
   const slides = [],
     outline = [],
     dependencies = []
@@ -109,8 +74,7 @@ export function planRequestStory(
     'wide',
     {
       label: '运营复盘   /   Q1 — Q4     ·     ' + input.sourceLabel,
-      title: technical ? '成功率的分母' : '流量与失败次数',
-      subtitle: question,
+      ...opening,
     },
     '提出首尾季度的比较问题',
     '开场提问',
@@ -122,14 +86,9 @@ export function planRequestStory(
       'wide',
       {
         label: '请求规模',
-        title: '先看请求量的变化',
+        title: comparison.volume.title,
         source,
-        body:
-          'Q1 为 ' +
-          first.requests +
-          ' 次，Q4 为 ' +
-          last.requests +
-          ' 次。这里统计请求，同一用户可能发起多次请求。',
+        body: comparison.volume.body,
         specimen: { kind: 'charts', charts: [volumes] },
       },
       '每季处理多少请求？',
@@ -141,15 +100,10 @@ export function planRequestStory(
       'cartesianAnalyticalSlide',
       'rail',
       {
-        label: '成功率',
+        label: comparison.rate.label,
         title: '成功率没有告诉我们失败次数',
         source,
-        body:
-          'Q1 为 ' +
-          percent(first) +
-          '%，Q4 为 ' +
-          percent(last) +
-          '%。估算失败次数时，还要看当季的请求总量。',
+        body: comparison.rate.body,
         specimen: { kind: 'charts', charts: [rates] },
       },
       '成功率的分母是什么？',
@@ -163,31 +117,18 @@ export function planRequestStory(
     volume()
     rate()
   }
-  const result = '估算失败次数' + direction
   page(
     paired ? 'cartesianComparisonSlide' : 'cartesianAnalyticalSlide',
     'wide',
     {
-      label: '首尾对照',
-      title:
-        showDelta && change.delta !== 0 ? result + ' ' + Math.abs(change.delta) + ' 次' : result,
-      body:
-        '请求总量从 ' +
-        first.requests +
-        ' 次变为 ' +
-        last.requests +
-        ' 次，估算失败次数从 ' +
-        first.estimatedFailures +
-        ' 次变为 ' +
-        last.estimatedFailures +
-        ' 次。',
+      ...proof,
       source,
       specimen: {
         kind: 'charts',
         charts: paired ? [trend ? { ...volumes, kind: 'line' } : volumes, failures] : [failures],
       },
     },
-    question,
+    opening.subtitle,
     paired ? '同序双图，各读各的纵轴' : '先读主图，再核对请求量',
     {
       Source: ['sourceLabel'],
@@ -203,26 +144,16 @@ export function planRequestStory(
     'cartesianStatementSlide',
     'reading',
     {
-      quote: '估算失败次数\n= 请求总量 ×（1 − 成功率）',
-      attribution: '成功率可能经过舍入，估算值需与原始日志核对',
+      quote: formula.terms.join('\n'),
+      attribution: formula.attribution,
     },
     '如何复算结果？',
     '可编辑公式文本与估算限制',
     {},
   )
-  page(
-    'cartesianClosingSlide',
-    'centered',
-    {
-      label: '回到原始日志',
-      title: result,
-      cta: technical ? '核对季度分母、舍入精度与实际失败记录' : '下一步核对日志中的实际失败记录',
-      contact: '请求次数不能代替受影响人数，也不能证明改动的因果效果',
-    },
-    '还需要确认哪些事实？',
-    '先读结论，再读限制',
-    { Title: ['requests', 'success'] },
-  )
+  page('cartesianClosingSlide', 'centered', close, '还需要确认哪些事实？', '先读结论，再读限制', {
+    Title: ['requests', 'success'],
+  })
   const content = {
     meta: {
       deckkit: 'cartesian',
@@ -237,7 +168,7 @@ export function planRequestStory(
     objective: slides[0].data.subtitle,
     artDirection: {
       mode: 'read',
-      audience: technical ? '技术人员' : '运营负责人',
+      audience: comparison.audience,
       idea: '按同一季度顺序对照规模、比率与次数',
       restraint: '仅比较给定数据，不推断因果',
     },
@@ -252,6 +183,12 @@ export function planRequestStory(
     assumptions: ['静态阅读版，按各季度全部请求估算失败次数，不能据此推断原因。'],
     requestStory: { input, scope },
   }
+  return { content, lock, evidence, dependencies }
+}
+
+export function planRequestStory(input, options) {
+  const { content, lock, evidence, dependencies } = prepareRequestStory(input, options)
+  const { paired } = lock.requestStory.scope
   const { patch } = attachRequestNotes(content, createDeck(content))
   dependencies.push(
     { slide: proofSlide, kind: 'notes', name: 'notes', inputs: ['requests', 'success'] },

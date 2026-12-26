@@ -1,5 +1,8 @@
 # Creation examples
 
+- [Ordered comparison](ordered-comparison.json) supplies quarterly request counts and success rates.
+- [Directed path](directed-path.json) supplies a schematic route and a proposal to bypass one station.
+  Use these two JSON inputs for [optional capability trials](../../../references/create/deckkit-mode.md#optional-capability-trials).
 - `decision-story.json` contains a fictional warehouse pilot for the [decision story planner](../../../references/create/narrative-quality.md#decision-story). Replace the source, claims, measurements, route and actions together.
 - `qbr-outline.json` shows a quarterly business review outline with page kinds, content and branding.
   It is outline input, rather than a DeckKit content manifest or an xdoc patch.

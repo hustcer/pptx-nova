@@ -1,0 +1,26 @@
+{
+  "lamp": {
+    "deck": "2e735b7dff096ad74919bcb9f96aacbbe15424eac8f70a7df12ac25d412bc257",
+    "png": "ee6a97a0d574d0b922974b60392526dfc141c64ddbcc7b222453b65eec38775a",
+    "page": 3,
+    "name": "S2_Attribution",
+    "id": 6,
+    "text": "18 CM FOLDED   /   20 CM SHELF   /   CABLE POWER ONLY",
+    "issue": "small-detached-evidence",
+    "observation": "2 cm 净空是主结论，但核算所需的两个尺寸和供电限制缩在下方一行，距离主句过远。",
+    "sizePt": 10,
+    "targetPt": 15
+  },
+  "bookings": {
+    "deck": "9c58d8f37d55097caba4513549775250fde932c159759b5a3669c59812cdef54",
+    "png": "f3145500bdbcb3c85a55f01db938c2fa32d686237d1ef5901074d09260d08085",
+    "page": 1,
+    "name": "S0_Description",
+    "id": 6,
+    "text": "North 超预算金额更高，South 相对预算增幅更大。",
+    "issue": "weak-lead",
+    "observation": "受众要找的两区结论只占标题下方一小段灰字，视觉重心落在泛称“两区订单”上。",
+    "sizePt": 15.5,
+    "targetPt": 21
+  }
+}

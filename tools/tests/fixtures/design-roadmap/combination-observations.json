@@ -1,0 +1,146 @@
+{
+  "identity": {
+    "binary": "3a400195aa2191dee7e9a726075a8898b9609c0733edc8c1c24c17ee64fca6d7",
+    "date": "2026-12-26",
+    "dpi": 144,
+    "contrast": "standard"
+  },
+  "records": {
+    "lamp": {
+      "page": 3,
+      "name": "S2_Attribution",
+      "id": 6,
+      "sizes": [10, 15],
+      "boxes": [
+        {
+          "xEmu": 1965960,
+          "yEmu": 4892040,
+          "wEmu": 8257032,
+          "hEmu": 411480
+        },
+        {
+          "xEmu": 1965960,
+          "yEmu": 4572000,
+          "wEmu": 8257032,
+          "hEmu": 411480
+        }
+      ],
+      "pixels": {
+        "changed": 14976,
+        "bounds": [543, 729, 1374, 794]
+      },
+      "contrast": 5.273974216601004,
+      "deck": "31ae298512926176044a63c0608044f39cbaf96e19f05c8cd6010fca900e7162",
+      "source": "2e735b7dff096ad74919bcb9f96aacbbe15424eac8f70a7df12ac25d412bc257",
+      "pages": [
+        "5a0e4b237c6f08f209a5f7747adcd9502d698ef2a99ae2a7af2c1dabbd81dcbf",
+        "21586d6bda5464d7164ccebba6ee0a8d4e02a3b9b23940bd73a4aa338cc073ed",
+        "061c4089f1cd10bb63a60bd6fc6601449c4fd994b2df2fdde1f55282d0b71c9b"
+      ],
+      "visualStatus": "review-required",
+      "composition": {
+        "id": "lamp",
+        "page": 3,
+        "fields": ["quoteMark", "quote", "attribution"],
+        "names": ["S2_QuoteMark", "S2_Quote", "S2_Attribution"],
+        "choice": {
+          "beauty": {
+            "votes": {
+              "A": 6,
+              "C": 0,
+              "T": 0
+            },
+            "winner": "A"
+          },
+          "preference": {
+            "votes": {
+              "A": 0,
+              "C": 6,
+              "T": 0
+            },
+            "winner": "C"
+          }
+        },
+        "parents": {
+          "A": "8f82c1e46d796da85dd3e8a1b01182613a3c64843dd68568474316fb3f2cc5f2",
+          "B": "cdcc59514d4422abdd897190e6543c7b331f05d329110bf8538ade67ff3ab12e",
+          "C": "7a45bb47bf3f98cfb0698dba3c6868e7647912d756c323f7bce2cab2d8a77209"
+        },
+        "review": "38662aed6c9557b311ef0c8d6070cc7c79eb33d53d3640cff43e88ad092f722e"
+      },
+      "composedPages": [
+        "5a0e4b237c6f08f209a5f7747adcd9502d698ef2a99ae2a7af2c1dabbd81dcbf",
+        "21586d6bda5464d7164ccebba6ee0a8d4e02a3b9b23940bd73a4aa338cc073ed",
+        "ee6a97a0d574d0b922974b60392526dfc141c64ddbcc7b222453b65eec38775a"
+      ]
+    },
+    "bookings": {
+      "page": 1,
+      "name": "S0_Description",
+      "id": 6,
+      "sizes": [15.5, 21],
+      "boxes": [
+        {
+          "xEmu": 484632,
+          "yEmu": 4160520,
+          "wEmu": 5303520,
+          "hEmu": 1005840
+        },
+        {
+          "xEmu": 484632,
+          "yEmu": 4160520,
+          "wEmu": 7185414,
+          "hEmu": 1005840
+        }
+      ],
+      "pixels": {
+        "changed": 21890,
+        "bounds": [81, 664, 1017, 709]
+      },
+      "contrast": 5.655451170768057,
+      "deck": "5a8f86d677df5aa2923b2de997fa4c7d511658f0fe8150d28931c2fa4119779c",
+      "source": "9c58d8f37d55097caba4513549775250fde932c159759b5a3669c59812cdef54",
+      "pages": [
+        "4f7c73fe0c39ebec8a05a96bc138c6827a2e1d75883ca70d98087222db368bba",
+        "97313c11520dd617c995686165c1572e57bc8a664b4145ccc0c7d8deb833ff93",
+        "d31442a28a3bd4c5a9bf890ea2a2958db15027c3cb7121e67230ccff603cc326"
+      ],
+      "visualStatus": "review-required",
+      "composition": {
+        "id": "bookings",
+        "page": 1,
+        "fields": ["subtitle"],
+        "names": ["S0_Description"],
+        "choice": {
+          "beauty": {
+            "votes": {
+              "A": 6,
+              "C": 0,
+              "T": 0
+            },
+            "winner": "A"
+          },
+          "preference": {
+            "votes": {
+              "A": 0,
+              "C": 6,
+              "T": 0
+            },
+            "winner": "C"
+          }
+        },
+        "parents": {
+          "A": "77d82537089834162fdf5eb4ed1df9ae4eb9e393d3dd2a621152bd4f420d5c43",
+          "B": "55aeaf427873fa0fd38c67cc2cc8bc4a4a5f5c96c1c86f14373afdd149490f18",
+          "C": "164d7f415dd309986315b79d744ac9dd0f90a837189730cd3b44c1feb4a644d5"
+        },
+        "review": "38662aed6c9557b311ef0c8d6070cc7c79eb33d53d3640cff43e88ad092f722e"
+      },
+      "composedPages": [
+        "f3145500bdbcb3c85a55f01db938c2fa32d686237d1ef5901074d09260d08085",
+        "97313c11520dd617c995686165c1572e57bc8a664b4145ccc0c7d8deb833ff93",
+        "d31442a28a3bd4c5a9bf890ea2a2958db15027c3cb7121e67230ccff603cc326"
+      ]
+    }
+  }
+}

@@ -1,0 +1,140 @@
+[
+  {
+    "id": "kiln",
+    "label": "陶艺工作室",
+    "title": "周末烧制",
+    "audience": "陶艺班学员",
+    "question": "周六能直接带作品来烧吗？",
+    "heading": "入窑前",
+    "body": "周六只接收已经预约的作品。",
+    "items": ["周五中午前登记", "每人最多两件", "作品必须完全干透"],
+    "mark": "※",
+    "A": {
+      "lead": "工作室周六开放，欢迎来访。",
+      "takeaway": "先登记，再送件",
+      "support": "周五中午截止登记，周六收件"
+    },
+    "C": {
+      "lead": "周六只收预约件，周五中午前登记。",
+      "takeaway": "周六不收未预约作品",
+      "support": "每人最多两件，必须干透"
+    }
+  },
+  {
+    "id": "ferry",
+    "label": "Harbour service",
+    "title": "Last crossing",
+    "audience": "Evening passengers",
+    "question": "Can someone arriving at 8 pm board the last ferry?",
+    "heading": "At the pier",
+    "body": "The final boat leaves at 8 pm.",
+    "items": ["Boarding ends at 7:50 pm", "Use the east gate", "Tickets are sold online only"],
+    "mark": "→",
+    "A": {
+      "lead": "Board before 7:50 pm for the 8 pm boat.",
+      "takeaway": "At 8 pm it is too late",
+      "support": "Boarding closes at 7:50 pm"
+    },
+    "C": {
+      "lead": "The last boat closes boarding at 7:50 pm.",
+      "takeaway": "Arrive before boarding closes",
+      "support": "7:50 pm cutoff for the 8 pm departure"
+    }
+  },
+  {
+    "id": "wind",
+    "label": "风电场   /   模拟周报",
+    "title": "检修排程",
+    "audience": "运维主管",
+    "question": "若以减少停机时长为目标，应优先处理哪个站？",
+    "heading": "两站停机记录",
+    "body": "统计周期为上周，未发生并发故障。",
+    "items": [
+      "海湾站停机 6 次，共 12 小时",
+      "山谷站停机 3 次，共 21 小时",
+      "本周目标是减少总停机时长"
+    ],
+    "mark": "∑",
+    "A": {
+      "lead": "比较两个站点的故障表现。",
+      "takeaway": "海湾站停机更频繁",
+      "support": "海湾 6 次，山谷 3 次"
+    },
+    "C": {
+      "lead": "优先山谷站，停机总时长更长。",
+      "takeaway": "山谷站次数少，停机却更久",
+      "support": "山谷 21 小时，海湾 12 小时"
+    }
+  },
+  {
+    "id": "audio",
+    "label": "Field recorder",
+    "title": "Stereo mode",
+    "audience": "Field recordists",
+    "question": "Is stereo available while saving power?",
+    "heading": "Choose a mode",
+    "body": "One recorder has two operating modes.",
+    "items": [
+      "Eco mode records mono for 12 hours",
+      "Studio mode records stereo for 5 hours",
+      "Both modes use the built-in microphones"
+    ],
+    "mark": "→",
+    "A": {
+      "lead": "Two modes for field work.",
+      "takeaway": "Eco lasts longer",
+      "support": "12 hours in Eco mode"
+    },
+    "C": {
+      "lead": "Switch to Studio for stereo.",
+      "takeaway": "Stereo needs Studio mode",
+      "support": "Studio 5 hours   /   Eco mono 12 hours"
+    }
+  },
+  {
+    "id": "orchard",
+    "label": "果园自采",
+    "title": "雨天安排",
+    "audience": "已购票的访客",
+    "question": "遇雨可以当天进园或改期吗？",
+    "heading": "改约办法",
+    "body": "下雨当天暂停入园，原票可以改期。",
+    "items": ["通过原订单选择新日期", "可免费改期一次", "改约后的门票不能再次改期"],
+    "mark": "→",
+    "A": {
+      "lead": "雨天不开放，持票可免费改约一次。",
+      "takeaway": "下雨别跑空，先改约",
+      "support": "原订单办理，限一次"
+    },
+    "C": {
+      "lead": "雨天停开，原订单可免费改期一次。",
+      "takeaway": "雨天暂停入园",
+      "support": "门票仅可免费改期一次"
+    }
+  },
+  {
+    "id": "cache",
+    "label": "Build system",
+    "title": "Cache policy",
+    "audience": "Release engineers",
+    "question": "Does a release build reuse cached outputs?",
+    "heading": "Two build paths",
+    "body": "The build kind determines cache access.",
+    "items": [
+      "Preview builds read cached outputs",
+      "Release builds always start clean",
+      "Both paths write a build log"
+    ],
+    "mark": "×",
+    "A": {
+      "lead": "Cache use depends on the build path.",
+      "takeaway": "Both paths write logs",
+      "support": "Keep the log for each build"
+    },
+    "C": {
+      "lead": "Release builds bypass the cache.",
+      "takeaway": "Only previews reuse outputs",
+      "support": "Release builds always start clean"
+    }
+  }
+]

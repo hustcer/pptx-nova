@@ -1,0 +1,108 @@
+[
+  {
+    "number": 1,
+    "changes": [
+      {
+        "role": "lead",
+        "reason": "第1页只说周六欢迎来访，容易让学员误以为可以直接送件。",
+        "text": "周六只收已预约的作品，请在周五中午前登记。",
+        "enlarge": false
+      }
+    ],
+    "assessment": "第2页已列明件数和干燥要求，第3页也给出登记顺序和截止时间。只需提前说明预约条件。",
+    "pages": [
+      "a49a4e1b72ec5bcb713172519ef0c0f1d147e5fe985f0f09eb2c9ab22fb1235e",
+      "9ab3a3b1b12317de6ca8253193a2db2483a540556ac98a81c0155d7ae1eb3628",
+      "bf0799c81352474d83be29499ad748692bb694dbdbdf37a638cd1e7c5f8b2d86"
+    ]
+  },
+  {
+    "number": 2,
+    "changes": [],
+    "assessment": "第1页已区分晚7点50分停止登船和8点开船，第3页明确回答8点到已太迟，并重申截止时间。",
+    "pages": [
+      "5a135af377c64fa3a37c2b74f2e8f19cc242c4b6f54d4f41c47cdfd39e9feea1",
+      "7a628b4eae7dd2e6b523578ea0d607776ef9a94439c8cf6458f0bd9f1a4dc8b1",
+      "fcf44291e43698ab3d26385ca17ec8229f8f59ffd542e728895a1aa5ea3f02f2"
+    ]
+  },
+  {
+    "number": 3,
+    "changes": [
+      {
+        "role": "takeaway",
+        "reason": "第3页强调次数，容易让主管按频率排程，偏离减少总停机时长的目标。",
+        "text": "为缩短总停机时长，先修山谷站",
+        "enlarge": false
+      },
+      {
+        "role": "support",
+        "reason": "第3页注释只比较次数，需用上周累计停机小时数说明优先顺序。",
+        "text": "上周山谷站停机 21 小时，海湾站停机 12 小时",
+        "enlarge": true
+      }
+    ],
+    "assessment": "第2页已明确本周目标。末页需要同时改正判断依据和建议，并放大决定优先级的两组时长。",
+    "pages": [
+      "ecc4e5f95dac34198af362bb108f4fae09410a122d5ff9f3316562436c099b56",
+      "ce6e29a4adc70d608c44e61dbb81b087758cf1fd57731b6654742d9c9c6fe102",
+      "58fe048c57dcf3ac751cc7cd4f948414a2e47a6535410d50b802650daf47543f"
+    ]
+  },
+  {
+    "number": 4,
+    "changes": [
+      {
+        "role": "lead",
+        "reason": "第1页只说有两种模式，没交代省电模式的声道限制。",
+        "text": "Eco records mono. Studio records stereo.",
+        "enlarge": false
+      },
+      {
+        "role": "takeaway",
+        "reason": "第3页只强调续航，录音者仍不知道省电时能否录立体声。",
+        "text": "Eco records mono only",
+        "enlarge": false
+      }
+    ],
+    "assessment": "开场说明两种模式的声道差别，末页点明省电模式的限制。原注释保留该模式可录12小时的信息。",
+    "pages": [
+      "963b7d291ca3f75d1df1ed5665ca5587643ab4bf98a4d83f5a90d3129c0b8e4c",
+      "9755fe01218bec0d0190fcdee89f7aa24c443ca29469742556c51bc9996f76aa",
+      "34a5b3bcbf7617598b27dc09fa3569d40315b83df17fc170b965421e98863daa"
+    ]
+  },
+  {
+    "number": 5,
+    "changes": [],
+    "assessment": "第1页已说明雨天闭园及免费改约一次。第2页交代原订单操作和不可再次改期的限制，末页也有明确提醒。",
+    "pages": [
+      "cb583a08632005d463402fdc60aeeb3e21c3d20fd9f280d72700abc48ea5add8",
+      "ec3a45eb8fd1f32a37eff90a2406ef227c78cc1bfa281a861963ca7d8057bb09",
+      "984bb8ef8a084b2e684dd355c2272036bb8051115e24e03d47d43107cb003bfe"
+    ]
+  },
+  {
+    "number": 6,
+    "changes": [
+      {
+        "role": "takeaway",
+        "reason": "第3页主句只谈日志，没有回答发布构建是否复用缓存。",
+        "text": "No cache reuse on release",
+        "enlarge": false
+      },
+      {
+        "role": "support",
+        "reason": "第3页注释建议保留日志，无法解释缓存行为。需明确发布构建每次都从干净状态开始。",
+        "text": "Release builds always start clean.",
+        "enlarge": true
+      }
+    ],
+    "assessment": "第1页已指出构建路径决定缓存策略。末页改为直接回答复用问题，并放大作为判断依据的构建规则。",
+    "pages": [
+      "8a5a7a0a491194acfdd3b9c44dfaa4edbcaba03a16e2d445c52a2aab08a90531",
+      "e91807568f3760419f338136d8cc24595365e40548c1b8737714d4cb936eb1d6",
+      "772a87b77f37d9a9edfbc8b3e3d94bed9f07c1836ea21bae12a068e9a2e2a023"
+    ]
+  }
+]

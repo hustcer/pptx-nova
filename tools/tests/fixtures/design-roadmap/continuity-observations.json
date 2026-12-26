@@ -1,0 +1,72 @@
+{
+  "identity": {
+    "binary": "3a400195aa2191dee7e9a726075a8898b9609c0733edc8c1c24c17ee64fca6d7",
+    "date": "2026-12-26",
+    "dpi": 144,
+    "contrast": "standard"
+  },
+  "records": {
+    "lamp": {
+      "source": "31ae298512926176044a63c0608044f39cbaf96e19f05c8cd6010fca900e7162",
+      "deck": "a754e2ba515548e29a77119c9fe2bffd61f2039249605ffd9d82cb2068fd1411",
+      "pages": [
+        "97423a676783fe6b96094cc0ceeb95cb876bd98b6c3101d66c1b0cbef0bfcc68",
+        "21586d6bda5464d7164ccebba6ee0a8d4e02a3b9b23940bd73a4aa338cc073ed",
+        "061c4089f1cd10bb63a60bd6fc6601449c4fd994b2df2fdde1f55282d0b71c9b"
+      ],
+      "diagnosis": "封面同时交代收纳条件与供电限制",
+      "targets": [
+        {
+          "slide": 0,
+          "id": 6,
+          "name": "S0_Description"
+        }
+      ],
+      "pixels": {
+        "1": {
+          "changed": 10332,
+          "bounds": [79, 667, 835, 697]
+        }
+      },
+      "visualStatus": "review-required"
+    },
+    "bookings": {
+      "source": "5a8f86d677df5aa2923b2de997fa4c7d511658f0fe8150d28931c2fa4119779c",
+      "deck": "821c9cd7b8bf39597963709512df59f68b2f4359f773d74d3701a14baad37b3d",
+      "pages": [
+        "4f7c73fe0c39ebec8a05a96bc138c6827a2e1d75883ca70d98087222db368bba",
+        "b23f7e3acea113025ee18882d2648bb27874efe7e48690378d2f1dd733027343",
+        "dfc93c999be3622fea477d3370f38b390dc311c6f5f9c27e9465fcc468ab5de3"
+      ],
+      "diagnosis": "图题说明排序变化，结尾解释基数并按区成对列出数值",
+      "targets": [
+        {
+          "slide": 1,
+          "id": 3,
+          "name": "S1_Title"
+        },
+        {
+          "slide": 2,
+          "id": 5,
+          "name": "S2_Quote"
+        },
+        {
+          "slide": 2,
+          "id": 6,
+          "name": "S2_Attribution"
+        }
+      ],
+      "pixels": {
+        "2": {
+          "changed": 22759,
+          "bounds": [84, 158, 871, 227]
+        },
+        "3": {
+          "changed": 42049,
+          "bounds": [434, 460, 1485, 807]
+        }
+      },
+      "visualStatus": "review-required"
+    }
+  }
+}

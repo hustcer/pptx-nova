@@ -1,0 +1,160 @@
+{
+  "run": "m34-full-Z1kkeR/formal-02",
+  "batch": "57a380a483fe7a3a0178d957f28ddf6fe1688811703c0a41bf9ef5020cbc2cbc",
+  "method": {
+    "schema": "pptx-nova-blind-method/v1",
+    "method": "97e3ee6492cb3eeaaf421d1fc9b4ad85b3046b75ac8a2cdd68cc55c095d9e613",
+    "scoring": "7af9571d256970ca778b18a88ca83260b75d45d2e2f91fd28bc26ccf97ecfc2d",
+    "runtime": "53c0497fd3dbe39df7b12ee64427f89b3747e7173af233ab9bf38eab84e16d24",
+    "briefs": "59c9a4d69047a0370a0cb8a8e1926d0338565f40932f3c1da7d5ae5a95c63b12",
+    "heldOut": ["bookings", "cooling", "lens", "residency"],
+    "node": "v24.23.0",
+    "platform": "darwin",
+    "version": "0.39.0 (62108557)",
+    "binary": "3a400195aa2191dee7e9a726075a8898b9609c0733edc8c1c24c17ee64fca6d7",
+    "date": "2026-12-26",
+    "conditions": "Frozen authored copy, no model during replay. Cartesian in reading mode. No per-arm asset swaps.",
+    "treatments": [
+      "A baseline",
+      "B fixed copy and evidence, visual change only",
+      "C conclusion first, same required facts"
+    ],
+    "holdout": "One shared A/B input and one C copy per topic. No changes to layout code or thresholds. Record every failed build. Only factual or mechanical input repairs may be rerun in fresh directories.",
+    "review": "Six independent readers. Single exposures first, two per arm. Balanced pairs. Four votes win. No pilot or partial ballots.",
+    "thresholds": "B beauty 8/12 and all categories. C preference 8/12 with nondecreasing accuracy and lower median correct latency. No automated promotion."
+  },
+  "topics": {
+    "operations": {
+      "pages": 6,
+      "split": "development",
+      "copyAB": "4702971116db96c4a92e453a4c131ea4e4071c8de35b830bcb489e4a02876646",
+      "source": "3770697d4b6d3f2f2ac6ae6c8cebe186c20ab000dff6c0af4dcdd98607abeb34",
+      "arms": {
+        "A": "2f61e5cfd98747aa3e2de17f3c7711166646b2f33d70771d745c31f6111d0a4b",
+        "B": "eb68c90f60415b55a2297c4bbe1ddeb5b5bda91ecd22fc59a3609cf113ef7d19",
+        "C": "4032b03b854fc962a54f2733e8401adb69d130b439b0111f270a6801c1723083"
+      }
+    },
+    "returns": {
+      "pages": 3,
+      "split": "development",
+      "copyAB": "8dadc96f398ec2d4398588b232680c5d48d93a9d531cc99badb42559e9e1f428",
+      "source": "f28f1882f2e205daa5ea1862ccde0afcd599182052f1dd4ccf32d0351309e31f",
+      "arms": {
+        "A": "031fa611481daceb65e37118436fcd12ce0d4f485c09f56bf59089743e870e8e",
+        "B": "ddfb7e8b4e14c96bd5b3b8fc11ba0fafe824f3488be69bd20113d9aa430a5156",
+        "C": "cdcc068c0917e337a5a9961e56a57a8f9c33ce66986761f824737502f0e86bfc"
+      }
+    },
+    "bookings": {
+      "pages": 3,
+      "split": "holdout",
+      "copyAB": "e12dba87c393ef8903468f3c38558cca1672bcba7b017092a210d90416cb3656",
+      "source": "b0ee2471904ab8810672481eeb0c18f2c30a72fd87441414d1c2f601a48c2317",
+      "arms": {
+        "A": "77d82537089834162fdf5eb4ed1df9ae4eb9e393d3dd2a621152bd4f420d5c43",
+        "B": "55aeaf427873fa0fd38c67cc2cc8bc4a4a5f5c96c1c86f14373afdd149490f18",
+        "C": "164d7f415dd309986315b79d744ac9dd0f90a837189730cd3b44c1feb4a644d5"
+      }
+    },
+    "route": {
+      "pages": 3,
+      "split": "development",
+      "copyAB": "de39571e4a1dbf28226eb7c39a6a232e283b643368c2d0ad130dea540696e75c",
+      "source": "22568ee79187b606fdf873f9cafb212b9e26b8f2ac53f1b229f541131fc8ea86",
+      "arms": {
+        "A": "24dfe8452f422e8163d5b897545f944207e6f4cb4cf370fa5862e5c95e8b0be9",
+        "B": "ef0693f5d423d83f8dc1b1301d378c6ea6505ac43f1b5bc2ed97e01083eaaa5f",
+        "C": "d2c744d094f04e96616d4a014516d47446110c404176544186c195e2f5897dad"
+      }
+    },
+    "queue": {
+      "pages": 3,
+      "split": "development",
+      "copyAB": "2a3b05cbfae1fbd0adb4926098eb50c74e6b961d83b9ca337fb4a5b9ee5ede57",
+      "source": "97406f328ac5013ca9e9833f2b4c5914d4db02d52f6891c315a292fe249ccbd0",
+      "arms": {
+        "A": "7b46dba13066eb7c8712682f8feab154b022e9afd8d082004df1ab04b9c146ac",
+        "B": "aebc956c445a26e46e43e2637e525b631c7a0d1f17f10a039bdf1cb8feb2eb63",
+        "C": "8544b757c84f90f819071babda38ecf3c0c0b28f49b994a6eac2e8e58f2b734f"
+      }
+    },
+    "cooling": {
+      "pages": 3,
+      "split": "holdout",
+      "copyAB": "2c191a1eb56d1ffbd70db0e8f23951a60b1c5bc9ce38be5d136dee7dd2c3eb65",
+      "source": "4ff38fbd421681d284dd6efb842cc7544588d51934194637fd355c74300639b3",
+      "arms": {
+        "A": "69ca6b8e56f5f0e245020f0acdd864cdd294e02c723085692a335ffbb5c4eb45",
+        "B": "66d8b8c73f43a5daf6f41249cd137d4446771c197db313482660bee420f8bf97",
+        "C": "511dea1c29862b88e1888cb15113b9c580722cb7662f6b25702d33f743d11930"
+      }
+    },
+    "earth": {
+      "pages": 3,
+      "split": "development",
+      "copyAB": "2076d880ba5d502f2531e068cc490a0f0f956be8ae698e5eb57ddbabbe07d349",
+      "source": "69eca70567ac3ae8c775928a01bf706c812017165d5ac67dcb9c892831f683d7",
+      "arms": {
+        "A": "231828e6f80cbd1d7db0e11013c7d0235f28192d0a10a6a07f9b2ce39e99893c",
+        "B": "eafd61268caa4293cff1afba01aa4ea833a134ec16062a66fd880d08eb431127",
+        "C": "11cd324e3812a4b5d3997bb561a53432ae334cae381a38fab85c7efd3ac6df19"
+      }
+    },
+    "lamp": {
+      "pages": 3,
+      "split": "development",
+      "copyAB": "af2571371f903e5d635513e2cd88aa923629b7830e4c0c7f62de25ae12cb6ec7",
+      "source": "bedff8da7f8eb367830362ce4b56d2e90e9a93c2b12a262a0533c6206b85b417",
+      "arms": {
+        "A": "8f82c1e46d796da85dd3e8a1b01182613a3c64843dd68568474316fb3f2cc5f2",
+        "B": "cdcc59514d4422abdd897190e6543c7b331f05d329110bf8538ade67ff3ab12e",
+        "C": "7a45bb47bf3f98cfb0698dba3c6868e7647912d756c323f7bce2cab2d8a77209"
+      }
+    },
+    "lens": {
+      "pages": 3,
+      "split": "holdout",
+      "copyAB": "7079264b95bc72e193a3d9b4d5e38ddcbe8cd1379618d165e5f075cc3c944e36",
+      "source": "aabf2182ba9ffcfb12445398a8d44eb9efa7a60c44adf28ae657a6e0e246add4",
+      "arms": {
+        "A": "d00b6da8f69c37ad8184abc4d16094f5e2b79a864981d0a102fc6525f2f17f23",
+        "B": "41465fcac1d20428107c17926b2aab6f3b5e1754bccaf962787765fa2003fcb8",
+        "C": "d580ce323ddcd7a3f427845335f8701c1afae8e1e44082cc74cd5c9c95115d48"
+      }
+    },
+    "library": {
+      "pages": 2,
+      "split": "development",
+      "copyAB": "08323fbb04e76347b7879036cf64b48f4bd0929f6ba4e097879d794e67088b29",
+      "source": "e8cb084a528228054a6a0882e3cf2b5ec0a434265a2425839a3040f083f1422b",
+      "arms": {
+        "A": "d22267995440c98c8d135c0b9c5863bcdc00933c38ab0825a118d43fa4ec6276",
+        "B": "114d69731ee9ed423d1ec74be17e774bbef90e753ff8686e5b32bf9d15387dae",
+        "C": "64367504542e71675597783442a2b65003bef41f8f692f5cab60d9bdb51841ba"
+      }
+    },
+    "minutes": {
+      "pages": 2,
+      "split": "development",
+      "copyAB": "552e734b4e388bff4ff9f38643f71e7b874b2fa157a83ab698ffa0c5db44dea2",
+      "source": "0a194f9cc067ad7617b5cb95b2d894e2106f7d5c3c477a0d3850336eebda7014",
+      "arms": {
+        "A": "2d9f0e44259e8ac0be2132a5171216c7b045d805ca479a63503fe58ed6435444",
+        "B": "0a03720905047ba1e1664eba77e593e6390de7e7b00d6f9d91f9f722a8143ac5",
+        "C": "efa6636eaa8137b990881fcbd6689958135bee8ffd6c7ebe995c7a0107f46ad0"
+      }
+    },
+    "residency": {
+      "pages": 2,
+      "split": "holdout",
+      "copyAB": "798ffdc5e1868f2a9c40e171d46849eff34b06853bb38c25ca15d245da04e557",
+      "source": "99b0eb46a8514605c685f380df2feffd1b8bbef10a449805d7775244019eff88",
+      "arms": {
+        "A": "880523a9ff0d917c596205e3dbd4ee78dd19397f1c974a39c28afb18d76d19db",
+        "B": "1951590d1feef6fe513c5912775d4d174f09f6f363f2ec768f44ca500d369809",
+        "C": "81ae82f00a35a6bb22c6a37ed3a92b7d9978c13df14075c7482f63a520ead9f9"
+      }
+    }
+  }
+}

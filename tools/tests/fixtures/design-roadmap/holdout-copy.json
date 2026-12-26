@@ -1,0 +1,117 @@
+{
+  "bookings": {
+    "label": "季度订单   /   合成数据",
+    "detail": "预算与实际   /   万元",
+    "mark": "%",
+    "categories": ["North", "South", "Budget"],
+    "charts": [
+      {
+        "caption": "超预算金额  /  元",
+        "name": "差额",
+        "values": [80000, 70000, 0]
+      },
+      {
+        "caption": "相对预算增幅  /  %",
+        "name": "增幅",
+        "values": [10, 14, 0]
+      }
+    ],
+    "source": "合成季度订单   /   Budget 表示恰好达到预算，差额和增幅均为零",
+    "base": {
+      "title": "两区订单",
+      "subtitle": "比较 North 和 South 的季度订单金额与预算。",
+      "heading": "两区都超过预算",
+      "body": "North 预算 80，实际 88。\nSouth 预算 50，实际 57。",
+      "close": "North 多 8 万元，South 多 7 万元",
+      "note": "相对各区预算，North 增长 10%，South 增长 14%"
+    },
+    "conclusion": {
+      "title": "谁领先？",
+      "subtitle": "North 超预算金额更高，South 相对预算增幅更大。",
+      "heading": "差额和增幅给出不同排序",
+      "body": "North 从预算 80 万元到实际 88 万元。South 从预算 50 万元到实际 57 万元。",
+      "close": "预算基数不同，排名随口径改变",
+      "note": "North 多 8 万元，增幅 10%。South 多 7 万元，增幅 14%。"
+    }
+  },
+  "cooling": {
+    "label": "Exhibit guide   /   Simulation",
+    "detail": "Fan control",
+    "mark": "=",
+    "base": {
+      "title": "Fan control",
+      "subtitle": "A simulated fan uses different temperatures to start and stop.",
+      "heading": "Three rules",
+      "body": "Read the temperature and check whether the fan is running.",
+      "items": [
+        "Above 30 °C, start the fan.",
+        "Below 24 °C, stop the fan.",
+        "From 24 °C to 30 °C inclusive, keep the previous state."
+      ],
+      "close": "At either limit, keep the previous state",
+      "note": "The limits are 24 °C and 30 °C"
+    },
+    "conclusion": {
+      "title": "Still on",
+      "subtitle": "A running fan stays on at 24 °C. It stops only below that point.",
+      "heading": "Check its state",
+      "body": "The fan can be on or off at the same temperature.",
+      "items": [
+        "Start only above 30 °C.",
+        "Stop only below 24 °C.",
+        "At 24 °C through 30 °C, including both limits, keep the previous state."
+      ],
+      "close": "An idle fan stays off at 30 °C",
+      "note": "Simulated fan control"
+    }
+  },
+  "lens": {
+    "label": "镜头选购   /   产品示意",
+    "detail": "镜头规格",
+    "wordmark": "Orin",
+    "color": "17365D",
+    "mark": "＋",
+    "base": {
+      "subtitle": "比较 Lite 与 Pro 的重量和防滴能力。",
+      "heading": "两款镜头",
+      "body": "按拍摄环境和携带重量选择。",
+      "items": ["Lite 重 210 g，不防滴", "Pro 重 350 g，支持防滴", "防滴不代表可以浸水"],
+      "close": "两款镜头相差 140 g",
+      "note": "Lite   /   210 g      Pro   /   350 g"
+    },
+    "conclusion": {
+      "subtitle": "需要防滴就选 Pro，比 Lite 多 140 g。",
+      "heading": "先看防滴需求",
+      "body": "Pro 能防滴，仍应避免浸水。",
+      "items": ["Pro 重 350 g，支持防滴", "Lite 重 210 g，不防滴", "两款重量相差 140 g"],
+      "close": "选 Pro，需要多携带 140 g",
+      "note": "Pro 支持防滴，Lite 不防滴"
+    }
+  },
+  "residency": {
+    "label": "Artist residency",
+    "detail": "Applications",
+    "base": {
+      "title": "Key dates",
+      "subtitle": "The residency accepts portfolios until 1 June.",
+      "heading": "Next steps",
+      "body": "The second deadline applies only to shortlisted artists.",
+      "items": [
+        "Submit your portfolio by 1 June.",
+        "Only shortlisted artists may send references by 8 June.",
+        "Decisions follow in July."
+      ]
+    },
+    "conclusion": {
+      "title": "References",
+      "subtitle": "Only shortlisted artists may send references, up to 8 June.",
+      "heading": "Who can apply?",
+      "body": "The later deadline does not extend the portfolio deadline.",
+      "items": [
+        "All portfolios are due by 1 June.",
+        "If shortlisted, send references by 8 June.",
+        "Expect a decision in July."
+      ]
+    }
+  }
+}

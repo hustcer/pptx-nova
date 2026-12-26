@@ -1,7 +1,6 @@
 import { PHOTO_FAMILY } from '../editorial-photo/registry.mjs'
 import { SCHOLAR_FAMILY } from '../paper-scholar/registry.mjs'
 import { MONOCHROME_FAMILY } from '../monochrome/registry.mjs'
-import { FOREST_FAMILY } from '../editorial-forest/registry.mjs'
 import { PINK_FAMILY } from '../pink-script/registry.mjs'
 import { JOURNAL_FAMILY } from '../teal-journal/registry.mjs'
 import { AQUA_FAMILY } from '../aqua-civic/registry.mjs'
@@ -23,19 +22,16 @@ import { CLAY_FAMILY } from '../warm-clay/registry.mjs'
 import { FOLIO_FAMILY } from '../stone-folio/registry.mjs'
 import { CARBON_FAMILY } from '../carbon-zine/registry.mjs'
 import { CITRON_FAMILY } from '../citron-press/registry.mjs'
-import { POSTER_FAMILY } from '../cream-poster/registry.mjs'
 import { YEARBOOK_FAMILY } from '../ivory-yearbook/registry.mjs'
 import { MEMO_FAMILY } from '../copper-memo/registry.mjs'
 export const DESIGN_FAMILIES = [
   MEMO_FAMILY,
   YEARBOOK_FAMILY,
-  POSTER_FAMILY,
   CITRON_FAMILY,
   CARBON_FAMILY,
   FOLIO_FAMILY,
   PHOTO_FAMILY,
   MONOCHROME_FAMILY,
-  FOREST_FAMILY,
   SCHOLAR_FAMILY,
   PINK_FAMILY,
   RESEARCH_FAMILY,

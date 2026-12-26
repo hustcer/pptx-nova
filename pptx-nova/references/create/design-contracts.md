@@ -2,7 +2,7 @@
 
 Read this reference when a selected catalog entry has `designContract`. Other DeckKits keep their
 existing workflow. [Aqua Civic](../../assets/deckkits/aqua-civic/intent.md) supports documentary comparisons, editable picture guides, ordered site diagrams and an editable composition ring. Registered designs include `biennale-yellow`, `cartesian`, `broadside`, `long-table`,
-`black-gold`, `green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine`, `citron-press`, `cream-poster`, `ivory-yearbook` and `copper-memo`; this is a pptx-nova
+`green-slate`, `clear-value`, `swiss-grid`, `mckinsey-blue`, `clear-impact`, `warm-clay`, `amber-ledger`, `monochrome`, `stone-folio`, `carbon-zine`, `citron-press`, `ivory-yearbook` and `copper-memo`; this is a pptx-nova
 extension, not a new xdoc format.
 
 `copper-memo` (`copper-memo/v1`) provides twelve institutional investment-committee memo
@@ -33,19 +33,6 @@ supply-vs-gap bars, 3-square risk impact registers, 3-path scenario fans, altern
 optional semantic Tabler icons on governance/action lists, and lightweight editable `pictureFill`
 stepped-paper architectural plates. Read its
 [intent](../../assets/deckkits/ivory-yearbook/intent.md) for capacities, contrast tokens, and
-manual-edit sync boundaries.
-
-`cream-poster` (`cream-poster/v1`) provides twelve hard-edged poster and campaign promotion
-responsibilities with twenty-four registered layouts grounded in continuous warm cream paper
-(`#F3E8D4`), charcoal ink (`#171717`), tomato vermilion (`#F05A39` / `#C93E22` / `#B83319`), and
-cobalt blue (`#2657D7`), reserving fluorescent chartreuse (`#D9F04A`) strictly for the cover date
-badge and the dark-closing CTA bar. It unifies tilted cut-paper cover headers, solid hard-edged
-color blocks, three-column cobalt pathways with optional semantic Tabler icons, proportional
-segmented arrow bars, seven-node milestone timelines, card-free KPI arrays with proportion bars,
-native single-series column/bar charts, open hairline native tables (zero default icons), circled
-deadline checklists with conversion funnels, dual cream/dark closing variants, and lightweight
-editable `pictureFill` cut-paper collage plates. Read its
-[intent](../../assets/deckkits/cream-poster/intent.md) for capacities, contrast tokens, and
 manual-edit sync boundaries.
 
 `citron-press` (`citron-press/v1`) provides twelve magazine-campaign editorial responsibilities and
@@ -176,21 +163,6 @@ Visible numeric formatting is separate from raw source values. Unsupported numbe
 the renderer's full-value fallback; inspect the visible output rather than claiming the requested
 format was applied.
 
-### Violet operational family
-
-`violet-momentum` uses `violet-operations/v1`: white evidence, near-black verdict cover,
-Electric Violet, open native tables, single-series native columns, convergence totals,
-outlined progress, milestone actions and ten-position ratings. Discover its ten roles and
-eighteen compositions through the same design/slots/build/Create commands. Read
-`assets/deckkits/violet-momentum/intent.md` for capacities and editing boundaries.
-
-All data, units, status wording, owners, dates and decisions come from content. Signed/zero
-numeric evidence stays unchanged; tiny observations can be subpixel. Independent annotations,
-derived gaps, tracks and bubbles require regeneration after manual data edits. The uniform
-violet series avoids redundant per-point style overrides. No image ingestion, forecast,
-animation or arbitrary existing-deck refurbishment is registered. Candidate status requires
-explicit selection and does not imply production/default eligibility.
-
 ## Maintainer boundary
 
 ### Poster family: Broadside
@@ -251,40 +223,7 @@ Picture readback checks presence, geometry and crop in addition to text/shape/ch
 Final canonical review and applicable native-host checks remain necessary. Candidate readiness
 does not prove arbitrary existing-deck refurbishment or preservation; fonts are not bundled.
 
-### Editorial family: Black Gold
-
-`black-gold` uses the `editorial-ledger/v1` family with six content types: `ledgerCoverSlide`,
-`ledgerSummarySlide`, `ledgerTrendSlide`, `ledgerMatrixSlide`, `ledgerRankingSlide`,
-`ledgerDecisionSlide`. Discover its own contract and content schemas; do not reuse Biennale fields.
-Its example is `assets/deckkits/black-gold/examples/content.json`.
-
-Trend pages choose full-width, explanation rail or a supporting native chart. Rankings choose a
-KPI rail or a lower KPI band. Matrices support bounded row densities. Content capacity and the
-geometry fingerprint, rather than random positions, determine valid changes. Repetition warnings
-remain review inputs. Full decks use light evidence and dark summary/action stages; an explicit
-`meta.designScope: "excerpt"` allows long evidence excerpts without inventing narrative stages.
-
-Each body page requires assertion, basis, source, as-of, unit and verdict. Cover fields differ and
-do not contain unused body slots. Dual-unit trends use `chart.categories` once; `secondary` supplies
-only kind/name/unit/values and inherits those categories. Current tested JSON projection omits a
-combo group, so the adapter uses two independently verifiable native plots.
-
-Matrix input has five headers and 3–5 rows (`name`, numeric `amount`, numeric `share` from 0–100,
-`representative`, `thesis`), plus `totalLabel`. The native table retains every cell's text. Share bars
-are editable shapes computed from the same source numbers; editing cells manually in PowerPoint
-does not automatically update the bars. Regenerate from content to keep them synchronized.
-Cells use one authored paragraph with automatic wrapping. Native cell style/OOXML equality is not
-proved by cell-text readback.
-
-Gold focus is counted from actual styled objects/points, with the cover rule exempt as structure.
-Bar/column focus uses an outline to avoid large accent fills; line endpoints use a small gold marker.
-The palette, typography, flat effects, chart kinds, axis/grid and table-rule restrictions are checked
-in patch operations. Gold pixel area, assertion quality and overall aesthetics require visual review.
-Native-table creation also runs the semantic audit and binds its report to finalization.
-
-The optional [finance research policy](../policies/finance-research.md) applies when requested content
-requires it; skin selection does not activate financial assumptions or conclusions. The catalog
-records the kit's production selection eligibility; arbitrary existing-deck refurbishment remains unverified.
+The optional [finance research policy](../policies/finance-research.md) applies to financial research tasks regardless of the selected design.
 
 ### Strategy family: Green Slate
 

@@ -1,3 +1,4 @@
+import { bridgeSteps } from '../shared/bridge.mjs'
 import { designHash, selectDesignLayout } from '../shared/design-contract.mjs'
 import { fitTextPlan } from '../shared/text-layout.mjs'
 export const number = (n) => {
@@ -924,39 +925,17 @@ export function compileSkyLayout(design, family, layoutId, variant, d, path = 'd
     cs.at(-1).forecastFrom = d.boundaryIndex
     notes(r.notes, d.notes)
   } else if (role === 'bridge') {
-    if (!near(d.opening + d.drivers.reduce((a, v) => a + v.value, 0), d.closing))
-      throw Error('Bridge opening + drivers must equal closing')
-    const f = r.plot,
-      [x, y, w, h] = f,
-      all = [
-        { label: d.openingLabel, value: d.opening },
-        ...d.drivers,
-        { label: d.closingLabel, value: d.closing },
-      ],
-      pos = [0, d.opening]
-    let sum = d.opening
-    for (const v of d.drivers) {
-      sum += v.value
-      pos.push(sum)
-    }
-    pos.push(d.closing)
-    const lo = Math.min(0, ...pos),
-      hi = Math.max(0, ...pos),
+    const [x, y, w, h] = r.plot,
+      all = bridgeSteps(d),
+      levels = all.map((v) => v.to),
+      lo = Math.min(0, ...levels),
+      hi = Math.max(0, ...levels),
       span = hi - lo || 1,
       scale = (v) => y + 0.3 + (h - 0.95) * (1 - (v - lo) / span),
       slot = w / all.length
     rule('BridgeZero', x, scale(0), w, 'navy')
-    sum = d.opening
     all.forEach((v, i) => {
-      let from, to
-      if (i === 0 || i === all.length - 1) {
-        from = 0
-        to = v.value
-      } else {
-        from = sum
-        to = sum + v.value
-        sum = to
-      }
+      const { from, to } = v
       const bx = x + i * slot + slot * 0.17,
         bw = slot * 0.66,
         top = Math.min(scale(from), scale(to)),

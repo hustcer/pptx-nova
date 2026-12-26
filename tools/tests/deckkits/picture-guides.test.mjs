@@ -8,7 +8,6 @@ const kits = {
   cartesian: [['image.editorial', 'image-left', 'image-right']],
   'midnight-pulse': [['cover.photo', 'widePhoto', 'photoRail']],
   'warm-clay': [['portrait', 'portrait', 'editorial', 'statement']],
-  'editorial-forest': [['visual', 'left', 'right']],
   'paper-scholar': [['case.photo', 'portrait', 'resultFirst']],
   monochrome: [['image', 'left', 'right']],
   'teal-journal': [

@@ -23,7 +23,6 @@ const cases = [
   ['teal-journal', 'journalOutlookSlide', 'notes'],
   ['blue-research', 'researchFindingsSlide', 'items'],
   ['pink-script', 'pinkClosingSlide', 'actions'],
-  ['editorial-forest', 'forestClosingSlide', 'items'],
   ['monochrome', 'monoListSlide', 'items', 'itemIcons'],
 ]
 

@@ -285,15 +285,6 @@
       "reviewPath": "cases/paper-scholar/golden-learning/review.md"
     },
     {
-      "id": "editorial-forest.golden-editorial",
-      "deckkit": "editorial-forest",
-      "kind": "golden",
-      "contentPath": "../../assets/deckkits/editorial-forest/examples/placeholder-content.json",
-      "buildPath": "../../assets/deckkits/editorial-forest/examples/build.mjs",
-      "expectedPath": "cases/editorial-forest/golden-editorial/expected.json",
-      "reviewPath": "cases/editorial-forest/golden-editorial/review.md"
-    },
-    {
       "id": "monochrome.golden-library",
       "deckkit": "monochrome",
       "kind": "golden",
@@ -374,15 +365,6 @@
       "buildPath": "../../assets/deckkits/citron-press/examples/build.mjs",
       "expectedPath": "cases/citron-press/golden-almanac/expected.json",
       "reviewPath": "cases/citron-press/golden-almanac/review.md"
-    },
-    {
-      "id": "cream-poster.golden-harbor",
-      "deckkit": "cream-poster",
-      "kind": "golden",
-      "contentPath": "../../assets/deckkits/cream-poster/examples/content.json",
-      "buildPath": "../../assets/deckkits/cream-poster/examples/build.mjs",
-      "expectedPath": "cases/cream-poster/golden-harbor/expected.json",
-      "reviewPath": "cases/cream-poster/golden-harbor/review.md"
     },
     {
       "id": "ivory-yearbook.golden-rail",

@@ -7,7 +7,6 @@ import * as cartesian from '../../../assets/deckkits/cartesian/cartesian.kit.mjs
 import * as clearImpact from '../../../assets/deckkits/clear-impact/clear-impact.kit.mjs'
 import * as clearValue from '../../../assets/deckkits/clear-value/clear-value.kit.mjs'
 import * as consultingDark from '../../../assets/deckkits/consulting-dark/consulting-dark.kit.mjs'
-import * as editorialForest from '../../../assets/deckkits/editorial-forest/editorial-forest.kit.mjs'
 import * as greenSlate from '../../../assets/deckkits/green-slate/green-slate.kit.mjs'
 import * as longTable from '../../../assets/deckkits/long-table/long-table.kit.mjs'
 import * as mckinseyBlue from '../../../assets/deckkits/mckinsey-blue/mckinsey-blue.kit.mjs'
@@ -25,7 +24,6 @@ import * as violetMomentum from '../../../assets/deckkits/violet-momentum/violet
 import * as warmClay from '../../../assets/deckkits/warm-clay/warm-clay.kit.mjs'
 import * as carbonZine from '../../../assets/deckkits/carbon-zine/carbon-zine.kit.mjs'
 import * as citronPress from '../../../assets/deckkits/citron-press/citron-press.kit.mjs'
-import * as creamPoster from '../../../assets/deckkits/cream-poster/cream-poster.kit.mjs'
 import * as ivoryYearbook from '../../../assets/deckkits/ivory-yearbook/ivory-yearbook.kit.mjs'
 import * as copperMemo from '../../../assets/deckkits/copper-memo/copper-memo.kit.mjs'
 import { deckkitModulePath } from './module-path.mjs'
@@ -42,7 +40,6 @@ const BUNDLED_DECKKIT_MODULES = new Map([
   ['clear-impact', clearImpact],
   ['clear-value', clearValue],
   ['consulting-dark', consultingDark],
-  ['editorial-forest', editorialForest],
   ['green-slate', greenSlate],
   ['long-table', longTable],
   ['mckinsey-blue', mckinseyBlue],
@@ -60,7 +57,6 @@ const BUNDLED_DECKKIT_MODULES = new Map([
   ['warm-clay', warmClay],
   ['carbon-zine', carbonZine],
   ['citron-press', citronPress],
-  ['cream-poster', creamPoster],
   ['ivory-yearbook', ivoryYearbook],
   ['copper-memo', copperMemo],
 ])

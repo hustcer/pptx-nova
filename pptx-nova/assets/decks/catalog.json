@@ -258,38 +258,6 @@
       "status": "preview"
     },
     {
-      "id": "cream-poster-showcase",
-      "name": "cream-poster DeckKit Showcase",
-      "type": "deckkit-showcase",
-      "deckkit": "cream-poster",
-      "caseId": "cream-poster.golden-harbor",
-      "path": "../examples/deckkits/cream-poster/deck.pptx",
-      "preview": "../examples/deckkits/cream-poster/contact-sheet.webp",
-      "content": "../examples/deckkits/cream-poster/content.json",
-      "summary": "../examples/deckkits/cream-poster/summary.json",
-      "bestFor": [
-        "brand campaign deck",
-        "festival or event launch",
-        "destination promotion",
-        "品牌活动推广",
-        "文化节策划与复盘"
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "editorial-forest-showcase",
-      "name": "editorial-forest DeckKit Showcase",
-      "type": "deckkit-showcase",
-      "deckkit": "editorial-forest",
-      "caseId": "editorial-forest.golden-editorial",
-      "path": "../examples/deckkits/editorial-forest/deck.pptx",
-      "preview": "../examples/deckkits/editorial-forest/contact-sheet.webp",
-      "content": "../examples/deckkits/editorial-forest/content.json",
-      "summary": "../examples/deckkits/editorial-forest/summary.json",
-      "bestFor": ["editorial review", "research recap", "studio update"],
-      "status": "preview"
-    },
-    {
       "id": "editorial-photo-showcase",
       "name": "editorial-photo DeckKit Showcase",
       "type": "deckkit-showcase",

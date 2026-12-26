@@ -82,7 +82,7 @@ Biennale Yellow 2.0 保留九个页型名称，全部经注册合同执行；数
 Monochrome 0.3.0 提供十二类职责、二十六个注册构图；十六页完整示例保留原始 HTML 的全部
 页面语法。奶油纸、轻量标题、等宽结构文字、细规则线与开放式构图通过合同执行，支持中英混排。
 原生柱图/环图要求原值、单位与来源；图壳仅为可编辑占位，独立图例需重新生成以同步手改数据。
-当前为 candidate，须显式选择；容量、字体与验证边界见 [设计与迁移说明](monochrome/intent.md)。
+当前为 production；容量、字体与验证边界见 [设计与迁移说明](monochrome/intent.md)。
 
 Cartesian 2.2 保留十个编辑式页型，另提供五个原生展示页型，共二十八个注册布局，
 全部经注册组件计划执行。编辑式图表必须提供单位、来源；展示页须提供来源，并在说明中标明适用的单位。
@@ -136,22 +136,20 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 
 下列展示稿使用 `meta.photoMode: "placeholder"`。点击 PowerPoint 编辑视图中图框中央的插图控件，插入后检查主体和边缘。图框内标注的是矩形图框宽高比。弧线、书页和窗格都是可编辑的底图。
 
-| 示例输入                                                               | 版本  | 展示稿位置                                                           | 构图       |
-| ---------------------------------------------------------------------- | ----- | -------------------------------------------------------------------- | ---------- |
-| [Aqua Civic](aqua-civic/examples/content.json)                         | 1.0.0 | 封面（第 1 页）、双图（第 4 页）                                     | 水岸弧线   |
-| [Broadside](broadside/examples/placeholder-content.json)               | 2.2.0 | 图文分栏（第 4 页）                                                  | 橙黑海报   |
-| [Cartesian](cartesian/examples/placeholder-content.json)               | 2.2.0 | 图文统计（第 5 页）                                                  | 同心取景环 |
-| [Midnight Pulse](midnight-pulse/examples/placeholder-content.json)     | 0.3.0 | 封面（第 1 页）                                                      | 青蓝弧光   |
-| [Warm Clay](warm-clay/examples/placeholder-content.json)               | 0.3.0 | 封面（第 1 页）                                                      | 陶器与拱窗 |
-| [Editorial Forest](editorial-forest/examples/placeholder-content.json) | 0.3.0 | 特写（第 4 页）                                                      | 三片叶形   |
-| [Paper Scholar](paper-scholar/examples/placeholder-content.json)       | 1.2.0 | 案例（第 7 页）                                                      | 书页与书签 |
-| [Monochrome](monochrome/examples/placeholder-content.json)             | 0.3.0 | 图文分栏（第 4 页）                                                  | 明暗窗格   |
-| [Teal Journal](teal-journal/examples/placeholder-content.json)         | 1.4.0 | 封面（第 1 页）、样本（第 6 页）                                     | 水岸手记   |
-| [Carbon Zine](carbon-zine/examples/content.json)                       | 0.1.0 | 封面、目录、特写、全幅、拼图、漏斗、三联、陈述、路线（9 页 20 图位） | 暗房光束   |
-| [Citron Press](citron-press/examples/content.json)                     | 0.1.0 | 封面、指标、案例三联、主理人访谈、展望收束（5 页 7 图位）            | 暖灰半调   |
-| [Cream Poster](cream-poster/examples/content.json)                     | 0.1.0 | 封面、案例三联（2 页 4 图位）                                        | 剪纸拼贴   |
-| [Ivory Yearbook](ivory-yearbook/examples/content.json)                 | 0.1.0 | 封面、实地档案三联（2 页 4 图位）                                    | 阶梯纸雕   |
-| [Copper Memo](copper-memo/examples/content.json)                       | 0.1.0 | 封面（plate-right）、实地档案三联（2 页 4 图位）                     | 斜切铜版   |
+| 示例输入                                                           | 版本  | 展示稿位置                                                           | 构图       |
+| ------------------------------------------------------------------ | ----- | -------------------------------------------------------------------- | ---------- |
+| [Aqua Civic](aqua-civic/examples/content.json)                     | 1.0.0 | 封面（第 1 页）、双图（第 4 页）                                     | 水岸弧线   |
+| [Broadside](broadside/examples/placeholder-content.json)           | 2.2.0 | 图文分栏（第 4 页）                                                  | 橙黑海报   |
+| [Cartesian](cartesian/examples/placeholder-content.json)           | 2.2.0 | 图文统计（第 5 页）                                                  | 同心取景环 |
+| [Midnight Pulse](midnight-pulse/examples/placeholder-content.json) | 0.3.0 | 封面（第 1 页）                                                      | 青蓝弧光   |
+| [Warm Clay](warm-clay/examples/placeholder-content.json)           | 0.3.0 | 封面（第 1 页）                                                      | 陶器与拱窗 |
+| [Paper Scholar](paper-scholar/examples/placeholder-content.json)   | 1.2.0 | 案例（第 7 页）                                                      | 书页与书签 |
+| [Monochrome](monochrome/examples/placeholder-content.json)         | 0.3.0 | 图文分栏（第 4 页）                                                  | 明暗窗格   |
+| [Teal Journal](teal-journal/examples/placeholder-content.json)     | 1.4.0 | 封面（第 1 页）、样本（第 6 页）                                     | 水岸手记   |
+| [Carbon Zine](carbon-zine/examples/content.json)                   | 0.1.0 | 封面、目录、特写、全幅、拼图、漏斗、三联、陈述、路线（9 页 20 图位） | 暗房光束   |
+| [Citron Press](citron-press/examples/content.json)                 | 0.1.0 | 封面、指标、案例三联、主理人访谈、展望收束（5 页 7 图位）            | 暖灰半调   |
+| [Ivory Yearbook](ivory-yearbook/examples/content.json)             | 0.1.0 | 封面、实地档案三联（2 页 4 图位）                                    | 阶梯纸雕   |
+| [Copper Memo](copper-memo/examples/content.json)                   | 0.1.0 | 封面（plate-right）、实地档案三联（2 页 4 图位）                     | 斜切铜版   |
 
 不透明图片能覆盖底图和比例。透明图片或留白会露出底图，可在选择窗格中隐藏同页 `S…_Picture1` 后带有后缀的底图和 `Guide`，保留无后缀的图片控件。图注独立可改。
 
@@ -159,7 +157,7 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 
 ## Editorial Photo
 
-`editorial-photo` 2.2.0 为 candidate。采用 `photo-journal/v1` 合同，含二十种图文布局及原生陈述、单系列柱图、三列表格。图表接收 3–6 个不同分类，表格含表头共 3–5 行。故事页可用一个 Tabler `icons` 数组项替换刊头标记。
+`editorial-photo` 2.2.0 为 production。采用 `photo-journal/v1` 合同，含二十种图文布局及原生陈述、单系列柱图、三列表格。图表接收 3–6 个不同分类，表格含表头共 3–5 行。故事页可用一个 Tabler `icons` 数组项替换刊头标记。
 
 2.2 默认使用 `saffron`，以象牙白和深咖为底色，搭配金黄与柿橙。示意模式下，用可编辑的圆形和曲线标出图框，双联和三联图共享连续的轮廓。填入不透明图片会覆盖底图。使用透明素材或留白时，按图位名检查并移除多余的 `Mat`、`Sun`、`Fold`、`Edge`、`Guide` 对象。指定 `meta.photoPalette` 为 `indigo` 可保留 2.1 的配色和纯色示意。更新后请重新生成并核对实图绑定。
 
@@ -247,11 +245,10 @@ Midnight Pulse 提供深黑蓝运营报告、叠层深蓝／深青薄雾、青�
 不要把特定风格下沉到 core。通用入口共享校验；构建和标准 create runner 还会保存设计计划、
 检查应用后的对象和原生数值。详见 `../../references/create/design-contracts.md`。
 
-合同路线包括 Consulting Dark、Biennale、Cartesian、Broadside、Long Table、Swiss Grid、McKinsey Blue、Black Gold、Green Slate 与 Clear Value 等风格；完整套件列表以 catalog 为准。Consulting Dark 2.1 保留深蓝首尾与大小不同的圆形装饰，
+合同路线包括 Consulting Dark、Biennale、Cartesian、Broadside、Long Table、Swiss Grid、McKinsey Blue、Green Slate 与 Clear Value 等风格；完整套件列表以 catalog 为准。Consulting Dark 2.1 保留深蓝首尾与大小不同的圆形装饰，
 所有内容页统一深蓝底，以暖白正文、暖铜数字、浅青输出关系和开放台账、比较栏、共享时间轴替换重复切角面板，提供十类职责、二十个注册布局及英文完整示例；支持中文和混排，
 原生条形图保留负数、零与极小值，表格逐格回读。字段迁移和编辑同步边界见 `consulting-dark/intent.md`。
-Black Gold 增加原生表格逐格回读、单焦点与
-期刊图表/表格规则；Green Slate 增加深色策略报告构图、带底色标签、形状内编号、按时长分配的
+Green Slate 增加深色策略报告构图、带底色标签、形状内编号、按时长分配的
 阶段路线图和独立说明区。Clear Value 增加白底衬线研究报告、多图证据板、可变列矩阵、原生环图、
 预测柱虚线边界和面积成比例的可编辑圆。candidate 状态不等于 production/default 交付资格。开发者从设计规范和
 参考图迁入新风格时，使用仓库内 deckkit-maker 的 design-source 路线，保持运行时自包含。
@@ -386,7 +383,7 @@ promotion。
 24 种注册构图；以纯炭黑（`#000101`）、纯白层级、封面专属红至品红 11 柱均衡条、描边胶囊标签、
 阶梯筛测漏斗、错位三联图、单色原生柱图/环图及开放细线原生表格组织叙事，支持中文、英文与混排。
 图位默认由暗房单色原生矢量与透明可填图矩形（`*_Fill_*`）构成，可在 PowerPoint 中直接“形状填充 → 图片”换图。
-当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](carbon-zine/intent.md) 及
+当前为 production；能力、同步边界与验收记录见 [intent](carbon-zine/intent.md) 及
 [benchmark review](../../benchmarks/visual/cases/carbon-zine/golden-nocturne/review.md)。
 
 `citron-press` 0.1.0 为暖灰纸底与柠檬黄信号的编辑杂志套件（`citron-press/v1`），提供 12 种页面职责、
@@ -394,23 +391,15 @@ promotion。
 保留左上齐边胶囊标签、封面弧切暗调版画与底栏、权重比例时段条、白/章节色/纯黑三栏行动矩阵、反黑引语跨页，
 并扩展原生单系列柱/条图、原生环图、开放细线原生表与四季波次路线图，支持中文、英文与混排。
 图位采用暖炭黑半调原生矢量与透明可填图矩形（`*_Fill_*`），可在 PowerPoint 中直接“形状填充 → 图片”换图。
-当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](citron-press/intent.md) 及
+当前为 production；能力、同步边界与验收记录见 [intent](citron-press/intent.md) 及
 [benchmark review](../../benchmarks/visual/cases/citron-press/golden-almanac/review.md)。
-
-`cream-poster` 0.1.0 为奶油纸底与番茄红／钴蓝硬边拼贴海报套件（`cream-poster/v1`），提供 12 种页面职责、
-24 种注册构图；以连续暖奶油纸（`#F3E8D4`）、炭黑墨色（`#171717`）、番茄红（`#F05A39`/`#C93E22`/`#B83319`）与
-钴蓝（`#2657D7`）平涂硬边几何组织叙事，保留封面斜切红条与荧光黄绿日期签（`#D9F04A`）、对比比例条、四色块矩阵、
-三栏钴蓝编号路径、分段箭头时长条、七日单线时间轴、无卡片 KPI 阵列、圈注截止清单与三步漏斗，以及奶油/暗底荧光绿 CTA 双模式收尾，
-并扩展原生单系列柱/条图、开放细线原生表（默认无图标）与可编辑剪纸拼贴图位（`*_Fill_*`），支持中文、英文与混排。
-当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](cream-poster/intent.md) 及
-[benchmark review](../../benchmarks/visual/cases/cream-poster/golden-harbor/review.md)。
 
 `ivory-yearbook` 0.1.0 为暖米纸底与编辑荧光标记的机构年鉴与年度报告套件（`ivory-yearbook/v1`），提供 12 种页面职责、
 24 种注册构图；以连续暖米纸（`#F2EFE6`）、纯黑观点标题（`#000000`）、深海军蓝（`#05225A`）与暖石炭灰（`#B8B2A2`）对比，
 辅以七色高对比荧光标记（金黄、翠绿、粉红、淡紫、玫瑰、蜜桃、薄荷，均配纯黑字）、原生双系列/多期柱图、开放细线原生表（默认无图标）、
 100% 构成条、二维气泡坐标图、供需缺口条、三格影响度风险台账、三路径情景扇形图，以及深海军蓝阶梯色块章节页、交替节点时间轴与
 可编辑阶梯纸雕图位（`*_Fill_*`），支持中文、英文与混排。
-当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](ivory-yearbook/intent.md) 及
+当前为 production；能力、同步边界与验收记录见 [intent](ivory-yearbook/intent.md) 及
 [benchmark review](../../benchmarks/visual/cases/ivory-yearbook/golden-rail/review.md)。
 
 `copper-memo` 0.1.0 为暖羊皮纸底与焦铜／深海军蓝结构的机构投委会备忘录套件（`copper-memo/v1`），提供 12 种页面职责、
@@ -418,5 +407,5 @@ promotion。
 焦铜观点标题与模块横带（`#B14E31`）、深海军蓝开放细线原生表（默认无图标、零竖线）、浅粉铜假设注记块（`#EBDDD4`）、原生环图／折线图／双系列柱图，
 以及数据派生的分段诊断板、现金流瀑布桥、足球场估值区间条、情景概率轨道与三组色条治理清单组织叙事，支持中文、英文与混排；
 `memoPropositionSlide` 与 `memoApprovalSlide` 支持可选 Tabler 语义图标，`memoDossierSlide` 与封面 `plate-right` 提供轻量可编辑斜切铜版图位（`*_Fill_*`），
-可在 PowerPoint 中直接“形状填充 → 图片”换图。当前为 candidate，须显式选择；能力、同步边界与验收记录见 [intent](copper-memo/intent.md) 及
+可在 PowerPoint 中直接“形状填充 → 图片”换图。当前为 production；能力、同步边界与验收记录见 [intent](copper-memo/intent.md) 及
 [benchmark review](../../benchmarks/visual/cases/copper-memo/golden-northstar/review.md)。

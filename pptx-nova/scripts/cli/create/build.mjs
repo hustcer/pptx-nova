@@ -194,5 +194,6 @@ try {
   }
 } catch (error) {
   console.error(`[error] ${error.message}`)
-  process.exit(1)
+  // Let piped stderr drain, including per-slide errors in large validation reports.
+  process.exitCode = 1
 }

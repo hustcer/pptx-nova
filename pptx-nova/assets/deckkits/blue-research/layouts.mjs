@@ -1,3 +1,4 @@
+import { bridgeSteps } from '../shared/bridge.mjs'
 import { designHash, selectDesignLayout, textUnits } from '../shared/design-contract.mjs'
 import { fitTextPlan } from '../shared/text-layout.mjs'
 
@@ -13,7 +14,6 @@ export const numberFormat = (xs) =>
     : xs.every(Number.isInteger)
       ? '0'
       : '0.0'
-const near = (a, b) => Math.abs(a - b) <= 1e-8 * Math.max(1, Math.abs(a), Math.abs(b))
 export function compileResearchLayout(design, family, id, variant, d, path = 'data') {
   const b = design.research,
     r = variant.regions,
@@ -322,38 +322,23 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
       { bold: true, color: 'navy' },
     )
   } else if (role === 'bridge') {
-    if (!near(d.opening + d.drivers.reduce((a, v) => a + v.value, 0), d.closing))
-      throw Error('Bridge opening + drivers must equal closing')
-    const f = r.plot,
-      [x, y, w, h] = f,
-      all = [
-        { label: d.openingLabel, value: d.opening },
-        ...d.drivers,
-        { label: d.closingLabel, value: d.closing },
-      ],
-      cum = [0, d.opening]
-    let sum = d.opening
-    d.drivers.forEach((v) => {
-      sum += v.value
-      cum.push(sum)
-    })
-    const lo = Math.min(0, ...cum),
-      hi = Math.max(0, ...cum),
+    const [x, y, w, h] = r.plot,
+      all = bridgeSteps(d),
+      levels = all.slice(0, -1).map((v) => v.to),
+      lo = Math.min(0, ...levels),
+      hi = Math.max(0, ...levels),
       span = hi - lo || 1,
       yy = (v) => y + 0.6 + (h - 1.25) * (1 - (v - lo) / span),
       slot = w / all.length
     tx('BridgeUnit', [x, y, w, 0.3], d.unit, 'small', 'unit', { color: 'navy' })
     line('BridgeZero', x, yy(0), w, 'navy')
-    sum = d.opening
     all.forEach((v, i) => {
       const endpoint = i === 0 || i === all.length - 1,
-        from = endpoint ? 0 : sum,
-        to = endpoint ? v.value : sum + v.value,
+        { from, to } = v,
         bx = x + i * slot + 0.14 * slot,
         bw = slot * 0.72,
         top = Math.min(yy(from), yy(to)),
         height = Math.abs(yy(from) - yy(to))
-      if (!endpoint) sum = to
       if (height)
         box(
           'BridgeBar' + i,

@@ -20,7 +20,6 @@ export function validateDeckkitContent(content, options = {}) {
         'cartesian',
         'midnight-pulse',
         'warm-clay',
-        'editorial-forest',
         'paper-scholar',
         'monochrome',
         'teal-journal',
@@ -29,7 +28,6 @@ export function validateDeckkitContent(content, options = {}) {
         'swiss-grid',
         'carbon-zine',
         'citron-press',
-        'cream-poster',
         'ivory-yearbook',
         'copper-memo',
       ].includes(options.deckkit || content.meta.deckkit)

@@ -91,6 +91,45 @@ node tools/route-study.mjs motion "$run_dir/01"
 node tools/run-tests.mjs workflows/route-motion.test.mjs workflows/route-study.test.mjs
 ```
 
+## 路线与印刷工艺的整场复核
+
+2026-12-27，M5.3 在 `m53-epiITd/01` 用 xdoc 0.39.0 (80071acb) 和 Cartesian 2.2.0 生成四份三页稿。每题从同一输入分别生成带原生动效和完全不带动效的 PPTX。需要减少动效时直接选后者或阅读 PDF。没有检测系统偏好或自动切换版本。
+
+| 题材                                                                | 三页顺序               | 放映时的变化                                                                            | 静态阅读时要核对的事实                                                                      |
+| ------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 场地路线                                                            | 对照 → 全貌 → 原有交接 | 仅原路线 C 从第 1 页匹配到第 2 页，Morph 800 ms。第 3 页 Fade 后依次揭示 B → C、C → D。 | 首页右图从 B 直达 D。末页画的是原路线，提案中的复核责任尚未确定。                           |
+| [画册印制](../tools/tests/fixtures/design-roadmap/print-proof.json) | 全貌 → 纸样交接 → 对照 | 两次 Fade，交接提前到第 2 页，依次揭示 P → Q、Q → I。工序只有先后关系，不做位置匹配。   | 黑底 Q 一直表示编辑签样。末页右图保留 P 打样，省去 Q 后直接印刷，封面颜色由谁确认仍待决定。 |
+
+两题的 Fade 都是 300 ms。交接页每组箭头和终点一起淡入，前组完成后再显示后组，每组 350 ms。回读确认两对相邻页都保留各自的焦点。无动效版保留焦点位置，去除转场、入场效果和强制匹配名。印刷稿沿用左右栏的“原路线”和“提议路线”，标题和页脚明确箭头只表示工序先后。末页双栏的节点文字最密，原尺寸复核仍能读清。
+
+Mac PowerPoint 16.118.1 打开四份稿件均无修复弹窗。每份从首页开始连续翻两次，均读回 1 → 2 → 3，无定时翻页。各目录的 `playback.json` 记录候选摘要、宿主转场、效果目标、时长和页序。路线动效稿另通过 `morph-playback.json` 专项检查。分组开始时间来自文件回读，未测量逐帧插值，也未测试 Windows。
+
+每份 PDF 均逐页提取文字，忽略空白后核对标题、正文、图注和节点顺序，Unicode 缺字及映射错误均为零。按 144 dpi 重绘的 12 页与对应的 Create 预览逐字节一致。同题两版的 PDF 文件摘要也相同。自动复跑比较文字和逐页 PNG，允许 PDF 容器元数据变化。见 `*-rehearsal.json`、各目录的 `pdf-text.json` 与 `pdf-pages/`。四稿 vision 高中低均为零，结构检查仅提示七种未使用的调色板颜色，Office 兼容检查通过。
+
+四份稿件均通过逐页复核和标准 Create 发布。每份 `output.pptx` 与放映副本的 SHA-256 一致。下表列出摘要前 12 位，便于与复跑结果核对。
+
+| 题材     | 动效 PPTX      | 无动效 PPTX    | 静态 PDF       |
+| -------- | -------------- | -------------- | -------------- |
+| 场地路线 | `b502eca2a838` | `d2c744d094f0` | `2e6a742f538d` |
+| 画册印制 | `24aeb3253dd9` | `b4ca1529a7e7` | `530bbf40d075` |
+
+复跑使用新目录。第一条 Node 命令只生成候选并检查文件。[回归测试](../tools/tests/workflows/route-rehearsal.test.mjs)覆盖错页、漏字、残留效果及两题的完整复跑。可选的 Mac 放映命令会将 PowerPoint 切到前台，逐份使用临时副本。完成逐页复核后，按[标准 Create 流程](../pptx-nova/references/create/create-runner.md#delivery-boundary)用各目录的 `study.json` 中的原参数发布。
+
+```bash
+mkdir -p .tmp
+run_dir=$(mktemp -d "$PWD/.tmp/m53-XXXXXX")
+export XDOC_TEST_BIN="$(command -v xdoc)" XDOC_FIELD_DATE=2026-12-27
+node tools/route-study.mjs rehearsal "$run_dir/01"
+node tools/run-tests.mjs workflows/route-rehearsal.test.mjs
+(
+  for deck in "$run_dir"/01/{route,print-proof}-{motion,reduced}; do
+    node tools/route-playback.mjs "$deck" "$deck/playback.json" || exit 1
+  done
+)
+```
+
+**独立读者复核仍待进行。** 分别给未接触底稿的读者看无旁白放映或静态稿，先请其指出三页中的同一主体，再问提案保留和跳过了哪些步骤、责任是否明确。记录原话和误读页码，尤其留意把“跳过签样”理解成“取消打样”的情况。上述文件和宿主检查不能代替这项验收。
+
 ## 复跑
 
 在仓库根目录运行，每次创建新目录。先按[两页实验](generative-deck-design.md#九可复跑的最小实验)核实当前二进制。以下命令以本轮日期为准。

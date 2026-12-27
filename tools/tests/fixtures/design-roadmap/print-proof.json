@@ -1,0 +1,40 @@
+{
+  "id": "print-proof",
+  "audience": "印刷项目负责人",
+  "pages": 3,
+  "assets": [],
+  "brief": "向项目负责人解释画册付印前的纸样确认环节，以及直印提案会跳过的检查。",
+  "source": {
+    "kind": "synthetic",
+    "coordinates": "topology",
+    "direction": "ordered",
+    "focus": "Q",
+    "places": [
+      { "id": "L", "label": "排版" },
+      { "id": "P", "label": "打样" },
+      { "id": "Q", "label": "签样" },
+      { "id": "I", "label": "印刷" }
+    ],
+    "before": ["L", "P", "Q", "I"],
+    "after": ["L", "P", "I"]
+  },
+  "copyFor": { "path": ["L 排版", "P 打样", "Q 签样", "I 印刷"], "bypass": "Q" },
+  "copy": [
+    {
+      "label": "01   /   画册付印",
+      "title": "画册付印前，谁来确认纸样？",
+      "body": "排版完成后，印厂先出纸样。编辑在 Q 签样，印厂再按确认的纸样印刷。"
+    },
+    {
+      "label": "02   /   纸样交接",
+      "title": "编辑在 Q 核对封面颜色",
+      "body": "从 P 取到纸样后，编辑对照色样检查封面。签字确认后，纸样交回印厂。"
+    },
+    {
+      "label": "03   /   直印提案",
+      "title": "打样后直接印刷，会跳过签样",
+      "body": "右图仍有 P 打样，却少了 Q 签样。采用这份提案前，需明确由谁确认封面颜色。"
+    }
+  ],
+  "caption": "画册印制流程示意   /   箭头表示工序先后，间距不代表用时"
+}

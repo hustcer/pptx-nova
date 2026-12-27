@@ -6,6 +6,7 @@ import { moveStations, comparePhotos, compareRoutes } from './lib/route-edits.mj
 import { resolveFilesystemPath } from '../pptx-nova/scripts/lib/runtime/filesystem-paths.mjs'
 import { studyRunner } from './lib/study-runner.mjs'
 import { directionPlan } from './lib/design-directions.mjs'
+import { verifyRehearsal } from './lib/route-rehearsal.mjs'
 import { routeExhibit } from '../pptx-nova/assets/deckkits/cartesian/exhibit.mjs'
 import { header } from '../pptx-nova/scripts/lib/images/raster.mjs'
 import { planRouteStudy } from '../pptx-nova/scripts/lib/create/route-study.mjs'
@@ -19,10 +20,10 @@ const [mode, directory] = process.argv.slice(2)
 if (
   (mode === 'photos' && !process.argv[4]) ||
   !directory ||
-  !['baseline', 'route', 'photos', 'continuity', 'motion'].includes(mode)
+  !['baseline', 'route', 'photos', 'continuity', 'motion', 'rehearsal'].includes(mode)
 )
   throw Error(
-    'Usage: node tools/route-study.mjs baseline|route|photos|continuity|motion <fresh-dir> [photo-dir]',
+    'Usage: node tools/route-study.mjs baseline|route|photos|continuity|motion|rehearsal <fresh-dir> [photo-dir]',
   )
 const root = resolveFilesystemPath(directory)
 mkdirSync(root)
@@ -71,10 +72,25 @@ if (mode === 'baseline') {
   create('route', task, routeBaseline(task))
 }
 
-if (mode === 'continuity' || mode === 'motion') {
+function createEdition(name, plan, animated) {
+  const { routeStudy } = plan.lock
+  if (animated) plan.choreography = routeChoreography(routeStudy)
+  create(name, routeStudy.task, plan)
+}
+
+if (mode === 'continuity' || mode === 'motion' || mode === 'rehearsal') {
   const { plan } = directionPlan('route', 'compare', true)
-  if (mode === 'motion') plan.choreography = routeChoreography(plan.lock.routeStudy)
-  create('compare', plan.lock.routeStudy.task, plan)
+  if (mode === 'rehearsal') {
+    rehearse(plan)
+    rehearse(planRouteStudy(fixture('print-proof')))
+  } else createEdition('compare', plan, mode === 'motion')
+}
+
+function rehearse(plan) {
+  const { task } = plan.lock.routeStudy
+  createEdition(task.id + '-motion', structuredClone(plan), true)
+  createEdition(task.id + '-reduced', plan, false)
+  write(join(root, task.id + '-rehearsal.json'), verifyRehearsal(root, task, xdoc))
 }
 
 if (mode === 'route') {

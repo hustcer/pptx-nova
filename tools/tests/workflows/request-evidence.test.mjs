@@ -11,7 +11,7 @@ import {
   checkRequestStory,
   requestPrompts,
 } from '../../../pptx-nova/scripts/lib/create/request-story.mjs'
-import { existsSync, readdirSync, mkdtempSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -19,6 +19,12 @@ import assert from 'node:assert/strict'
 import { fileIdentity, runNodeStatus, runNode, skillPath, writeJson } from '../helpers/common.mjs'
 import { operationsSource as input, task } from '../helpers/operations-pilot.mjs'
 import { requestEvidence } from '../../../pptx-nova/scripts/lib/create/request-evidence.mjs'
+import { verifyRequestPages } from '../../../pptx-nova/scripts/lib/create/request-delivery.mjs'
+import {
+  captureVisualBinding,
+  REVIEW_CHECKS,
+} from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
+import { designReviewFixture } from '../helpers/design-review-fixtures.mjs'
 test('frozen operations brief matches the original Cartesian exhibit', () => {
   const source = input()
   assert.deepEqual(
@@ -274,7 +280,7 @@ function buildLive(root, variant, previous) {
   if (previous)
     args.push(
       '--previous-deck',
-      previous.candidate,
+      previous.report.deliveryReady ? previous.output : previous.candidate,
       '--previous-binding',
       previous.file('create-binding'),
     )
@@ -404,3 +410,134 @@ test('Cartesian operations pilot: revised', live, (t) => {
   assert.deepEqual(fileIdentity(moved), identity)
   assert.ok(!existsSync(output) && !existsSync(handoff.candidate))
 })
+
+test('revision checks every unaffected PNG by page number, including a no-op rebuild', () => {
+  const page = (slide, sha256) => ({ slide, sha256, subjectId: 'candidate', mimeType: 'image/png' })
+  const revision = {
+    visual: { artifacts: [page(2, 'b'), page(1, 'a')] },
+    inspect: { slides: [{}, {}] },
+    impact: { objects: [] },
+    changed: [],
+  }
+  const summary = {}
+  const check = (...artifacts) => verifyRequestPages(summary, revision, { artifacts })
+  check(page(1, 'a'), page(2, 'b'))
+  assert.deepEqual(
+    summary.requestRevision.unchangedPages.map((p) => p.slide),
+    [1, 2],
+  )
+  assert.throws(() => check(page(1, 'a')), /slide count/)
+  assert.throws(() => check(page(1, 'a'), page(3, 'b')), /Missing request PNG/)
+  assert.throws(() => check(page(1, 'a'), page(2, 'c')), /changed on slide 2/)
+  revision.impact.objects.push({ slide: 1 })
+  check(page(2, 'c'), page(1, 'a'))
+  assert.deepEqual(summary.requestRevision.unchangedPages, [{ slide: 1, sha256: 'a' }])
+  assert.throws(() => check(page(1, 'd'), page(2, 'c')), /changed on slide 1/)
+})
+
+// Synthetic reviews exercise the publication contract only, never visual acceptance.
+function publishFixture(run) {
+  const { canonicalManifest, candidate, previews } = run.report.artifacts
+  const binding = captureVisualBinding(canonicalManifest, candidate, run.report.contrastMode)
+  const review = designReviewFixture(binding)
+  const { prompts, reviewId } = read(run.file('quality')).composition
+  review.comparison = {
+    reviewId,
+    reference: 'Operations fixture',
+    kept: 'Quarter order',
+    departure: 'Paired charts',
+    revision: 'Recomputed totals',
+    responses: Object.fromEntries(prompts.map(({ id }) => [id, 'Synthetic response for ' + id])),
+  }
+  const design = run.file('design_review')
+  const visual = run.file('visual_review')
+  writeJson(design, review)
+  runNode(
+    [
+      skillPath('scripts/cli/review/visual-review.mjs'),
+      '--mode',
+      'create',
+      '--candidate',
+      candidate,
+      '--manifest',
+      canonicalManifest,
+      '--previews',
+      previews,
+      '--design-review',
+      design,
+      '--output',
+      visual,
+      '--slides-reviewed',
+      String(binding.slideCount),
+      ...[...REVIEW_CHECKS, 'textFit'].flatMap((name) => ['--check', name + '=pass']),
+    ],
+    runtime,
+  )
+  run.report = JSON.parse(
+    runNode([...run.args, '--finalize', '--visual-review', visual], runtime).stdout,
+  )
+  assert.equal(run.report.status, 'delivered')
+  assert.deepEqual(readFileSync(run.output), readFileSync(candidate))
+}
+
+test(
+  'Cartesian revisions rebuild a delivered file and preserve the original evidence',
+  live,
+  (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'nova-delivered-update-'))
+    t.diagnostic(root)
+    const prior = buildLive(root, 'original')
+    publishFixture(prior)
+    const identity = fileIdentity(prior.output)
+    const revised = buildLive(root, 'revised', prior)
+    const impact = revised.report.requestRevision
+    assert.equal(impact.previousDeckSha256, identity.sha256)
+    assert.equal(impact.rows.length, 1)
+    assert.equal(impact.rows[0].before.key, 'Q4')
+    assert.equal(impact.rows[0].before.success, 0.991)
+    assert.equal(impact.rows[0].after.success, 0.97)
+    assert.equal(impact.rows[0].before.estimatedFailures, 2790)
+    assert.equal(impact.rows[0].after.estimatedFailures, 9300)
+    assert.equal(impact.claims.length, 1)
+    assert.equal(impact.claims[0].before.delta, -4410)
+    assert.equal(impact.claims[0].after.delta, 2100)
+    assert.deepEqual(
+      impact.objects.map((o) => o.name),
+      revised.report.changedObjects,
+    )
+    assert.deepEqual(impact.affectedSlides, [3, 4, 6])
+    assert.deepEqual(
+      impact.unchangedPages.map((p) => p.slide),
+      [1, 2, 5],
+    )
+    for (const { slide, sha256 } of impact.unchangedPages) {
+      for (const run of [prior, revised])
+        assert.equal(
+          fileIdentity(join(run.report.artifacts.previews, 'candidate', 'slide-' + slide + '.png'))
+            .sha256,
+          sha256,
+        )
+    }
+    const finalize = [...revised.args, '--finalize', '--visual-review', revised.file('unreviewed')]
+    for (const path of [
+      prior.file('request-source'),
+      prior.file('design-contract'),
+      prior.file('design-plan'),
+      prior.file('visual-evidence/manifest'),
+      join(prior.report.artifacts.previews, 'candidate', 'slide-1.png'),
+      prior.output,
+    ]) {
+      const saved = readFileSync(path)
+      writeFileSync(path, path === prior.output ? readFileSync(revised.candidate) : 'changed')
+      try {
+        assert.match(runNodeStatus(finalize, 1, runtime).stdout, /Use Edit/)
+        assert.ok(!existsSync(revised.output))
+      } finally {
+        writeFileSync(path, saved)
+      }
+    }
+    publishFixture(revised)
+    assert.deepEqual(revised.report.requestRevision, impact)
+    assert.deepEqual(fileIdentity(prior.output), identity)
+  },
+)

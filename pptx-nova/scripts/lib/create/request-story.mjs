@@ -230,16 +230,18 @@ function readBinding(patch, { slide, name, kind }) {
   return writes.length === 1 ? (writes[0].data ?? writes[0].text) : undefined
 }
 
-export function changedRequestObjects(plan, patch) {
+export function changedRequestBindings(plan, patch) {
   return plan.bindings
     .filter((binding) => !isDeepStrictEqual(readBinding(patch, binding), binding.expected))
-    .map((b) =>
-      b.kind === 'notes'
-        ? 'S' + b.slide + '_Notes'
-        : b.kind === 'emphasis'
-          ? b.name + '.emphasis'
-          : b.name,
-    )
+    .map(({ slide, name, kind, inputs }) => {
+      if (kind === 'notes') name = 'S' + slide + '_Notes'
+      if (kind === 'emphasis') name += '.emphasis'
+      return { slide, name, kind, inputs }
+    })
+}
+
+export function changedRequestObjects(plan, patch) {
+  return changedRequestBindings(plan, patch).map((b) => b.name)
 }
 
 // Only this opt-in static story adds notes. Keep the design-plan patch hash current.

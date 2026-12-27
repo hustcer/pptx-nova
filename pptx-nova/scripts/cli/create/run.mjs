@@ -9,10 +9,14 @@ import { checkTrialPair, renderTrial, trialBoard } from '../../lib/create/trial-
 import { storyDelivery } from '../../lib/create/story-delivery.mjs'
 import { isRouteStudy } from '../../lib/create/route-study.mjs'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
-import { guardRequestFiles, verifyRequestSource } from '../../lib/create/request-delivery.mjs'
+import {
+  guardRequestFiles,
+  verifyRequestPages,
+  verifyRequestSource,
+} from '../../lib/create/request-delivery.mjs'
 import { compositionNote } from '../../lib/create/composition.mjs'
 import { checkNativeReadback, nativeOps } from '../../lib/create/native-readback.mjs'
-import { fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
+import { captureVisualBinding, fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
 import { selectContrast } from '../../lib/review/rendered-contrast.mjs'
 import { textFitSummary } from '../../lib/review/text-fit.mjs'
 import { verifyInputs, verifyPictures } from '../../lib/images/binding.mjs'
@@ -1126,7 +1130,17 @@ function runCreate(inputArgs) {
       const deckReviewHash = verifyDeckDelivery(args, artifacts, imageReport)
       if (deckReviewHash) summary.imageBinding.deckReviewHash = deckReviewHash
     }
-    if (args.requestSource) guardRequestFiles(args, contentJson, artifacts)
+    if (args.requestSource) {
+      const latest = guardRequestFiles(args, contentJson, artifacts)
+      if (latest) {
+        const current = captureVisualBinding(
+          artifacts.canonicalManifest,
+          artifacts.candidate,
+          summary.contrastMode,
+        )
+        verifyRequestPages(summary, latest, current)
+      }
+    }
     publishCandidate(summary, args, artifacts)
     summary.status = 'delivered'
     summary.deliveryReady = true
@@ -1178,6 +1192,8 @@ function runCreate(inputArgs) {
         'Use design-context.json and actual rendered pages to judge hierarchy, proof scale and rhythm.',
     })
     runCapabilityProbe(summary, args, artifacts, binding?.policy?.renderedContrast, story)
+    if (revision && !summary.canonicalCreateAvailable)
+      throw Error('Request revisions require canonical Create support for page comparison')
     if (
       (args.selectedTrial ||
         args.proofSource ||
@@ -1216,7 +1232,7 @@ function runCreate(inputArgs) {
         summary.imageBinding = {
           sha256: imageReport.binding,
         }
-      canonicalCreatePreview(summary, args, artifacts, runJsonPhase)
+      canonicalCreatePreview(summary, args, artifacts, runJsonPhase, revision)
       verifyRequestSource(args, artifacts)
       requireGate(summary, 'canonical-create', true, {
         count: summary.slideCount,

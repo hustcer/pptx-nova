@@ -401,9 +401,19 @@ directory and pass both `--previous-deck current.pptx` and
 Use the user's actual current file and a trusted local binding from the original run.
 Keep the old run intact and use the same options. Before publication, only the exact
 bound candidate path qualifies as a draft. After publication, supply the current working
-PPTX. The runner checks the previous snapshot against the bound input hash, verifies
-the plan and compares slide order, fonts, timing and unaffected shapes. Review `changedObjects` in
-`create-run-summary.json` alongside the new evidence. Always choose a new output.
+PPTX. Always choose a new output. Keep the previous design contract, plan and complete
+canonical evidence directory with the binding. The runner verifies the source snapshot,
+Cartesian version and contract, deck bytes and prior render artifacts. It compares
+slide order, fonts, timing and unaffected shapes. Revisions require canonical Create.
+
+Review `requestRevision` in `create-run-summary.json` alongside `changedObjects`.
+`rows` includes the old and new source pointers, values and estimates for changed quarters.
+`claims` compares statements by zero-based index. `objects` uses the zero-based slide
+indices from the evidence bindings and lists the inputs for each change.
+`affectedSlides` and `unchangedPages` use **one-based** page numbers.
+At build and finalize, each page outside the changed bindings must match its previous
+canonical PNG SHA-256. Investigate any drift, including font or renderer changes, before
+retrying. Review all six pages for delivery.
 
 If the current PPTX differs or provenance cannot be verified, stop Create. Use the
 reported `edit-handoff.json` and its current inspect result, refreshing inspect if

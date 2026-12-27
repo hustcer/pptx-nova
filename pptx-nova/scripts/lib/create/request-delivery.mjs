@@ -4,13 +4,13 @@ import { DESIGN } from '../../../assets/deckkits/cartesian/cartesian.kit.mjs'
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileSha256 } from '../review/canonical-visual-evidence.mjs'
+import { captureVisualBinding, fileSha256 } from '../review/canonical-visual-evidence.mjs'
 import { resolveRequestTargets } from './request-readback.mjs'
 import {
   isRequestStory,
   checkRequestStory,
   planRequestStory,
-  changedRequestObjects,
+  changedRequestBindings,
 } from './request-story.mjs'
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
@@ -53,6 +53,8 @@ function previousPlan(args, scope) {
         'request-evidence.json',
         'outline.json',
         'design-inspect.json',
+        'design-contract.json',
+        join('visual-evidence', 'manifest.json'),
       ].every((name) => matches(name)) ||
       !matches('candidate.pptx', args.previousDeck) ||
       !matches('deck_lock.json') ||
@@ -65,14 +67,30 @@ function previousPlan(args, scope) {
     if (!isDeepStrictEqual(scope, story.scope)) return
     const content = read(join(dir, 'content.json'))
     const patch = read(join(dir, 'patch.json'))
-    checkRequestStory(lock, content, patch, read(join(dir, 'request-source.json')), records(dir))
+    const prior = records(dir)
+    checkRequestStory(lock, content, patch, read(join(dir, 'request-source.json')), prior)
     const design = read(join(dir, 'design-plan.json'))
     if (
-      design.contractHash === designHash(DESIGN) &&
-      design.contentHash === designHash(content) &&
-      design.patchHash === designHash(patch)
+      design.designId !== DESIGN.id ||
+      design.designVersion !== DESIGN.version ||
+      design.contractHash !== designHash(DESIGN) ||
+      design.contractHash !== designHash(read(join(dir, 'design-contract.json'))) ||
+      design.contentHash !== designHash(content) ||
+      design.patchHash !== designHash(patch)
     )
-      return { patch, inspect: read(join(dir, 'design-inspect.json')) }
+      return
+    const visual = captureVisualBinding(
+      join(dir, 'visual-evidence', 'manifest.json'),
+      args.previousDeck,
+      summary.contrastMode,
+    )
+    return {
+      patch,
+      inspect: read(join(dir, 'design-inspect.json')),
+      evidence: prior.mapping.evidence,
+      sourceLabel: story.input.sourceLabel,
+      visual,
+    }
   } catch {
     // Missing or malformed provenance cannot authorize a rebuild.
   }
@@ -151,8 +169,68 @@ export function guardRequestFiles(args, content, artifacts) {
     throw Error('Request stories support static reading without external assets only')
   if (previous) {
     const current = planRequestStory(read(args.requestSource), lock.requestStory.scope)
-    return { changed: changedRequestObjects(current, previous.patch), inspect: previous.inspect }
+    const objects = changedRequestBindings(current, previous.patch)
+    return {
+      changed: objects.map((o) => o.name),
+      inspect: previous.inspect,
+      visual: previous.visual,
+      impact: requestImpact(previous, current, objects),
+    }
   }
+}
+
+function requestImpact(previous, current, objects) {
+  const before = previous.evidence
+  const after = current.evidence
+  // Both plans require exactly Q1 through Q4 in that order, even for shuffled source rows.
+  const rows = after.rows.flatMap((row, i) =>
+    isDeepStrictEqual(before.rows[i], row) ? [] : [{ before: before.rows[i], after: row }],
+  )
+  const context = (evidence, sourceLabel) => ({
+    sourceLabel,
+    sourceHash: evidence.sourceHash,
+    period: evidence.period,
+    population: evidence.population,
+    inputDecimals: evidence.inputDecimals,
+  })
+  const claims = []
+  for (let i = 0; i < Math.max(before.claims.length, after.claims.length); i++) {
+    if (!isDeepStrictEqual(before.claims[i], after.claims[i]))
+      claims.push({ index: i, before: before.claims[i] ?? null, after: after.claims[i] ?? null })
+  }
+  return {
+    previousDeckSha256: previous.visual.candidateSha256,
+    before: context(before, previous.sourceLabel),
+    after: context(after, current.lock.requestStory.input.sourceLabel),
+    rows,
+    claims,
+    objects,
+  }
+}
+
+// Both manifests have already passed canonical artifact and coverage checks.
+export function verifyRequestPages(summary, revision, current) {
+  const hashes = (manifest) =>
+    new Map(
+      manifest.artifacts
+        .filter((a) => a.subjectId === 'candidate' && a.mimeType === 'image/png')
+        .map((a) => [a.slide, a.sha256]),
+    )
+  const before = hashes(revision.visual)
+  const after = hashes(current)
+  if (before.size !== after.size || before.size !== revision.inspect.slides.length)
+    throw Error('Request slide count changed')
+  const affected = new Set(revision.impact.objects.map((o) => o.slide + 1))
+  const unchangedPages = []
+  for (let slide = 1; slide <= before.size; slide++) {
+    const sha256 = before.get(slide)
+    if (!sha256 || !after.has(slide)) throw Error('Missing request PNG on slide ' + slide)
+    if (affected.has(slide)) continue
+    if (after.get(slide) !== sha256) throw Error('Unrelated request PNG changed on slide ' + slide)
+    unchangedPages.push({ slide, sha256 })
+  }
+  summary.changedObjects = revision.changed
+  summary.requestRevision = { ...revision.impact, affectedSlides: [...affected], unchangedPages }
 }
 
 function records(dir) {

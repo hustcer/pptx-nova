@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { designHash, loadDesignContract } from '../../../assets/deckkits/shared/design-contract.mjs'
 import { join, resolve } from 'node:path'
 import { checkSelection } from './trial-render.mjs'
+import { verifyRequestPages } from './request-delivery.mjs'
 import { planDecision } from './decision-proof.mjs'
 import { compositionNote } from './composition.mjs'
 import { verifyRenderContext } from '../review/render-context.mjs'
@@ -92,7 +93,7 @@ export function verifyCreateInputs(args, artifacts) {
   }
 }
 
-export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
+export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, revision) {
   runJsonPhase(summary, {
     name: 'preview-render',
     bin: args.xdocBin,
@@ -236,6 +237,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase) {
   // Successful rendering remains useful diagnosis even when acceptance is blocked.
   // Retain the gallery and actual render cost, but never create a finalizable binding.
   if (!gate.machineChecksPassed) failGate()
+  if (revision) verifyRequestPages(summary, revision, binding)
   writeFileSync(
     artifacts.binding,
     JSON.stringify(recordCreateInputs(args, artifacts), null, 2) + '\n',

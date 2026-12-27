@@ -8,6 +8,7 @@ import {
 } from '../shared/design-contract.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
 import { resolveCartesianSpecimen } from './exhibit.mjs'
+import { planDiagram } from '../../../scripts/lib/create/diagram-layout.mjs'
 
 const schemas = new Map()
 function inputSchema(type) {
@@ -113,12 +114,19 @@ export function compileCartesianLayout(design, family, layoutId, variant, data, 
   }
   if (role === 'exhibit') {
     text('Source', r.source, data.source, 'source', 'source')
-    components.push({
-      kind: 'exhibit',
-      name: 'Exhibit',
-      frame: r.stage,
-      specimen: resolveCartesianSpecimen(r.stage, data.specimen, cartesianText, `${path}.specimen`),
-    })
+    if (data.diagram) components.push(planDiagram(data.diagram, r.stage))
+    else
+      components.push({
+        kind: 'exhibit',
+        name: 'Exhibit',
+        frame: r.stage,
+        specimen: resolveCartesianSpecimen(
+          r.stage,
+          data.specimen,
+          cartesianText,
+          `${path}.specimen`,
+        ),
+      })
   }
   if (role === 'cover') text('Description', r.subtitle, data.subtitle, 'subtitle', 'subtitle')
   if (role === 'closing') {
@@ -405,7 +413,7 @@ export function resolveCartesianDeck(design, content) {
               components,
               fingerprint: designHash({
                 role: family.role,
-                frames: components.map((c) => [c.kind, c.frame]),
+                frames: components.map((c) => [c.relation ?? c.kind, c.frame]),
               }),
             },
           ]

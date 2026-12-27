@@ -2,6 +2,7 @@ import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
 import { designHash, selectDesignLayout, textUnits } from '../shared/design-contract.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
 import { pulseAtmosphere } from './atmosphere.mjs'
+import { planDiagram } from '../../../scripts/lib/create/diagram-layout.mjs'
 export const pulseNumber = (n) => {
   if (!Number.isFinite(n)) throw Error('Finite evidence required')
   return n !== 0 && (Math.abs(n) < 0.001 || Math.abs(n) >= 1e7)
@@ -47,7 +48,7 @@ export function compilePulseLayout(design, family, layoutId, variant, d, path = 
   const b = design.pulse,
     r = variant.regions,
     role = family.role,
-    cs = pulseAtmosphere(design, role),
+    cs = pulseAtmosphere(design, role === 'diagram' ? 'comparison' : role),
     gap = b.spacing.gap
   const tx = (name, f, value, key = 'body', fields = name, extra = {}) => {
     const paths = (Array.isArray(fields) ? fields : [fields]).map((k) => `${path}.${k}`),
@@ -97,6 +98,17 @@ export function compilePulseLayout(design, family, layoutId, variant, d, path = 
       'small',
       [p + '.label', p + '.actual', p + '.target'],
     )
+  }
+  if (role === 'diagram') {
+    tx('Label', b.chrome.owner, d.label, 'small', 'label', { color: 'ice' })
+    tx('Title', b.chrome.title, d.title, 'title', 'title')
+    tx('Body', r.body, d.body, layoutId === 'diagramRail' ? 'body' : 'small', 'body', {
+      color: 'body',
+    })
+    cs.push(planDiagram(d.diagram, r.stage))
+    rule('VerdictRule', 0.8, 6.4, 11.7)
+    tx('Source', b.chrome.source, d.source, 'small', 'source')
+    return cs
   }
   tx('Owner', b.chrome.owner, d.owner, 'small', 'owner')
   tx('Report', b.chrome.report, d.report, 'small', 'report', { alignment: 'right' })
@@ -720,7 +732,7 @@ export function resolvePulseDeck(design, content, { validateData } = {}) {
               components,
               fingerprint: designHash({
                 role: family.role,
-                frames: components.map((c) => [c.kind, c.frame]),
+                frames: components.map((c) => [c.relation ?? c.kind, c.frame]),
               }),
             },
           ]

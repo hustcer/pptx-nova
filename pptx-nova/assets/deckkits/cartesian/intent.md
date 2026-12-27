@@ -60,6 +60,10 @@ capabilities; this migration does not prove arbitrary source-deck preservation.
 
 ## Native specimen exhibits
 
+In 2.3.0 `cartesianSceneSlide` also accepts a [native diagram](../../../references/create/native-diagrams.md).
+Choose exactly one of `data.diagram` or `data.specimen`. Existing specimens need no migration.
+Both routes support wide and rail. The following specimen requirements apply to the specimen route.
+
 Five opt-in page types extend the editorial frame: `cartesianExhibitSlide` for bounded native geometry, `cartesianAnalyticalSlide` for a single data view, `cartesianComparisonSlide` for paired views, `cartesianSceneSlide` for projected chart scenes, and `cartesianFormulaSlide` for math exhibits. All share registered `wide` and `rail` layouts; the actual chart count changes the stage geometry. `label`, `title`, `body`, `source`, and a structured `specimen` are required. The specimen accepts `nodes`, `charts`, or `equations`, never executable operations. Geometry is normalized to the stage and cannot leave it. Node text is fit-checked rather than shrunk.
 
 Preflight requires the selected branch's payload and rejects fields from inactive branches. All specimen text, including chart/equation captions, paragraphs and display words, is checked against the actual frame before rendering; CJK wrapping is retained in the rendered text. Rotated nodes must fit with their rotated bounds. Empty `nodes: []` remains an explicit declaration placeholder; equations and charts cannot be empty. Ordinary editorial layouts are unchanged.

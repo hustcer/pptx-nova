@@ -339,14 +339,14 @@ These rules apply to all new decks, including Express and Studio:
   Image and PDF reconstruction follows the same semantic gate. A high or medium layout finding requires an authorized candidate render with an explicit review of the finding against the supplied source, including any limitation the user accepts.
 - Check rendered contrast and `textFit` in Create, Edit and Translation. Review every PNG for wraps, overlap, fonts, occlusion, chrome and composition.
   Resolve alerts before recording `--check textFit=pass` per `references/review/export-and-check.md`.
-- Peer concepts deserve semantic icons or content-specific visuals. Missing slots require maintained
-  components, not blanket omission. Reserve numbering for sequence, rank or references; respect the kit contract.
-- **New tables in every DeckKit default to no row/header/cell icons.** Use icons only when explicitly
-  requested by the user/task; a slot or example is not opt-in. Omit icon fields and reclaim insets;
-  repair kits that force icons. Existing-deck edits, translation and refurbishment retain their
-  preservation scope.
-- Vary composition and density across the overview. Recheck whole split sequences after repairs.
-  Prefer scenic views free of tourists unless people serve the brief or show scale.
+- Give peers semantic icons or specific visuals. Add maintained components for missing slots.
+  Follow kit rules. Number only sequences, ranks or references.
+- **New DeckKit tables omit row/header/cell icons** unless explicitly requested. Slots and examples
+  grant no permission. Reclaim insets and repair forced icons. Preserve existing-deck Edit,
+  Translation and Refurbish scope.
+- Vary layout and density. Recheck full split sequences after repairs. Prefer tourist-free
+  scenery unless people serve the brief or show scale.
+- For flows, matrices, layers and other relations, fit [native diagrams](references/create/native-diagrams.md).
 - For approved Create picture tasks in Editorial Photo, Cartesian image.editorial or Midnight Pulse cover.photo,
   read [Nova Images](references/create/nova-images.md). Prefer local imports or an authorized host.
   For Editorial Photo, [start from a brief](references/create/nova-images.md#direct-a-new-photo-essay) or [plan the sequence](references/create/nova-images.md#plan-a-photo-essay). [Check subjects before selection](references/create/nova-images.md#scene-review-and-art-direction).

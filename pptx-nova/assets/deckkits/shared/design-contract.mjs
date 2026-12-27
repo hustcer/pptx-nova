@@ -75,7 +75,9 @@ export function assertDesignValue(value, schema, doc = schema, path = '$') {
   if (type === 'object') {
     for (const k of schema.required ?? []) if (!Object.hasOwn(value, k)) fail(`missing ${k}`)
     for (const [k, v] of Object.entries(value)) {
-      const child = schema.properties?.[k] ?? schema.additionalProperties
+      const child = Object.hasOwn(schema.properties ?? {}, k)
+        ? schema.properties[k]
+        : schema.additionalProperties
       if (child === false) fail(`unknown field ${k}`)
       if (child && typeof child === 'object') assertDesignValue(v, child, doc, `${path}.${k}`)
     }

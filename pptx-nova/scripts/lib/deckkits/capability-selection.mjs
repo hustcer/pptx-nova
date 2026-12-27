@@ -7,6 +7,7 @@ import { canonicalSha256V1 as hash } from '../runtime/canonical-json.mjs'
 import { fitCapability, hasCapabilityFit, hasPhotoDetail } from './capability-fit.mjs'
 
 const requirements = {
+  'native-diagram': ['bound-links'],
   'ordered-comparison': ['same-page-charts', 'native-table'],
   'directed-path': ['physical-path', 'bound-links'],
   'overview-detail': ['photo-crop', 'bound-links'],
@@ -61,6 +62,13 @@ export function describeCapability({ name, input, require: required = [], assets
 // feedback curves do not establish a bound, directional chain on the detail page.
 function features({ plan: { patch, lock }, chartSlides }, input, name) {
   const { ops } = patch
+  if (name === 'native-diagram') {
+    const links = ops.filter((o) => o.op === 'add-connector')
+    return {
+      'bound-links':
+        links.length > 0 && links.every((o) => o.begin?.shape?.name && o.end?.shape?.name),
+    }
+  }
   if (name === 'region-artwork') {
     const tables = new Set(ops.filter((op) => op.op === 'add-table').map((op) => op.slide))
     const contours = new Set(ops.filter((op) => op.op === 'add-freeform').map((op) => op.name))

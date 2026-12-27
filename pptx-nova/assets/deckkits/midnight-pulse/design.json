@@ -1,7 +1,7 @@
 {
   "schemaVersion": "pptx-nova-design/v1",
   "id": "midnight-pulse",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "canvas": {
     "widthIn": 13.333,
     "heightIn": 7.5
@@ -290,6 +290,17 @@
             "regions": {
               "projects": [0.8, 2.15, 11.7, 4.15]
             }
+          }
+        }
+      },
+      "pulseDiagramSlide": {
+        "role": "diagram",
+        "variants": {
+          "diagramWide": {
+            "regions": { "stage": [0.8, 2.22, 11.7, 3.88], "body": [0.8, 6.53, 11.7, 0.3] }
+          },
+          "diagramRail": {
+            "regions": { "stage": [3.7, 2.08, 8.8, 4.04], "body": [0.8, 2.08, 2.48, 3.9] }
           }
         }
       },

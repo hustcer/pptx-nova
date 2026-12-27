@@ -1,3 +1,4 @@
+import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 import { isSemanticIconOp } from '../shared/semantic-icons.mjs'
 import {
   resolvePhoto,
@@ -144,6 +145,7 @@ export const PHOTO_FAMILY = {
       'x-slotRole': 'control',
     }
     return {
+      ...(role === 'story' ? { diagram: diagramSchema } : {}),
       artwork: {
         type: 'array',
         minItems: 1,

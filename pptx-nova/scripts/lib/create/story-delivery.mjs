@@ -22,6 +22,9 @@ const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'))
 export function storyDelivery(args, content, artifacts) {
   const route = isRouteStudy(content)
   const directed = directedStory(content)
+  const diagramArrows = content.slides?.some((s) =>
+    ['process', 'cycle', 'mechanism'].includes(s.data?.diagram?.kind),
+  )
   const buildArgs = []
   if (route) buildArgs.push('--route-lock', args.lock)
   if (isProductStudy(content)) buildArgs.push('--product-lock', args.lock)
@@ -60,7 +63,7 @@ export function storyDelivery(args, content, artifacts) {
         )
       }
     }
-    if (directed || route) {
+    if (directed || route || diagramArrows) {
       const arrow = capabilities?.connectorArrows?.['add-connector']
       gate(
         'native-arrow-contract',

@@ -14,6 +14,7 @@ import { loadDeckkitModule } from '../../lib/deckkits/load-deckkit.mjs'
 import { attachRequestNotes } from '../../lib/create/request-story.mjs'
 import { bindStoryLinks } from '../../lib/create/story-links.mjs'
 import { inspectComposition } from '../../lib/create/composition.mjs'
+import { diagramPages } from '../../lib/create/diagram-input.mjs'
 
 const usage = `Usage:
   node <skill-root>/scripts/cli/create/build.mjs --deckkit <id> content.json [options]
@@ -168,8 +169,15 @@ try {
         )
   const patch = result.patch ?? result
   const quality = assessDeckQuality({ patch, deckkit })
-  quality.composition = inspectComposition(patch, content.slides.length, result.designContract)
+  const diagrams = diagramPages(result.designPlan?.layouts ?? [], content.slides)
+  quality.composition = inspectComposition(
+    patch,
+    content.slides.length,
+    result.designContract,
+    diagrams,
+  )
   if (result.designPlan) {
+    if (diagrams.length) quality.diagrams = diagrams
     quality.design = result.designCheck
     if (args.output) {
       writeJson(join(dirname(args.output), 'design-plan.json'), result.designPlan)

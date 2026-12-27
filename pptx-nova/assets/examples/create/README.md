@@ -1,5 +1,8 @@
 # Creation examples
 
+- [Native diagrams](diagrams.json) covers twelve relations in a fictional print shop.
+  Follow the [diagram workflow](../../../references/create/native-diagrams.md) to fit, adapt and verify pages.
+
 - [Ordered comparison](ordered-comparison.json) supplies quarterly request counts and success rates.
 - [Directed path](directed-path.json) supplies a schematic route and a proposal to bypass one station.
   Use these two JSON inputs for [optional capability trials](../../../references/create/deckkit-mode.md#optional-capability-trials).

@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs'
+import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 import { assertDesignValue } from '../shared/design-contract.mjs'
 import { compilePulseLayout, resolvePulseDeck } from './layouts.mjs'
 
 export const PULSE_LAYOUTS = {
+  diagram: { diagramWide: ['stage', 'body'], diagramRail: ['stage', 'body'] },
   cover: { widePhoto: ['hero', 'metrics', 'image'], photoRail: ['hero', 'metrics', 'image'] },
   overview: { gaugeRail: ['judgment', 'gauges'], gaugeBand: ['judgment', 'gauges'] },
   audit: { auditWide: ['table', 'note'], auditRail: ['table', 'note'] },
@@ -29,8 +31,8 @@ function assertPulse(design, { assertFrame }) {
     amber: 'DFA93C',
   }))
     if (design.colors[k] !== value) throw Error(`Midnight Pulse identity requires ${k} ${value}`)
-  if (Object.keys(b.families).length !== 8)
-    throw Error('Midnight Pulse requires eight registered responsibilities')
+  if (Object.keys(b.families).length !== Object.keys(PULSE_LAYOUTS).length)
+    throw Error('Midnight Pulse requires all registered responsibilities')
   for (const [type, family] of Object.entries(b.families)) {
     const expected = PULSE_LAYOUTS[family.role]
     if (!type.startsWith('pulse') || !expected || seen.has(family.role))
@@ -156,7 +158,16 @@ function specimen(s, index = 0) {
 function projectedBudgets(design, family) {
   const type = Object.keys(design.pulse.families).find((k) => design.pulse.families[k] === family),
     schema = schemaFor(type),
-    data = specimen(schema),
+    data =
+      family.role === 'diagram'
+        ? {
+            label: 'x',
+            title: 'x',
+            body: 'x',
+            source: 'x',
+            diagram: { kind: 'process', steps: ['x', 'y'] },
+          }
+        : specimen(schema),
     budgets = {}
   const add = (path, frame, style) => {
     if (!path?.startsWith('data.')) return
@@ -206,9 +217,12 @@ export const PULSE_FAMILY = {
   groups: {
     anchor: ['cover', 'close'],
     judgment: ['overview'],
-    evidence: ['audit', 'trend', 'attribution', 'comparison', 'status'],
+    evidence: ['audit', 'trend', 'attribution', 'comparison', 'status', 'diagram'],
   },
   projectedBudgets,
+  projectedProperties(design, family) {
+    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+  },
   projectedCapacities(d, f) {
     const c = d.pulse.capacity
     return {

@@ -41,7 +41,7 @@ test('amber-ledger registered slot probes preserve every visible field', () => {
   assert.ok(report.results[0].slideTypes.every((page) => page.status === 'ok'))
 })
 
-test('midnight-pulse registered entry preserves every visible slot across all eight roles', () => {
+test('midnight-pulse registered entry preserves every visible slot across all nine roles', () => {
   const result = runNode([
     skillPath('scripts/cli/deckkits/slot-consistency.mjs'),
     '--deckkit',
@@ -51,7 +51,7 @@ test('midnight-pulse registered entry preserves every visible slot across all ei
   assert.equal(result.status, 0, result.stderr)
   const report = JSON.parse(result.stdout)
   assert.equal(report.ok, true)
-  assert.equal(report.results[0].slideTypes.length, 8)
+  assert.equal(report.results[0].slideTypes.length, 9)
   assert.ok(report.results[0].slideTypes.every((page) => page.status === 'ok'))
 })
 

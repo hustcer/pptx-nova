@@ -3,6 +3,7 @@ import { renderCartesianExhibit } from './exhibit.mjs'
 import { createOps, fitImageRect } from '../shared/core-primitives.kit.mjs'
 import { designFont, designTheme, finishDesign } from '../shared/design-contract.mjs'
 import { resolveCartesianDeck } from './layouts.mjs'
+import { renderDiagram } from '../../../scripts/lib/create/diagram-render.mjs'
 
 // Rendering executes resolved component frames; it does not select page types.
 export function createCartesianDeck(design, content, options = {}) {
@@ -241,6 +242,19 @@ export function composeCartesianDeck(design, content, options = {}) {
                 }
               : {}),
           })),
+        })
+      } else if (c.kind === 'nativeDiagram') {
+        const { ink, accent, bg, bg2, card, line } = design.colors
+        renderDiagram(p, s, c, design.fonts, {
+          ink,
+          accent,
+          soft: card,
+          panel: bg2,
+          secondary: design.colors.specimenStone,
+          surface: bg,
+          reverse: card,
+          rule: line,
+          outline: true,
         })
       } else if (c.kind === 'exhibit') {
         renderCartesianExhibit({ p, s, c, design, text, named })

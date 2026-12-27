@@ -132,6 +132,12 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 流程虚线及日期刻度；原生环图、趋势柱图、表格和数值派生形状支持编辑，独立标签须从 content 重建同步。
 当前为 default，可参与自动交付选择，字体不嵌入。详见 [设计与边界](sky-compass/intent.md) 及 [验收记录](../../benchmarks/visual/cases/sky-compass/golden-operations/review.md)。
 
+## 原生图解
+
+Cartesian 的 cartesianSceneSlide、Editorial Photo 的 photoStorySlide 和 Midnight Pulse 的
+pulseDiagramSlide 共用 [原生图解合同](../../references/create/native-diagrams.md)。用
+`--capability native-diagram` 试排实际内容。三者保留各自的版式、字体和配色。
+
 ## 可编辑图位
 
 下列展示稿使用 `meta.photoMode: "placeholder"`。点击 PowerPoint 编辑视图中图框中央的插图控件，插入后检查主体和边缘。图框内标注的是矩形图框宽高比。弧线、书页和窗格都是可编辑的底图。

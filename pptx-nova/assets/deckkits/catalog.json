@@ -2413,7 +2413,7 @@
     },
     {
       "id": "cartesian",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "path": "cartesian/cartesian.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",
@@ -2701,15 +2701,10 @@
             "semanticIconSlots": []
           },
           "cartesianSceneSlide": {
-            "requiredSlots": [
-              "data.label",
-              "data.title",
-              "data.body",
-              "data.source",
-              "data.specimen"
-            ],
+            "requiredSlots": ["data.label", "data.title", "data.body", "data.source"],
             "allowedLayoutIds": ["auto", "wide", "rail"],
-            "semanticIconSlots": []
+            "semanticIconSlots": [],
+            "requiredAny": [["data.specimen", "data.diagram"]]
           },
           "cartesianFormulaSlide": {
             "requiredSlots": [
@@ -5885,7 +5880,7 @@
     },
     {
       "id": "midnight-pulse",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "path": "midnight-pulse/midnight-pulse.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",
@@ -5914,6 +5909,7 @@
           "pulseAttributionSlide",
           "pulseComparisonSlide",
           "pulseStatusSlide",
+          "pulseDiagramSlide",
           "pulseCloseSlide"
         ]
       },
@@ -5925,6 +5921,7 @@
         "pulseAttributionSlide",
         "pulseComparisonSlide",
         "pulseStatusSlide",
+        "pulseDiagramSlide",
         "pulseCloseSlide"
       ],
       "visualGrammar": {
@@ -5968,7 +5965,8 @@
             "pulseTrendSlide",
             "pulseAttributionSlide",
             "pulseComparisonSlide",
-            "pulseStatusSlide"
+            "pulseStatusSlide",
+            "pulseDiagramSlide"
           ]
         },
         "compositionRules": [
@@ -6125,6 +6123,17 @@
             "allowedLayoutIds": ["auto", "statusRows", "statusColumns"],
             "semanticIconSlots": []
           },
+          "pulseDiagramSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.body",
+              "data.source",
+              "data.diagram"
+            ],
+            "allowedLayoutIds": ["auto", "diagramWide", "diagramRail"],
+            "semanticIconSlots": []
+          },
           "pulseCloseSlide": {
             "requiredSlots": [
               "data.owner",
@@ -6154,7 +6163,8 @@
             "pulseTrendSlide",
             "pulseAttributionSlide",
             "pulseComparisonSlide",
-            "pulseStatusSlide"
+            "pulseStatusSlide",
+            "pulseDiagramSlide"
           ]
         },
         "thresholds": []
@@ -8800,7 +8810,7 @@
     },
     {
       "id": "editorial-photo",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "path": "editorial-photo/editorial-photo.kit.mjs",
       "designContract": "editorial-photo/design.json",
       "primitiveDependency": "core-primitives@0.1.0",

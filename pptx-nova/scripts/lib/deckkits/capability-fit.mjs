@@ -1,5 +1,8 @@
 import * as impact from '../../../assets/deckkits/clear-impact/clear-impact.kit.mjs'
 import * as editorial from '../../../assets/deckkits/editorial-photo/editorial-photo.kit.mjs'
+import * as cartesian from '../../../assets/deckkits/cartesian/cartesian.kit.mjs'
+import * as midnight from '../../../assets/deckkits/midnight-pulse/midnight-pulse.kit.mjs'
+import { diagramContent, diagramPages } from '../create/diagram-input.mjs'
 import { validateDeckkitContent } from '../../../assets/deckkits/shared/validate-deckkit.mjs'
 import { planStory } from '../create/decision-story.mjs'
 import { storyVersion } from '../create/story-links.mjs'
@@ -285,7 +288,23 @@ function regionStudy(content, assets) {
   }
 }
 
+const diagramAdapter = (kit) => (input) => {
+  const content = diagramContent(kit.DESIGN.id, input)
+  const { patch, designPlan } = kit.createDeck(content)
+  return {
+    plan: { content, patch },
+    diagrams: diagramPages(designPlan.layouts, content.slides),
+    scope: 'Editable native diagrams with checked labels and layout capacity.',
+    limits: ['Review reading order, links and actual type at presentation size.'],
+  }
+}
+
 const adapters = {
+  'native-diagram': {
+    cartesian: diagramAdapter(cartesian),
+    'editorial-photo': diagramAdapter(editorial),
+    'midnight-pulse': diagramAdapter(midnight),
+  },
   'ordered-comparison': { cartesian: paired, 'clear-impact': ordered },
   'directed-path': { cartesian: route, 'clear-impact': handoff },
   'overview-detail': { cartesian: route, 'editorial-photo': pictures },
@@ -353,5 +372,7 @@ export function fitCapability(id, query, input, assets) {
     ),
   )
   target.report = { deckkit: { id, version, readiness }, pages, warnings: validation.warnings }
+  if (target.diagrams)
+    for (const diagram of target.diagrams) pages[diagram.page - 1].diagram = diagram
   return target
 }

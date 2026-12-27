@@ -15,6 +15,9 @@ adapter before building that page; choose the subject for its content instead of
 
 ## Choose what the visual should communicate
 
+For a relationship such as a flow, feedback loop, matrix or hierarchy, first try the
+[native diagram components](native-diagrams.md). They take semantic content and bind links for you.
+
 Record the subject and whether the visual is explanatory or decorative in the existing
 `deck_lock.artDirection` / slide `layoutIntent`. Build from a few recognizable parts with a clear
 silhouette, hierarchy and negative space. Examples include a document opening into output surfaces,

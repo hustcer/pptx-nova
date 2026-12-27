@@ -1,5 +1,9 @@
 # Editorial Photo
 
+In 2.4.0 a `photoStorySlide` can place a [native diagram](../../../references/create/native-diagrams.md)
+in the panoramic band. Supply one source caption, keep the region unbound and omit artwork and
+placeholder mode. The diagram uses the selected palette. Existing photo inputs need no migration.
+
 Use a long-form photo essay when scale, light or physical context carries the argument. Sequence a wide opening, a detail, an evidence page and a quieter return. Choose the subject's natural direction before selecting the side. Never mirror a site or a piece of equipment.
 
 Use ivory paper and espresso ink for the reading pages. Reserve gold for the dark statement and orange for evidence. All palettes use the same editable print shapes behind the picture slots. Let the horizon continue across a pair or triptych while each picture remains independent. Put the ink plate on the quieter side of a full cover. Use short caption sentences that can stand alone as observations. Keep chart values and log rows native.

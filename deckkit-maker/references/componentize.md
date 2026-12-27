@@ -83,6 +83,11 @@ callout 和缺失图片时的隐藏/占位策略。
 
 ## 2. Schema 与槽位
 
+接入 [原生图解](../../pptx-nova/references/create/native-diagrams.md) 时，宿主在 design 中注册可用区域，
+由 registry 的 `projectedProperties` 投影共享 `diagramSchema`。用 `planDiagram` 按实际区域试排，
+由 `renderDiagram` 使用套件字体、颜色和描边。复用 `scripts/lib/create/diagram-*.mjs`，禁止套件间互相导入。
+同步 portable 输入映射、能力试排适配器和跨套件测试，检查新增图解页的原生回读与 PNG。
+
 所有 DeckKit 的新建表格默认不加图标；行标、列头、单元格图标只能是可选的显式设计入口。
 省略时不生成图标、底圈或占位留白，并同步回收原生单元格与文字容量计划中的图标 inset。
 标准示例默认使用无图标表格；显式图标例子单独说明用途。既有文稿的编辑、翻译和翻新仍遵守保留范围。

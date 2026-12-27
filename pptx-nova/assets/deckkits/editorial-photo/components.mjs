@@ -1,4 +1,5 @@
 import { imagePolicies, photoColors } from './layouts.mjs'
+import { renderDiagram } from '../../../scripts/lib/create/diagram-render.mjs'
 import { createOps, fitImageRect } from '../shared/core-primitives.kit.mjs'
 import { designTheme, designFont } from '../shared/design-contract.mjs'
 import { digest, readBounded } from '../../../scripts/lib/images/common.mjs'
@@ -191,7 +192,18 @@ export function render(design, content, layouts, assets) {
       const op = (op, extra) => p.ops.push({ op, slide: s, ...extra })
       const rect = { x: x + 'in', y: y + 'in', w: w + 'in', h: h + 'in', name }
       if (c.kind === 'text') tx(c.name, c.frame, c.value, c.key, c.color, c.align)
-      else if (c.kind === 'contour') {
+      else if (c.kind === 'nativeDiagram') {
+        renderDiagram(p, s, c, design.fonts, {
+          ink: C.ink,
+          accent: C.accent,
+          soft: C.mist,
+          panel: C.mint,
+          secondary: C.signal,
+          surface: C.paper,
+          reverse: C.white,
+          openSteps: true,
+        })
+      } else if (c.kind === 'contour') {
         op('add-freeform', { ...rect, path: c.pathData })
         op('set-shape', {
           shape: { name },

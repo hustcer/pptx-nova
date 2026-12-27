@@ -1,0 +1,318 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { runNode, runNodeStatus, skillPath, writeJson } from '../helpers/common.mjs'
+import {
+  diagramContent,
+  diagramPages,
+} from '../../../pptx-nova/scripts/lib/create/diagram-input.mjs'
+import { diagramSchema } from '../../../pptx-nova/scripts/lib/create/diagram-schema.mjs'
+import { planDiagram } from '../../../pptx-nova/scripts/lib/create/diagram-layout.mjs'
+import { diagramReadback } from '../../../pptx-nova/scripts/lib/create/diagram-readback.mjs'
+import { fitCapability } from '../../../pptx-nova/scripts/lib/deckkits/capability-fit.mjs'
+import { createDeck as cartesian } from '../../../pptx-nova/assets/deckkits/cartesian/cartesian.kit.mjs'
+import { createDeck as editorial } from '../../../pptx-nova/assets/deckkits/editorial-photo/editorial-photo.kit.mjs'
+import { createDeck as pulse } from '../../../pptx-nova/assets/deckkits/midnight-pulse/midnight-pulse.kit.mjs'
+
+const kits = { cartesian, 'editorial-photo': editorial, 'midnight-pulse': pulse }
+const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
+const file = skillPath('assets/examples/create/diagrams.json')
+const sample = read(file)
+const cli = skillPath('scripts/cli/create/diagram.mjs')
+const fixture = (diagram) => ({ slides: [{ ...sample.slides[0], diagram }] })
+const kinds = sample.slides.map((s) => s.diagram.kind)
+const frame = [1, 2, 8.8, 3.24]
+const plan = (d) => planDiagram(d, frame)
+
+test('diagram discovery, capability trials and content adapter agree on the portable input', () => {
+  assert.deepEqual(
+    JSON.parse(runNode([cli, 'list']).stdout).map((s) => s.kind),
+    kinds,
+  )
+  assert.equal(
+    JSON.parse(runNode([cli, 'schema', 'architecture']).stdout).properties.layers.maxItems,
+    4,
+  )
+  assert.match(runNodeStatus([cli, 'schema', 'invalid'], 1).stderr, /Unknown diagram kind/)
+  const select = JSON.parse(
+    runNode([
+      skillPath('scripts/cli/deckkits/select.mjs'),
+      '--capability',
+      'native-diagram',
+      '--require',
+      'bound-links',
+      '--input',
+      file,
+      '--json',
+    ]).stdout,
+  )
+  assert.deepEqual(select.ranked.map((c) => c.id).sort(), Object.keys(kits).sort())
+  for (const c of select.ranked) assert.equal(c.capability.status, 'matched')
+  const trial = JSON.parse(runNode([cli, 'fit', 'cartesian', file]).stdout)
+  assert.equal(trial.rendered, false)
+  assert.equal(trial.deliveryAuthorized, false)
+  assert.deepEqual(
+    trial.pages.map((p) => p.diagram.kind),
+    kinds,
+  )
+  assert.deepEqual(
+    JSON.parse(runNode([cli, 'content', 'midnight-pulse', file]).stdout),
+    diagramContent('midnight-pulse', sample),
+  )
+})
+
+test('a page inserted among ordinary kit slides exposes its actual page and object names', () => {
+  for (const [id, build] of Object.entries(kits)) {
+    const content = diagramContent(id, { slides: [sample.slides[2]] })
+    const example = read(skillPath('assets/deckkits/' + id + '/examples/content.json'))
+    content.slides.unshift(example.slides[1])
+    const { designPlan } = build(content)
+    const pages = diagramPages(designPlan.layouts, content.slides)
+    assert.equal(pages.length, 1)
+    assert.equal(pages[0].page, 2)
+    assert.equal(pages[0].pageId, 'order')
+    assert.equal(pages[0].targets[0], 'S1_DiagramCell0')
+    assert.deepEqual(pages[0].links, [])
+  }
+})
+
+test('each registered host keeps all labels, emphasis and native connections across topic and page edits', () => {
+  const paints = new Set()
+  for (const [id, build] of Object.entries(kits)) {
+    const {
+      report,
+      plan: { content, patch },
+    } = fitCapability(id, 'native-diagram', sample)
+    assert.ok(!patch.ops.some((o) => o.op === 'add-image'))
+    const ops = patch.ops.filter((o) => o.name?.includes('_Diagram') && o.op.startsWith('add-'))
+    const objects = new Map(ops.map((o) => [o.name, o]))
+    assert.equal(ops.length, objects.size)
+    for (const [i, { diagram: d }] of report.pages.entries()) {
+      assert.equal(d.pageId, sample.slides[i].pageId)
+      assert.equal(d.page, i + 1)
+      assert.equal(d.kind, kinds[i])
+      assert.deepEqual(content.slides[i].data.diagram, sample.slides[i].diagram)
+      assert.ok(d.targets.length >= 2)
+      for (const name of d.targets) assert.ok(objects.get(name).text)
+      for (const label of d.labels) {
+        assert.equal(objects.get(label.name).op, 'add-shape')
+        assert.equal(objects.get(label.name).text, label.text)
+        assert.ok(label.sizePt >= 13)
+      }
+      assert.deepEqual(
+        d.labels.filter((l) => l.emphasis).map((l) => l.text),
+        sample.slides[i].diagram.emphasis ?? [],
+      )
+      for (const e of d.links) {
+        const op = objects.get(e.name)
+        assert.equal(op.op, 'add-connector')
+        assert.equal(op.begin.shape.name, e.from)
+        assert.equal(op.end.shape.name, e.to)
+        assert.equal(op.line.tailEnd.type, e.arrow ? 'triangle' : 'none')
+      }
+    }
+    const cycle = report.pages[5].diagram
+    assert.equal(cycle.links.at(-1).to, cycle.targets[0])
+    paints.add(
+      patch.ops.find((o) => o.op === 'set-shape' && o.shape.name === 'S0_DiagramStep3').fill.color,
+    )
+    const revision = structuredClone(content)
+    revision.slides.reverse()
+    const last = revision.slides.at(-1)
+    last.data.diagram = { kind: 'process', steps: ['Build', 'QA', '部署'], emphasis: ['QA'] }
+    if (id === 'cartesian') last.layoutId = 'rail'
+    else if (id === 'midnight-pulse') last.layoutId = 'diagramRail'
+    else revision.meta.photoPalette = 'indigo'
+    const result = build(revision)
+    const finalOps = result.patch.ops.filter((o) => o.slide === 11)
+    assert.equal(finalOps.find((o) => o.name === 'S11_DiagramStep1').text, 'QA')
+    assert.ok(!finalOps.some((o) => o.text === '签样'))
+    assert.equal(finalOps.filter((o) => o.op === 'add-connector').length, 2)
+  }
+  assert.equal(paints.size, 3)
+})
+
+function boundary(schema, max, i = 0) {
+  if (schema.const) return schema.const
+  if (schema.enum) return schema.enum[i]
+  if (schema.type === 'array')
+    return Array.from({ length: max ? schema.maxItems : schema.minItems }, (_, j) =>
+      boundary(schema.items, max, j),
+    )
+  if (schema.type === 'object')
+    return Object.fromEntries(
+      schema.required.map((k) => [k, boundary(schema.properties[k], max, i)]),
+    )
+  return schema.type === 'number' ? 10 - i : 'A' + i
+}
+
+test('all twelve diagrams fit minimal and dense inputs without collisions or truncation', () => {
+  for (const schema of diagramSchema.oneOf) {
+    for (const max of [false, true]) {
+      const d = boundary(schema, max)
+      if (d.kind === 'architecture' && max) d.direction = 'horizontal'
+      const { nodes, links } = plan(d)
+      assert.equal(new Set(nodes.map((n) => n.key)).size, nodes.length)
+      for (const [
+        i,
+        {
+          frame: [x, y, w, h],
+        },
+      ] of nodes.entries()) {
+        for (const {
+          frame: [a, b, c, e],
+        } of nodes.slice(i + 1))
+          assert.ok(
+            Math.min(x + w, a + c) - Math.max(x, a) < 1e-6 ||
+              Math.min(y + h, b + e) - Math.max(y, b) < 1e-6,
+            d.kind,
+          )
+      }
+      for (const edge of links)
+        for (const key of [edge.from, edge.to]) assert.ok(nodes.some((n) => n.key === key))
+      for (const key of schema.required.filter((k) => Array.isArray(d[k]))) {
+        const invalid = structuredClone(d)
+        if (max) invalid[key].push(invalid[key][0])
+        else invalid[key].pop()
+        assert.throws(() => plan(invalid), /too (many|few) items/)
+      }
+    }
+  }
+  const shares = plan(sample.slides[8].diagram).nodes.filter((n) => n.key.startsWith('Share'))
+  assert.equal(shares[0].frame[2], frame[2] / 2)
+  const bars = plan(sample.slides[7].diagram).nodes.filter((n) => n.key.startsWith('Bar'))
+  assert.ok(Math.abs(bars.at(-1).frame[2] / bars[0].frame[2] - 0.3) < 1e-6)
+})
+
+test('rejects ambiguous relations, invisible amounts, conflicting payloads and unsupported controls', () => {
+  const process = { kind: 'process', steps: ['A', 'B'] }
+  const amounts = (a, b) => [
+    { label: 'A', value: a },
+    { label: 'B', value: b },
+  ]
+  for (const d of [
+    { ...process, steps: [' ', 'B'] },
+    { ...process, steps: ['a\nb', 'B'] },
+    { ...process, x: 0 },
+    { ...process, constructor: 'ignored' },
+    { ...process, steps: ['测'.repeat(50), 'B'] },
+    { ...process, emphasis: ['unknown'] },
+    { ...process, steps: ['A', 'A'], emphasis: ['A'] },
+    { ...process, emphasis: ['A', 'A'] },
+    { kind: 'funnel', unit: '%', stages: amounts(1, 2) },
+    { kind: 'funnel', unit: ' kg', stages: amounts(2, 1) },
+    ...[0, -1, 0.0001, Infinity].map((v) => ({
+      kind: 'decomposition',
+      unit: 'kg',
+      parts: amounts(10, v),
+    })),
+    {
+      kind: 'spatial',
+      places: [
+        { position: 'n', label: 'X' },
+        { position: 'n', label: 'Y' },
+      ],
+    },
+    { ...sample.slides[1].diagram, columns: ['A', 'A'] },
+    { ...sample.slides[3].diagram, direction: 'reverse' },
+  ])
+    assert.throws(() => plan(d))
+  assert.throws(
+    () => diagramContent('cartesian', { slides: [sample.slides[0], sample.slides[0]] }),
+    /duplicate pageId/,
+  )
+  assert.throws(() => diagramContent('cartesian', { ...sample, ops: [] }), /slides only/)
+  const mixed = diagramContent('cartesian', fixture(process))
+  mixed.slides[0].data.specimen = read(
+    skillPath('assets/deckkits/cartesian/examples/native-exhibits-content.json'),
+  ).slides.find((s) => s.data.specimen).data.specimen
+  assert.throws(() => cartesian(mixed), /exactly one/)
+  const photo = diagramContent('editorial-photo', fixture(process))
+  photo.slides[0].imageSlots = { 'photo.1': 'art' }
+  assert.throws(() => editorial(photo), /unbound/)
+  delete photo.slides[0].imageSlots
+  photo.slides[0].layoutId = 'hero-split'
+  assert.throws(() => editorial(photo))
+})
+
+for (const id of Object.keys(kits))
+  test(
+    id + ' reads back all twelve native diagrams and rejects semantic drift',
+    { skip: !process.env.XDOC_TEST_BIN },
+    () => {
+      const dir = mkdtempSync(join(tmpdir(), 'nova-diagrams-'))
+      const content = diagramContent(id, sample)
+      const lock = {
+        schemaVersion: 'pptx-nova-deck-lock/v1',
+        mode: 'studio',
+        canvas: { format: 'ppt169' },
+        deckkit: { id },
+        artDirection: { mode: 'read' },
+        slides: content.slides.map(({ pageId, type, data }, i) => ({
+          pageId,
+          slideType: type,
+          title: data.title,
+          rhythm: i % 3 ? 'dense' : 'anchor',
+          layoutIntent: 'Read the ' + data.diagram.kind + ' then check ' + data.body,
+        })),
+      }
+      writeJson(join(dir, 'content.json'), content)
+      writeJson(join(dir, 'deck_lock.json'), lock)
+      const run = join(dir, 'run')
+      const report = JSON.parse(
+        runNode([
+          skillPath('scripts/cli/create/run.mjs'),
+          '--deckkit',
+          id,
+          '--content',
+          join(dir, 'content.json'),
+          '--lock',
+          join(dir, 'deck_lock.json'),
+          '--run-dir',
+          run,
+          '--output',
+          join(dir, 'final.pptx'),
+          '--progress',
+          'off',
+          '--xdoc-bin',
+          process.env.XDOC_TEST_BIN,
+          '--json',
+        ]).stdout,
+      )
+      assert.equal(report.machineGatesPassed, true)
+      const quality = read(join(run, 'quality.json'))
+      assert.deepEqual(
+        quality.diagrams.map((d) => d.kind),
+        kinds,
+      )
+      assert.deepEqual(
+        quality.composition.forms,
+        kinds.map((k) => 'diagram-' + k),
+      )
+      const inspect = read(join(run, 'design-inspect.json'))
+      const design = read(join(run, 'design-plan.json'))
+      const patch = read(join(run, 'patch.json'))
+      const verify = () => diagramReadback(content, design, inspect, patch)
+      assert.equal(verify().length, 12)
+      const rejectDrift = (object, field, value) => {
+        const original = object[field]
+        object[field] = value
+        assert.throws(verify, /Diagram readback mismatch/)
+        object[field] = original
+      }
+      const focus = inspect.slides[0].shapes.find((s) => s.name === 'S0_DiagramStep3')
+      rejectDrift(focus, 'fillColor', 'FF00FF')
+      rejectDrift(focus.fontFacts[0].font, 'color', focus.fillColor)
+      const bar = inspect.slides[7].shapes.find((s) => s.name === 'S7_DiagramBar1')
+      rejectDrift(bar, 'fillType', 'none')
+      const lines = inspect.slides[4].shapes.filter((s) => s.connector)
+      assert.equal(lines.length, 4)
+      assert.ok(lines.every((s) => s.bbox.hEmu === 0))
+      rejectDrift(lines[0], 'lineNoFill', true)
+      rejectDrift(lines[0].connector.begin, 'site', 0)
+      const label = inspect.slides[0].shapes.find((s) => s.name === 'S0_DiagramStep1')
+      rejectDrift(label.fontFacts[0], 'text', 'drift')
+    },
+  )

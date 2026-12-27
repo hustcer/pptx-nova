@@ -15,11 +15,16 @@
 | pulseAttributionSlide | 分组差异归因和双环汇聚                     | targetRight / targetLeft     |
 | pulseComparisonSlide  | 相同口径的开放式比较                       | compareColumns / compareRows |
 | pulseStatusSlide      | 状态、进度、证据、阻塞、纠正及责任期限     | statusRows / statusColumns   |
+| pulseDiagramSlide     | 用可编辑节点、连线或分组解释关系           | diagramWide / diagramRail    |
 | pulseCloseSlide       | 路线、门槛与需批准的事项                   | routeTop / routeLeft         |
 
 `auto` 根据实际内容容量及最近构图确定性选择；显式 layoutId 也必须通过容量检查。完整 deck 以观点封面开始、路线决策结束，节选使用 `meta.designScope: "excerpt"`。不接受手写坐标或 customOps。过量或过长内容须换合法构图、重组或拆页，不能静默删除或缩字。
 
 ## 内容与颜色职责
+
+0.4.0 新增 [原生图解](../../../references/create/native-diagrams.md) 页，旧稿无需迁移。输入为
+`label`、`title`、`body`、`source` 和 `diagram`。图内的 `diagram.emphasis` 按主标签精确匹配，
+与其他页的标题强调字段分开。数据或顺序改变后从内容重新构建。
 
 所有业务标题、判断、来源、日期、单位、目标、状态文字、门槛及责任信息均来自 content。`emphasis` 是标题中需要加粗的实际子串，不根据领域词汇自动猜测。输入大小写原样保留。
 

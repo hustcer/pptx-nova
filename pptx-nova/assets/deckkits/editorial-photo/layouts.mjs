@@ -8,6 +8,7 @@ import {
 import { estimateSlotBudgetTextFit } from '../shared/core-primitives.kit.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
 import { regionArtwork } from '../../../scripts/lib/create/region-artwork.mjs'
+import { planDiagram } from '../../../scripts/lib/create/diagram-layout.mjs'
 
 // Only infer from the opening heading. An edit on an interior slide must
 // never silently recolor an entire presentation.
@@ -267,6 +268,9 @@ export function resolvePhoto(design, content) {
     const keys = Object.keys(slide.imageSlots ?? {}),
       N = slide.data.captions?.length ?? 0
     const artwork = slide.data.artwork
+    const diagram = slide.data.diagram
+    if (diagram && (artwork || preview || keys.length))
+      throw Error('Diagram needs an unbound panoramic-band without artwork or placeholders')
     if (artwork && (preview || keys.length))
       throw Error('Artwork needs an unbound region without picture placeholders')
     if (artwork && slide.data.rows?.length > 4)
@@ -281,13 +285,19 @@ export function resolvePhoto(design, content) {
       throw Error('Bind every registered picture slot or replan the page')
     const errors = []
     const candidates = Object.entries(family.variants).flatMap(([layoutId, { regions }]) => {
+      if (diagram && layoutId !== 'panoramic-band') return []
       if (artwork && !['hero-split', 'panoramic-band', 'illustrated-table'].includes(layoutId))
         return []
       if (!artwork && regions.artwork) return []
       if (effects.includes(layoutId) && slide.layoutId !== layoutId) return []
       try {
         const plan = compose(design, layoutId, regions, slide.data, i)
-        if (artwork) {
+        if (diagram) {
+          plan.components = [
+            planDiagram(diagram, regions.image),
+            ...plan.components.filter((c) => c.kind !== 'image'),
+          ]
+        } else if (artwork) {
           plan.artworkRegion = regions.artwork ?? regions.image
           plan.components = [
             ...regionArtwork(artwork, plan.artworkRegion),
@@ -313,7 +323,10 @@ export function resolvePhoto(design, content) {
             role: family.role,
             slideIndex: i,
             slideType: slide.type,
-            fingerprint: designHash([family.role, plan.components.map((c) => c.frame)]),
+            fingerprint: designHash([
+              diagram?.kind ?? family.role,
+              plan.components.map((c) => c.frame),
+            ]),
           },
         ]
       } catch (e) {

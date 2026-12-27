@@ -1,0 +1,185 @@
+{
+  "slides": [
+    {
+      "pageId": "intake",
+      "label": "01 / Process",
+      "title": "先测色，再决定是否印刷",
+      "body": "样张偏色时返回调墨，签样后才能开机。",
+      "source": "示例印厂 · 接单流程",
+      "diagram": {
+        "kind": "process",
+        "steps": ["接单", "调墨", "打样", "签样", "印刷"],
+        "emphasis": ["签样"]
+      }
+    },
+    {
+      "pageId": "stocks",
+      "label": "02 / Comparison",
+      "title": "两种纸张对应两种阅读体验",
+      "body": "画册保留照片细节，手册为读者批注留出空间。",
+      "source": "示例印厂 · 选纸记录",
+      "diagram": {
+        "kind": "comparison",
+        "columns": ["铜版纸", "胶版纸"],
+        "rows": [
+          { "label": "表面", "values": ["平滑", "有纹理"] },
+          { "label": "用途", "values": ["彩色画册", "书写手册"] },
+          { "label": "关注点", "values": ["色彩还原", "吸墨表现"] }
+        ],
+        "emphasis": ["书写手册"]
+      }
+    },
+    {
+      "pageId": "order",
+      "label": "03 / Matrix",
+      "title": "交期紧、变更大的订单需要先评审",
+      "body": "先确定变更幅度，再按交期决定处理方式。",
+      "source": "示例印厂 · 排单规则",
+      "diagram": {
+        "kind": "matrix",
+        "columns": ["交期宽松", "交期紧迫"],
+        "rows": ["大幅变更", "小幅变更"],
+        "cells": ["重新打样", "联合评审", "常规排单", "快速校对"],
+        "emphasis": ["联合评审"]
+      }
+    },
+    {
+      "pageId": "system",
+      "label": "04 / Architecture",
+      "title": "订单服务和排产服务共用数据层",
+      "body": "客户和调度员通过不同入口查询同一份生产记录。",
+      "source": "示例印厂 · 系统分层",
+      "diagram": {
+        "kind": "architecture",
+        "direction": "vertical",
+        "layers": [
+          { "label": "接入层", "nodes": ["Web", "Mobile", "API"] },
+          { "label": "服务层", "nodes": ["订单服务", "排产服务", "消息服务"] },
+          { "label": "数据层", "nodes": ["PostgreSQL", "Redis"] }
+        ],
+        "emphasis": ["排产服务"]
+      }
+    },
+    {
+      "pageId": "dates",
+      "label": "05 / Timeline",
+      "title": "周三签样，周五交货",
+      "body": "开机前预留一个完整工作日完成客户签样。",
+      "source": "示例印厂 · 里程碑",
+      "diagram": {
+        "kind": "timeline",
+        "events": [
+          { "date": "周一", "label": "定稿" },
+          { "date": "周二", "label": "打样" },
+          { "date": "周三", "label": "签样" },
+          { "date": "周四", "label": "印装" },
+          { "date": "周五", "label": "交货" }
+        ],
+        "emphasis": ["签样"]
+      }
+    },
+    {
+      "pageId": "cycle",
+      "label": "06 / Feedback",
+      "title": "把测量结果带回下一轮调墨",
+      "body": "重复校色，直到样张与目标色的差异符合约定。",
+      "source": "示例印厂 · 校色循环",
+      "diagram": {
+        "kind": "cycle",
+        "steps": ["设定配比", "试印", "测量色差", "修正配比"],
+        "emphasis": ["测量色差"]
+      }
+    },
+    {
+      "pageId": "teams",
+      "label": "07 / Hierarchy",
+      "title": "生产主管协调三个班组",
+      "body": "每个班组独立记录异常，由主管决定是否调整交期。",
+      "source": "示例印厂 · 组织关系",
+      "diagram": {
+        "kind": "hierarchy",
+        "root": "生产主管",
+        "children": ["印前组", "印刷组", "装订组"]
+      }
+    },
+    {
+      "pageId": "sales",
+      "label": "08 / Funnel",
+      "title": "120 份询价中有 36 份成交",
+      "body": "同一批询价的各阶段留存量按条宽表示。",
+      "source": "模拟数据 · 四月询价",
+      "diagram": {
+        "kind": "funnel",
+        "unit": "份",
+        "stages": [
+          { "label": "询价", "value": 120 },
+          { "label": "报价", "value": 90 },
+          { "label": "打样", "value": 48 },
+          { "label": "成交", "value": 36 }
+        ]
+      }
+    },
+    {
+      "pageId": "cost",
+      "label": "09 / Breakdown",
+      "title": "纸张占本批材料成本的一半",
+      "body": "按从左到右的顺序读取三个分项，合计 800 元。",
+      "source": "模拟数据 · 材料成本",
+      "diagram": {
+        "kind": "decomposition",
+        "unit": "元",
+        "parts": [
+          { "label": "纸张", "value": 400 },
+          { "label": "油墨", "value": 240 },
+          { "label": "胶材", "value": 160 }
+        ]
+      }
+    },
+    {
+      "pageId": "rooms",
+      "label": "10 / Spatial",
+      "title": "中间的检验台连通三个工位",
+      "body": "示意图上方为北，仅表达相对位置。",
+      "source": "示例印厂 · 非等比",
+      "diagram": {
+        "kind": "spatial",
+        "places": [
+          { "position": "n", "label": "调墨台" },
+          { "position": "w", "label": "印刷机" },
+          { "position": "center", "label": "检验台" },
+          { "position": "e", "label": "装订台" },
+          { "position": "s", "label": "出口" }
+        ],
+        "emphasis": ["检验台"]
+      }
+    },
+    {
+      "pageId": "proof",
+      "label": "11 / Mechanism",
+      "title": "目标色和实测色共同决定色差",
+      "body": "在约定的测量条件下，比较两组读数。",
+      "source": "示例印厂 · 检验原理",
+      "diagram": {
+        "kind": "mechanism",
+        "inputs": ["目标色", "实测色"],
+        "action": "计算色差",
+        "output": "ΔE"
+      }
+    },
+    {
+      "pageId": "layers",
+      "label": "12 / Annotated",
+      "title": "标签由三层材料组成",
+      "body": "从印刷面到背面，揭开底纸后胶层留在面材上。",
+      "source": "示意剖面 · 非等比",
+      "diagram": {
+        "kind": "annotated",
+        "parts": [
+          { "label": "面材", "note": "承载印刷图案" },
+          { "label": "胶层", "note": "将标签固定在包装上" },
+          { "label": "离型底纸", "note": "贴标前保护胶层" }
+        ]
+      }
+    }
+  ]
+}

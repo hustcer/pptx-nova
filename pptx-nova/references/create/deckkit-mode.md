@@ -31,7 +31,7 @@ and yields a warning. Open the leading eligible rendered examples before committ
 Readiness proves engineering eligibility, not taste; explicit style and content fit still win.
 
 Use `--deckkit <id>` to honor a named kit. Unknown or retired IDs fail without substitution.
-For the three supported Create tasks, an [optional content trial](#optional-capability-trials)
+For supported Create tasks, an [optional content trial](#optional-capability-trials)
 can narrow the shortlist before you inspect examples.
 
 Use the selected DeckKit's `visualGrammar` as the deck's visual contract:
@@ -221,6 +221,9 @@ node scripts/cli/design/context.mjs --workflow create --capability directed-path
 Use `--require` for mandatory features. The trial does not infer them from free text.
 The comparison and route adapters produce Chinese sample copy. Language and density filters still apply to kit coverage.
 
+- `native-diagram` takes [portable diagram pages](native-diagrams.md). Trial the same
+  content in Cartesian, Editorial Photo and Midnight Pulse. Inspect actual labels, targets
+  and connections. Add `--require bound-links` if the task needs native connectors.
 - `region-artwork` takes actual [Editorial Photo drawing content](../../assets/deckkits/editorial-photo/intent.md#editable-artwork)
   as `--input content.json`. Add `--require same-page-table` to require at least one native table
   on a drawing page. Review the resolved layouts, capacities and native counts before rendering.

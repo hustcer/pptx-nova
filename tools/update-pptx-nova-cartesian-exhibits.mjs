@@ -2,6 +2,8 @@
 // Keep published schemas self-contained; edit the Exhibit schema as the source.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
+import { diagramSchema } from '../pptx-nova/scripts/lib/create/diagram-schema.mjs'
 
 const root = new URL('../pptx-nova/assets/deckkits/', import.meta.url)
 const read = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'))
@@ -14,8 +16,17 @@ for (const type of ['Analytical', 'Comparison', 'Scene', 'Formula']) {
   const name = `cartesian${type}Slide`
   const path = new URL(`cartesian/schemas/${name}.schema.json`, root)
   const schema = { ...source, $id: `pptx-nova-slide/cartesian/${name}` }
+  if (type === 'Scene') {
+    schema.required = source.required.filter((field) => field !== 'specimen')
+    schema['x-requiredAny'] = [['data.specimen', 'data.diagram']]
+    schema.oneOf = [
+      { required: ['specimen'], properties: { diagram: false } },
+      { required: ['diagram'], properties: { specimen: false } },
+    ]
+    schema.properties = { ...source.properties, diagram: diagramSchema }
+  }
   const text = JSON.stringify(schema, null, 2) + '\n'
-  if (JSON.stringify(JSON.parse(readFileSync(path, 'utf8'))) !== JSON.stringify(schema)) {
+  if (!isDeepStrictEqual(JSON.parse(readFileSync(path, 'utf8')), schema)) {
     stale = true
     if (write) writeFileSync(path, text)
     else console.error(`Stale schema: ${fileURLToPath(path)}`)

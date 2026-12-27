@@ -28,6 +28,7 @@ New-deck preparation, DeckKit selection, narrative and design authoring:
 - [Design lock and assets](create/design-lock-and-assets.md) — `deck_lock.json`, `assets_manifest.json`, check-lock
 - [Narrative quality](create/narrative-quality.md) — Deck profile, claim spine, contact-sheet plan, comeback review
 - [Design contracts](create/design-contracts.md)
+- [Native diagrams](create/native-diagrams.md) — Twelve editable relations, layout trials and PPTX readback
 - [Native visuals](create/native-visuals.md) — Editable illustrations and offline fallback
 - [Nova Images](create/nova-images.md) — Approved local, host and experimental API pictures for Create
 - [Rich deck patterns](create/rich-deck-patterns.md) — Rich visual patterns when no suitable DeckKit exists

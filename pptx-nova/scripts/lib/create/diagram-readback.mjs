@@ -1,0 +1,86 @@
+import { planDiagram } from './diagram-layout.mjs'
+import { diagramName } from './diagram-render.mjs'
+
+// Rebuild intent from source and the registered frame. An omitted patch operation
+// must not also remove the corresponding expectation from the readback.
+export function diagramReadback(content, plan, inspect, patch) {
+  // The host decides the palette. Check its explicit colors against actual PPTX
+  // objects, including the unlabelled marks that carry quantitative evidence.
+  const fills = new Map()
+  const textColors = new Map()
+  const lineColors = new Map()
+  for (const op of patch.ops) {
+    const name = op.shape?.name ?? op.name
+    if (!name?.startsWith(diagramName(op.slide, ''))) continue
+    if (op.op === 'set-shape' && op.fill) fills.set(name, op.fill)
+    if (op.op === 'set-run' && op.font?.color) textColors.set(name, op.font.color)
+    if (op.op === 'add-connector') lineColors.set(name, op.line?.color)
+  }
+  const pages = []
+  for (const [i, slide] of content.slides.entries()) {
+    const data = slide.data?.diagram
+    if (!data) continue
+    const layout = plan.layouts.find((l) => l.slideIndex === i)
+    const stage = layout?.components.filter((c) => c.kind === 'nativeDiagram')
+    if (stage?.length !== 1) throw Error('Missing unique diagram stage on page ' + (i + 1))
+    const { nodes, links } = planDiagram(data, stage[0].frame)
+    const shapes = inspect.slides.find((s) => s.index === i)?.shapes ?? []
+    const objects = shapes.filter((s) => s.name?.startsWith(diagramName(i, '')))
+    const byName = new Map(objects.map((s) => [s.name, s]))
+    const get = (key) => byName.get(diagramName(i, key))
+    const fail = (key) => {
+      throw Error('Diagram readback mismatch at ' + diagramName(i, key))
+    }
+    if (objects.length !== nodes.length + links.length || byName.size !== objects.length)
+      fail(' (object count)')
+    for (const n of nodes) {
+      const shape = get(n.key)
+      if (shape?.shapeType !== 'autoShape') fail(n.key)
+      const fill = fills.get(shape.name)
+      if (
+        !fill ||
+        shape.fillType !== fill.type ||
+        (fill.type === 'solid' && (!fill.color || shape.fillColor !== fill.color)) ||
+        ((!n.text || n.focus) && fill.type !== 'solid')
+      )
+        fail(n.key + ' fill')
+      const runs = shape.fontFacts?.filter((f) => f.scope === 'textRun' && f.text) ?? []
+      const color = textColors.get(shape.name)
+      if (
+        runs.map((r) => r.text).join('') !== n.text ||
+        runs.some((r) => r.font?.sizePt !== n.size || !color || r.font.color !== color)
+      )
+        fail(n.key)
+      for (const [j, field] of ['xEmu', 'yEmu', 'wEmu', 'hEmu'].entries()) {
+        const value = Number(shape.bbox?.[field])
+        if (!Number.isFinite(value) || Math.abs(value - n.frame[j] * 914400) > 2) fail(n.key)
+      }
+    }
+    for (const e of links) {
+      const key = e.from + 'To' + e.to
+      const shape = get(key)
+      const line = shape?.connector
+      if (
+        line?.kind !== 'straight' ||
+        shape.lineNoFill ||
+        !shape.lineColor ||
+        shape.lineColor !== lineColors.get(shape.name) ||
+        line.begin?.shapeId !== get(e.from).id ||
+        line.begin?.site !== e.begin ||
+        line.end?.shapeId !== get(e.to).id ||
+        line.end?.site !== e.end ||
+        (line.headEnd?.type ?? 'none') !== 'none' ||
+        (line.tailEnd?.type ?? 'none') !== (e.arrow ? 'triangle' : 'none')
+      )
+        fail(key)
+    }
+    pages.push({
+      page: i + 1,
+      pageId: slide.pageId,
+      kind: data.kind,
+      nodes: nodes.length,
+      links: links.length,
+    })
+  }
+  return pages
+}

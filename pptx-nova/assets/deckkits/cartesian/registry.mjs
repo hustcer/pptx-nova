@@ -1,4 +1,5 @@
 import { compileCartesianLayout, resolveCartesianDeck } from './layouts.mjs'
+import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 
 export const CARTESIAN_LAYOUTS = {
   cover: { hero: ['label', 'title', 'subtitle'], wide: ['label', 'title', 'subtitle'] },
@@ -249,6 +250,9 @@ export const CARTESIAN_FAMILY = {
     structure: ['agenda', 'cards', 'timeline', 'team'],
   },
   projectedBudgets: cartesianProjectedBudgets,
+  projectedProperties(design, family, type) {
+    return type === 'cartesianSceneSlide' ? { diagram: diagramSchema } : {}
+  },
   projectedCapacities(design, family) {
     const c = design.cartesian.capacity
     if (['column', 'line'].includes(family.role)) {

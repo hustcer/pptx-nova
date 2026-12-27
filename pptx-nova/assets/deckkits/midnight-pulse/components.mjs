@@ -1,6 +1,7 @@
 import { addPictureSlide, drawPicture } from '../shared/picture-guides.mjs'
 import { createOps, fitImageRect } from '../shared/core-primitives.kit.mjs'
 import { designTheme } from '../shared/design-contract.mjs'
+import { renderDiagram } from '../../../scripts/lib/create/diagram-render.mjs'
 export function renderPulsePlan(design, layouts, content, options = {}) {
   const p = createOps({ textbox: design.textFrame }),
     C = design.colors,
@@ -87,7 +88,19 @@ export function renderPulsePlan(design, layouts, content, options = {}) {
       }
       const name = `S${s}_${c.name}`,
         [x, y, w, h] = c.frame
-      if (c.kind === 'text') {
+      if (c.kind === 'nativeDiagram') {
+        renderDiagram(p, s, c, design.fonts, {
+          ink: C.ink,
+          accent: C.accent,
+          secondary: C.connector,
+          soft: C.track,
+          panel: C.rule,
+          surface: C.paper,
+          reverse: C.deep,
+          rule: C.connector,
+          outline: true,
+        })
+      } else if (c.kind === 'text') {
         p.textbox(s, name, x, y, w, h)
         if (c.caption)
           p.ops.push({

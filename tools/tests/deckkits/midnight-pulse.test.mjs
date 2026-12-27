@@ -28,6 +28,38 @@ const content = withoutSemanticIcons(
   ),
 )
 
+test('midnight-pulse diagram layouts preserve a new topic and reject missing or oversized content', () => {
+  const data = {
+    label: 'Trail',
+    title: 'A ferry links the islands',
+    body: 'Cross the bay before dark.',
+    source: 'Example map',
+    diagram: { kind: 'process', steps: ['Pier', 'Ferry'] },
+  }
+  const input = {
+    meta: { deckkit: 'midnight-pulse', designScope: 'excerpt' },
+    slides: [{ type: 'pulseDiagramSlide', data }],
+  }
+  for (const layoutId of ['diagramWide', 'diagramRail']) {
+    input.slides[0].layoutId = layoutId
+    assert.ok(validateDeckkitContent(input, { mode: 'delivery' }).valid)
+    const { patch } = createDeck(input)
+    assert.deepEqual(
+      patch.ops.filter((o) => o.text).map((o) => o.text),
+      [data.label, data.title, data.body, '01', 'Pier', '02', 'Ferry', data.source, '01 / 01'],
+    )
+  }
+  for (const key of ['label', 'title', 'body', 'source']) {
+    const invalid = structuredClone(input)
+    invalid.slides[0].data[key] = ' '
+    assert.throws(() => createDeck(invalid))
+  }
+  data.diagram.steps = ['Pier', 'Ferry', 'Bay', 'Dock', 'Bus', 'Inn']
+  assert.equal(createDeck(input).patch.ops.filter((o) => o.op === 'add-connector').length, 5)
+  data.diagram.steps.push('Trail')
+  assert.throws(() => createDeck(input))
+})
+
 test('midnight-pulse ring text fits the rendered hole and mirrored rays meet the target', () => {
   const built = createDeck(pulseVariants())
   const gauges = built.designPlan.layouts[1].components.filter((c) => c.kind === 'gauge')

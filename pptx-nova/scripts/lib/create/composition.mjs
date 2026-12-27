@@ -22,7 +22,7 @@ function hasIsolatedEnding(op) {
   )
 }
 
-export function inspectComposition(patch, count, contract) {
+export function inspectComposition(patch, count, contract, diagrams = []) {
   const width = contract?.canvas?.widthIn
   const height = contract?.canvas?.heightIn
   const pages = Array.from({ length: count }, () => ({
@@ -69,7 +69,9 @@ export function inspectComposition(patch, count, contract) {
       })
     }
   }
-  const forms = pages.map(({ images, text, data }) => {
+  const diagramForms = new Map(diagrams.map(({ page, kind }) => [page, 'diagram-' + kind]))
+  const forms = pages.map(({ images, text, data }, index) => {
+    if (diagramForms.has(index + 1)) return diagramForms.get(index + 1)
     if (data) return 'data'
     if (!images.length) return 'other'
     if (images.length > 1) return 'spread'

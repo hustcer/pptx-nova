@@ -14,6 +14,7 @@ import {
 import { storyDelivery } from '../../lib/create/story-delivery.mjs'
 import { checkLockedPlan } from '../../lib/create/visual-plan.mjs'
 import { artworkReadback } from '../../lib/create/region-artwork.mjs'
+import { diagramReadback } from '../../lib/create/diagram-readback.mjs'
 import { deliveryPlan, verifyDelivery } from '../../lib/create/delivery-proof.mjs'
 import { isRouteStudy } from '../../lib/create/route-study.mjs'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
@@ -947,6 +948,14 @@ function runDesignReadback(summary, args, artifacts, content, delivery) {
   }
   if (!design) return
   const plan = readJson(artifacts.designPlan)
+  if (content.slides.some((s) => s.data?.diagram?.kind)) {
+    try {
+      summary.diagramReadback = diagramReadback(content, plan, inspect, patch)
+    } catch (error) {
+      throw new PhaseFailure('diagram-readback', error.message)
+    }
+    requireGate(summary, 'diagram-readback', true, { pages: summary.diagramReadback })
+  }
   if (args.deckkit === 'editorial-photo' && content.slides.some((s) => s.data?.artwork)) {
     try {
       summary.artworkReadback = artworkReadback(content, plan, inspect, patch)

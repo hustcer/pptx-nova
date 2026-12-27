@@ -1952,13 +1952,13 @@
       "files": {
         "deck": {
           "path": "editorial-photo/deck.pptx",
-          "bytes": 46431,
-          "sha256": "13fee11c6f5701e1b7835ca3f94dd32934419bf11b4e7313ff179e63e687e986"
+          "bytes": 46424,
+          "sha256": "b01f7ac6490b9a421913ddf179991d5a0edd4cd941552426c1c6e6ff2b19be0d"
         },
         "contactSheet": {
           "path": "editorial-photo/contact-sheet.webp",
-          "bytes": 138128,
-          "sha256": "eed8b1e584be45192c78e7671463019f39aada8df7148911c5f675131bf309c5",
+          "bytes": 125096,
+          "sha256": "c6fdf08e9bc8809691c42a1f3ffc2c3f3c2c59fbc92d279af1deb0de0e7f5d97",
           "quality": 85
         },
         "content": {
@@ -1974,7 +1974,7 @@
         "summary": {
           "path": "editorial-photo/summary.json",
           "bytes": 2807,
-          "sha256": "f6d345c8cb3e0ec0fc589486c45bbdce2a8132c7262614b42e25e9176afcd3d4"
+          "sha256": "7b6259ee51ba20ff9c01189774abafb5e47065aa5b02d4fa507b62dc4ff4672d"
         }
       },
       "validation": {

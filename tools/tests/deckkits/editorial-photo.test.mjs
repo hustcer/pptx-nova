@@ -372,18 +372,18 @@ test('Editorial Photo uses one palette across theme, plate, native pages and sto
   assert.equal(colors.size, 5)
   plan.style = { preset: 'editorial-photography' }
   Object.assign(plan.items[0], { sourcePolicy: 'generate', prompt: 'A study in stillness.' })
-  assert.match(makeTasks(plan, content, route)[0].request.prompt, /#2C1C18/)
+  assert.match(makeTasks(plan, content, route)[0].request.prompt, /#26241F/)
   assert.equal(plan.style.palette, undefined)
   plan.style.palette = ['ochre']
   const prompt = makeTasks(plan, content, route)[0].request.prompt
   assert.match(prompt, /ochre/)
-  assert.doesNotMatch(prompt, /#2C1C18/)
+  assert.doesNotMatch(prompt, /#26241F/)
   content.meta.photoPalette = 'unknown'
   assert.throws(() => makeTasks(plan, content, route), /photoPalette/)
   delete content.meta.photoPalette
-  assert.equal(createDeck(content).patch.ops[0].colors.dk1, '2C1C18')
+  assert.equal(createDeck(content).patch.ops[0].colors.dk1, '26241F')
   content.meta.photoPalette = 'indigo'
-  assert.equal(createDeck(content).patch.ops[0].colors.dk1, '252843')
+  assert.equal(createDeck(content).patch.ops[0].colors.dk1, '171D40')
 })
 test('Editorial Photo balances bilingual and CJK titles without losing source characters', () => {
   const { slide, content } = setup('hero-split')
@@ -605,8 +605,30 @@ test('bundled template has 14 empty native picture placeholders above their guid
   assert.equal(count, 14)
 })
 
+test('iris and indigo triptychs alternate flat mats and reverse the middle guide', () => {
+  for (const photoPalette of ['iris', 'indigo']) {
+    const { patch, designPlan } = createDeck({
+      ...template,
+      meta: { ...template.meta, photoPalette },
+    })
+    const spread = designPlan.layouts.find(
+      (layout) => layout.components.filter((c) => c.kind === 'placeholder').length === 3,
+    )
+    const ops = patch.ops.filter((o) => o.slide === spread.slideIndex)
+    const mats = ops.filter((o) => o.shape?.name?.endsWith('Mat') && o.fill)
+    assert.equal(new Set(mats.map((o) => o.fill.color)).size, 3)
+    const guides = ops.filter((o) => o.shape?.name?.endsWith('Guide') && o.font)
+    assert.equal(guides[1].font.color, patch.ops[0].colors.lt1)
+    assert.equal(guides[0].font.color, patch.ops[0].colors.dk1)
+    assert.equal(guides[2].font.color, patch.ops[0].colors.dk1)
+  }
+})
+
 test('saffron prints stay inside the slot and meet across paired and triptych gutters', () => {
-  const { patch, designPlan } = createDeck(template)
+  const { patch, designPlan } = createDeck({
+    ...template,
+    meta: { ...template.meta, photoPalette: 'saffron' },
+  })
   for (const layout of designPlan.layouts) {
     const s = layout.slideIndex
     const slots = layout.components.filter((c) => c.kind === 'placeholder')

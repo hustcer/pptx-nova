@@ -23,18 +23,17 @@ test('host layout checks prompt fidelity and rejects undersized frames before di
   direct(brief, config, join(dir, 'baseline'))
   const read = (folder, n) => json(join(dir, folder, n + '.json'))
   assert.equal(hash(read('baseline', 'plan')), planHash)
-  // Replay the archived host requests with the original palette, independently
-  // of the default used by newly directed decks.
+  // Restore only the archived Indigo swatches when comparing historical prompt hashes.
+  const indigo = '#171D40, #FAFAF7, #AEDFD5, #374D9C'
+  const archivedHash = (prompt) =>
+    hash(prompt.replace(indigo, '#252843, #FBFAF7, #FFC381, #494E91'))
   const replay = read('baseline', 'content')
   replay.meta.photoPalette = 'indigo'
   const original = makeTasks(read('baseline', 'plan'), replay, routeFor(config))
   for (const task of read('baseline', 'prompts').tasks) {
     const prompt = original.find((t) => t.id === task.id).request.prompt
-    assert.equal(hash(prompt), prompts[task.id])
-    assert.equal(
-      task.prompt,
-      prompt.replace('#252843, #FBFAF7, #FFC381, #494E91', '#2C1C18, #FFFCF5, #FFB632, #96350E'),
-    )
+    assert.equal(archivedHash(prompt), prompts[task.id])
+    assert.equal(task.prompt, prompt.replace(indigo, '#26241F, #FAF8F2, #D9AC61, #67533F'))
   }
   // Reconstruct each isolated first edit without using the archived compiled prompt.
   // The history key is local review provenance and must never reach the host.
@@ -56,7 +55,7 @@ test('host layout checks prompt fidelity and rejects undersized frames before di
       },
     })
     const task = makeTasks(plan, replay, routeFor(config)).find((t) => t.id === item.id)
-    assert.equal(hash(task.request.prompt), prompts['edit' + i])
+    assert.equal(archivedHash(task.request.prompt), prompts['edit' + i])
   }
   const pixels = { width: 1536, height: 1024 }
   const tasks = (folder) =>

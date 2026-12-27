@@ -300,7 +300,7 @@ export function resolvePhoto(design, content) {
           ((illustrated || preview) && family.role === 'statement')
         )
           groupCopy(design, plan.components, layoutId)
-        if (palette === 'saffron' && layoutId === 'statement')
+        if (['saffron', 'iris', 'indigo'].includes(palette) && layoutId === 'statement')
           plan.components.find((c) => c.name === 'Title').color = 'signal'
         if (preview) for (const c of plan.components) if (c.kind === 'image') c.kind = 'placeholder'
         return [

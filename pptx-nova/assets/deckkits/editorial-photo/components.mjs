@@ -125,10 +125,13 @@ function pictureGuide(p, op, design, C, layout, slot, name) {
   const [x, y, w, h] = slot.frame
   const slide = layout.slideIndex
   const print = layout.palette === 'saffron' && !layer
+  const tonal = !layer && ['iris', 'indigo'].includes(layout.palette)
+  const deep = tonal && (plate || idx === 2 || layout.role === 'chapter')
+  const mat = deep ? C.sea : tonal && idx === 3 ? C.signal : C.mint
   const label = print
     ? printMat(p, C, layout, slot, name, idx, plate)
-    : { y: y + h / 2 + 0.42, color: C.ink }
-  if (!print && !layer) p.box(slide, name + 'Mat', 'rectangle', x, y, w, h, C.mint)
+    : { y: y + h / 2 + 0.42, color: deep ? C.paper : C.ink }
+  if (!print && !layer) p.box(slide, name + 'Mat', 'rectangle', x, y, w, h, mat)
   const guide = name + 'Guide'
   const ratio =
     Math.abs(w / h - 16 / 9) < 0.001
@@ -158,7 +161,7 @@ function pictureGuide(p, op, design, C, layout, slot, name) {
     shape: { placeholder: 'pic', idx },
     name,
     fill: { type: 'none' },
-    line: print ? { noLine: true } : { color: C.sea, width: '0.75pt' },
+    line: print || tonal ? { noLine: true } : { color: C.sea, width: '0.75pt' },
   })
   op('reorder-shape', {
     shape: { name },

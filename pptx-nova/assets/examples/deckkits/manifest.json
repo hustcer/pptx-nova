@@ -431,7 +431,7 @@
       "caseId": "cartesian.golden-html",
       "kind": "golden",
       "readiness": "production",
-      "version": "2.2.0",
+      "version": "2.3.1",
       "title": "Cartesian",
       "bestFor": [
         "minimal strategy narrative",
@@ -1226,7 +1226,7 @@
       "caseId": "midnight-pulse.golden-operations",
       "kind": "golden",
       "readiness": "production",
-      "version": "0.3.0",
+      "version": "0.4.1",
       "title": "Volume grew; efficiency needs a reset",
       "bestFor": [
         "operations review",
@@ -1239,13 +1239,13 @@
       "files": {
         "deck": {
           "path": "midnight-pulse/deck.pptx",
-          "bytes": 58350,
-          "sha256": "9d15a428a6c185571939f0c014eb4bb9362dea3f15e8e46bc98d343b94b40111"
+          "bytes": 58498,
+          "sha256": "d74d2466efcfd8dd96dadae2ddfddb060d907ce359c5aa65a2434a1bc12e5074"
         },
         "contactSheet": {
           "path": "midnight-pulse/contact-sheet.webp",
-          "bytes": 117212,
-          "sha256": "3e1855bf284f37000a121941db5a673fbc3772e72c92ebce856c39e701990c10",
+          "bytes": 116996,
+          "sha256": "5675348e0c110f16af7fb3fe7ba49b1dc60b034cd4e8ef40d313c88e6b2af67c",
           "quality": 85
         },
         "content": {
@@ -1261,7 +1261,7 @@
         "summary": {
           "path": "midnight-pulse/summary.json",
           "bytes": 3023,
-          "sha256": "f82c2ab7215ac07bb04c45d52843d987ab45d777157b0757394ce435473f826f"
+          "sha256": "ba6cec62061ad3015197cda412e45a6ea456eeaa96df7fa16dbe123d439debc1"
         }
       },
       "validation": {
@@ -1534,7 +1534,7 @@
       "caseId": "blue-research.golden-learning",
       "kind": "golden",
       "readiness": "production",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "title": "Community Learning Service Network Outlook",
       "bestFor": [
         "research report",
@@ -1945,20 +1945,20 @@
       "caseId": "editorial-photo.golden-placeholder",
       "kind": "golden",
       "readiness": "production",
-      "version": "2.3.0",
+      "version": "2.4.1",
       "title": "The first proof",
       "bestFor": ["photo essay", "field report", "illustrated feature", "visual case study"],
       "defaultFor": [],
       "files": {
         "deck": {
           "path": "editorial-photo/deck.pptx",
-          "bytes": 46424,
-          "sha256": "b01f7ac6490b9a421913ddf179991d5a0edd4cd941552426c1c6e6ff2b19be0d"
+          "bytes": 46414,
+          "sha256": "ea00850debed67955659921a454888cbce4857a9be391eebf69c8a60d152aa5f"
         },
         "contactSheet": {
           "path": "editorial-photo/contact-sheet.webp",
-          "bytes": 125096,
-          "sha256": "c6fdf08e9bc8809691c42a1f3ffc2c3f3c2c59fbc92d279af1deb0de0e7f5d97",
+          "bytes": 125020,
+          "sha256": "955801805d6530e01ee2c773439581707c23f6251fb8ae596bfb98d8558b37a3",
           "quality": 85
         },
         "content": {
@@ -1973,8 +1973,8 @@
         },
         "summary": {
           "path": "editorial-photo/summary.json",
-          "bytes": 2807,
-          "sha256": "7b6259ee51ba20ff9c01189774abafb5e47065aa5b02d4fa507b62dc4ff4672d"
+          "bytes": 3000,
+          "sha256": "848936c0ab82ac157ae54354091487bd9fde34817127f3cfbe3e420e8bfc72b3"
         }
       },
       "validation": {
@@ -1991,27 +1991,25 @@
       "vision": {
         "status": "success",
         "slideCount": 15,
-        "issueCount": 1,
+        "issueCount": 0,
         "autoFixable": 0,
         "bySeverity": {
           "high": 0,
           "medium": 0,
-          "low": 1
+          "low": 0
         },
         "lowBuckets": {
-          "total": 1,
+          "total": 0,
           "styleAllowed": 0,
-          "baselineKnown": 1,
+          "baselineKnown": 0,
           "new": 0,
           "changed": 0,
-          "resolved": 0,
+          "resolved": 1,
           "reviewable": 0,
           "baselineUnavailable": false,
           "baselineUpdated": false
         },
-        "lowByFamily": {
-          "overlap": 1
-        },
+        "lowByFamily": {},
         "newLowByFamily": {},
         "changedLowByFamily": {},
         "baseline": {
@@ -2031,7 +2029,16 @@
         },
         "newLowSamples": [],
         "changedLowSamples": [],
-        "resolvedLowSamples": []
+        "resolvedLowSamples": [
+          {
+            "severity": "low",
+            "family": "overlap",
+            "kind": "geometry-overlap",
+            "slideIndex": 3,
+            "target": "S3_Picture1",
+            "fingerprint": "780de80270e99f4fbf66"
+          }
+        ]
       }
     },
     {

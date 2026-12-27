@@ -165,7 +165,11 @@ export function renderCartesianExhibit({ p, s, c, design, text, named }) {
           op: 'set-chart',
           slide: s,
           shape: { name },
-          colorStyle: { method: 'cycle', colors: palette },
+          // ChartEx places white values inside the funnel's single series.
+          colorStyle: {
+            method: 'cycle',
+            colors: ch.kind === 'funnel' ? [col('funnelStage'), ...palette.slice(1)] : palette,
+          },
           ...(ch.labels ? { dataLabels: ch.labels } : {}),
         })
         return

@@ -11,6 +11,40 @@ import {
   validateNativeChanges,
 } from '../../../pptx-nova/scripts/lib/edit/native-changes.mjs'
 
+test('combo scale belongs to the reciprocal primary value axis, independent of order', () => {
+  const patch = {
+    ops: [
+      {
+        op: 'set-chart',
+        slide: 0,
+        shape: { id: 4 },
+        axes: [{ axis: 'value', scale: { max: 12 } }],
+      },
+    ],
+  }
+  const category = { kind: 'category', id: 10, crossAxisId: 20 }
+  const secondary = { kind: 'value', id: 30, crossAxisId: 10, max: 1 }
+  const primary = { kind: 'value', id: 20, crossAxisId: 10, max: 12 }
+  const check = (...axes) => {
+    const shapes = [{ id: 4, chart: { kind: 'combo', axes } }]
+    return checkNativeReadback(patch, { slides: [{ index: 0, shapes }] }).issues.map((x) => x.field)
+  }
+  assert.deepEqual(check(category, secondary, primary), [])
+  assert.deepEqual(check(primary, category, secondary), [])
+  assert.deepEqual(check({ kind: 'value', max: 12 }), [])
+  assert.deepEqual(check(category, { ...secondary, max: 12 }, { ...primary, max: 1 }), [
+    'chart.axes.value.max',
+  ])
+  for (const axes of [
+    [secondary],
+    [primary, { ...secondary, id: category.id }],
+    [primary, primary],
+    [{ ...primary, crossAxisId: 30 }],
+    [{ ...primary, id: 30 }, secondary],
+  ])
+    assert.ok(check(category, ...axes).includes('chart.axes.value.present'))
+})
+
 test('readback resolves renamed endpoints and final field writes, rejects missing facts', () => {
   const patch = {
     ops: [

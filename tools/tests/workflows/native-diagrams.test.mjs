@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { storedZip } from '../helpers/pptx-package.mjs'
+import { readZipEntries, readZipEntry } from '../../../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runNode, runNodeStatus, skillPath, writeJson } from '../helpers/common.mjs'
@@ -150,6 +153,21 @@ test('each registered host keeps all labels, emphasis and native connections acr
   assert.ok(paints.size >= 7)
 })
 
+test('research captions gain weight only with room to spare on the wide diagram', () => {
+  const content = diagramContent('blue-research', { slides: [sample.slides[8]] })
+  const slide = content.slides[0]
+  slide.layoutId = 'diagramWide'
+  const body = () =>
+    blueResearch(content).patch.ops.find((o) => o.op === 'set-run' && o.shape.name === 'S0_Body')
+      .font
+  assert.equal(body().bold, true)
+  slide.data.body = '东'.repeat(74)
+  assert.equal(body().bold, false)
+  slide.layoutId = 'diagramRail'
+  slide.data.body = 'Sample'
+  assert.equal(body().bold, false)
+})
+
 test('diagram material primitives emit kit-appropriate shapes, gradients and elbow routing', () => {
   for (const [id, build] of Object.entries(kits)) {
     const content = diagramContent(id, sample)
@@ -285,6 +303,73 @@ test('rejects ambiguous relations, invisible amounts, conflicting payloads and u
   assert.throws(() => editorial(photo))
 })
 
+test(
+  'diagram readback detects serialized material drift even with unchanged inspect facts',
+  { skip: !process.env.XDOC_TEST_BIN },
+  () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nova-materials-'))
+    const content = diagramContent('midnight-pulse', { slides: [sample.slides[3]] })
+    const { patch, designPlan } = pulse(content)
+    const layer = (i) =>
+      patch.ops.find((op) => op.op === 'set-shape' && op.shape?.name === 'S0_DiagramLayer' + i)
+    layer(0).fill.stops[0] = { position: 0, color: { schemeClr: 'accent1' }, alpha: 0.65 }
+    layer(0).effect = {
+      shadow: {
+        color: { schemeClr: 'accent2' },
+        alpha: 0.12,
+        blur: '6pt',
+        distance: '2pt',
+        angle: 90,
+      },
+    }
+    layer(1).fill = { type: 'solid', color: { schemeClr: 'accent3' } }
+    layer(1).effect = {
+      shadow: { color: '001122', alpha: 0.2, blur: '2pt', distance: '1pt', angle: 50, inner: true },
+    }
+    const source = join(dir, 'patch.json')
+    const file = join(dir, 'candidate.pptx')
+    writeJson(source, patch)
+    const run = (...args) =>
+      execFileSync(process.env.XDOC_TEST_BIN, ['pptx', ...args, '--json'], {
+        maxBuffer: 8 * 1024 * 1024,
+      })
+    run('apply', '-p', source, '-o', file)
+    const inspect = JSON.parse(run('inspect', file))
+    const verify = (path) => diagramReadback(content, designPlan, inspect, patch, path)
+    assert.equal(verify(file).length, 1)
+    const parts = new Map(
+      Array.from(readZipEntries(file), ([key, entry]) => [key, readZipEntry(entry)]),
+    )
+    const key = 'ppt/slides/slide1.xml'
+    const xml = parts.get(key).toString()
+    const start = xml.indexOf('name="S0_DiagramLayer0"')
+    assert.ok(start > 0)
+    const changed = join(dir, 'changed.pptx')
+    for (const [before, after] of [
+      ['prst="roundRect"', 'prst="rect"'],
+      ['schemeClr val="accent1"', 'schemeClr val="accent4"'],
+      // Even an RGB replacement with the same visible amber loses the theme binding.
+      ['<a:schemeClr val="accent3"/>', '<a:srgbClr val="DFA93C"/>'],
+      ['val="65000"', 'val="64000"'],
+      ['ang="13500000"', 'ang="0"'],
+      ['<a:gs pos="100000"><a:srgbClr val="B8ECF9"', '<a:gs pos="97000"><a:srgbClr val="B8ECF9"'],
+      ['<a:gs pos="100000"><a:srgbClr val="B8ECF9"', '<a:gs pos="100000"><a:srgbClr val="FFFFFF"'],
+      ['blurRad="76200"', 'blurRad="0"'],
+      ['dist="25400"', 'dist="0"'],
+      ['dir="5400000"', 'dir="0"'],
+      ['val="12000"', 'val="100000"'],
+      ['val="001122"', 'val="111111"'],
+      [/<a:innerShdw.*?<\/a:innerShdw>/, ''],
+    ]) {
+      const edited = xml.slice(0, start) + xml.slice(start).replace(before, after)
+      assert.notEqual(edited, xml, String(before))
+      parts.set(key, edited)
+      writeFileSync(changed, storedZip([...parts], { checksums: true }))
+      assert.throws(() => verify(changed), /Diagram readback mismatch/, String(before))
+    }
+  },
+)
+
 for (const id of Object.keys(kits))
   test(
     id + ' reads back all twelve native diagrams and rejects semantic drift',
@@ -342,7 +427,8 @@ for (const id of Object.keys(kits))
       const inspect = read(join(run, 'design-inspect.json'))
       const design = read(join(run, 'design-plan.json'))
       const patch = read(join(run, 'patch.json'))
-      const verify = () => diagramReadback(content, design, inspect, patch)
+      const verify = () =>
+        diagramReadback(content, design, inspect, patch, join(run, 'candidate.pptx'))
       assert.equal(verify().length, 12)
       const rejectDrift = (object, field, value) => {
         const original = object[field]

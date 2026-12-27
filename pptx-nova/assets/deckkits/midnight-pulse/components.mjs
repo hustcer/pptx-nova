@@ -15,6 +15,16 @@ export function renderPulsePlan(design, layouts, content, options = {}) {
     bold: st.bold ?? false,
     italic: false,
   })
+  // Keep Arial pairs together in PDF text objects throughout the 10.5–38pt
+  // type scale. Use the kit's CJK face for runs with circled numerals.
+  const textFont = (style, text) => {
+    const face = font(style)
+    if (face.name === 'Arial') {
+      face.kern = '40pt'
+      if (/[①-⑳]/u.test(text)) face.name = face.eastAsian
+    }
+    return face
+  }
   const inch = (v) => v + 'in'
   const styleText = (s, name, c) => {
     const emphasis = c.style.emphasis ?? [],
@@ -29,7 +39,8 @@ export function renderPulsePlan(design, layouts, content, options = {}) {
     if (c.kind !== 'node')
       p.setText(s, name, c.runs?.[0].text ?? partsByLine.map((parts) => parts[0] ?? '').join('\n'))
     partsByLine.forEach((parts, i) => {
-      p.runFont(s, name, font(c.style), i)
+      const first = textFont(c.style, c.runs?.[0].text ?? parts[0] ?? '')
+      p.runFont(s, name, first, i)
       if (c.runs) {
         for (const run of c.runs.slice(1))
           p.ops.push({
@@ -38,10 +49,10 @@ export function renderPulsePlan(design, layouts, content, options = {}) {
             shape: { name },
             paragraph: i,
             text: run.text,
-            font: font(run.style),
+            font: textFont(run.style, run.text),
           })
       } else if (rx) {
-        p.runFont(s, name, { ...font(c.style), bold: emphasis.includes(parts[0]) }, i)
+        p.runFont(s, name, { ...first, bold: emphasis.includes(parts[0]) }, i)
         parts.slice(1).forEach((text) =>
           p.ops.push({
             op: 'add-run',
@@ -49,7 +60,7 @@ export function renderPulsePlan(design, layouts, content, options = {}) {
             shape: { name },
             paragraph: i,
             text,
-            font: { ...font(c.style), bold: emphasis.includes(text) },
+            font: { ...textFont(c.style, text), bold: emphasis.includes(text) },
           }),
         )
       }

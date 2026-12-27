@@ -28,6 +28,17 @@ const content = withoutSemanticIcons(
   ),
 )
 
+test('circled notes keep their text and use the kit face with numeral coverage', () => {
+  const { patch } = createDeck(content)
+  const note = (o) => o.shape?.name === 'S3_EventNote0'
+  assert.match(patch.ops.find((o) => note(o) && o.op === 'set-text-frame').text, /^①/)
+  const runs = patch.ops.filter((o) => o.op === 'set-run')
+  assert.equal(runs.find(note).font.name, DESIGN.fonts.body.eastAsian)
+  const title = runs.find((o) => o.shape.name === 'S0_Title')
+  assert.equal(title.font.name, DESIGN.fonts.display.latin)
+  assert.equal(title.font.kern, '40pt')
+})
+
 test('midnight-pulse diagram layouts preserve a new topic and reject missing or oversized content', () => {
   const data = {
     label: 'Trail',

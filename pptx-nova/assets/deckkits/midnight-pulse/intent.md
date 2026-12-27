@@ -40,7 +40,7 @@
 
 ## 字体与验证
 
-无衬线文字使用 Arial / Noto Sans SC；诊断表使用 Georgia / Songti SC。文字保持正体，粗体显式设置；字体不嵌入，另一机器须重新核验实际匹配、中文粗体和换行。机器检查、逐页 canonical PNG 复核和 PowerPoint 原生结果分别记录于迁移验收报告，不互相替代。
+无衬线文字使用 Arial / Noto Sans SC。常规文本框中 Arial 的字偶距起始字号为 40pt，包含带圈数字的文本段使用 Noto Sans SC，避免圈号缺字和 PDF 文本分段影响对比度核验。诊断表使用 Georgia / Songti SC。文字保持正体，粗体显式设置。字体不嵌入，另一机器须重新核验实际匹配、中文粗体和换行。机器检查、逐页 canonical PNG 复核和 PowerPoint 原生结果分别记录于迁移验收报告，不互相替代。
 
 ## Semantic concept icons (0.2.0)
 

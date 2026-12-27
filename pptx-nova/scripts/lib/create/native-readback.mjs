@@ -16,6 +16,26 @@ function unique(items, predicate) {
   return matches?.length === 1 ? matches[0] : undefined
 }
 
+function chartAxis(chart, axis) {
+  const { axes } = chart
+  if (axis === 'x' || axis === 'y')
+    return unique(
+      axes,
+      (a) => a.kind === 'value' && a.position === (axis === 'x' ? 'bottom' : 'left'),
+    )
+  if (chart.kind !== 'combo' || axis !== 'value') return unique(axes, (a) => a.kind === axis)
+  // A secondary value axis also points at the category axis. Only the primary
+  // axis has a reciprocal link. Never infer that identity from order or side.
+  const category = unique(axes, (a) => a.kind === 'category')
+  if (axes?.every((a) => a.crossAxisId === undefined))
+    return unique(axes, (a) => a.kind === 'value')
+  if (!Number.isInteger(category?.crossAxisId) || !Number.isInteger(category.id)) return undefined
+  if (!unique(axes, (a) => a.id === category.id)) return undefined
+  const primary = unique(axes, (a) => a.id === category.crossAxisId)
+  if (primary?.kind !== 'value' || primary.crossAxisId !== category.id) return undefined
+  return primary
+}
+
 function checkChart(chart, op, check, units) {
   const legend = op.legend
   if (legend) {
@@ -23,13 +43,7 @@ function checkChart(chart, op, check, units) {
     check('chart.legend.overlay', legend.includeInLayout, chart.legend?.overlay)
   }
   for (const { axis, scale, ticks, title, displayUnits } of op.axes ?? []) {
-    const actual =
-      axis === 'x' || axis === 'y'
-        ? unique(
-            chart.axes,
-            (a) => a.kind === 'value' && a.position === (axis === 'x' ? 'bottom' : 'left'),
-          )
-        : unique(chart.axes, (a) => a.kind === axis)
+    const actual = chartAxis(chart, axis)
     const prefix = 'chart.axes.' + axis + '.'
     check(prefix + 'present', true, Boolean(actual))
     if (actual?.kind === 'value') {

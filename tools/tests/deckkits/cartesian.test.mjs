@@ -375,6 +375,21 @@ test('native exhibit rejects executable payloads, bad stage geometry and unregis
   }
 })
 
+test('only the funnel uses a darker stage behind native white labels', () => {
+  const { patch } = createDeck(readJson('cartesian/examples/native-exhibits-content.json'))
+  const colors = (kind) => {
+    const { name } = patch.ops.find((o) => o.op === 'add-chart' && o.kind === kind)
+    return patch.ops.find((o) => o.op === 'set-chart' && o.shape.name === name).colorStyle.colors
+  }
+  assert.equal(colors('funnel')[0], '455F5B')
+  assert.equal(colors('waterfall')[0], DESIGN.colors.specimen0)
+  assert.deepEqual(colors('funnel').slice(1), colors('waterfall').slice(1))
+  assert.equal(
+    patch.ops.filter((o) => o.op === 'add-equation' && o.mode === 'native-omml').length,
+    2,
+  )
+})
+
 test('single and paired native exhibits retain chart values and 3D camera declarations', () => {
   for (const type of [
     'cartesianAnalyticalSlide',

@@ -157,7 +157,9 @@ function pictureGuide(p, op, design, C, layout, slot, name) {
     shape: { placeholder: 'pic', idx },
     name,
     fill: { type: 'none' },
-    line: layer ? { color: C.sea, width: '0.75pt' } : { noLine: true },
+    // The guide supplies the visible artwork. A second rectangular outline
+    // on the foreground placeholder can obscure the circular composition.
+    line: { noLine: true },
   })
   op('reorder-shape', {
     shape: { name },

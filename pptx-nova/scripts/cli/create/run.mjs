@@ -950,7 +950,7 @@ function runDesignReadback(summary, args, artifacts, content, delivery) {
   const plan = readJson(artifacts.designPlan)
   if (content.slides.some((s) => s.data?.diagram?.kind)) {
     try {
-      summary.diagramReadback = diagramReadback(content, plan, inspect, patch)
+      summary.diagramReadback = diagramReadback(content, plan, inspect, patch, artifacts.candidate)
     } catch (error) {
       throw new PhaseFailure('diagram-readback', error.message)
     }

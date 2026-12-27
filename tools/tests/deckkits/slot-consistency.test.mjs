@@ -55,7 +55,7 @@ test('midnight-pulse registered entry preserves every visible slot across all ni
   assert.ok(report.results[0].slideTypes.every((page) => page.status === 'ok'))
 })
 
-test('sky-compass registered entry preserves every visible slot across twelve roles', () => {
+test('sky-compass preserves all twelve original roles and the registered diagram slots', () => {
   const result = runNode([
     'pptx-nova/scripts/cli/deckkits/slot-consistency.mjs',
     '--deckkit',
@@ -64,6 +64,7 @@ test('sky-compass registered entry preserves every visible slot across twelve ro
   ])
   const report = JSON.parse(result.stdout)
   assert.equal(report.ok, true)
-  assert.equal(report.results[0].slideTypes.length, 12)
+  assert.equal(report.results[0].slideTypes.length, 13)
+  assert.ok(report.results[0].slideTypes.some((s) => s.slideType === 'skyDiagramSlide'))
   assert.ok(report.results[0].slideTypes.every((s) => s.status === 'ok'))
 })

@@ -147,9 +147,16 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
     const title = tx('Title', b.chrome.title, d.title, 'title', 'title')
     if (textUnits(d.title) * title.style.sizePt * 1.12 <= (title.frame[2] - 0.04) * 72)
       title.style.bold = true
-    tx('Body', r.body, d.body, id === 'diagramRail' ? 'body' : 'small', 'body', {
+    const caption = tx('Body', r.body, d.body, id === 'diagramRail' ? 'body' : 'small', 'body', {
       color: 'navy',
     })
+    // Give short, one-line captions enough stroke weight for Songti at 10.5pt.
+    // Leave the original fit and weight intact near the width limit.
+    if (
+      id === 'diagramWide' &&
+      textUnits(d.body) * caption.style.sizePt * 1.2 <= (r.body[2] - 0.04) * 72
+    )
+      caption.style.bold = true
     cs.push({
       ...planDiagram(d.diagram, r.stage),
       paint: {

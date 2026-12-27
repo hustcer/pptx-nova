@@ -1,19 +1,25 @@
+import { readPptxPackage } from '../pptx/pptx-package.mjs'
 import { planDiagram } from './diagram-layout.mjs'
+import { diagramMaterials } from './diagram-materials.mjs'
 import { diagramName } from './diagram-render.mjs'
 
 // Rebuild intent from source and the registered frame. An omitted patch operation
 // must not also remove the corresponding expectation from the readback.
-export function diagramReadback(content, plan, inspect, patch) {
+export function diagramReadback(content, plan, inspect, patch, candidate) {
   // The host decides the palette. Check its explicit colors against actual PPTX
   // objects, including the unlabelled marks that carry quantitative evidence.
-  const fills = new Map()
+  const pkg = readPptxPackage(candidate)
+  const slides = pkg.slides()
+  const materials = new Map()
+  const presets = new Map()
   const textColors = new Map()
   const lineColors = new Map()
   const connectorKinds = new Map()
   for (const op of patch.ops) {
     const name = op.shape?.name ?? op.name
     if (!name?.startsWith(diagramName(op.slide, ''))) continue
-    if (op.op === 'set-shape' && op.fill) fills.set(name, op.fill)
+    if (op.op === 'add-shape') presets.set(name, op.kind)
+    if (op.op === 'set-shape' && op.fill) materials.set(name, op)
     if (op.op === 'set-run' && op.font?.color) textColors.set(name, op.font.color)
     if (op.op === 'add-connector') {
       lineColors.set(name, op.line?.color)
@@ -24,6 +30,7 @@ export function diagramReadback(content, plan, inspect, patch) {
   for (const [i, slide] of content.slides.entries()) {
     const data = slide.data?.diagram
     if (!data) continue
+    const checkMaterial = diagramMaterials(pkg.partTree(slides[i].part))
     const layout = plan.layouts.find((l) => l.slideIndex === i)
     const stage = layout?.components.filter((c) => c.kind === 'nativeDiagram')
     if (stage?.length !== 1) throw Error('Missing unique diagram stage on page ' + (i + 1))
@@ -40,16 +47,22 @@ export function diagramReadback(content, plan, inspect, patch) {
     for (const n of nodes) {
       const shape = get(n.key)
       if (shape?.shapeType !== 'autoShape') fail(n.key)
-      const fill = fills.get(shape.name)
+      const op = materials.get(shape.name)
+      const fill = op?.fill
+      const scheme = fill?.color?.schemeClr ?? fill?.schemeClr
       const filled = fill?.type === 'solid' || fill?.type === 'gradient'
       if (
         !fill ||
         shape.fillType !== fill.type ||
-        (fill.type === 'solid' && (!fill.color || shape.fillColor !== fill.color)) ||
+        (fill.type === 'solid' &&
+          (scheme
+            ? shape.fillSchemeColor !== scheme
+            : !fill.color || shape.fillColor !== fill.color)) ||
         (fill.type === 'gradient' && (!Array.isArray(fill.stops) || fill.stops.length < 2)) ||
         ((!n.text || n.focus) && !filled)
       )
         fail(n.key + ' fill')
+      checkMaterial(shape, op, presets.get(shape.name))
       const runs = shape.fontFacts?.filter((f) => f.scope === 'textRun' && f.text) ?? []
       const color = textColors.get(shape.name)
       if (
@@ -66,7 +79,7 @@ export function diagramReadback(content, plan, inspect, patch) {
       const key = e.from + 'To' + e.to
       const shape = get(key)
       const line = shape?.connector
-      const expectedKind = connectorKinds.get(shape.name) ?? 'straight'
+      const expectedKind = connectorKinds.get(shape?.name) ?? 'straight'
       if (
         line?.kind !== expectedKind ||
         shape.lineNoFill ||

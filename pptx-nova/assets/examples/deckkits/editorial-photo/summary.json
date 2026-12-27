@@ -48,27 +48,25 @@
   "vision": {
     "status": "success",
     "slideCount": 15,
-    "issueCount": 1,
+    "issueCount": 0,
     "autoFixable": 0,
     "bySeverity": {
       "high": 0,
       "medium": 0,
-      "low": 1
+      "low": 0
     },
     "lowBuckets": {
-      "total": 1,
+      "total": 0,
       "styleAllowed": 0,
-      "baselineKnown": 1,
+      "baselineKnown": 0,
       "new": 0,
       "changed": 0,
-      "resolved": 0,
+      "resolved": 1,
       "reviewable": 0,
       "baselineUnavailable": false,
       "baselineUpdated": false
     },
-    "lowByFamily": {
-      "overlap": 1
-    },
+    "lowByFamily": {},
     "newLowByFamily": {},
     "changedLowByFamily": {},
     "baseline": {
@@ -88,7 +86,16 @@
     },
     "newLowSamples": [],
     "changedLowSamples": [],
-    "resolvedLowSamples": []
+    "resolvedLowSamples": [
+      {
+        "severity": "low",
+        "family": "overlap",
+        "kind": "geometry-overlap",
+        "slideIndex": 3,
+        "target": "S3_Picture1",
+        "fingerprint": "780de80270e99f4fbf66"
+      }
+    ]
   },
   "contactSheet": {
     "format": "webp",
@@ -98,12 +105,12 @@
       "command": "cwebp -quiet -q 85 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 269703,
-      "sha256": "1dcdb999e6855962646c2320dde3488648af8fc5f336514fe343247e3d377238"
+      "bytes": 268723,
+      "sha256": "4c9176107cddd41a58d142ad1a29ccc65a33cbe1fb57167de20cc7b420eb958a"
     },
     "webp": {
-      "bytes": 125096,
-      "sha256": "c6fdf08e9bc8809691c42a1f3ffc2c3f3c2c59fbc92d279af1deb0de0e7f5d97"
+      "bytes": 125020,
+      "sha256": "955801805d6530e01ee2c773439581707c23f6251fb8ae596bfb98d8558b37a3"
     }
   }
 }

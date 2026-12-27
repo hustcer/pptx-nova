@@ -98,7 +98,10 @@ start at one. Object names include zero-based slide and item indices and can cha
 
 The Create runner checks native nodes, text, font sizes, frames, connector endpoints and arrow
 direction against the semantic input in `diagram-readback`. It also compares fill, text and
-connector colors with the host's patch. Inspect every PNG for reading order,
+connector colors with the host's patch. It reads node fills and effects from the candidate
+PPTX to verify linear gradient angles and stops, RGB or theme references, opacity and shadow
+settings. A saved theme reference does not prove legibility after changing themes in PowerPoint.
+Inspect every PNG for reading order,
 contrast, arrow direction and crossings, leader alignment and the intended emphasis. Verify
 claims, units and actual source order independently. Readback cannot establish PowerPoint pixel
 parity or the truth of the supplied relationships.

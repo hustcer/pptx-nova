@@ -559,6 +559,12 @@ test('all picture templates share the bound composition and use native layout sl
     )
     const slots = patch.ops.filter((o) => o.op === 'add-layout-placeholder')
     assert.equal(slots.length, slide.data.captions.length)
+    const guides = patch.ops.filter((o) => o.op === 'set-shape' && o.shape?.placeholder === 'pic')
+    assert.equal(guides.length, slots.length)
+    for (const guide of guides) {
+      assert.equal(guide.fill.type, 'none')
+      assert.equal(guide.line.noLine, true)
+    }
     assert.ok(!patch.ops.some((o) => ['add-image', 'add-placeholder'].includes(o.op)))
     for (const [i, slot] of slots.entries()) {
       assert.equal(slot.type, 'pic')

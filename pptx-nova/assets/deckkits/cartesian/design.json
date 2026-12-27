@@ -1,7 +1,7 @@
 {
   "schemaVersion": "pptx-nova-design/v1",
   "id": "cartesian",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "canvas": {
     "widthIn": 13.333,
     "heightIn": 7.5
@@ -21,6 +21,7 @@
     "specimenSand": "D0C5B8",
     "specimenClay": "746A60",
     "specimenStone": "A9A095",
+    "funnelStage": "455F5B",
     "specimen0": "6E8580",
     "specimen1": "99826B",
     "specimen2": "7D8EA4",

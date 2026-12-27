@@ -124,17 +124,53 @@ test(
       [
         { op: 'set-shape', slide: 0, shape: { name: 'S0_Title' }, dx: '18pt' },
         { op: 'set-shape', slide: 4, shape: { name: 'S4_Attribution' }, dy: '-12pt' },
+        // A user can reuse a chart name on a different slide.
+        {
+          op: 'add-chart',
+          slide: 0,
+          name: 'S2_ExhibitChart0',
+          kind: 'area',
+          x: '9in',
+          y: '0.15in',
+          w: '3in',
+          h: '1.3in',
+          data: { categories: ['A', 'B'], series: [{ name: 'User', values: [5, 10] }] },
+        },
       ],
       original,
     )
     const result = study('revision', manual)
     assert.equal(result.status, 'verified')
+    for (const data of [result.originalData, result.revisedData]) {
+      assert.equal(data.notes, 2)
+      assert.equal(data.workbooks.length, 4)
+    }
+    const q4 = (data) =>
+      Object.fromEntries(
+        data.workbooks.map(({ slide, name, cells }) => [slide + '/' + name, cells.B5]),
+      )
+    const originalQ4 = {
+      '2/S1_ExhibitChart0': 310,
+      '3/S2_ExhibitChart0': 99.1,
+      '4/S3_ExhibitChart0': 310,
+      '4/S3_ExhibitChart1': 2790,
+    }
+    assert.deepEqual(q4(result.originalData), originalQ4)
+    assert.deepEqual(q4(result.revisedData), {
+      ...originalQ4,
+      '3/S2_ExhibitChart0': 97,
+      '4/S3_ExhibitChart1': 9300,
+    })
     assert.deepEqual(
       result.pages.filter((p) => p.before === p.after).map((p) => p.slide),
       [1, 2, 5],
     )
     const before = run('inspect', original)
     const after = read(join(root, 'revision/charts/final-inspect.json'))
+    const userChart = (doc) => doc.slides[0].shapes.find((s) => s.name === 'S2_ExhibitChart0')
+    const added = userChart(run('inspect', manual))
+    assert.ok(added?.chart)
+    assert.deepEqual(userChart(after), added)
     for (const [slide, name, axis, delta] of [
       [0, 'S0_Title', 'xEmu', 18],
       [4, 'S4_Attribution', 'yEmu', -12],

@@ -1,10 +1,28 @@
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileSha256 } from '../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
 
 const read = (path) => JSON.parse(readFileSync(path))
 const compact = (text) => text.replace(/\s+/gu, '')
+
+export function openRouteStudy(dir, extraFiles = []) {
+  const load = (key) => read(resolve(dir, key + '.json'))
+  const { files } = load('create-binding')
+  const study = load('study')
+  const input = resolve(dir, 'candidate.pptx')
+  const checkBinding = () => {
+    for (const name of ['candidate.pptx', 'route-continuity.json', ...extraFiles]) {
+      const path = resolve(dir, name)
+      const expected = files.filter((f) => f.path === path)
+      assert.equal(expected.length, 1, 'Expected a unique binding for ' + name)
+      assert.equal(fileSha256(path), expected[0].sha256, name)
+      if (path === input) assert.equal(study.candidateHash, expected[0].sha256)
+    }
+  }
+  checkBinding()
+  return { input, study, load, checkBinding }
+}
 
 // For these two three-view stories, the PDF reading order is the page copy
 // followed by the panels, including both headings on the comparison page.

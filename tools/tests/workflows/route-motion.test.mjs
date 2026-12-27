@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { directionPlan } from '../../lib/design-directions.mjs'
+import { verifyRouteTitle, verifyTitleEdit } from '../../lib/route-edits.mjs'
 import { studyRunner } from '../../lib/study-runner.mjs'
 import { repoRoot, runNode, runNodeStatus, skillPath, writeJson } from '../helpers/common.mjs'
 import {
@@ -21,6 +22,40 @@ const read = (path) => JSON.parse(readFileSync(path))
 const fixture = (name) =>
   read(new URL('../fixtures/design-roadmap/' + name + '.json', import.meta.url))
 const compare = () => directionPlan('route', 'compare', true).plan
+
+test('route title edit rejects ambiguous identities and out-of-scope dry runs', () => {
+  const title = {
+    id: 3,
+    name: 'S1_Title',
+    patchSelector: { id: 3 },
+    textPreview: 'Title',
+    fontFacts: [{ text: 'Title', font: { effectiveSizePt: 36 } }],
+  }
+  const check = (other) =>
+    verifyRouteTitle(
+      {
+        slides: [{}, { index: 1, shapes: [title, other] }, {}],
+      },
+      'Title',
+    )
+  assert.throws(() => check({ id: 3 }), /Duplicate title ID/)
+  assert.throws(() => check({ name: title.name }), /unique S1_Title/)
+  for (const child of [{ id: 3 }, { name: title.name }])
+    assert.throws(() => check({ groupChildTransforms: [child] }), /Grouped title/)
+  const resolved = { slide: 1, id: 3, name: title.name }
+  const dry = {
+    semanticIssues: [],
+    changedParts: ['ppt/slides/slide2.xml'],
+    opResults: [
+      { op: 'set-run', status: 'success', resolvedSelectors: [{ field: 'shape', resolved }] },
+    ],
+  }
+  verifyTitleEdit(dry, title)
+  assert.throws(() => verifyTitleEdit({ ...dry, semanticIssues: ['conflict'] }, title))
+  assert.throws(() => verifyTitleEdit({ ...dry, changedParts: ['ppt/slides/slide1.xml'] }, title))
+  resolved.id++
+  assert.throws(() => verifyTitleEdit(dry, title), /Resolved title target/)
+})
 
 test('route preflight preserves the input lock and previous evidence at reserved paths', () => {
   const { content, lock } = compare()
@@ -158,6 +193,15 @@ test(
       choreography = load('choreography')
     const report = load('route-morph-check')
     const { pages, motion } = continuity
+    const revision = join(root, 'revision')
+    runNode([join(repoRoot, 'tools/route-edit-study.mjs'), dir, revision])
+    const changed = read(join(revision, 'study.json'))
+    assert.deepEqual(changed.motion, motion)
+    assert.ok(changed.text.length > changed.sourceText.length)
+    assert.deepEqual(
+      changed.pages.filter((p) => p.before !== p.after).map((p) => p.slide),
+      [2],
+    )
     const actors = pages.slice(0, 2).map((p) => p.panels[0].stations.find((s) => s.id === 'C'))
     assert.deepEqual(
       actors.map((s) => s.name),
@@ -243,6 +287,12 @@ test(
       1,
     )
     assert.match(failed.stdout, /inputs or machine evidence changed/)
+    writeJson(join(dir, 'route-continuity.json'), { ...continuity, motion: [] })
+    const stale = runNodeStatus(
+      [join(repoRoot, 'tools/route-edit-study.mjs'), dir, join(root, 'stale')],
+      1,
+    )
+    assert.match(stale.stderr, /route-continuity\.json/)
   },
 )
 

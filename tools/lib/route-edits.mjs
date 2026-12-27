@@ -16,7 +16,7 @@ function pairShapes(before, after) {
   return before.shapes.map((s, j) => [s, after.shapes[j]])
 }
 const canonicalPage = (dir, slide) => join(dir, 'visual-evidence/candidate/slide-' + slide + '.png')
-function comparePages(first, second, expected) {
+export function comparePages(first, second, expected) {
   const pages = expected.map((_, i) => {
     const a = first(i + 1),
       b = second(i + 1)
@@ -73,6 +73,67 @@ export function compareRoutes(root) {
   save(root, 'route-comparison', { before, after, pages })
 }
 
+export function routeEditReports(dir, xdoc, date) {
+  function phase(name, ...args) {
+    const result = JSON.parse(xdoc(['pptx', ...args, '--json']))
+    save(dir, name, result)
+    return result
+  }
+  function preview(key, path) {
+    const report = phase(key, 'preview', path, '--output-dir', join(dir, key), '--dpi', '144')
+    assert.equal(report.renderContext.fieldDate, date)
+    assert.deepEqual(
+      report.pages.map((page) => page.slide),
+      [1, 2, 3],
+    )
+    return (i) => report.pages[i - 1].path
+  }
+  return { phase, preview }
+}
+
+export function verifyRouteTitle(doc, expected) {
+  assert.equal(doc.slides.length, 3)
+  const { index, shapes } = doc.slides[1]
+  assert.equal(index, 1)
+  const matches = shapes.filter((shape) => shape.name === 'S1_Title')
+  assert.equal(matches.length, 1, 'Expected a unique S1_Title on slide 2')
+  const [shape] = matches
+  assert.ok(
+    Number.isInteger(shape.id) && shape.patchSelector?.id === shape.id,
+    'Invalid title selector',
+  )
+  assert.equal(shapes.filter((s) => s.id === shape.id).length, 1, 'Duplicate title ID on slide 2')
+  for (const group of shapes) {
+    assert.ok(
+      !group.groupChildTransforms?.some((c) => c.id === shape.id || c.name === shape.name),
+      'Grouped title conflict on slide 2',
+    )
+  }
+  assert.equal(shape.textPreview, expected)
+  assert.equal(shape.fontFacts.length, 1)
+  const [run] = shape.fontFacts
+  assert.equal(run.text, expected)
+  assert.equal(run.font.effectiveSizePt, 36)
+  return shape
+}
+
+export function verifyTitleEdit(report, title) {
+  assert.deepEqual(report.semanticIssues, [])
+  assert.deepEqual(report.changedParts, ['ppt/slides/slide2.xml'])
+  assert.equal(report.opResults.length, 1)
+  const [op] = report.opResults
+  assert.equal(op.op, 'set-run')
+  assert.equal(op.status, 'success')
+  assert.equal(op.resolvedSelectors.length, 1)
+  const [{ field, resolved }] = op.resolvedSelectors
+  assert.equal(field, 'shape')
+  assert.deepEqual(
+    [resolved.slide, resolved.id, resolved.name],
+    [1, title.id, title.name],
+    'Resolved title target changed on slide 2',
+  )
+}
+
 export function moveStations(dir, xdoc) {
   const input = join(dir, 'candidate.pptx'),
     output = join(dir, 'moved.pptx')
@@ -87,20 +148,16 @@ export function moveStations(dir, xdoc) {
     schemaVersion: 'pptx-patch/v1',
     ops: edits.map((e) => ({ op: 'set-shape', ...e })),
   })
-  function phase(name, ...args) {
-    const result = JSON.parse(xdoc(['pptx', ...args, '--json']))
-    save(dir, name, result)
-    return result
-  }
-  for (const preview of [true, false]) {
+  const { phase, preview } = routeEditReports(dir, xdoc, read(dir, 'study').date)
+  for (const dryRun of [true, false]) {
     const report = phase(
-      preview ? 'move-dry' : 'move-apply',
+      dryRun ? 'move-dry' : 'move-apply',
       'apply',
       '--input',
       input,
       '--patch',
       join(dir, 'move.json'),
-      ...(preview ? ['--dry-run'] : ['-o', output]),
+      ...(dryRun ? ['--dry-run'] : ['-o', output]),
     )
     assert.deepEqual(report.semanticIssues, [])
   }
@@ -128,23 +185,11 @@ export function moveStations(dir, xdoc) {
     }
   }
   assert.equal(changed.length, 4)
-  const preview = (name, path) =>
-    phase(
-      name + '-preview',
-      'preview',
-      path,
-      '--dpi',
-      '144',
-      '--output-dir',
-      join(dir, name + '-preview'),
-    ).pages
-  const original = preview('original', input),
-    moved = preview('moved', output)
-  const pages = comparePages(
-    (i) => original[i - 1].path,
-    (i) => moved[i - 1].path,
-    [true, true, false],
-  )
+  const pages = comparePages(preview('original-preview', input), preview('moved-preview', output), [
+    true,
+    true,
+    false,
+  ])
   save(dir, 'movement', {
     ...counts,
     changed,

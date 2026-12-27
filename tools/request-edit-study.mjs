@@ -5,6 +5,11 @@ import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { cliPath } from '../pptx-nova/scripts/lib/runtime/skill-paths.mjs'
 import { readPptxPackage } from '../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
+import {
+  nativeCategoryWorkbookMatches,
+  nativeChartMatches,
+  readNativeChartsFromPackage,
+} from '../pptx-nova/scripts/lib/pptx/native-chart-readback.mjs'
 import { fileSha256 } from '../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
 import {
   changedRequestBindings,
@@ -287,11 +292,31 @@ function stage(name, source) {
   }
 }
 
+// M6.4: a correct preview alone cannot prove that Edit Data will see the new values.
+function checkNativeData(path, plan) {
+  const { notes } = verifyRequestObjects(path, plan.patch)
+  const expected = plan.patch.ops.filter((op) => op.op === 'add-chart')
+  const charts = readNativeChartsFromPackage(readPptxPackage(path), {
+    include: (slide, name) => expected.some((op) => op.slide === slide && op.name === name),
+    verifyWorkbook: () => true,
+  })
+  assert.equal(charts.length, expected.length)
+  const workbooks = expected.map((op) => {
+    const matches = charts.filter((c) => c.slide === op.slide && c.name === op.name)
+    assert.equal(matches.length, 1, op.name)
+    const [chart] = matches
+    assert.ok(nativeChartMatches(op, chart), 'Chart cache mismatch: ' + op.name)
+    assert.ok(nativeCategoryWorkbookMatches(op.data, chart), 'Workbook mismatch: ' + op.name)
+    return { slide: op.slide + 1, name: op.name, cells: Object.fromEntries(chart.workbook.cells) }
+  })
+  return { notes, workbooks }
+}
+
 function runEdit(next) {
   assert.equal(next.nextAction, 'verify-targets-and-prepare-edit-contract')
   const doc = read(next.inspectPath)
   checkValues(doc, prior)
-  verifyRequestObjects(source, prior.patch)
+  const originalData = checkNativeData(source, prior)
   const text = stage('text', source)
   const first = runStage(text, next, doc)
   const charts = stage('charts', text.candidate)
@@ -306,7 +331,7 @@ function runEdit(next) {
     changes.map((c) => c.name),
   )
   checkValues(after, revised)
-  verifyRequestObjects(candidate, revised.patch)
+  const revisedData = checkNativeData(candidate, revised)
   const beforePages = xdoc(
     'before',
     'preview',
@@ -337,7 +362,7 @@ function runEdit(next) {
     }
     return { slide, before, after }
   })
-  return { status: 'verified', candidate: fileSha256(candidate), pages }
+  return { status: 'verified', candidate: fileSha256(candidate), pages, originalData, revisedData }
 }
 
 const next = handoff()

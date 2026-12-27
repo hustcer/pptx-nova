@@ -78,11 +78,17 @@ belong in the diagram. Values drive editable shapes. Rebuild from the input afte
 
 ## Embed, revise and verify
 
-| DeckKit         | Slide type          | Use with `data.diagram`, `label`, `title`, `body`                                         |
-| --------------- | ------------------- | ----------------------------------------------------------------------------------------- |
-| cartesian       | cartesianSceneSlide | `source`, wide or rail. Omit `specimen`                                                   |
-| editorial-photo | photoStorySlide     | `captions: [source]`, panoramic-band. Leave image slots, artwork and placeholder mode off |
-| midnight-pulse  | pulseDiagramSlide   | `source`, diagramWide or diagramRail                                                      |
+| DeckKit         | Slide type           | Use with `data.diagram`, `label`, `title`, `body`                                         |
+| --------------- | -------------------- | ----------------------------------------------------------------------------------------- |
+| cartesian       | cartesianSceneSlide  | `source`, wide or rail. Omit `specimen`                                                   |
+| editorial-photo | photoStorySlide      | `captions: [source]`, panoramic-band. Leave image slots, artwork and placeholder mode off |
+| midnight-pulse  | pulseDiagramSlide    | `source`, diagramWide or diagramRail                                                      |
+| sky-compass     | skyDiagramSlide      | `source`, diagramWide or diagramRail                                                      |
+| teal-journal    | journalDiagramSlide  | `source`, diagramWide or diagramRail                                                      |
+| paper-scholar   | scholarDiagramSlide  | `source`, diagramWide or diagramRail                                                      |
+| blue-research   | researchDiagramSlide | `source`, diagramWide or diagramRail                                                      |
+| mckinsey-blue   | mckDiagramSlide      | `source`, diagramWide or diagramRail                                                      |
+| consulting-dark | diagramSlide         | `source`, diagramWide or diagramRail                                                      |
 
 Prefer auto layout. To revise the example, add a third client to the first layer, keep
 `pageId` and rerun fit. To compare styles, run content on the same task with another kit.

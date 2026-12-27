@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { assertDesignValue } from '../shared/design-contract.mjs'
 import { compileScholarLayout, resolveScholarDeck } from './layouts.mjs'
+import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 export const SCHOLAR_LAYOUTS = {
+  diagram: { diagramWide: ['stage', 'body'], diagramRail: ['stage', 'body'] },
   cover: {
     contour: ['hero', 'subtitle', 'field', 'badge', 'metadata'],
     inset: ['hero', 'subtitle', 'field', 'badge', 'metadata'],
@@ -82,7 +84,8 @@ function assertScholar(design, { assertFrame }) {
   for (const [name, font] of Object.entries(design.fonts))
     if (font.latin !== 'Arial' || font.eastAsian !== 'Arial Unicode MS')
       throw Error(`${name}: unregistered Scholar font pair`)
-  if (Object.keys(b.families).length !== 8) throw Error('Scholar requires eight roles')
+  if (Object.keys(b.families).length !== Object.keys(SCHOLAR_LAYOUTS).length)
+    throw Error('Scholar requires all registered roles')
   for (const [type, f] of Object.entries(b.families)) {
     const expected = SCHOLAR_LAYOUTS[f.role]
     if (!type.startsWith('scholar') || !expected || seen.has(f.role))
@@ -112,7 +115,12 @@ function checkScholar(design, op, fail) {
     fail('Scholar registers native single-series columns')
   if (op.op === 'set-chart' && (op.view3D || op.series?.length > 1))
     fail('Scholar does not register 3D or additional evidence series')
-  if (op.op === 'add-shape' && !['rectangle', 'ellipse'].includes(op.kind))
+  if (
+    op.op === 'add-shape' &&
+    !['rectangle', 'ellipse', ...(/^S\d+_Diagram/.test(name) ? ['round-rect'] : [])].includes(
+      op.kind,
+    )
+  )
     fail('Scholar uses functional rectangles and circles')
   if (
     op.op === 'add-image' &&
@@ -136,7 +144,11 @@ function checkScholar(design, op, fail) {
       if (parseFloat(v.size) >= 70 && !name.endsWith('_MetricValue'))
         fail('Scholar permits one registered large metric, not a second focal number')
     }
-    if (key === 'fill' && ['gradient', 'picture', 'pattern'].includes(v.type))
+    if (
+      key === 'fill' &&
+      ['gradient', 'picture', 'pattern'].includes(v.type) &&
+      !(v.type === 'gradient' && /^S\d+_Diagram/.test(name))
+    )
       fail('Scholar prohibits decorative fills')
     for (const [k, x] of Object.entries(v)) walk(x, k)
   }
@@ -169,8 +181,18 @@ function budgets(design, family) {
     )
       out[key] = v
   }
+  const sample =
+    family.role === 'diagram'
+      ? {
+          label: 'x',
+          title: 'x',
+          body: 'x',
+          source: 'x',
+          diagram: { kind: 'process', steps: ['x', 'y'] },
+        }
+      : scholarSpecimen(schema)
   for (const [id, v] of Object.entries(family.variants))
-    for (const c of compileScholarLayout(design, family, id, v, scholarSpecimen(schema))) {
+    for (const c of compileScholarLayout(design, family, id, v, sample)) {
       if (c.bindings?.length)
         for (const bind of c.bindings) for (const p of bind.paths) add(p, bind.frame, bind.style)
       else if (c.style)
@@ -189,10 +211,13 @@ export const SCHOLAR_FAMILY = {
   groups: {
     anchor: ['cover', 'closing'],
     method: ['methods', 'mechanism'],
-    evidence: ['finding', 'chart', 'segments'],
+    evidence: ['finding', 'chart', 'segments', 'diagram'],
     case: ['case'],
   },
   projectedBudgets: budgets,
+  projectedProperties(design, family) {
+    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+  },
   projectedCapacities(d, f) {
     const c = d.scholar.capacity
     return {

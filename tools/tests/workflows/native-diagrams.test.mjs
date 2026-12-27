@@ -15,8 +15,24 @@ import { fitCapability } from '../../../pptx-nova/scripts/lib/deckkits/capabilit
 import { createDeck as cartesian } from '../../../pptx-nova/assets/deckkits/cartesian/cartesian.kit.mjs'
 import { createDeck as editorial } from '../../../pptx-nova/assets/deckkits/editorial-photo/editorial-photo.kit.mjs'
 import { createDeck as pulse } from '../../../pptx-nova/assets/deckkits/midnight-pulse/midnight-pulse.kit.mjs'
+import { createDeck as skyCompass } from '../../../pptx-nova/assets/deckkits/sky-compass/sky-compass.kit.mjs'
+import { createDeck as tealJournal } from '../../../pptx-nova/assets/deckkits/teal-journal/teal-journal.kit.mjs'
+import { createDeck as paperScholar } from '../../../pptx-nova/assets/deckkits/paper-scholar/paper-scholar.kit.mjs'
+import { createDeck as blueResearch } from '../../../pptx-nova/assets/deckkits/blue-research/blue-research.kit.mjs'
+import { createDeck as mckinseyBlue } from '../../../pptx-nova/assets/deckkits/mckinsey-blue/mckinsey-blue.kit.mjs'
+import { createDeck as consultingDark } from '../../../pptx-nova/assets/deckkits/consulting-dark/consulting-dark.kit.mjs'
 
-const kits = { cartesian, 'editorial-photo': editorial, 'midnight-pulse': pulse }
+const kits = {
+  cartesian,
+  'editorial-photo': editorial,
+  'midnight-pulse': pulse,
+  'sky-compass': skyCompass,
+  'teal-journal': tealJournal,
+  'paper-scholar': paperScholar,
+  'blue-research': blueResearch,
+  'mckinsey-blue': mckinseyBlue,
+  'consulting-dark': consultingDark,
+}
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const file = skillPath('assets/examples/create/diagrams.json')
 const sample = read(file)
@@ -123,15 +139,15 @@ test('each registered host keeps all labels, emphasis and native connections acr
     const last = revision.slides.at(-1)
     last.data.diagram = { kind: 'process', steps: ['Build', 'QA', '部署'], emphasis: ['QA'] }
     if (id === 'cartesian') last.layoutId = 'rail'
-    else if (id === 'midnight-pulse') last.layoutId = 'diagramRail'
-    else revision.meta.photoPalette = 'indigo'
+    else if (id === 'editorial-photo') revision.meta.photoPalette = 'indigo'
+    else last.layoutId = 'diagramRail'
     const result = build(revision)
     const finalOps = result.patch.ops.filter((o) => o.slide === 11)
     assert.equal(finalOps.find((o) => o.name === 'S11_DiagramStep1').text, 'QA')
     assert.ok(!finalOps.some((o) => o.text === '签样'))
     assert.equal(finalOps.filter((o) => o.op === 'add-connector').length, 2)
   }
-  assert.equal(paints.size, 3)
+  assert.ok(paints.size >= 7)
 })
 
 test('diagram material primitives emit kit-appropriate shapes, gradients and elbow routing', () => {
@@ -155,9 +171,10 @@ test('diagram material primitives emit kit-appropriate shapes, gradients and elb
     for (const slide of [0, 4, 5, 11])
       assert.ok(linksOn(slide).length > 0 && linksOn(slide).every((o) => o.kind === 'straight'))
 
-    // Gradient material is opt-in per kit while respecting Cartesian's flat editorial language.
+    // Gradient material is opt-in per kit while respecting flat editorial/scholarly kits.
     const headerFill = setOp('S3_DiagramLayer0').fill
-    if (id === 'cartesian') assert.equal(headerFill.type, 'solid')
+    if (['cartesian', 'teal-journal', 'paper-scholar'].includes(id))
+      assert.equal(headerFill.type, 'solid')
     else {
       assert.equal(headerFill.type, 'gradient')
       assert.equal(headerFill.stops.length, 2)

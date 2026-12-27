@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { assertDesignValue } from '../shared/design-contract.mjs'
 import { compileResearchLayout, resolveResearchDeck } from './layouts.mjs'
+import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 
 export const RESEARCH_LAYOUTS = {
+  diagram: { diagramWide: ['stage', 'body'], diagramRail: ['stage', 'body'] },
   cover: {
     spine: ['hero', 'abstract', 'edition'],
     split: ['hero', 'abstract', 'edition'],
@@ -44,7 +46,7 @@ function assertResearch(design, { assertFrame }) {
   }))
     if (design.colors[key] !== color) throw Error(`Blue Research identity requires ${key} ${color}`)
   if (Object.keys(b.families).length !== Object.keys(RESEARCH_LAYOUTS).length)
-    throw Error('Blue Research requires ten registered roles')
+    throw Error('Blue Research requires all registered roles')
   for (const [type, f] of Object.entries(b.families)) {
     const expected = RESEARCH_LAYOUTS[f.role]
     if (!type.startsWith('research') || !expected || seen.has(f.role))
@@ -86,7 +88,12 @@ function checkResearch(design, op, fail, context) {
     (!['column', 'line'].includes(op.kind) || !name.endsWith('_EvidenceChart'))
   )
     fail('Unregistered research chart')
-  if (op.op === 'add-shape' && !['rectangle', 'ellipse'].includes(op.kind))
+  if (
+    op.op === 'add-shape' &&
+    !['rectangle', 'ellipse', ...(/^S\d+_Diagram/.test(name) ? ['round-rect'] : [])].includes(
+      op.kind,
+    )
+  )
     fail('Research uses square fields and functional ellipses')
   if (op.op === 'add-freeform' && op.path.commands.some((c) => !['move', 'line'].includes(c.type)))
     fail('Research paths are fine linear rules')
@@ -113,7 +120,11 @@ function checkResearch(design, op, fail, context) {
   const walk = (v, key = '') => {
     if (!v || typeof v !== 'object') return
     if (key === 'font' && v.italic) fail('Research typography must remain upright')
-    if (key === 'fill' && ['gradient', 'picture', 'pattern'].includes(v.type))
+    if (
+      key === 'fill' &&
+      ['gradient', 'picture', 'pattern'].includes(v.type) &&
+      !(v.type === 'gradient' && /^S\d+_Diagram/.test(name))
+    )
       fail('Research prohibits decorative fills')
     if (op.op === 'set-chart' && key === 'fill' && v.color === design.colors.ink)
       fail('Native evidence must not use black plot fills')
@@ -171,7 +182,17 @@ function budgets(design, family) {
   for (const [id, v] of Object.entries(family.variants)) {
     let cs
     try {
-      cs = compileResearchLayout(design, family, id, v, researchSpecimen(schema))
+      const sample =
+        family.role === 'diagram'
+          ? {
+              label: 'x',
+              title: 'x',
+              body: 'x',
+              source: 'x',
+              diagram: { kind: 'process', steps: ['x', 'y'] },
+            }
+          : researchSpecimen(schema)
+      cs = compileResearchLayout(design, family, id, v, sample)
     } catch {
       continue
     }
@@ -196,10 +217,13 @@ export const RESEARCH_FAMILY = {
   groups: {
     anchor: ['cover', 'implications'],
     judgment: ['overview', 'findings'],
-    evidence: ['evidence', 'matrix', 'bridge', 'tiers'],
+    evidence: ['evidence', 'matrix', 'bridge', 'tiers', 'diagram'],
     process: ['timeline', 'scorecard'],
   },
   projectedBudgets: budgets,
+  projectedProperties(design, family) {
+    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+  },
   projectedCapacities(d, f) {
     const c = d.research.capacity
     return {

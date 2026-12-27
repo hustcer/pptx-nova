@@ -2,6 +2,7 @@ import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
 import { designHash, selectDesignLayout } from '../shared/design-contract.mjs'
 import { fitTextPlan } from '../shared/text-layout.mjs'
 import { createNativeArtwork } from '../shared/native-artwork.mjs'
+import { planDiagram } from '../../../scripts/lib/create/diagram-layout.mjs'
 export const number = (n) => {
   if (!Number.isFinite(n)) throw Error('Finite numeric evidence required')
   return n !== 0 && (Math.abs(n) < 0.001 || Math.abs(n) >= 1e7)
@@ -180,6 +181,33 @@ export function compileJournalLayout(design, family, id, variant, d, path = 'dat
     tx('Eyebrow', b.chrome.eyebrow, d.eyebrow, 'small', 'eyebrow', { alignment: 'right' })
     tx('Title', b.chrome.title, d.title, 'title', 'title')
     tx('Subtitle', b.chrome.subtitle, d.subtitle, 'subtitle', 'subtitle')
+  }
+  if (family.role === 'diagram') {
+    const C = design.colors
+    tx('Eyebrow', b.chrome.eyebrow, d.label, 'small', 'label', { alignment: 'right' })
+    tx('Title', b.chrome.title, d.title, 'title', 'title')
+    tx('Body', r.body, d.body, id === 'diagramRail' ? 'body' : 'small', 'body', {
+      color: 'ink',
+    })
+    cs.push({
+      ...planDiagram(d.diagram, r.stage),
+      paint: {
+        ink: C.ink,
+        accent: C.deep,
+        soft: C.pale,
+        panel: C.highlight,
+        secondary: C.accent,
+        surface: C.paper,
+        reverse: C.paper,
+        rule: C.rule,
+        outline: true,
+        corners: 'round',
+        branchConnector: 'elbow',
+      },
+    })
+    rule('VerdictRule', 0.8, 6.38, 11.73)
+    tx('Source', b.chrome.source, d.source, 'small', 'source')
+    return cs
   }
   if (family.role === 'cover') {
     const [x, y, w, h] = r.field
@@ -827,7 +855,7 @@ export function resolveJournalDeck(design, content, { validateData } = {}) {
               components,
               fingerprint: designHash({
                 role: family.role,
-                frames: components.map((c) => [c.kind, c.frame]),
+                frames: components.map((c) => [c.relation ?? c.kind, c.frame]),
               }),
             },
           ]

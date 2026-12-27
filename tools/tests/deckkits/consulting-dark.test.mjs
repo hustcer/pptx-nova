@@ -128,7 +128,7 @@ test('Consulting Dark covers all ten roles with deterministic complete plans and
   const a = createDeck(golden),
     b = createDeck(golden)
   assert.equal(DESIGN.version, '2.3.0')
-  assert.equal(Object.keys(DESIGN.consulting.families).length, 10)
+  assert.equal(Object.keys(DESIGN.consulting.families).length, 11)
   assert.equal(designHash(a), designHash(b))
   assert.equal(a.designPlan.layouts.length, 10)
   assertVisible(golden, a.patch)

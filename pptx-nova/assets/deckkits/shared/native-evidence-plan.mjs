@@ -1,6 +1,7 @@
 import { addPictureSlide, drawPicture } from './picture-guides.mjs'
 import { createOps } from './core-primitives.kit.mjs'
 import { designTheme } from './design-contract.mjs'
+import { renderDiagram } from '../../../scripts/lib/create/diagram-render.mjs'
 
 export function renderNativeEvidencePlan(design, layouts, b, { inlineOwnedText = false } = {}) {
   const p = createOps({ textbox: design.textFrame }),
@@ -54,7 +55,9 @@ export function renderNativeEvidencePlan(design, layouts, b, { inlineOwnedText =
       }
       const name = `S${s}_${c.name}`,
         [x, y, w, h] = c.frame
-      if (c.kind === 'text') {
+      if (c.kind === 'nativeDiagram') {
+        renderDiagram(p, s, c, design.fonts, c.paint)
+      } else if (c.kind === 'text') {
         p.textbox(s, name, x, y, w, h)
         if (c.backplate) p.fill(s, name, C[c.backplate])
         text(s, name, c)

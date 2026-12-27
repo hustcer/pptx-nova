@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { compileConsultingLayout, resolveConsultingDeck } from './layouts.mjs'
+import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 
 export const CONSULTING_LAYOUTS = {
+  diagram: { diagramWide: ['stage', 'body'], diagramRail: ['stage', 'body'] },
   cover: { split: ['main', 'detail'], stacked: ['main', 'detail'] },
   profile: { ledger: ['history', 'metrics'], bands: ['history', 'metrics'] },
   achievements: { quadrants: ['items'], ledger: ['items'], metrics: ['items'] },
@@ -26,7 +28,8 @@ export const CONSULTING_LAYOUTS = {
 function assertConsulting(design, { assertFrame }) {
   const b = design.consulting,
     seen = new Set()
-  if (Object.keys(b.families).length !== 10) throw Error('Consulting requires all ten roles')
+  if (Object.keys(b.families).length !== Object.keys(CONSULTING_LAYOUTS).length)
+    throw Error('Consulting requires all registered roles')
   for (const [type, f] of Object.entries(b.families)) {
     const expected = CONSULTING_LAYOUTS[f.role]
     if (!expected || seen.has(f.role)) throw Error(`${type}: unknown or duplicate Consulting role`)
@@ -69,11 +72,18 @@ function assertConsulting(design, { assertFrame }) {
       throw Error(key + ': invalid capacity')
 }
 function checkConsulting(design, op, fail) {
+  const name = op.name ?? op.shape?.name ?? ''
   if (op.op === 'add-chart' && (op.kind !== 'bar' || op.variant !== 'clustered'))
     fail('Consulting registers only native clustered bar charts')
   if (
     op.op === 'add-shape' &&
-    !['rectangle', 'oval', 'right-arrow', 'down-arrow'].includes(op.kind)
+    ![
+      'rectangle',
+      'oval',
+      'right-arrow',
+      'down-arrow',
+      ...(/^S\d+_Diagram/.test(name) ? ['round-rect', 'ellipse'] : []),
+    ].includes(op.kind)
   )
     fail('Unregistered Consulting shape; rounded containers are not part of this language')
   if (op.op === 'add-freeform')
@@ -87,7 +97,11 @@ function checkConsulting(design, op, fail) {
   const walk = (v, key = '') => {
     if (!v || typeof v !== 'object') return
     if (key === 'font' && v.italic) fail('Consulting typography must be upright')
-    if (key === 'fill' && ['gradient', 'picture', 'pattern'].includes(v.type))
+    if (
+      key === 'fill' &&
+      ['gradient', 'picture', 'pattern'].includes(v.type) &&
+      !(v.type === 'gradient' && /^S\d+_Diagram/.test(name))
+    )
       fail('Consulting uses flat fills')
     for (const [k, c] of Object.entries(v)) walk(c, k)
   }
@@ -108,7 +122,16 @@ export function consultingProjectedBudgets(design, family) {
       (k) => design.consulting.families[k] === family,
     ),
     schema = JSON.parse(readFileSync(new URL(`./schemas/${type}.schema.json`, import.meta.url))),
-    data = probe(schema),
+    data =
+      family.role === 'diagram'
+        ? {
+            label: 'x',
+            title: 'x',
+            body: 'x',
+            source: 'x',
+            diagram: { kind: 'process', steps: ['x', 'y'] },
+          }
+        : probe(schema),
     budgets = {}
   const add = (path, frame, style) => {
     if (!path?.startsWith('data.')) return
@@ -157,11 +180,14 @@ export const CONSULTING_FAMILY = {
   checks: { 'consulting-language': checkConsulting },
   groups: {
     anchor: ['cover', 'decision'],
-    evidence: ['profile', 'landscape', 'benchmark'],
+    evidence: ['profile', 'landscape', 'benchmark', 'diagram'],
     operating: ['achievements', 'product', 'audiences'],
     process: ['flow', 'roadmap'],
   },
   projectedBudgets: consultingProjectedBudgets,
+  projectedProperties(design, family) {
+    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+  },
   projectedCapacities(design, family) {
     const c = design.consulting.capacity
     return {

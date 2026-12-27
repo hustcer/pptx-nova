@@ -21,7 +21,7 @@ const fixture = () =>
 test('sky-compass registers a native editable twelve-role design', () => {
   const c = fixture(),
     b = createDeck(c)
-  assert.equal(Object.keys(DESIGN.sky.families).length, 12)
+  assert.equal(Object.keys(DESIGN.sky.families).length, 13)
   assert.equal(b.designCheck.status, 'pass')
   assert.equal(b.patch.ops.filter((o) => o.op === 'add-slide').length, 12)
   assert.equal(
@@ -39,6 +39,22 @@ import { validateDeckkitContent } from '../../../pptx-nova/assets/deckkits/share
 import { skySpecimen } from '../../../pptx-nova/assets/deckkits/sky-compass/registry.mjs'
 const excerpt = (slides) => ({ meta: { deckkit: 'sky-compass', designScope: 'excerpt' }, slides })
 function specimen(type, maximum) {
+  if (type === 'skyDiagramSlide')
+    return {
+      label: 'SYSTEM',
+      title: 'Flow',
+      body: 'Two steps.',
+      source: 'Internal note',
+      diagram: maximum
+        ? {
+            kind: 'architecture',
+            layers: [
+              { label: 'L1', nodes: ['A', 'B'] },
+              { label: 'L2', nodes: ['C', 'D'] },
+            ],
+          }
+        : { kind: 'process', steps: ['A', 'B'] },
+    }
   const schema = withoutSemanticIcons(
     'sky-compass',
     JSON.parse(

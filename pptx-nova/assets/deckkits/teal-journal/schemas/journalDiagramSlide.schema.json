@@ -1,0 +1,593 @@
+{
+  "type": "object",
+  "title": "Teal Journal native diagram",
+  "properties": {
+    "label": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 11.73,
+        "heightIn": 0.28,
+        "lineHeight": 1.12,
+        "maxLines": 1
+      }
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 28,
+        "widthIn": 11.73,
+        "heightIn": 0.55,
+        "lineHeight": 1.12,
+        "maxLines": 1
+      }
+    },
+    "body": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 14,
+        "widthIn": 2.75,
+        "heightIn": 4.5,
+        "lineHeight": 1.12,
+        "maxLines": 15
+      }
+    },
+    "source": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 10.5,
+        "widthIn": 10.65,
+        "heightIn": 0.25,
+        "lineHeight": 1.12,
+        "maxLines": 1
+      }
+    },
+    "diagram": {
+      "type": "object",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "steps"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "process"
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 2,
+              "maxItems": 6
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "Ordered handoffs"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "columns", "rows"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "comparison"
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "values"],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              },
+              "minItems": 2,
+              "maxItems": 4
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "Compare two options by the same criteria"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "columns", "rows", "cells"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "matrix"
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "Four quadrants in row-major order"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "layers"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "architecture"
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "nodes"],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "nodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  }
+                }
+              },
+              "minItems": 2,
+              "maxItems": 4
+            },
+            "direction": {
+              "type": "string",
+              "enum": ["vertical", "horizontal"]
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "Layer membership, top to bottom or left to right"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "events"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "timeline"
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["date", "label"],
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "label": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              "minItems": 2,
+              "maxItems": 6
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "Ordered milestones at equal intervals"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "steps"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "cycle"
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 3,
+              "maxItems": 6
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "Feedback returning to the first step"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "root", "children"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "hierarchy"
+            },
+            "root": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 2,
+              "maxItems": 5
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "One parent and its direct children"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "unit", "stages"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "funnel"
+            },
+            "unit": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "stages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "value"],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              },
+              "minItems": 2,
+              "maxItems": 5
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "Non-increasing counts with a common unit"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "unit", "parts"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "decomposition"
+            },
+            "unit": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "value"],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              },
+              "minItems": 2,
+              "maxItems": 5
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "Additive contributions in the same unit"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "places"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "spatial"
+            },
+            "places": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "position"],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "position": {
+                    "type": "string",
+                    "enum": ["nw", "n", "ne", "w", "center", "e", "sw", "s", "se"],
+                    "x-slotRole": "control",
+                    "x-slotProbeSequence": ["nw", "n", "ne", "w", "center", "e", "sw", "s", "se"]
+                  }
+                }
+              },
+              "minItems": 2,
+              "maxItems": 9
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "Relative locations on a nine-position schematic, not to scale"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "inputs", "action", "output"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "mechanism"
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3
+            },
+            "action": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "output": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "Inputs converge on one transformation and its output"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "parts"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "annotated"
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "note"],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "note": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              "minItems": 2,
+              "maxItems": 4
+            },
+            "emphasis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "x-slotRole": "control",
+              "x-slotProbeOmit": true,
+              "description": "Exact, unambiguous primary labels to highlight."
+            }
+          },
+          "description": "Stacked parts with individual callouts, in physical order"
+        }
+      ]
+    }
+  },
+  "required": ["label", "title", "body", "source", "diagram"],
+  "additionalProperties": false
+}

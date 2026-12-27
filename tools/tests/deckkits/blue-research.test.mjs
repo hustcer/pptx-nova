@@ -53,7 +53,25 @@ test('blue-research: native signatures, complete contract and no reference image
 for (const [type, f] of Object.entries(DESIGN.research.families))
   test(`blue-research ${type}: distinct compositions, bounded extremes, deterministic content`, () => {
     const schema = file(`schemas/${type}.schema.json`),
-      original = fixture().slides.find((s) => s.type === type),
+      diagramSample = (maximum, label = 'SYSTEM', body = 'Two steps.') => ({
+        label,
+        title: 'Flow',
+        body,
+        source: 'Internal note',
+        diagram: maximum
+          ? {
+              kind: 'architecture',
+              layers: [
+                { label: 'L1', nodes: ['A', 'B'] },
+                { label: 'L2', nodes: ['C', 'D'] },
+              ],
+            }
+          : { kind: 'process', steps: ['A', 'B'] },
+      }),
+      original =
+        type === 'researchDiagramSlide'
+          ? { type, data: diagramSample(false) }
+          : fixture().slides.find((s) => s.type === type),
       fingerprints = []
     for (const id of Object.keys(f.variants)) {
       const c = excerpt([{ ...original, layoutId: id }])
@@ -64,7 +82,11 @@ for (const [type, f] of Object.entries(DESIGN.research.families))
     }
     assert.equal(new Set(fingerprints).size, 2, 'real geometry must differ')
     for (const maximum of [false, true]) {
-      const c = excerpt([{ type, layoutId: 'auto', data: researchSpecimen(schema, 0, maximum) }])
+      const data =
+        type === 'researchDiagramSlide'
+          ? diagramSample(maximum)
+          : researchSpecimen(schema, 0, maximum)
+      const c = excerpt([{ type, layoutId: 'auto', data }])
       assert.equal(valid(c).valid, true, JSON.stringify(valid(c).errors))
       const b = createDeck(c)
       assert.doesNotMatch(
@@ -73,7 +95,10 @@ for (const [type, f] of Object.entries(DESIGN.research.families))
       )
     }
     // A different subject must reach every page type without renderer policy.
-    const alternate = file('examples/conservation-content.json').slides.find((s) => s.type === type)
+    const alternate =
+      type === 'researchDiagramSlide'
+        ? { type, data: diagramSample(false, 'MUSEUM', 'Museum conservation steps.') }
+        : file('examples/conservation-content.json').slides.find((s) => s.type === type)
     const c = excerpt([alternate])
     assert.equal(valid(c).valid, true, JSON.stringify(valid(c).errors))
     assert.match(JSON.stringify(createDeck(c).patch), /conservation|Museum/i)

@@ -2494,7 +2494,8 @@
                   "drivers",
                   "pillars",
                   "initiatives",
-                  "roadmap"
+                  "roadmap",
+                  "diagram"
                 ]
               },
               "variants": {
@@ -2688,7 +2689,8 @@
                   "flow",
                   "benchmark",
                   "roadmap",
-                  "decision"
+                  "decision",
+                  "diagram"
                 ]
               },
               "variants": {
@@ -3964,7 +3966,8 @@
                   "trend",
                   "bridge",
                   "appendix",
-                  "decisions"
+                  "decisions",
+                  "diagram"
                 ]
               },
               "variants": {
@@ -4389,7 +4392,8 @@
                   "anatomy",
                   "results",
                   "roadmap",
-                  "narrative"
+                  "narrative",
+                  "diagram"
                 ]
               },
               "variants": {
@@ -4721,7 +4725,8 @@
                   "timeline",
                   "scorecard",
                   "findings",
-                  "implications"
+                  "implications",
+                  "diagram"
                 ]
               },
               "variants": {
@@ -5273,7 +5278,8 @@
                   "mechanism",
                   "segments",
                   "case",
-                  "closing"
+                  "closing",
+                  "diagram"
                 ]
               },
               "variants": {

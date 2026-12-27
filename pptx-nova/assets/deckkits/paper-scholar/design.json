@@ -373,6 +373,23 @@
             }
           }
         }
+      },
+      "scholarDiagramSlide": {
+        "role": "diagram",
+        "variants": {
+          "diagramWide": {
+            "regions": {
+              "stage": [0.8, 1.88, 11.7, 4.25],
+              "body": [0.8, 6.32, 11.7, 0.36]
+            }
+          },
+          "diagramRail": {
+            "regions": {
+              "stage": [3.8, 1.88, 8.7, 4.75],
+              "body": [0.8, 1.88, 2.75, 4.75]
+            }
+          }
+        }
       }
     }
   }

@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
+import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 import { assertDesignValue } from '../shared/design-contract.mjs'
 import { compileSkyLayout, resolveSkyDeck } from './layouts.mjs'
 export const SKY_LAYOUTS = {
+  diagram: { diagramWide: ['stage', 'body'], diagramRail: ['stage', 'body'] },
   cover: {
     verdict: ['hero', 'abstract', 'metrics', 'verdict', 'ornament'],
     rail: ['hero', 'abstract', 'metrics', 'verdict', 'ornament'],
@@ -36,8 +38,8 @@ function assertSky(design, { assertFrame }) {
     highlight: 'D6F1FF',
   }))
     if (design.colors[k] !== v) throw Error(`Sky Compass identity requires ${k} ${v}`)
-  if (Object.keys(b.families).length !== 12)
-    throw Error('Sky Compass requires twelve registered roles')
+  if (Object.keys(b.families).length !== Object.keys(SKY_LAYOUTS).length)
+    throw Error('Sky Compass requires all registered roles')
   for (const [type, f] of Object.entries(b.families)) {
     const expected = SKY_LAYOUTS[f.role]
     if (!type.startsWith('sky') || !expected || seen.has(f.role))
@@ -77,7 +79,12 @@ function checkSky(design, op, fail) {
       !/(MixRing|Ranking|ObservedTrend)$/.test(name))
   )
     fail('Unregistered Sky native chart')
-  if (op.op === 'add-shape' && !['rectangle', 'ellipse'].includes(op.kind))
+  if (
+    op.op === 'add-shape' &&
+    !['rectangle', 'ellipse', ...(/^S\d+_Diagram/.test(name) ? ['round-rect'] : [])].includes(
+      op.kind,
+    )
+  )
     fail('Sky uses square regions and functional circles')
   if (
     op.op === 'add-freeform' &&
@@ -106,7 +113,11 @@ function checkSky(design, op, fail) {
   const walk = (v, key = '') => {
     if (!v || typeof v !== 'object') return
     if (key === 'font' && v.italic) fail('Sky typography must be upright')
-    if (key === 'fill' && ['gradient', 'picture', 'pattern'].includes(v.type))
+    if (
+      key === 'fill' &&
+      ['gradient', 'picture', 'pattern'].includes(v.type) &&
+      !(v.type === 'gradient' && /^S\d+_Diagram/.test(name))
+    )
       fail('Sky prohibits decorative fills')
     for (const [k, x] of Object.entries(v)) walk(x, k)
   }
@@ -131,7 +142,16 @@ export function skySpecimen(s, index = 0, maximum = false) {
 function budgets(design, family) {
   const type = Object.keys(design.sky.families).find((k) => design.sky.families[k] === family),
     schema = schemaFor(type),
-    d = skySpecimen(schema),
+    d =
+      family.role === 'diagram'
+        ? {
+            label: 'x',
+            title: 'x',
+            body: 'x',
+            source: 'x',
+            diagram: { kind: 'process', steps: ['x', 'y'] },
+          }
+        : skySpecimen(schema),
     out = {}
   const add = (p, frame, st) => {
     if (!p?.startsWith('data.')) return
@@ -178,10 +198,13 @@ export const SKY_FAMILY = {
   groups: {
     anchor: ['cover', 'decisions'],
     judgment: ['performance', 'diagnosis'],
-    evidence: ['coverage', 'ranking', 'trend', 'bridge', 'appendix'],
+    evidence: ['coverage', 'ranking', 'trend', 'bridge', 'appendix', 'diagram'],
     process: ['process', 'actions', 'project'],
   },
   projectedBudgets: budgets,
+  projectedProperties(design, family) {
+    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+  },
   projectedCapacities(d, f) {
     const c = d.sky.capacity
     return {

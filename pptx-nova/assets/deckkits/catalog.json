@@ -35,7 +35,8 @@
           "convertFlowSlide",
           "benchmarkSlide",
           "timelineSlide",
-          "askSlide"
+          "askSlide",
+          "diagramSlide"
         ]
       },
       "supportedSlideTypes": [
@@ -48,7 +49,8 @@
         "convertFlowSlide",
         "benchmarkSlide",
         "timelineSlide",
-        "askSlide"
+        "askSlide",
+        "diagramSlide"
       ],
       "visualGrammar": {
         "schemaVersion": "pptx-nova-visual-grammar/v1",
@@ -85,7 +87,7 @@
         },
         "slideRhythm": {
           "anchor": ["heroSlide", "askSlide"],
-          "evidence": ["profileTableSlide", "landscapeSlide", "benchmarkSlide"],
+          "evidence": ["profileTableSlide", "landscapeSlide", "benchmarkSlide", "diagramSlide"],
           "operating": ["kpiRowSlide", "previewProductSlide", "multiCardSlide"],
           "process": ["convertFlowSlide", "timelineSlide"]
         },
@@ -340,6 +342,17 @@
             ],
             "allowedLayoutIds": ["auto", "columns", "rows", "decision-led"],
             "semanticIconSlots": []
+          },
+          "diagramSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.body",
+              "data.source",
+              "data.diagram"
+            ],
+            "allowedLayoutIds": ["auto", "diagramWide", "diagramRail"],
+            "semanticIconSlots": []
           }
         }
       },
@@ -350,7 +363,7 @@
         "maxConsecutiveSameGroup": 2,
         "groups": {
           "anchor": ["heroSlide", "askSlide"],
-          "evidence": ["profileTableSlide", "landscapeSlide", "benchmarkSlide"],
+          "evidence": ["profileTableSlide", "landscapeSlide", "benchmarkSlide", "diagramSlide"],
           "operating": ["kpiRowSlide", "previewProductSlide", "multiCardSlide"],
           "process": ["convertFlowSlide", "timelineSlide"]
         },
@@ -678,7 +691,8 @@
           "mckLossDriverSlide",
           "mckPillarsSlide",
           "mckInitiativeRankingSlide",
-          "mckRoadmapSlide"
+          "mckRoadmapSlide",
+          "mckDiagramSlide"
         ]
       },
       "supportedSlideTypes": [
@@ -689,7 +703,8 @@
         "mckLossDriverSlide",
         "mckPillarsSlide",
         "mckInitiativeRankingSlide",
-        "mckRoadmapSlide"
+        "mckRoadmapSlide",
+        "mckDiagramSlide"
       ],
       "visualGrammar": {
         "schemaVersion": "pptx-nova-visual-grammar/v1",
@@ -721,7 +736,7 @@
         "slideRhythm": {
           "anchor": ["mckCoverSlide"],
           "situation": ["mckCrisisSnapshotSlide", "mckDemographicProfileSlide"],
-          "analysis": ["mckPriorityMatrixSlide", "mckLossDriverSlide"],
+          "analysis": ["mckPriorityMatrixSlide", "mckLossDriverSlide", "mckDiagramSlide"],
           "action": ["mckPillarsSlide", "mckInitiativeRankingSlide"],
           "timeline": ["mckRoadmapSlide"]
         },
@@ -975,6 +990,17 @@
                 "maxStrokeWidth": 1.5
               }
             ]
+          },
+          "mckDiagramSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.body",
+              "data.source",
+              "data.diagram"
+            ],
+            "allowedLayoutIds": ["auto", "diagramWide", "diagramRail"],
+            "semanticIconSlots": []
           }
         }
       },
@@ -986,7 +1012,7 @@
         "groups": {
           "anchor": ["mckCoverSlide"],
           "situation": ["mckCrisisSnapshotSlide", "mckDemographicProfileSlide"],
-          "analysis": ["mckPriorityMatrixSlide", "mckLossDriverSlide"],
+          "analysis": ["mckPriorityMatrixSlide", "mckLossDriverSlide", "mckDiagramSlide"],
           "action": ["mckPillarsSlide", "mckInitiativeRankingSlide"],
           "timeline": ["mckRoadmapSlide"]
         },
@@ -6328,7 +6354,8 @@
           "skyTrendSlide",
           "skyBridgeSlide",
           "skyAppendixSlide",
-          "skyDecisionsSlide"
+          "skyDecisionsSlide",
+          "skyDiagramSlide"
         ]
       },
       "supportedSlideTypes": [
@@ -6343,7 +6370,8 @@
         "skyTrendSlide",
         "skyBridgeSlide",
         "skyAppendixSlide",
-        "skyDecisionsSlide"
+        "skyDecisionsSlide",
+        "skyDiagramSlide"
       ],
       "visualGrammar": {
         "schemaVersion": "pptx-nova-visual-grammar/v1",
@@ -6385,7 +6413,8 @@
             "skyRankingSlide",
             "skyTrendSlide",
             "skyBridgeSlide",
-            "skyAppendixSlide"
+            "skyAppendixSlide",
+            "skyDiagramSlide"
           ],
           "process": ["skyProcessSlide", "skyActionsSlide", "skyProjectSlide"]
         },
@@ -6635,6 +6664,17 @@
             ],
             "allowedLayoutIds": ["auto", "wide", "compact"],
             "semanticIconSlots": []
+          },
+          "skyDiagramSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.body",
+              "data.source",
+              "data.diagram"
+            ],
+            "allowedLayoutIds": ["auto", "diagramWide", "diagramRail"],
+            "semanticIconSlots": []
           }
         }
       },
@@ -6651,7 +6691,8 @@
             "skyRankingSlide",
             "skyTrendSlide",
             "skyBridgeSlide",
-            "skyAppendixSlide"
+            "skyAppendixSlide",
+            "skyDiagramSlide"
           ],
           "process": ["skyProcessSlide", "skyActionsSlide", "skyProjectSlide"]
         },
@@ -6814,7 +6855,8 @@
           "journalAnatomySlide",
           "journalResultsSlide",
           "journalRoadmapSlide",
-          "journalNarrativeSlide"
+          "journalNarrativeSlide",
+          "journalDiagramSlide"
         ]
       },
       "supportedSlideTypes": [
@@ -6826,7 +6868,8 @@
         "journalAnatomySlide",
         "journalResultsSlide",
         "journalRoadmapSlide",
-        "journalNarrativeSlide"
+        "journalNarrativeSlide",
+        "journalDiagramSlide"
       ],
       "visualGrammar": {
         "schemaVersion": "pptx-nova-visual-grammar/v1",
@@ -6861,7 +6904,12 @@
         "slideRhythm": {
           "anchor": ["journalCoverSlide", "journalRoadmapSlide"],
           "judgment": ["journalOutlookSlide", "journalResultsSlide"],
-          "evidence": ["journalAudienceSlide", "journalAnatomySlide", "journalNarrativeSlide"],
+          "evidence": [
+            "journalAudienceSlide",
+            "journalAnatomySlide",
+            "journalNarrativeSlide",
+            "journalDiagramSlide"
+          ],
           "process": ["journalCalendarSlide", "journalJourneySlide"]
         },
         "compositionRules": [
@@ -7031,6 +7079,17 @@
             ],
             "allowedLayoutIds": ["auto", "leadLeft", "columns"],
             "semanticIconSlots": []
+          },
+          "journalDiagramSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.body",
+              "data.source",
+              "data.diagram"
+            ],
+            "allowedLayoutIds": ["auto", "diagramWide", "diagramRail"],
+            "semanticIconSlots": []
           }
         }
       },
@@ -7042,7 +7101,12 @@
         "groups": {
           "anchor": ["journalCoverSlide", "journalRoadmapSlide"],
           "judgment": ["journalOutlookSlide", "journalResultsSlide"],
-          "evidence": ["journalAudienceSlide", "journalAnatomySlide", "journalNarrativeSlide"],
+          "evidence": [
+            "journalAudienceSlide",
+            "journalAnatomySlide",
+            "journalNarrativeSlide",
+            "journalDiagramSlide"
+          ],
           "process": ["journalCalendarSlide", "journalJourneySlide"]
         },
         "thresholds": []
@@ -7248,7 +7312,8 @@
           "researchTimelineSlide",
           "researchScorecardSlide",
           "researchFindingsSlide",
-          "researchImplicationsSlide"
+          "researchImplicationsSlide",
+          "researchDiagramSlide"
         ]
       },
       "supportedSlideTypes": [
@@ -7261,7 +7326,8 @@
         "researchTimelineSlide",
         "researchScorecardSlide",
         "researchFindingsSlide",
-        "researchImplicationsSlide"
+        "researchImplicationsSlide",
+        "researchDiagramSlide"
       ],
       "visualGrammar": {
         "schemaVersion": "pptx-nova-visual-grammar/v1",
@@ -7301,7 +7367,8 @@
             "researchEvidenceSlide",
             "researchMatrixSlide",
             "researchBridgeSlide",
-            "researchTiersSlide"
+            "researchTiersSlide",
+            "researchDiagramSlide"
           ],
           "process": ["researchTimelineSlide", "researchScorecardSlide"]
         },
@@ -7515,6 +7582,17 @@
             ],
             "allowedLayoutIds": ["auto", "matrix", "ledger"],
             "semanticIconSlots": []
+          },
+          "researchDiagramSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.body",
+              "data.source",
+              "data.diagram"
+            ],
+            "allowedLayoutIds": ["auto", "diagramWide", "diagramRail"],
+            "semanticIconSlots": []
           }
         }
       },
@@ -7530,7 +7608,8 @@
             "researchEvidenceSlide",
             "researchMatrixSlide",
             "researchBridgeSlide",
-            "researchTiersSlide"
+            "researchTiersSlide",
+            "researchDiagramSlide"
           ],
           "process": ["researchTimelineSlide", "researchScorecardSlide"]
         },
@@ -8079,7 +8158,8 @@
           "scholarMechanismSlide",
           "scholarSegmentsSlide",
           "scholarCaseSlide",
-          "scholarClosingSlide"
+          "scholarClosingSlide",
+          "scholarDiagramSlide"
         ]
       },
       "supportedSlideTypes": [
@@ -8090,7 +8170,8 @@
         "scholarMechanismSlide",
         "scholarSegmentsSlide",
         "scholarCaseSlide",
-        "scholarClosingSlide"
+        "scholarClosingSlide",
+        "scholarDiagramSlide"
       ],
       "visualGrammar": {
         "schemaVersion": "pptx-nova-visual-grammar/v1",
@@ -8126,7 +8207,12 @@
         "slideRhythm": {
           "anchor": ["scholarCoverSlide", "scholarClosingSlide"],
           "method": ["scholarMethodsSlide", "scholarMechanismSlide"],
-          "evidence": ["scholarFindingSlide", "scholarChartSlide", "scholarSegmentsSlide"],
+          "evidence": [
+            "scholarFindingSlide",
+            "scholarChartSlide",
+            "scholarSegmentsSlide",
+            "scholarDiagramSlide"
+          ],
           "case": ["scholarCaseSlide"]
         },
         "compositionRules": [
@@ -8287,6 +8373,17 @@
                 "maxStrokeWidth": 1.5
               }
             ]
+          },
+          "scholarDiagramSlide": {
+            "requiredSlots": [
+              "data.label",
+              "data.title",
+              "data.body",
+              "data.source",
+              "data.diagram"
+            ],
+            "allowedLayoutIds": ["auto", "diagramWide", "diagramRail"],
+            "semanticIconSlots": []
           }
         }
       },
@@ -8298,7 +8395,12 @@
         "groups": {
           "anchor": ["scholarCoverSlide", "scholarClosingSlide"],
           "method": ["scholarMethodsSlide", "scholarMechanismSlide"],
-          "evidence": ["scholarFindingSlide", "scholarChartSlide", "scholarSegmentsSlide"],
+          "evidence": [
+            "scholarFindingSlide",
+            "scholarChartSlide",
+            "scholarSegmentsSlide",
+            "scholarDiagramSlide"
+          ],
           "case": ["scholarCaseSlide"]
         },
         "thresholds": []

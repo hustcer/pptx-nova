@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { assertDesignValue, designHash, selectDesignLayout } from '../shared/design-contract.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
+import { planDiagram } from '../../../scripts/lib/create/diagram-layout.mjs'
 
 // Conservative instance capacity; rendering and visual review remain separate gates.
 export function fitConsultingText(value, frame, style, path) {
@@ -148,6 +149,34 @@ export function compileConsultingLayout(design, family, layoutId, variant, d, pa
       [11.75, 0.42, 0.13, 0.13],
     ].entries())
       circle('AnchorOrb' + i, f, i === 5 || i === 6 ? 'primary' : 'deep')
+  }
+  if (family.role === 'diagram') {
+    const C = design.colors
+    tx('Eyebrow', b.chrome.eyebrow, d.label, 'label', 'label')
+    tx('Title', b.chrome.title, d.title, 'title', 'title')
+    tx('Body', r.body, d.body, layoutId === 'diagramRail' ? 'body' : 'small', 'body', {
+      color: 'pale',
+    })
+    cs.push({
+      ...planDiagram(d.diagram, r.stage),
+      paint: {
+        ink: C.paper,
+        accent: C.warm,
+        soft: C.deep,
+        panel: C.deep,
+        secondary: C.teal,
+        surface: C.navy,
+        reverse: C.ink,
+        rule: C.darkRule,
+        outline: true,
+        corners: 'round',
+        branchConnector: 'elbow',
+        gradient: { header: [C.paper, C.pale], panel: [C.deep, C.navy], bar: [C.warm, C.primary] },
+      },
+    })
+    rule('VerdictRule', 0.8, 6.3, 11.7)
+    tx('Source', b.chrome.source, d.source, 'source', 'source')
+    return cs
   }
   if (family.role !== 'cover' && family.role !== 'decision') {
     tx('Eyebrow', b.chrome.eyebrow, d.eyebrow, 'label', 'eyebrow')
@@ -656,7 +685,7 @@ export function resolveConsultingDeck(design, content) {
             components,
             fingerprint: designHash({
               role: family.role,
-              frames: components.map((c) => [c.kind, c.frame]),
+              frames: components.map((c) => [c.relation ?? c.kind, c.frame]),
             }),
           },
         ]

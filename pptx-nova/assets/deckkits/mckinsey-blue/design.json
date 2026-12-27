@@ -374,6 +374,23 @@
             }
           }
         }
+      },
+      "mckDiagramSlide": {
+        "role": "diagram",
+        "variants": {
+          "diagramWide": {
+            "regions": {
+              "stage": [0.45, 1.55, 12.43, 4.7],
+              "body": [0.45, 6.4, 12.43, 0.42]
+            }
+          },
+          "diagramRail": {
+            "regions": {
+              "stage": [3.55, 1.55, 9.33, 5.15],
+              "body": [0.45, 1.55, 2.85, 5.15]
+            }
+          }
+        }
       }
     },
     "table": {

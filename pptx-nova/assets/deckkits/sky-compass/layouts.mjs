@@ -1,6 +1,7 @@
 import { bridgeSteps } from '../shared/bridge.mjs'
 import { designHash, selectDesignLayout } from '../shared/design-contract.mjs'
 import { fitTextPlan } from '../shared/text-layout.mjs'
+import { planDiagram } from '../../../scripts/lib/create/diagram-layout.mjs'
 export const number = (n) => {
   if (!Number.isFinite(n)) throw Error('Finite numeric evidence required')
   return n !== 0 && (Math.abs(n) < 0.001 || Math.abs(n) >= 1e7)
@@ -193,6 +194,43 @@ export function compileSkyLayout(design, family, layoutId, variant, d, path = 'd
       },
     })
   const role = family.role
+  if (role === 'diagram') {
+    const C = design.colors
+    const tag = tx('Label', b.chrome.section, d.label, 'small', 'label', {
+      alignment: 'center',
+      color: 'navy',
+    })
+    Object.assign(tag, {
+      kind: 'owned',
+      color: 'highlight',
+      shapeKind: 'rectangle',
+      anchor: 'middle',
+    })
+    tx('Title', b.chrome.title, d.title, 'title', 'title')
+    tx('Body', r.body, d.body, layoutId === 'diagramRail' ? 'body' : 'small', 'body', {
+      color: 'ink',
+    })
+    cs.push({
+      ...planDiagram(d.diagram, r.stage),
+      paint: {
+        ink: C.ink,
+        accent: C.accent,
+        soft: C.surface,
+        panel: C.highlight,
+        secondary: C.pale,
+        surface: C.paper,
+        reverse: C.paper,
+        rule: C.rule,
+        outline: true,
+        corners: 'round',
+        branchConnector: 'elbow',
+        gradient: { header: [C.navy, C.accent], bar: [C.accent, C.navy] },
+      },
+    })
+    rule('VerdictRule', 0.65, 6.32, 12.03, 'accent')
+    tx('Source', b.chrome.source, d.source, 'small', 'source')
+    return cs
+  }
   // The tag and its text share one native shape and one geometry source.
   const tag = tx('Section', b.chrome.section, d.section, 'small', 'section', {
     alignment: 'center',
@@ -1049,7 +1087,7 @@ export function resolveSkyDeck(design, content, { validateData } = {}) {
               components,
               fingerprint: designHash({
                 role: family.role,
-                frames: components.map((c) => [c.kind, c.frame]),
+                frames: components.map((c) => [c.relation ?? c.kind, c.frame]),
               }),
             },
           ]

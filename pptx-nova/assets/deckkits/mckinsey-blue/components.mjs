@@ -1,5 +1,6 @@
 import { createOps } from '../shared/core-primitives.kit.mjs'
 import { designTheme } from '../shared/design-contract.mjs'
+import { renderDiagram } from '../../../scripts/lib/create/diagram-render.mjs'
 
 export function renderMckPlan(design, layouts) {
   const p = createOps({ textbox: design.textFrame }),
@@ -69,7 +70,8 @@ export function renderMckPlan(design, layouts) {
       const name = `S${s}_${c.name}`,
         f = c.frame,
         [x, y, w, h] = f
-      if (c.kind === 'text') text(name, f, c.text, c.style)
+      if (c.kind === 'nativeDiagram') renderDiagram(p, s, c, design.fonts, c.paint)
+      else if (c.kind === 'text') text(name, f, c.text, c.style)
       else if (c.kind === 'box') rect(name, f, c.color, 'rectangle', c.outline)
       else if (c.kind === 'owned') {
         rect(name, f, c.color)

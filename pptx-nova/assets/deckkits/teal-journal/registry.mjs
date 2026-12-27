@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs'
 import { assertDesignValue } from '../shared/design-contract.mjs'
 import { compileJournalLayout, resolveJournalDeck } from './layouts.mjs'
 import { ARTWORK_PATH_NAMES } from '../shared/native-artwork.mjs'
+import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 export const JOURNAL_LAYOUTS = {
+  diagram: { diagramWide: ['stage', 'body'], diagramRail: ['stage', 'body'] },
   cover: {
     angular: ['hero', 'field', 'strip', 'summary', 'markers'],
     inset: ['hero', 'field', 'strip', 'summary', 'markers'],
@@ -96,7 +98,9 @@ function checkJournal(design, op, fail) {
     fail('Journal comparisons require a native bar, column or line chart')
   if (
     op.op === 'add-shape' &&
-    !['rectangle', 'ellipse'].includes(op.kind) &&
+    !['rectangle', 'ellipse', ...(/^S\d+_Diagram/.test(name) ? ['round-rect'] : [])].includes(
+      op.kind,
+    ) &&
     !(op.kind === 'oval' && /_Picture1Sun$/.test(name))
   )
     fail('Journal uses square fields and functional circular endpoints')
@@ -121,7 +125,11 @@ function checkJournal(design, op, fail) {
   const walk = (v, key = '') => {
     if (!v || typeof v !== 'object') return
     if (key === 'font' && v.italic) fail('Journal typography must remain upright')
-    if (key === 'fill' && ['gradient', 'picture', 'pattern'].includes(v.type))
+    if (
+      key === 'fill' &&
+      ['gradient', 'picture', 'pattern'].includes(v.type) &&
+      !(v.type === 'gradient' && /^S\d+_Diagram/.test(name))
+    )
       fail('Journal prohibits decorative fills')
     for (const [k, x] of Object.entries(v)) walk(x, k)
   }
@@ -158,7 +166,17 @@ function budgets(design, family) {
   for (const [id, v] of Object.entries(family.variants)) {
     let cs
     try {
-      cs = compileJournalLayout(design, family, id, v, journalSpecimen(schema))
+      const sample =
+        family.role === 'diagram'
+          ? {
+              label: 'x',
+              title: 'x',
+              body: 'x',
+              source: 'x',
+              diagram: { kind: 'process', steps: ['x', 'y'] },
+            }
+          : journalSpecimen(schema)
+      cs = compileJournalLayout(design, family, id, v, sample)
     } catch {
       continue
     }
@@ -184,10 +202,13 @@ export const JOURNAL_FAMILY = {
   groups: {
     anchor: ['cover', 'roadmap'],
     judgment: ['outlook', 'results'],
-    evidence: ['audience', 'anatomy', 'narrative'],
+    evidence: ['audience', 'anatomy', 'narrative', 'diagram'],
     process: ['calendar', 'journey'],
   },
   projectedBudgets: budgets,
+  projectedProperties(design, family) {
+    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+  },
   projectedCapacities(d, f) {
     const c = d.journal.capacity
     return {

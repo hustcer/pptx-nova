@@ -203,7 +203,24 @@ test('teal-journal: registered source signatures and native evidence remain edit
 for (const [type, f] of Object.entries(DESIGN.journal.families))
   test(`teal-journal ${type}: minimum/maximum, nonreference and distinct real layouts`, () => {
     for (const max of [false, true]) {
-      const data = journalSpecimen(file(`schemas/${type}.schema.json`), 0, max),
+      const data =
+          type === 'journalDiagramSlide'
+            ? {
+                label: 'SYSTEM',
+                title: 'Flow',
+                body: 'Two steps.',
+                source: 'Internal note',
+                diagram: max
+                  ? {
+                      kind: 'architecture',
+                      layers: [
+                        { label: 'L1', nodes: ['A', 'B'] },
+                        { label: 'L2', nodes: ['C', 'D'] },
+                      ],
+                    }
+                  : { kind: 'process', steps: ['A', 'B'] },
+              }
+            : journalSpecimen(file(`schemas/${type}.schema.json`), 0, max),
         fingerprints = []
       for (const layoutId of Object.keys(f.variants)) {
         const c = excerpt([{ type, layoutId, data }]),

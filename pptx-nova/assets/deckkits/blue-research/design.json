@@ -395,6 +395,23 @@
             }
           }
         }
+      },
+      "researchDiagramSlide": {
+        "role": "diagram",
+        "variants": {
+          "diagramWide": {
+            "regions": {
+              "stage": [0.6, 1.9, 12.13, 4.25],
+              "body": [0.6, 6.42, 12.13, 0.34]
+            }
+          },
+          "diagramRail": {
+            "regions": {
+              "stage": [3.6, 1.9, 9.13, 4.25],
+              "body": [0.6, 1.9, 2.75, 4.25]
+            }
+          }
+        }
       }
     }
   },

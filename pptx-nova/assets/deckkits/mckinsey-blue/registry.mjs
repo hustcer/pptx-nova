@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { compileMckLayout, resolveMckDeck } from './layouts.mjs'
+import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 
 export const MCK_LAYOUTS = {
+  diagram: { diagramWide: ['stage', 'body'], diagramRail: ['stage', 'body'] },
   cover: { split: ['hero', 'details', 'metrics'], band: ['hero', 'details', 'metrics'] },
   snapshot: { stacked: ['metrics', 'cohort', 'notes'], rail: ['metrics', 'cohort', 'notes'] },
   profile: {
@@ -20,7 +22,8 @@ export const MCK_LAYOUTS = {
 function assertMck(design, { assertFrame }) {
   const b = design.mck,
     seen = new Set()
-  if (Object.keys(b.families).length !== 8) throw Error('McKinsey requires all eight roles')
+  if (Object.keys(b.families).length !== Object.keys(MCK_LAYOUTS).length)
+    throw Error('McKinsey requires all registered roles')
   for (const [type, f] of Object.entries(b.families)) {
     const expected = MCK_LAYOUTS[f.role]
     if (!type.startsWith('mck') || !expected || seen.has(f.role)) {
@@ -65,17 +68,30 @@ function assertMck(design, { assertFrame }) {
   }
 }
 function checkMck(design, op, fail) {
+  const name = op.name ?? op.shape?.name ?? ''
   if (op.op === 'add-chart' && (op.kind !== 'bar' || op.variant !== 'clustered')) {
     fail('McKinsey registers only native clustered bar charts')
   }
-  if (op.op === 'add-shape' && !['rectangle', 'oval'].includes(op.kind)) {
+  if (
+    op.op === 'add-shape' &&
+    ![
+      'rectangle',
+      'oval',
+      ...(/^S\d+_Diagram/.test(name) ? ['round-rect', 'ellipse'] : []),
+    ].includes(op.kind)
+  ) {
     fail('Unregistered McKinsey shape')
   }
   if (op.op === 'add-freeform' && !op.name?.endsWith('_HeroCut')) {
     fail('Only the registered cover cut is allowed')
   }
-  if (op.op === 'set-shape' && op.fill?.type === 'gradient' && !op.shape?.name?.endsWith('_Hero'))
-    fail('Gradient belongs to the cover hero only')
+  if (
+    op.op === 'set-shape' &&
+    op.fill?.type === 'gradient' &&
+    !op.shape?.name?.endsWith('_Hero') &&
+    !/^S\d+_Diagram/.test(name)
+  )
+    fail('Gradient belongs to the cover hero or native diagrams only')
   if (op.op === 'add-group') fail('No registered grouped component')
   if (
     op.op === 'set-slide-background' &&
@@ -114,7 +130,16 @@ function probe(schema) {
 export function mckProjectedBudgets(design, family) {
   const type = Object.keys(design.mck.families).find((k) => design.mck.families[k] === family),
     schema = JSON.parse(readFileSync(new URL(`./schemas/${type}.schema.json`, import.meta.url))),
-    data = probe(schema),
+    data =
+      family.role === 'diagram'
+        ? {
+            label: 'x',
+            title: 'x',
+            body: 'x',
+            source: 'x',
+            diagram: { kind: 'process', steps: ['x', 'y'] },
+          }
+        : probe(schema),
     budgets = {}
   if (family.role === 'matrix') {
     data.bubbles.forEach((v, i) => {
@@ -182,11 +207,14 @@ export const MCK_FAMILY = {
   groups: {
     anchor: ['cover'],
     situation: ['snapshot', 'profile'],
-    analysis: ['matrix', 'drivers'],
+    analysis: ['matrix', 'drivers', 'diagram'],
     action: ['pillars', 'initiatives'],
     timeline: ['roadmap'],
   },
   projectedBudgets: mckProjectedBudgets,
+  projectedProperties(design, family) {
+    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+  },
   projectedCapacities(design, family) {
     const c = design.mck.capacity
     return {

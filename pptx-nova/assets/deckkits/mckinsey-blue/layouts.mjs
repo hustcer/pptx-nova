@@ -4,6 +4,7 @@ import { assertDesignValue, designHash, selectDesignLayout } from '../shared/des
 import { wrapCjkText } from '../shared/design-text.mjs'
 import { contrastRatio } from '../shared/core-primitives.kit.mjs'
 import { hasTablerIcon } from '../shared/icon-assets.kit.mjs'
+import { planDiagram } from '../../../scripts/lib/create/diagram-layout.mjs'
 
 export function fitMckText(value, frame, style, path) {
   if (typeof value !== 'string' || !value.trim()) throw Error(`${path}: nonblank text required`)
@@ -197,6 +198,37 @@ export function compileMckLayout(design, family, layoutId, variant, d, path = 'd
           .map((k) => `${path}.${field}[${i}].${k}`),
       ),
     })
+  }
+  if (family.role === 'diagram') {
+    const C = design.colors
+    box('TopRule', [0, 0, design.canvas.widthIn, 0.035], 'primary')
+    tx('Title', b.chrome.title, d.title, 'title', 'title')
+    box('SubtitleBar', b.chrome.bar, 'deep')
+    box('SubtitleAccent', [b.chrome.bar[0], b.chrome.bar[1], 0.055, b.chrome.bar[3]], 'sky')
+    tx('Label', b.chrome.subtitle, d.label, 'subtitle', 'label')
+    tx('Body', r.body, d.body, layoutId === 'diagramRail' ? 'body' : 'small', 'body', {
+      color: 'ink',
+    })
+    cs.push({
+      ...planDiagram(d.diagram, r.stage),
+      paint: {
+        ink: C.ink,
+        accent: C.primary,
+        soft: C.blueTint,
+        panel: C.panel,
+        secondary: C.teal,
+        surface: C.paper,
+        reverse: C.paper,
+        rule: C.rule,
+        outline: true,
+        corners: 'round',
+        branchConnector: 'elbow',
+        gradient: { header: [C.navy, C.primary], bar: [C.primary, C.blue] },
+      },
+    })
+    if (d.source) tx('Source', b.chrome.source, d.source, 'source', 'source')
+    line('FooterRule', 0.45, 6.91, 12.43)
+    return cs
   }
   if (family.role !== 'cover') {
     tx('Title', b.chrome.title, d.title, 'title', 'title')
@@ -1057,7 +1089,7 @@ export function resolveMckDeck(design, content) {
               components,
               fingerprint: designHash({
                 role: f.role,
-                frames: components.map((c) => [c.kind, c.frame]),
+                frames: components.map((c) => [c.relation ?? c.kind, c.frame]),
               }),
             },
           ]

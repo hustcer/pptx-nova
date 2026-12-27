@@ -1,6 +1,7 @@
 import { bridgeSteps } from '../shared/bridge.mjs'
 import { designHash, selectDesignLayout, textUnits } from '../shared/design-contract.mjs'
 import { fitTextPlan } from '../shared/text-layout.mjs'
+import { planDiagram } from '../../../scripts/lib/create/diagram-layout.mjs'
 
 export const number = (n) => {
   if (!Number.isFinite(n)) throw Error('Finite numeric evidence required')
@@ -134,6 +135,42 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
     })
   }
   const role = family.role
+  if (role === 'diagram') {
+    const C = design.colors
+    const [left, top, width, height] = b.chrome.eyebrow
+    tx('ChapterHeading', [left, top, width, height], d.label, 'small', 'label', {
+      color: 'accentText',
+      bold: true,
+    })
+    line('MastheadRule', left, top + height + 0.03, width)
+    box('ChapterTab', [left + width - 0.48, top + height, 0.48, 0.035], 'accent')
+    const title = tx('Title', b.chrome.title, d.title, 'title', 'title')
+    if (textUnits(d.title) * title.style.sizePt * 1.12 <= (title.frame[2] - 0.04) * 72)
+      title.style.bold = true
+    tx('Body', r.body, d.body, id === 'diagramRail' ? 'body' : 'small', 'body', {
+      color: 'navy',
+    })
+    cs.push({
+      ...planDiagram(d.diagram, r.stage),
+      paint: {
+        ink: C.navy,
+        accent: C.deep,
+        soft: C.history,
+        panel: C.surface,
+        secondary: C.accent,
+        surface: C.paper,
+        reverse: C.paper,
+        rule: C.rule,
+        outline: true,
+        corners: 'round',
+        branchConnector: 'elbow',
+        gradient: { header: [C.navy, C.deep], bar: [C.deep, C.navy] },
+      },
+    })
+    line('VerdictRule', 0.6, 6.32, 12.13, 'accent')
+    tx('Source', b.chrome.source, d.source, 'small', 'source')
+    return cs
+  }
   if (role !== 'cover') {
     const [left, top, width, height] = b.chrome.eyebrow
     const masthead = tx(
@@ -592,7 +629,7 @@ export function resolveResearchDeck(design, content, { validateData } = {}) {
               components,
               fingerprint: designHash({
                 role: family.role,
-                frames: components.map((c) => [c.kind, c.frame]),
+                frames: components.map((c) => [c.relation ?? c.kind, c.frame]),
               }),
             },
           ]

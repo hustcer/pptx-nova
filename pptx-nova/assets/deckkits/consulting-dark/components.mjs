@@ -1,5 +1,6 @@
 import { createOps } from '../shared/core-primitives.kit.mjs'
 import { designTheme } from '../shared/design-contract.mjs'
+import { renderDiagram } from '../../../scripts/lib/create/diagram-render.mjs'
 
 export function renderConsultingPlan(design, layouts) {
   const p = createOps({ textbox: design.textFrame }),
@@ -19,7 +20,9 @@ export function renderConsultingPlan(design, layouts) {
     for (const c of l.components) {
       const name = `S${s}_${c.owner ?? c.name}`,
         [x, y, w, h] = c.frame
-      if (c.kind === 'text') {
+      if (c.kind === 'nativeDiagram') {
+        renderDiagram(p, s, c, design.fonts, c.paint)
+      } else if (c.kind === 'text') {
         if (!c.owner) {
           p.textbox(s, name, x, y, w, h)
           p.setText(s, name, c.text)

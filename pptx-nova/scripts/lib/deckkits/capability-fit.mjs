@@ -2,6 +2,12 @@ import * as impact from '../../../assets/deckkits/clear-impact/clear-impact.kit.
 import * as editorial from '../../../assets/deckkits/editorial-photo/editorial-photo.kit.mjs'
 import * as cartesian from '../../../assets/deckkits/cartesian/cartesian.kit.mjs'
 import * as midnight from '../../../assets/deckkits/midnight-pulse/midnight-pulse.kit.mjs'
+import * as skyCompass from '../../../assets/deckkits/sky-compass/sky-compass.kit.mjs'
+import * as tealJournal from '../../../assets/deckkits/teal-journal/teal-journal.kit.mjs'
+import * as paperScholar from '../../../assets/deckkits/paper-scholar/paper-scholar.kit.mjs'
+import * as blueResearch from '../../../assets/deckkits/blue-research/blue-research.kit.mjs'
+import * as mckinseyBlue from '../../../assets/deckkits/mckinsey-blue/mckinsey-blue.kit.mjs'
+import * as consultingDark from '../../../assets/deckkits/consulting-dark/consulting-dark.kit.mjs'
 import { diagramContent, diagramPages } from '../create/diagram-input.mjs'
 import { validateDeckkitContent } from '../../../assets/deckkits/shared/validate-deckkit.mjs'
 import { planStory } from '../create/decision-story.mjs'
@@ -304,6 +310,12 @@ const adapters = {
     cartesian: diagramAdapter(cartesian),
     'editorial-photo': diagramAdapter(editorial),
     'midnight-pulse': diagramAdapter(midnight),
+    'sky-compass': diagramAdapter(skyCompass),
+    'teal-journal': diagramAdapter(tealJournal),
+    'paper-scholar': diagramAdapter(paperScholar),
+    'blue-research': diagramAdapter(blueResearch),
+    'mckinsey-blue': diagramAdapter(mckinseyBlue),
+    'consulting-dark': diagramAdapter(consultingDark),
   },
   'ordered-comparison': { cartesian: paired, 'clear-impact': ordered },
   'directed-path': { cartesian: route, 'clear-impact': handoff },

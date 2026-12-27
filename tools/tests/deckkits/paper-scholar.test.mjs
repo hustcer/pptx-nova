@@ -76,7 +76,24 @@ test('paper-scholar: tables omit icons by default and reserve space only for exp
 for (const [type, f] of Object.entries(DESIGN.scholar.families))
   test(`paper-scholar ${type}: all layouts preserve minimum and maximum nonreference inputs`, () => {
     for (const maximum of [false, true]) {
-      const data = scholarSpecimen(read(`schemas/${type}.schema.json`), 0, maximum),
+      const data =
+          type === 'scholarDiagramSlide'
+            ? {
+                label: 'SYSTEM',
+                title: 'Flow',
+                body: 'Two steps.',
+                source: 'Internal note',
+                diagram: maximum
+                  ? {
+                      kind: 'architecture',
+                      layers: [
+                        { label: 'L1', nodes: ['A', 'B'] },
+                        { label: 'L2', nodes: ['C', 'D'] },
+                      ],
+                    }
+                  : { kind: 'process', steps: ['A', 'B'] },
+              }
+            : scholarSpecimen(read(`schemas/${type}.schema.json`), 0, maximum),
         fingerprints = []
       for (const layoutId of Object.keys(f.variants)) {
         const c = excerpt([{ type, layoutId, data }]),

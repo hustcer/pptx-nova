@@ -1,6 +1,7 @@
 import { pictureMode, pictureSlot } from '../shared/picture-guides.mjs'
 import { designHash, selectDesignLayout, textUnits } from '../shared/design-contract.mjs'
 import { fitTextPlan } from '../shared/text-layout.mjs'
+import { planDiagram } from '../../../scripts/lib/create/diagram-layout.mjs'
 export const number = (n) => {
   if (!Number.isFinite(n)) throw Error('Finite evidence required')
   return n !== 0 && (Math.abs(n) < 0.001 || Math.abs(n) >= 1e7)
@@ -195,6 +196,33 @@ export function compileScholarLayout(design, family, id, variant, d, path = 'dat
       })
       rowY += rowHeights[i + 1]
     })
+  }
+  if (family.role === 'diagram') {
+    const C = design.colors
+    tx('Title', b.chrome.title, d.title, 'title', 'title')
+    line('TitleUnderline', 0.8, 1.18, 0.6, 'accent', false, 0.04)
+    tx('Label', b.chrome.basis, d.label, 'small', 'label', { color: 'accentText' })
+    tx('Body', r.body, d.body, id === 'diagramRail' ? 'body' : 'small', 'body', {
+      color: 'body',
+    })
+    cs.push({
+      ...planDiagram(d.diagram, r.stage),
+      paint: {
+        ink: C.badgeText,
+        accent: C.accentText,
+        soft: C.blush,
+        panel: C.pale,
+        secondary: C.ink,
+        surface: C.paper,
+        reverse: C.white,
+        rule: C.rule,
+        outline: true,
+        corners: 'round',
+        branchConnector: 'elbow',
+      },
+    })
+    tx('Source', b.chrome.source, d.source, 'small', 'source')
+    return cs
   }
   if (family.role === 'case') box('CaseHeaderBand', [0, 0, 13.333, 2.05], 'blush')
   if (family.role === 'cover') {
@@ -767,7 +795,7 @@ export function resolveScholarDeck(design, content, { validateData } = {}) {
             components,
             fingerprint: designHash({
               role: family.role,
-              frames: components.map((c) => [c.kind, c.frame]),
+              frames: components.map((c) => [c.relation ?? c.kind, c.frame]),
             }),
           },
         ]

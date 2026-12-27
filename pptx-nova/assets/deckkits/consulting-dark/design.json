@@ -450,6 +450,23 @@
             }
           }
         }
+      },
+      "diagramSlide": {
+        "role": "diagram",
+        "variants": {
+          "diagramWide": {
+            "regions": {
+              "stage": [0.8, 1.95, 11.7, 4.25],
+              "body": [0.8, 6.4, 11.7, 0.42]
+            }
+          },
+          "diagramRail": {
+            "regions": {
+              "stage": [3.8, 1.95, 8.7, 4.75],
+              "body": [0.8, 1.95, 2.75, 4.75]
+            }
+          }
+        }
       }
     }
   },

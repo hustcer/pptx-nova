@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { read } from '../../lib/study-evidence.mjs'
@@ -82,6 +82,12 @@ test(
     runNode(args, options)
     const report = read(join(dir, 'transfer.json'))
     assert.equal(report.visualReviewRequired, true)
+    for (const arm of ['base', 'edit']) {
+      const renders = readdirSync(join(dir, 'cartesian-' + arm + '-mask', 'render')).filter((n) =>
+        n.endsWith('.png'),
+      )
+      assert.equal(renders.length, 1)
+    }
     for (const kit of kits) {
       const root = join(dir, kit + '-edit')
       const { slides } = read(join(root, 'design-inspect.json'))
@@ -118,6 +124,25 @@ test(
         part(framing, 'ExhibitNode1').bbox.xEmu = part(before, 'ExhibitNode1').bbox.xEmu + 1
         assert.throws(() => verify(misplaced), /Wrong framing offset/)
       }
+      const detached = structuredClone(slides)
+      const view = detached[edited.order.indexOf('framing')]
+      const animation = view.animations[1]
+      for (const change of [{ trigger: 'after-previous' }, { delayMs: 2000 }, { effect: 'wipe' }]) {
+        view.animations[1] = { ...animation, ...change }
+        assert.throws(() => verify(detached), /Detached framing motion/)
+      }
+      view.animations[1] = animation
+      const groups = photo
+        ? ['Art_view', 'Art_house', 'Art_door']
+        : ['ExhibitNode', 'ExhibitNode', 'ExhibitNode']
+      const column = (i) => part(view, photo ? 'Art_view' + i : 'ExhibitNode' + (i + 8)).bbox.xEmu
+      const spacing = column(3) - column(2)
+      for (const [i, prefix] of groups.entries()) {
+        const left = photo ? 2 : i * 4 + 2
+        part(view, prefix + left).bbox.xEmu += spacing
+        part(view, prefix + (left + 1)).bbox.xEmu -= spacing
+      }
+      assert.throws(() => verify(detached), /Wrong framing order/)
       const missing = structuredClone(slides)
       const proof = missing[edited.order.indexOf('proof')]
       const target = proof.animations[0].targets[0].shapeName

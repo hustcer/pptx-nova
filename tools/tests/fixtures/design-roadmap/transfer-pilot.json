@@ -1,0 +1,63 @@
+[
+  {
+    "id": "kiln",
+    "category": "business",
+    "title": "窑房产出",
+    "lead": "南窑效率最高",
+    "label": "CERAMICS",
+    "brief": "比较三座窑每小时的合格件数。",
+    "detail": "每小时的合格件数",
+    "rows": [
+      ["北窑", 96, 8],
+      ["南窑", 90, 5],
+      ["西窑", 54, 6]
+    ],
+    "unit": "每小时件数",
+    "audience": "陶艺坊负责人",
+    "question": "哪座窑每小时产出最高？",
+    "required": ["总量与工作时间"]
+  },
+  {
+    "id": "binding",
+    "category": "mechanism",
+    "title": "装订顺序",
+    "lead": "折页后先配页",
+    "label": "BOOKBINDING",
+    "brief": "依次装订小册子，在配页时核对页码。",
+    "detail": "配页时核对页码",
+    "steps": ["折页", "配页", "订书", "裁边"],
+    "focus": "配页",
+    "audience": "印刷学徒",
+    "question": "何时核对页码？",
+    "required": ["配页"]
+  },
+  {
+    "id": "dye",
+    "category": "product",
+    "title": "染料瓶选片",
+    "lead": "右侧留白更多",
+    "label": "DYE",
+    "brief": "上排对比位置，下排比较主体的远近。",
+    "detail": "蓝染瓶在画面中的位置",
+    "brand": "AIO",
+    "mark": "蓝",
+    "frames": ["居中", "偏置", "远景", "近景"],
+    "offset": 0.24,
+    "audience": "染坊编辑",
+    "question": "第二幅哪边留白多？",
+    "required": ["偏置"]
+  },
+  {
+    "id": "museum",
+    "category": "text",
+    "title": "夜场入馆",
+    "lead": "儿童须有陪同",
+    "label": "MUSEUM",
+    "brief": "区分预约、陪同与入馆时间。",
+    "detail": "夜场须知",
+    "items": ["凭预约码入馆", "儿童须有成人陪同", "晚上八点停止入馆"],
+    "audience": "博物馆志愿者",
+    "question": "儿童入场需要谁陪同？",
+    "required": ["成人陪同"]
+  }
+]

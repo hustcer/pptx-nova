@@ -2,6 +2,7 @@
 // only documented slide inputs go through Create. No generated patch edits.
 import { assessVisualPlan } from '../../pptx-nova/scripts/lib/create/visual-plan.mjs'
 import { need, same } from './study-evidence.mjs'
+import { bottleViews, focusSteps } from './transfer-exhibits.mjs'
 
 export function reviseStudio(input) {
   const { revision, ...source } = input
@@ -38,10 +39,10 @@ const node = (text, x, y, w, h, fill = 'card', size = 18) => ({
   shape: 'rectangle',
 })
 
-function framing({ frames, offset }) {
-  const artwork = [],
-    nodes = []
-  for (const [i, caption] of frames.entries()) {
+function framing(input, photo) {
+  const { frames, offset } = input
+  const artwork = []
+  for (const i of frames.keys()) {
     const x = (i % 2) * 514,
       y = Math.floor(i / 2) * 535
     const center = x + Math.round(486 * (i === 1 ? offset : 0.5))
@@ -74,25 +75,11 @@ function framing({ frames, offset }) {
         Math.round(h / 3),
       ),
     )
-    const width = [0.19, 0.19, 0.115, 0.36][i],
-      height = [0.33, 0.33, 0.18, 0.45][i]
-    nodes.push(
-      node(
-        caption,
-        center / 1000 - width / 2,
-        b / 1000 - height,
-        width,
-        height,
-        i === 1 ? 'line' : 'card',
-        i === 2 ? 13 : 18,
-      ),
-    )
   }
-  return { artwork, nodes }
+  return { artwork, nodes: photo ? [] : bottleViews(input) }
 }
 function processStudy({ steps, proof }) {
-  const artwork = [],
-    nodes = []
+  const artwork = []
   const width = 1000 / steps.length
   for (const [i, name] of steps.entries()) {
     const x = Math.round(i * width),
@@ -111,20 +98,8 @@ function processStudy({ steps, proof }) {
         [x + 24, (y + 970) / 2],
       ],
     })
-    const pitch = 1 / steps.length
-    nodes.push(
-      node(
-        String(i + 1) + '  ' + name,
-        name === proof ? 0.23 : 0.31,
-        i * pitch,
-        name === proof ? 0.54 : 0.38,
-        pitch - 0.027,
-        name === proof ? 'line' : 'card',
-        14,
-      ),
-    )
   }
-  return { artwork, nodes }
+  return { artwork, nodes: focusSteps(steps, proof) }
 }
 function swatches(samples) {
   return {
@@ -180,13 +155,13 @@ export function studioPlan(input, deckkit) {
   const exhibits = {
     framing: {
       label: 'FRAMING',
-      title: '同一间工坊，四种取景',
+      title: photo ? '同一间工坊，四种取景' : '同一瓶墨，四种取景',
       body: '上排比较居中和偏置，下排比较远景和近景。注意主体与边界的距离。',
-      source: photo ? '取景示意　/　按行阅读' : '矩形代表主体　/　按行阅读',
+      source: photo ? '取景示意　/　按行阅读' : '取景示意　/　横条标明画幅',
       kind: 'quadrants',
       items: frames,
       focus: 1,
-      ...framing(input),
+      ...framing(input, photo),
     },
     proof: {
       label: 'WORKFLOW',
@@ -244,7 +219,10 @@ export function studioPlan(input, deckkit) {
       action = 'Body'
     const make = (type, layoutId, data) => ({ type, layoutId, data, pageId })
     const exhibit = (data, nodes) =>
-      make('cartesianExhibitSlide', 'wide', { ...data, specimen: { kind: 'nodes', nodes } })
+      make('cartesianExhibitSlide', pageId === 'framing' ? 'rail' : 'wide', {
+        ...data,
+        specimen: { kind: 'nodes', nodes },
+      })
     if (pageId === 'opening') {
       slide = photo
         ? make('photoStatementSlide', 'statement', opening)
@@ -320,7 +298,9 @@ export function studioPlan(input, deckkit) {
           })
         : exhibit({ label, title, body, source }, nodes)
       const roles = items.map((_, i) =>
-        !photo ? 'ExhibitNode' + i : 'Art_' + (pageId === 'framing' ? 'view' + i : artwork[i].id),
+        !photo
+          ? 'ExhibitNode' + (pageId === 'framing' ? i + 8 : i)
+          : 'Art_' + (pageId === 'framing' ? 'view' + i : artwork[i].id),
       )
       bind(
         pageId,
@@ -329,11 +309,12 @@ export function studioPlan(input, deckkit) {
         roles,
         items,
       )
-      action = photo && pageId === 'framing' ? 'Art_house1' : roles[focus]
+      action = pageId === 'framing' ? (photo ? 'Art_house1' : 'ExhibitNode1') : roles[focus]
     }
     slides.push(slide)
     for (const [id, kind] of deliveryRequirements) objects.push({ requirement: id, kind })
     targets.build = [shape(action)]
+    if (pageId === 'framing') targets.build.push(shape(photo ? 'Art_door1' : 'ExhibitNode5'))
     const title = slide.data.title
     const text = {
       opening: '请先想一个问题，最大的店每平方米卖得也最多吗？接下来再看工作室怎样检查样张。',
@@ -380,14 +361,12 @@ export function studioPlan(input, deckkit) {
         op: 'set-slide-animations',
         slide: index,
         mode: 'replace',
-        animations: [
-          {
-            shape: { name: shape(action) },
-            trigger: 'after-previous',
-            effect: 'fade',
-            duration: 350,
-          },
-        ],
+        animations: targets.build.map((name, i) => ({
+          shape: { name },
+          trigger: i ? 'with-previous' : 'after-previous',
+          effect: 'fade',
+          duration: 350,
+        })),
       },
     )
   }

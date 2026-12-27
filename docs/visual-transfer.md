@@ -48,6 +48,8 @@
 
 ## 复跑
 
+本页记录首轮。精确复跑首轮工坊用提交 `8c62d302` 和对应运行时。当前入口已升级为[第二轮取景与动效检查](visual-transfer-round2.md)，历史十二题计分与回放入口保留。
+
 在仓库根目录运行，使用新的输出目录。工坊样稿不需要照片或网络，产物位于各子目录的 `candidate.pptx` 和 `visual-evidence/candidate/`。只有四稿和跨稿检查均通过才写入 `transfer.json`，其中 `visualReviewRequired` 始终为真。
 
 ```sh

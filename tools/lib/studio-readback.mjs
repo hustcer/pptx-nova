@@ -1,6 +1,7 @@
 // Check facts independently from the layout adapter. Verify the package and
 // rendered pages before comparing xdoc's bound shape observations.
 import { join } from 'node:path'
+import { checkBottleViews } from './transfer-exhibits.mjs'
 import { read, need, same, evidence } from './study-evidence.mjs'
 import {
   readNativeCharts,
@@ -24,13 +25,56 @@ function shape(page, key) {
   need(matches.length === 1, 'Missing or ambiguous ' + name)
   return matches[0]
 }
-function animated(page, key) {
+function animated(page, ...keys) {
   same(
     page.animations.flatMap((a) => a.targets.map((target) => target.shapeName)),
-    [shape(page, key).name],
+    keys.map((key) => shape(page, key).name),
     'Wrong animation target on ' + page.index,
   )
 }
+function checkGrid(frame, role) {
+  // The delivery gate checks separation, but a swap of whole labelled
+  // groups would still leave four separate regions in the wrong order.
+  const views = Array.from({ length: 4 }, (_, i) => shape(frame, role(i)).bbox)
+  const [first, right, lower] = views
+  need(
+    first.xEmu + first.wEmu <= right.xEmu && first.yEmu + first.hEmu <= lower.yEmu,
+    'Wrong framing order',
+  )
+  for (const [i, view] of views.entries()) {
+    const column = views[i % 2]
+    const row = views[i < 2 ? 0 : 2]
+    need(
+      Math.abs(view.xEmu - column.xEmu) < 3 &&
+        Math.abs(view.yEmu - row.yEmu) < 3 &&
+        Math.abs(view.wEmu - views[0].wEmu) < 3 &&
+        Math.abs(view.hEmu - views[0].hEmu) < 3,
+      'Wrong framing order or dimensions',
+    )
+  }
+  return views
+}
+
+// Supplemental readback for the frozen experiment. The wide control has no
+// strips: recover its two nominal columns from the full-width title.
+export function checkProductFrame(frame, source, baseline) {
+  if (!baseline) {
+    checkGrid(frame, (i) => 'ExhibitNode' + (i + 8))
+    const widths = checkBottleViews(frame.shapes, source)
+    for (const [i, ratio] of [1, 1, 2 / 3, 1.3].entries())
+      need(Math.abs(widths[i] - ratio * widths[0]) < 3, 'Changed framing scale')
+    return
+  }
+  const title = shape(frame, 'Title').bbox
+  const boxes = source.frames.map((_, i) => shape(frame, 'ExhibitNode' + i).bbox)
+  for (const [i, b] of boxes.entries()) {
+    const offset = ((center(b) - title.xEmu) / title.wEmu - (i % 2) * 0.52) / 0.48
+    need(Math.abs(offset - (i === 1 ? source.offset : 0.5)) < 0.002, 'Wrong baseline offset')
+    if (i >= 2) need(b.yEmu >= boxes[i - 2].yEmu + boxes[i - 2].hEmu, 'Wrong baseline row')
+  }
+  need(boxes[2].wEmu < boxes[0].wEmu && boxes[3].wEmu > boxes[0].wEmu, 'Wrong baseline scale')
+}
+
 export function studioFacts(source, id, slides, chart) {
   const page = (key) => slides[source.order.indexOf(key)]
   const photo = id === 'editorial-photo'
@@ -148,10 +192,18 @@ export function studioFacts(source, id, slides, chart) {
   }
   const frame = page('framing'),
     target = exhibit(1, 'house1')
-  animated(frame, target)
+  animated(frame, target, photo ? 'Art_door1' : 'ExhibitNode5')
+  same(
+    frame.animations.map((a) => [a.trigger, a.durationMs, a.delayMs, a.effect, a.phase]),
+    [
+      ['after-previous', 350, 0, 'fade', 'entrance'],
+      ['with-previous', 350, 0, 'fade', 'entrance'],
+    ],
+    'Detached framing motion',
+  )
   const box = shape(frame, target).bbox
   if (photo) {
-    const view = shape(frame, 'Art_view1').bbox
+    const view = checkGrid(frame, (i) => 'Art_view' + i)[1]
     need(
       Math.abs((center(box) - view.xEmu) / view.wEmu - source.offset) < 0.002,
       'Wrong framing offset',
@@ -161,16 +213,7 @@ export function studioFacts(source, id, slides, chart) {
       'Door detached from subject',
     )
   } else {
-    // The lower-right subject stays centered. The title spans the full exhibit.
-    const width = shape(frame, 'Title').bbox.wEmu * 0.486
-    const anchor = center(shape(frame, 'ExhibitNode3').bbox)
-    need(
-      Math.abs(0.5 + (center(box) - anchor) / width - source.offset) < 0.002,
-      'Wrong framing offset',
-    )
-    source.frames.forEach((label, i) =>
-      same(shape(frame, 'ExhibitNode' + i).textPreview, label, 'Changed framing label'),
-    )
+    checkProductFrame(frame, source, false)
   }
   return {
     leader: source.stores[leader].id,
@@ -184,6 +227,11 @@ export function studioFacts(source, id, slides, chart) {
 export function inspectStudio(dir, id, source) {
   const bound = evidence(dir)
   const load = (name) => read(join(dir, name + '.json'))
+  if (id === 'cartesian')
+    need(
+      !load('quality').composition.prompts.some((p) => p.id.startsWith('sequence-')),
+      'Repeated framing layout',
+    )
   const lock = load('deck_lock'),
     content = load('content'),
     inspect = load('design-inspect')

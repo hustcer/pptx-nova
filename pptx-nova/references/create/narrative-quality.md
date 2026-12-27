@@ -420,3 +420,10 @@ reported `edit-handoff.json` and its current inspect result, refreshing inspect 
 missing or stale. Check proposed targets against the current file. Follow [the Edit contract](../edit/edit-contract.md), resolve targets
 again, and stop on ambiguous or missing objects. Preserve unrelated edits. Never replay
 the previous patch or substitute an old candidate for the user's working file.
+
+For `stop-unresolved-targets`, the handoff returns `targets: null` and the first
+`conflict` with its reason and, when available, zero-based slide, name and kind.
+Check for duplicate names on that slide, a missing object, a moved group member,
+changed object type or an ambiguous ID. Resolve the conflict and inspect again.
+Even when every selector resolves, compare the current values with the prior evidence
+before editing. A matching name alone cannot authorize overwriting a user's revision.

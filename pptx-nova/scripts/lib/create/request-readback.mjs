@@ -3,22 +3,30 @@ import { readPptxPackage } from '../pptx/pptx-package.mjs'
 import { planRequestStory, proofSlide, closingSlide } from './request-story.mjs'
 
 export function verifyStableObjects(before, after, changed) {
+  // Notes and point emphasis are binding labels, not names of editable shapes.
+  const names = new Set(changed.filter((name) => !/_Notes$|\.emphasis$/.test(name)))
   function stable(inspect) {
-    return inspect.slides.map(({ slideId, layout, transition, animations, hasTiming, shapes }) => ({
-      slideId,
-      layout,
-      transition,
-      animations,
-      hasTiming,
-      shapes: shapes.map((shape) => {
-        if (!changed.includes(shape.name)) return shape
-        const copy = { ...shape }
-        delete copy.textPreview
-        delete copy.chart
-        copy.fontFacts = copy.fontFacts?.map((f) => ({ ...f, text: undefined }))
-        return copy
+    return inspect.slides.map(
+      ({ slideId, layout, transition, animations, hasTiming, shapes }, index) => ({
+        slideId,
+        layout,
+        transition,
+        animations,
+        hasTiming,
+        shapes: shapes.map((shape) => {
+          // Request names encode their owning slide. A user can reuse one on another page.
+          if (!shape.name?.startsWith('S' + index + '_') || !names.has(shape.name)) return shape
+          if (shape.chart) {
+            const series = shape.chart.series.map(({ values: _values, ...rest }) => rest)
+            return { ...shape, chart: { ...shape.chart, series } }
+          }
+          const copy = { ...shape }
+          delete copy.textPreview
+          copy.fontFacts = copy.fontFacts?.map((f) => ({ ...f, text: undefined }))
+          return copy
+        }),
       }),
-    }))
+    )
   }
   if (!isDeepStrictEqual(stable(before), stable(after)))
     throw Error(
@@ -101,28 +109,39 @@ export function verifyRequestObjects(file, patch) {
 // A handoff may propose fresh slide-local selectors, never authorize edits.
 // Resolve the whole set or none if identities are ambiguous or grouped.
 export function resolveRequestTargets(inspect, story) {
+  return requestTargetResolution(inspect, story).targets
+}
+
+export function requestTargetResolution(inspect, story) {
   const plan = planRequestStory(story.input, story.scope)
-  if (inspect.slides.length !== plan.content.slides.length) return null
+  if (inspect.slides.length !== plan.content.slides.length)
+    return { targets: null, conflict: { reason: 'slide-count-changed' } }
   const targets = []
   for (const { slide, name, kind } of plan.bindings) {
     const page = inspect.slides[slide]
-    if (page.index !== slide) return null
+    const stop = (reason) => ({ targets: null, conflict: { reason, slide, name, kind } })
+    if (page.index !== slide) return stop('slide-index-changed')
     if (kind === 'notes') {
-      if (!page.hasNotes) return null
+      if (!page.hasNotes) return stop('missing-notes')
       targets.push({ slide, kind })
       continue
     }
+    const children = page.shapes.flatMap((s) => s.groupChildTransforms ?? [])
+    if (children.some((child) => child.name === name)) return stop('grouped-target')
     const matches = page.shapes.filter((s) => s.name === name)
+    if (!matches.length) return stop('missing-target')
+    if (matches.length > 1) return stop('duplicate-name')
     const shape = matches[0]
+    if (shape.contentKind !== (kind === 'text' ? 'text' : 'chart'))
+      return stop('target-kind-changed')
     if (
-      matches.length !== 1 ||
-      shape.contentKind !== (kind === 'text' ? 'text' : 'chart') ||
       !Number.isInteger(shape.id) ||
       shape.patchSelector?.id !== shape.id ||
+      children.some((child) => child.id === shape.id) ||
       page.shapes.filter((s) => s.id === shape.id).length !== 1
     )
-      return null
+      return stop('unresolved-selector')
     targets.push({ slide, kind, name, id: shape.id })
   }
-  return targets
+  return { targets }
 }

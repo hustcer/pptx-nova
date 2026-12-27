@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { captureVisualBinding, fileSha256 } from '../review/canonical-visual-evidence.mjs'
-import { resolveRequestTargets } from './request-readback.mjs'
+import { requestTargetResolution } from './request-readback.mjs'
 import {
   isRequestStory,
   checkRequestStory,
@@ -116,7 +116,7 @@ function requireEdit(args, source) {
     if (Array.isArray(current.slides) && fileSha256(source) === next.sha256) {
       next.inspectPath = join(dir, 'inspect.json')
       writeFileSync(next.inspectPath, inspect, { flag: 'wx' })
-      next.targets = resolveRequestTargets(current, read(args.lock).requestStory)
+      Object.assign(next, requestTargetResolution(current, read(args.lock).requestStory))
       next.nextAction = next.targets
         ? 'verify-targets-and-prepare-edit-contract'
         : 'stop-unresolved-targets'

@@ -94,7 +94,8 @@ function classicChart(root, withWorkbook) {
         }
         if (withWorkbook) {
           row.order = val(ser, 'order')
-          row.formulas = ['tx', 'cat', 'val'].map((column) => {
+          const fields = xy ? ['tx', 'xVal', 'yVal'] : ['tx', 'cat', 'val']
+          row.formulas = fields.map((column) => {
             const reference = child(ser, column)?.children.find(
               (n) => C.has(n.uri) && ['strRef', 'numRef'].includes(n.local),
             )
@@ -327,6 +328,50 @@ function mapCharts(pkg, { verifyWorkbook, include = () => true, project }) {
   )
 }
 
+function column(index) {
+  let label = ''
+  for (let i = index + 1; i > 0; i = Math.floor((i - 1) / 26))
+    label = String.fromCharCode(65 + ((i - 1) % 26)) + label
+  return label
+}
+
+function linkedRanges(sheet, series, ranges) {
+  const prefixes = [sheet + '!', "'" + sheet.replaceAll("'", "''") + "'!"]
+  return ranges.every((range, i) =>
+    prefixes.some((prefix) => series?.formulas?.[i] === prefix + range),
+  )
+}
+
+// xdoc writes one adjacent X/Y column pair per scatter series. Match every
+// source cell and the ranges used by the chart, not just the visible cache.
+export function nativeScatterWorkbookMatches(data, actual) {
+  const { name, cells } = actual.workbook ?? {}
+  if (!cells || data.series.length !== actual.series.length) return false
+  let count = 0
+  return (
+    data.series.every((entry, i) => {
+      const x = column(i * 2),
+        y = column(i * 2 + 1),
+        end = entry.points.length + 1
+      count += 2 * end
+      const ranges = [
+        '$' + y + '$1',
+        '$' + x + '$2:$' + x + '$' + end,
+        '$' + y + '$2:$' + y + '$' + end,
+      ]
+      return (
+        actual.series[i].order === String(i) &&
+        cells.get(x + '1') === entry.name + ' X' &&
+        cells.get(y + '1') === entry.name &&
+        entry.points.every(
+          (point, j) => cells.get(x + (j + 2)) === point.x && cells.get(y + (j + 2)) === point.y,
+        ) &&
+        linkedRanges(name, actual.series[i], ranges)
+      )
+    }) && cells.size === count
+  )
+}
+
 export function nativeCategoryWorkbookMatches(data, actual) {
   const { workbook, series } = actual
   const { name: sheet, cells } = workbook ?? {}
@@ -338,18 +383,15 @@ export function nativeCategoryWorkbookMatches(data, actual) {
   )
     return false
   const lastRow = data.categories.length + 1
-  const sheetPrefixes = [`${sheet}!`, `'${sheet.replaceAll("'", "''")}'!`]
   return (
     data.categories.every((category, i) => cells.get(`A${i + 2}`) === category) &&
     data.series.every(({ name, values }, i) => {
-      const col = String.fromCharCode(66 + i)
+      const col = column(i + 1)
       const ranges = [`$${col}$1`, `$A$2:$A$${lastRow}`, `$${col}$2:$${col}$${lastRow}`]
       return (
         cells.get(`${col}1`) === name &&
         values.every((value, j) => cells.get(`${col}${j + 2}`) === value) &&
-        ranges.every((range, j) =>
-          sheetPrefixes.some((prefix) => series[i]?.formulas?.[j] === prefix + range),
-        )
+        linkedRanges(sheet, series[i], ranges)
       )
     })
   )

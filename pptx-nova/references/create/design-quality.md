@@ -160,6 +160,73 @@ brief before writing content. Repeat planning after any outline revision. During
 walk each verification action against the actual objects, notes, files and rendered pages.
 The digest binds the selected outline. Object presence and visual meaning need separate evidence.
 
+## Bind delivery evidence
+
+For new standard Create runs with nonempty `visualPlan.requirements`, give each slide the same
+unique string `pageId` in the outline, content and lock. Use stable IDs such as `west-station`,
+independent of page position. Plan these IDs before computing the outline digest. After a move,
+move the slide records together, refresh one-based scopes and emitted target names, and repeat
+planning. Keep the script with its ID. Older locks without a visual plan, specialized flows
+and empty requirement lists need no target mappings unless they request delivery v1.
+All newly built digest-bound plans use the revision decisions below, including short briefs.
+When rebuilding a planned deck with explicit requirements, migrate its lock as follows.
+
+Add this object as `deck_lock.delivery`. Omit `notes` if no script is needed.
+
+```json
+{
+  "schemaVersion": "pptx-nova-delivery/v1",
+  "notes": [
+    {
+      "pageId": "west-station",
+      "title": "Where is the load?",
+      "text": "Follow the rail to the support. Which side can move freely?"
+    }
+  ]
+}
+```
+
+Each script needs a matching lock title. Include every page in scope for `speaker-notes`.
+Give spoken guidance before any credits. The runner rejects empty and obvious credit-only
+entries, writes notes in slide order, and follows each slide's notes relationship to check
+its body. Review the meaning against the slide and the original brief.
+
+On each lock slide, map requirement IDs to distinct emitted object names in reading order
+using `targets`, for example `{"measurements":["S0_Time"],"reveal":["S0_Body"]}`.
+Use the original names from the kit patch even when choreography later renames a target
+for Morph. Keep the declared count. The following checks apply.
+
+- `quadrants` needs four separate frames in two rows and two columns. `sequence` uses
+  separate left-to-right or top-to-bottom steps. `palette` checks distinct solid fills.
+- `native-table` requires a native table. `native-chart` needs a chart and a linked workbook.
+  For declared chart targets, delivery v1 verifies classic category and scatter charts against emitted data,
+  caches, worksheet cells and formula ranges. Unsupported workbook forms stop delivery.
+  Check labels, legibility and the source figures separately.
+- `artwork` requires native freeforms. `animation` names the animated objects. Check playback
+  in the target host when available. Other object kinds check named presence and need visual
+  verification. `transition`, `speaker-notes`, `constraint` and `deliverable` take no target list.
+  Review deck-level requirements against the actual files and original request.
+
+When `quality.json.composition.deliveryVersion` is 1, use its fresh `reviewId` in
+`comparison.reviewId`. For every prompt put a decision object under its current ID in
+`comparison.responses`. Give `weakestSlide` the same fields and include them in the required
+`signatureMoment` alongside its description. For example, after actually checking a repaired page:
+
+```json
+{
+  "slide": 2,
+  "observation": "The marker hid the short label at reading size.",
+  "decision": "revised",
+  "action": "Moved the label above the marker.",
+  "recheck": "The full station name is readable beside the point in the new PNG."
+}
+```
+
+Use `keep` with a visible reason for deliberate repetition. Use `revise` for an unresolved
+problem, retain the rejected review and repair the source. Build and inspect the full deck
+again in a fresh directory before recording `revised`. Missing labels, stale data and lost
+objects require repair even if other checks passed. Repetition prompts are advisory.
+
 ## Give the reader a way to check the decision
 
 For a decision brief, write down what the viewer can act on after the opening and what
@@ -259,9 +326,12 @@ record; the validator checks completeness, binding and unresolved findings, not 
 is beautiful. All six observations must refer to actual slides; bare `pass`, invented visual
 observations and a copied example are not review. State remaining external limitations separately.
 
-For decision briefs and trial selections with `quality.json` → `composition.reviewId`, include
+For any build with `quality.json` → `composition.reviewId`, include
 that exact value as `comparison.reviewId` alongside the new answers. An earlier review cannot
-be reused even when the slides look identical.
+be reused even when the slides look identical. The template below uses delivery v1.
+Fill `responses` for every current prompt using the [decision format](#bind-delivery-evidence).
+For older builds without `composition.deliveryVersion`, use text responses and omit
+`comparison.reviewId` if the build did not emit it.
 
 ```json
 {
@@ -270,6 +340,7 @@ be reused even when the slides look identical.
   "manifestSha256": "<current visual-evidence/manifest.json SHA-256>",
   "mode": "persuade",
   "comparison": {
+    "reviewId": "<current composition.reviewId>",
     "reference": "<sample name and design feature examined>",
     "kept": "<what the rendered pages retain and where>",
     "departure": "<deliberate difference, or why close fidelity is needed>",
@@ -320,9 +391,19 @@ be reused even when the slides look identical.
       "observation": "<actual macro-layout and density changes>"
     }
   ],
-  "weakestSlide": { "slide": 3, "observation": "<honest weakest-page assessment after repair>" },
+  "weakestSlide": {
+    "slide": 3,
+    "observation": "<honest weakest-page assessment after repair>",
+    "decision": "revised",
+    "action": "<change made to address the issue>",
+    "recheck": "<visible result on the rebuilt page>"
+  },
   "signatureMoment": {
     "slide": 2,
+    "observation": "<visible detail that carries the idea>",
+    "decision": "keep",
+    "action": "<what was compared and retained>",
+    "recheck": "<why it still works in the full deck>",
     "description": "<content-led memorable moment; required for persuade/experience>"
   },
   "unresolvedIssues": []

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { designHash, loadDesignContract } from '../../../assets/deckkits/shared/design-contract.mjs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { inside } from '../images/common.mjs'
 import { checkSelection } from './trial-render.mjs'
 import { verifyRequestPages } from './request-delivery.mjs'
 import { planDecision } from './decision-proof.mjs'
@@ -27,7 +28,17 @@ function requestInputs(args) {
   }
 }
 
-export function recordCreateInputs(args, artifacts) {
+export function pictureInputs(args, artifacts) {
+  if (!args.assets || !artifacts.patch) return []
+  const root = dirname(args.assets)
+  const paths = new Set()
+  for (const { assetSource } of JSON.parse(readFileSync(artifacts.patch, 'utf8')).ops) {
+    if (assetSource?.path) paths.add(inside(root, resolve(root, assetSource.path)))
+  }
+  return [...paths].map((path) => ({ path, sha256: fileSha256(path) }))
+}
+
+export function recordCreateInputs(args, artifacts, pictures = pictureInputs(args, artifacts)) {
   const expectsRouteMorph =
     artifacts.routeMorph &&
     JSON.parse(readFileSync(args.choreography, 'utf8')).ops.some(
@@ -42,7 +53,9 @@ export function recordCreateInputs(args, artifacts) {
     args.imageBinding,
     args.imageBinding && artifacts.imageReadback,
     args.choreography,
-    args.choreography ? artifacts.deckkitPatch : null,
+    args.choreography || (artifacts.deckkitPatch && existsSync(artifacts.deckkitPatch))
+      ? artifacts.deckkitPatch
+      : null,
     artifacts.patch,
     artifacts.quality,
     artifacts.validation,
@@ -76,7 +89,7 @@ export function recordCreateInputs(args, artifacts) {
     lock: args.lock,
     assets: args.assets,
     ...(args.choreography ? { choreography: args.choreography } : {}),
-    files: paths.map((path) => ({ path, sha256: fileSha256(path) })),
+    files: [...paths.map((path) => ({ path, sha256: fileSha256(path) })), ...pictures],
   }
 }
 
@@ -93,7 +106,7 @@ export function verifyCreateInputs(args, artifacts) {
   }
 }
 
-export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, revision) {
+export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, revision, pictures) {
   runJsonPhase(summary, {
     name: 'preview-render',
     bin: args.xdocBin,
@@ -226,6 +239,9 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
   if (gate.machineChecksPassed && summary.composition?.reviewId)
     summary.review.instructions +=
       ' Record quality.json composition.reviewId as comparison.reviewId in the fresh design review.'
+  if (summary.composition?.deliveryVersion === 1)
+    summary.review.instructions +=
+      ' Record slide, observation, decision (keep or revised), action and recheck in every comparison response, weakestSlide and required signatureMoment. Retain rejected reviews and rebuild after changes.'
   if (gate.machineChecksPassed && gate.textFit?.outcome === 'review')
     summary.review.instructions +=
       ' Inspect highlighted text fit findings before recording --check textFit=pass.'
@@ -238,9 +254,12 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
   // Retain the gallery and actual render cost, but never create a finalizable binding.
   if (!gate.machineChecksPassed) failGate()
   if (revision) verifyRequestPages(summary, revision, binding)
+  const current = pictureInputs(args, artifacts)
+  if (pictures && JSON.stringify(pictures) !== JSON.stringify(current))
+    throw Error('Picture inputs changed during creation. Rebuild before review.')
   writeFileSync(
     artifacts.binding,
-    JSON.stringify(recordCreateInputs(args, artifacts), null, 2) + '\n',
+    JSON.stringify(recordCreateInputs(args, artifacts, current), null, 2) + '\n',
   )
   return gate
 }
@@ -285,7 +304,14 @@ export function validateCreateDelivery(summary, args, artifacts) {
   verifyCreateInputs(args, artifacts)
   verifyRenderContext(JSON.parse(readFileSync(artifacts.canonicalManifest, 'utf8')))
   const lock = JSON.parse(readFileSync(args.lock, 'utf8'))
-  const { composition } = JSON.parse(readFileSync(artifacts.quality, 'utf8'))
+  const { composition, delivery } = JSON.parse(readFileSync(artifacts.quality, 'utf8'))
+  if (
+    lock.delivery &&
+    (delivery?.schemaVersion !== 'pptx-nova-delivery-proof/v1' ||
+      composition?.deliveryVersion !== 1 ||
+      !composition.reviewId)
+  )
+    throw Error('Missing delivery proof or revision questions. Rebuild and review this candidate.')
   verifyStudyReview(lock, args, artifacts, composition)
   const gate = evaluateVisualEvidence(artifacts.canonicalManifest, {
     candidate: artifacts.candidate,

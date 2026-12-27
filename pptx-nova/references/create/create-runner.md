@@ -37,6 +37,13 @@ their existing review contract. If only observations are missing, inspect the ex
 complete the review and finalize again without rebuilding. A standalone visual gate checks
 visual evidence only and cannot replace the standard runner's bound quality check.
 
+For a plan with explicit requirements, use [delivery v1](design-quality.md#bind-delivery-evidence).
+Run the standard runner with the bound lock. Standalone DeckKit builds omit delivery scripts.
+The runner checks named targets before apply and verifies the finished package in
+`delivery-proof`. See `quality.json.delivery` for checked page IDs, targets and note/chart counts.
+Use `--run-dir` with the Create visual review helper so it can check the current revision
+questions. Finalization verifies the bound report independently.
+
 For a Create run intended for delivery, prepare:
 
 - `content.json` matching the selected DeckKit content contract;
@@ -252,8 +259,9 @@ candidate run, as described in [Design quality](design-quality.md).
 This validates frozen inputs, candidate bytes, canonical PDF/PNG bytes, full coverage and the review
 binding, then publishes without rebuilding or rendering. Successful finalization reports
 `status=delivered`, `deliveryReady=true`. Missing, failed or stale review evidence blocks publication.
-Changed content, lock, assets manifest, choreography, original DeckKit patch, composed patch or machine
-evidence requires a fresh run and review. Repeat `--choreography` when finalizing an animated candidate.
+Changes to content, the lock, assets manifest, referenced picture bytes, choreography, original
+DeckKit patch, composed patch or machine evidence require a fresh run and review. Rebuild older
+picture runs that lack source file hashes. Repeat `--choreography` when finalizing an animated candidate.
 
 Older runtimes retain diagnostic preview and `needs-human-review`; they cannot automatically finalize
 through this interface. Upgrade xdoc, or follow the legacy canonical gate and its actual human

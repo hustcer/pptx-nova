@@ -11,6 +11,10 @@ export function validateDeckkitContent(content, options = {}) {
   const result = validateContent(content, options)
   if (!result.valid && result.errors.some((e) => e.type !== 'diversity')) return result
   try {
+    for (const [index, { pageId }] of content.slides.entries()) {
+      if (pageId !== undefined && (!pageId || pageId.trim() !== pageId))
+        throw Error('slides[' + index + '].pageId must be nonempty without surrounding whitespace')
+    }
     if (
       content.meta.photoMode !== undefined &&
       ![

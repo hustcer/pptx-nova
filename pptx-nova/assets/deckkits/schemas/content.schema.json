@@ -95,6 +95,11 @@
         "type": "object",
         "required": ["type", "data"],
         "properties": {
+          "pageId": {
+            "type": "string",
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+            "description": "Stable page identity matching outline and lock when using Create delivery v1."
+          },
           "type": {
             "type": "string",
             "enum": [

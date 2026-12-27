@@ -4,6 +4,7 @@ import { isRouteStudy, buildRouteStudy } from '../../lib/create/route-study.mjs'
 import { routeChoreography } from '../../lib/create/route-motion.mjs'
 import { composeChoreography } from '../../lib/animation/animation-choreography.mjs'
 import { isProductStudy, buildProductStudy } from '../../lib/create/product-study.mjs'
+import { deliveryPlan, checkDeliveryPatch } from '../../lib/create/delivery-proof.mjs'
 import { isDeepStrictEqual } from 'node:util'
 import { checkRequestStory } from '../../lib/create/request-story.mjs'
 import { reviewRisks, checkReview } from '../../lib/create/review-evidence.mjs'
@@ -1335,6 +1336,10 @@ function main() {
   let planning
   try {
     planning = checkLockedPlan(lock, args.lock, content)
+    if (patch || lock.delivery !== undefined) {
+      const delivery = deliveryPlan(lock, content, planning)
+      if (patch) checkDeliveryPatch(delivery, patch)
+    }
   } catch (error) {
     push(errors, 'visual-plan-invalid', error.message)
   }

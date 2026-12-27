@@ -144,6 +144,24 @@ for (const [label, candidates, owner] of [
   })
 }
 
+test('Create binds referenced picture bytes even when the manifest and filename stay unchanged', () => {
+  const { root } = fixture()
+  const args = { assets: join(root, 'assets.json') }
+  const artifacts = { patch: join(root, 'patch.json'), binding: join(root, 'binding.json') }
+  const photo = join(root, 'view.jpg')
+  writeFileSync(args.assets, '{"entries":[]}')
+  writeFileSync(photo, 'first view')
+  const picture = { op: 'add-image', assetSource: { path: 'view.jpg' } }
+  writeFileSync(artifacts.patch, JSON.stringify({ ops: [picture, picture] }))
+  const binding = recordCreateInputs(args, artifacts)
+  assert.equal(binding.files.filter((f) => f.path === photo).length, 1)
+  writeFileSync(artifacts.binding, JSON.stringify(binding))
+  writeFileSync(join(root, 'unused.jpg'), 'different unused photo')
+  verifyCreateInputs(args, artifacts)
+  writeFileSync(photo, 'second view')
+  assert.throws(() => verifyCreateInputs(args, artifacts), /inputs.*changed/)
+})
+
 test('Create input binding rejects edited or omitted choreography and a changed DeckKit patch', () => {
   const f = fixture()
   const choreography = join(f.root, 'choreography.json')

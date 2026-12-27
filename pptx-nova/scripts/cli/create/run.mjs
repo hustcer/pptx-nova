@@ -14,6 +14,7 @@ import {
 import { storyDelivery } from '../../lib/create/story-delivery.mjs'
 import { checkLockedPlan } from '../../lib/create/visual-plan.mjs'
 import { artworkReadback } from '../../lib/create/region-artwork.mjs'
+import { deliveryPlan, verifyDelivery } from '../../lib/create/delivery-proof.mjs'
 import { isRouteStudy } from '../../lib/create/route-study.mjs'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import {
@@ -64,6 +65,7 @@ import {
 } from '../../lib/review/semantic-evidence.mjs'
 import {
   canonicalCreatePreview,
+  pictureInputs,
   validateCreateDelivery,
   verifyCreateInputs,
 } from '../../lib/create/create-delivery.mjs'
@@ -716,7 +718,7 @@ function runValidation(summary, args, artifacts) {
   }
 }
 
-function runBuild(summary, args, artifacts, content, story) {
+function runBuild(summary, args, artifacts, content, story, delivery) {
   const buildArgs = [BUILD_SCRIPT, '--deckkit', args.deckkit, ...story.buildArgs]
   if (args.assets) buildArgs.push('--assets', args.assets)
   buildArgs.push(args.content, '-o', artifacts.patch, '--quality-json', artifacts.quality)
@@ -729,6 +731,15 @@ function runBuild(summary, args, artifacts, content, story) {
   const quality = readJson(artifacts.quality)
   const lock = readJson(args.lock)
   const prompts = reviewPrompts(lock, content.slides.length)
+  if (lock.visualPlanSha256) quality.composition.deliveryVersion = 1
+  if (delivery) {
+    prompts.push(...delivery.prompts)
+    if (delivery.notes.length) {
+      if (patch.ops.some((op) => op.op === 'set-slide-notes'))
+        throw Error('Multiple speaker note sources')
+      patch.ops.push(...delivery.notes)
+    }
+  }
   prompts.unshift(...story.reviewPrompts())
   if (args.proofSource) {
     quality.decisionProof = bindDecision(readJson(args.proofSource), lock, content, patch)
@@ -741,9 +752,9 @@ function runBuild(summary, args, artifacts, content, story) {
       question:
         'Which variant did you keep, what visible difference mattered, and what did you verify in the full rebuild?',
     })
-  if (prompts.length) {
+  if (prompts.length || lock.visualPlanSha256) {
     // A fresh review is required even if the question changed but the pixels did not.
-    if (args.selectedTrial || args.proofSource || lock.decisionReview)
+    if (lock.visualPlanSha256 || args.selectedTrial || args.proofSource || lock.decisionReview)
       quality.composition.reviewId = randomUUID()
     quality.composition.prompts.push(...prompts)
     writeFileSync(artifacts.quality, JSON.stringify(quality, null, 2) + '\n')
@@ -765,12 +776,14 @@ function runBuild(summary, args, artifacts, content, story) {
   for (const warning of quality?.warnings ?? []) {
     summary.warnings.push(`build-quality: ${warning.message ?? warning}`)
   }
-  if (args.choreography) {
-    const combined = composeChoreography({
-      basePatch: patch,
-      choreography: readJson(args.choreography),
-      slideCount: summary.slideCount,
-    })
+  if (args.choreography || delivery?.notes.length) {
+    const combined = args.choreography
+      ? composeChoreography({
+          basePatch: patch,
+          choreography: readJson(args.choreography),
+          slideCount: summary.slideCount,
+        })
+      : patch
     copyFileSync(artifacts.patch, artifacts.deckkitPatch)
     writeFileSync(artifacts.patch, JSON.stringify(combined, null, 2) + '\n')
     if (existsSync(artifacts.designPlan)) {
@@ -894,17 +907,29 @@ function runApply(summary, args, artifacts) {
   )
 }
 
-function runDesignReadback(summary, args, artifacts, content) {
+function runDesignReadback(summary, args, artifacts, content, delivery) {
   const patch = readJson(artifacts.patch)
   const native = nativeOps(patch).length > 0
   const design = existsSync(artifacts.designPlan)
-  if (!design && !native && !args.proofSource && !args.trial && !args.selectedTrial) return
+  if (!design && !native && !args.proofSource && !args.trial && !args.selectedTrial && !delivery)
+    return
   const inspect = runJsonPhase(summary, {
     name: 'design-inspect',
     bin: args.xdocBin,
     args: ['pptx', 'inspect', artifacts.candidate, '--json'],
     artifact: artifacts.designInspect,
   })
+  if (delivery) {
+    try {
+      const proof = verifyDelivery(delivery, patch, inspect, artifacts.candidate)
+      const quality = readJson(artifacts.quality)
+      quality.delivery = { schemaVersion: 'pptx-nova-delivery-proof/v1', ...proof }
+      writeFileSync(artifacts.quality, JSON.stringify(quality, null, 2) + '\n')
+      requireGate(summary, 'delivery-proof', true, proof)
+    } catch (error) {
+      throw new PhaseFailure('delivery-proof', error.message)
+    }
+  }
   if (args.proofSource) {
     const proof = readJson(artifacts.quality).decisionProof
     requireGate(summary, 'decision-readback', true, verifyDecision(proof, inspect))
@@ -1200,8 +1225,10 @@ function runCreate(inputArgs) {
       language: contentJson?.meta?.language ?? '',
     })
     context.artDirection = artDirection ?? null
+    let delivery
     try {
       const planning = checkLockedPlan(lock, args.lock, contentJson)
+      delivery = deliveryPlan(lock, contentJson, planning)
       if (planning) context.planning = planning
     } catch (error) {
       throw new PhaseFailure('preflight', error.message)
@@ -1225,11 +1252,12 @@ function runCreate(inputArgs) {
     )
       throw Error('Decision and trial workflows require canonical Create support')
     runValidation(summary, args, artifacts)
-    runBuild(summary, args, artifacts, contentJson, story)
+    runBuild(summary, args, artifacts, contentJson, story, delivery)
     runCheckLock(summary, args, artifacts)
+    const pictures = pictureInputs(args, artifacts)
     runDryRun(summary, args, artifacts)
     runApply(summary, args, artifacts)
-    runDesignReadback(summary, args, artifacts, contentJson)
+    runDesignReadback(summary, args, artifacts, contentJson, delivery)
     story.checkReadback(revision, requireGate.bind(null, summary), runJsonPhase.bind(null, summary))
     const imageReport = verifyPictures(args, artifacts)
     if (imageReport) {
@@ -1254,7 +1282,7 @@ function runCreate(inputArgs) {
         summary.imageBinding = {
           sha256: imageReport.binding,
         }
-      canonicalCreatePreview(summary, args, artifacts, runJsonPhase, revision)
+      canonicalCreatePreview(summary, args, artifacts, runJsonPhase, revision, pictures)
       verifyRequestSource(args, artifacts)
       requireGate(summary, 'canonical-create', true, {
         count: summary.slideCount,

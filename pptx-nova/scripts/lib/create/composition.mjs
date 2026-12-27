@@ -25,7 +25,14 @@ function hasIsolatedEnding(op) {
 export function inspectComposition(patch, count, contract) {
   const width = contract?.canvas?.widthIn
   const height = contract?.canvas?.heightIn
-  const pages = Array.from({ length: count }, () => ({ images: [], text: [], data: false }))
+  const pages = Array.from({ length: count }, () => ({
+    images: [],
+    text: [],
+    data: false,
+    frames: [],
+    drawing: false,
+  }))
+  const crops = new Map()
   const reuse = new Map()
   const shortLines = new Set()
   const prompts = []
@@ -35,13 +42,22 @@ export function inspectComposition(patch, count, contract) {
     // Only authored breaks are observable here. Runtime wrapping still needs PNG inspection.
     if (hasIsolatedEnding(op)) shortLines.add(op.slide + 1)
     if (['add-table', 'add-chart'].includes(op.op)) page.data = true
+    if (op.op === 'add-freeform') page.drawing = true
+    if (op.op === 'set-image' && op.crop) crops.set(op.slide + ':' + op.shape?.name, op.crop)
     if (!['add-image', 'add-text-box'].includes(op.op)) continue
     const x = inches(op.x) / width,
       w = inches(op.w) / width,
       h = inches(op.h) / height
     if (![x, w, h].every(Number.isFinite)) continue
     if (op.op === 'add-text-box') {
-      if (w >= minText.width && h >= minText.height) page.text.push(x + w / 2)
+      if (w >= minText.width && h >= minText.height) {
+        page.text.push(x + w / 2)
+        const y = inches(op.y) / height
+        if (Number.isFinite(y))
+          page.frames.push(
+            [Math.min(x, 1 - x - w), y, w, h].map((v) => Math.round(v * 20)).join('/'),
+          )
+      }
     } else if (w * h >= minImageArea) {
       page.images.push({ x, w, h })
       const source = op.assetSource?.path
@@ -63,16 +79,22 @@ export function inspectComposition(patch, count, contract) {
     if (h >= minSplitHeight && text.some((cx) => cx < x || cx > x + w)) return 'split'
     return 'image'
   })
+  const sequence = forms.map((form, i) => {
+    const page = pages[i]
+    if (form === 'other' && page.frames.length && !page.drawing)
+      return 'text-' + page.frames.sort().join('|')
+    return form
+  })
   for (let i = 0; i < count;) {
     let end = i + 1
-    while (end < count && forms[end] === forms[i]) end++
-    if (end - i >= minSequence && !['other', 'data'].includes(forms[i])) {
+    while (end < count && sequence[end] === sequence[i]) end++
+    if (end - i >= minSequence && sequence[i] !== 'other') {
       prompts.push({
         id: 'sequence-' + (i + 1),
         slides: Array.from({ length: end - i }, (_, j) => i + j + 1),
         question:
           'Repeated ' +
-          forms[i] +
+          (forms[i] === 'other' ? 'text' : forms[i]) +
           ' composition. Does the sequence reveal a change or just alternate sides?',
       })
     }
@@ -82,11 +104,25 @@ export function inspectComposition(patch, count, contract) {
   for (const occurrences of reuse.values()) {
     const slides = new Set(occurrences.map((item) => item.slide))
     if (slides.size < 2) continue
+    const rects = occurrences.map((o) => crops.get(o.slide - 1 + ':' + o.shape) ?? {})
+    const similar = rects.some((a, i) =>
+      rects
+        .slice(0, i)
+        .some(
+          (b, j) =>
+            occurrences[i].slide !== occurrences[j].slide &&
+            ['left', 'right', 'top', 'bottom'].every(
+              (key) => Math.abs((a[key] ?? 0) - (b[key] ?? 0)) <= 0.03,
+            ),
+        ),
+    )
     prompts.push({
       id: 'picture-' + ++picture,
       slides: [...slides].sort((a, b) => a - b),
       occurrences,
-      question: 'Same picture source. Check the subject, crop and purpose of each return.',
+      question:
+        (similar ? 'Same picture source with nearly identical crops. ' : 'Same picture source. ') +
+        'Check the subject, crop and purpose of each return.',
     })
   }
   for (const slide of shortLines)

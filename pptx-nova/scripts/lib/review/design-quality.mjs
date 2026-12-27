@@ -11,6 +11,20 @@ export const DESIGN_MODES = ['persuade', 'read', 'operate', 'experience']
 const text = (value) => typeof value === 'string' && value.trim().length > 0
 const observation = (value) => text(value) && !/^<[^<>]+>$/.test(value.trim())
 
+function checkDecision(value, slides, id) {
+  if (
+    !Number.isInteger(value?.slide) ||
+    (slides && !slides.includes(value.slide)) ||
+    !['keep', 'revised'].includes(value.decision) ||
+    !['observation', 'action', 'recheck'].every((key) => observation(value[key]))
+  )
+    throw Error(
+      'Review ' +
+        id +
+        '. Record the affected slide, visible issue, keep/revised decision, action and recheck. Rebuild unresolved pages.',
+    )
+}
+
 // Legacy frozen builds have no composition report.
 export function verifyComparison(composition, review) {
   if (composition === undefined) return
@@ -32,8 +46,15 @@ export function verifyComparison(composition, review) {
   for (const id of Object.keys(responses))
     if (!expected.has(id)) throw Error('Unexpected comparison.responses key: ' + id)
   for (const { id, slides } of prompts) {
-    if (!observation(responses[id]))
+    if (composition.deliveryVersion === 1) checkDecision(responses[id], slides, id)
+    else if (!observation(responses[id]))
       throw Error('Review ' + id + ' on slides ' + slides.join(', ') + ' in comparison.responses')
+  }
+  if (composition.deliveryVersion === 1) {
+    const { weakestSlide, signatureMoment, mode } = review.designReview
+    checkDecision(weakestSlide, null, 'weakestSlide')
+    if (['persuade', 'experience'].includes(mode))
+      checkDecision(signatureMoment, null, 'signatureMoment')
   }
 }
 

@@ -216,6 +216,8 @@ export function checkLockedPlan(lock, lockPath, content) {
   for (const [index, slide] of lock.slides.entries()) {
     const planned = outline.slides[index]
     const page = index + 1
+    if (lock.delivery && (!text(planned.pageId) || planned.pageId !== slide.pageId))
+      errors.push(`Slide ${page} pageId changed from the visual plan`)
     const contentSlide = content?.slides?.[index]
     for (const key of ['purpose', 'layoutIntent', 'rhythm', 'visualDensity'])
       if (planned[key] !== slide[key])

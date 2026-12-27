@@ -6,7 +6,7 @@ import {
   fileSha256,
   REVIEW_CHECKS,
 } from '../../lib/review/canonical-visual-evidence.mjs'
-import { validateDesignReview } from '../../lib/review/design-quality.mjs'
+import { validateDesignReview, verifyComparison } from '../../lib/review/design-quality.mjs'
 import { inspectTextFit, requireTextFitReview } from '../../lib/review/text-fit.mjs'
 import {
   createTextStyleReview,
@@ -396,6 +396,19 @@ function makeReport(args) {
       : null
     for (const message of validateDesignReview(report.designReview, report.binding))
       issue(report, 'error', 'design-review-incomplete', message)
+    if (args.runDir && args.candidate === resolve(args.runDir, 'candidate.pptx')) {
+      const path = resolve(dirname(args.candidate), 'quality.json')
+      if (existsSync(path)) {
+        const { composition } = JSON.parse(readFileSync(path, 'utf8'))
+        if (composition?.deliveryVersion === 1) {
+          try {
+            verifyComparison(composition, report)
+          } catch (error) {
+            issue(report, 'error', 'design-revision-required', error.message)
+          }
+        }
+      }
+    }
     report.summary.errors = report.errors.length
     report.errorCount = report.summary.errors
     if (report.errors.length) report.status = 'fail'

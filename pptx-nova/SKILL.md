@@ -301,6 +301,7 @@ These rules apply to all new decks, including Express and Studio:
   Standard Express and Studio must check the visual plan against the brief using
   `cli/design/context.mjs --outline`, test combined fit and inspect samples.
   Copy `planning.planSha256` to `deck_lock.visualPlanSha256`.
+  Bind requirements by page ID.
   Keep the named kit's identity unless the brief warrants a change.
 - Read `references/create/presentation-expression.md` for every new deck, including Express.
   Plan semantic icons, native transitions/builds and meaningful Morph through registered slots
@@ -309,6 +310,7 @@ These rules apply to all new decks, including Express and Studio:
   observations and the weakest page; pass `--design-review` to the Create visual review. Repair craft
   failures before publication. Record validation does not certify beauty; never invent observations.
 - Compare renders with the strongest relevant sample and revise weak pages.
+  Recheck every prompt.
   New standard Create builds require a `comparison` in the bound design review before publishing.
 - Prepare `outline.json`, then `deck_lock.json`, before `content.json -> DeckKit -> patch -> xdoc -> PPTX -> validation`.
 - For decisions, [plan the opening answer and closing proof](references/create/decision-proof.md).

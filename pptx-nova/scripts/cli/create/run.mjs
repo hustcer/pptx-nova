@@ -13,6 +13,7 @@ import {
 } from '../../lib/create/trial-render.mjs'
 import { storyDelivery } from '../../lib/create/story-delivery.mjs'
 import { checkLockedPlan } from '../../lib/create/visual-plan.mjs'
+import { bindVisualDecisions } from '../../lib/create/visual-decisions.mjs'
 import { artworkReadback } from '../../lib/create/region-artwork.mjs'
 import { diagramReadback } from '../../lib/create/diagram-readback.mjs'
 import { deliveryPlan, verifyDelivery } from '../../lib/create/delivery-proof.mjs'
@@ -719,7 +720,7 @@ function runValidation(summary, args, artifacts) {
   }
 }
 
-function runBuild(summary, args, artifacts, content, story, delivery) {
+function runBuild(summary, args, artifacts, content, story, delivery, planning) {
   const buildArgs = [BUILD_SCRIPT, '--deckkit', args.deckkit, ...story.buildArgs]
   if (args.assets) buildArgs.push('--assets', args.assets)
   buildArgs.push(args.content, '-o', artifacts.patch, '--quality-json', artifacts.quality)
@@ -732,7 +733,10 @@ function runBuild(summary, args, artifacts, content, story, delivery) {
   const quality = readJson(artifacts.quality)
   const lock = readJson(args.lock)
   const prompts = reviewPrompts(lock, content.slides.length)
-  if (lock.visualPlanSha256) quality.composition.deliveryVersion = 1
+  if (planning) {
+    quality.composition.deliveryVersion = 1
+    bindVisualDecisions(quality.composition, planning.decisions, patch)
+  }
   if (delivery) {
     prompts.push(...delivery.prompts)
     if (delivery.notes.length) {
@@ -1263,7 +1267,7 @@ function runCreate(inputArgs) {
     )
       throw Error('Decision and trial workflows require canonical Create support')
     runValidation(summary, args, artifacts)
-    runBuild(summary, args, artifacts, contentJson, story, delivery)
+    runBuild(summary, args, artifacts, contentJson, story, delivery, context.planning)
     runCheckLock(summary, args, artifacts)
     const pictures = pictureInputs(args, artifacts)
     runDryRun(summary, args, artifacts)

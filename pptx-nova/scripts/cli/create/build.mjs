@@ -169,12 +169,14 @@ try {
         )
   const patch = result.patch ?? result
   const quality = assessDeckQuality({ patch, deckkit })
-  const diagrams = diagramPages(result.designPlan?.layouts ?? [], content.slides)
+  const layouts = result.designPlan?.layouts ?? []
+  const diagrams = diagramPages(layouts, content.slides)
   quality.composition = inspectComposition(
     patch,
     content.slides.length,
     result.designContract,
     diagrams,
+    layouts,
   )
   if (result.designPlan) {
     if (diagrams.length) quality.diagrams = diagrams

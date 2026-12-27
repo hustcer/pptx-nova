@@ -60,7 +60,13 @@ export function verifyComparison(composition, review) {
   for (const { id, slides, requiresSequenceReview } of prompts) {
     if (composition.deliveryVersion === 1) {
       checkDecision(responses[id], slides, id)
-      if (requiresSequenceReview) checkSequence(responses[id].sequence, slides, id)
+      if (requiresSequenceReview) {
+        checkSequence(responses[id].sequence, slides, id)
+        if (composition.decisions && !observation(responses[id].sharedReference))
+          throw Error(
+            'Review ' + id + ': identify the sharedReference the reader can follow across the run.',
+          )
+      }
     } else if (!observation(responses[id]))
       throw Error('Review ' + id + ' on slides ' + slides.join(', ') + ' in comparison.responses')
   }

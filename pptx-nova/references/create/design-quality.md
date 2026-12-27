@@ -74,6 +74,35 @@ listed slides. Use exactly the current IDs, or an empty object for no prompts. R
 angle-bracket placeholders with observations. The standard runner verifies coverage on
 finalize. This checks the record only. It cannot decide whether the design succeeds.
 
+## Choose the evidence for the reader task
+
+On new Express and Studio outlines, write the question or action in `purpose`, name the evidence
+and relationship in `proofObject.proves`, and specify the viewing order in `layoutIntent`. Use
+the same `proofObject` for these choices. No separate planning file is needed.
+
+| `readerTask`     | First trial for `kind` | Check on the page                                                                |
+| ---------------- | ---------------------- | -------------------------------------------------------------------------------- |
+| `compare-values` | `native-chart`         | Can the reader compare lengths on a meaningful scale?                            |
+| `lookup`         | `native-table`         | Can they find a specific row and exact value, with its unit?                     |
+| `process`        | `native-diagram`       | Can they follow the order and identify the handoff?                              |
+| `dependency`     | `native-diagram`       | Can they follow an edge to the affected owner?                                   |
+| `spatial`        | `photo`                | Can they see the difference in viewpoint? Try a local illustration when clearer. |
+| `claim`          | `statement`            | Does one sentence carry the conclusion?                                          |
+| `parallel`       | `aligned-text`         | Do all items answer the same question? Reserve equal `cards` for this case.      |
+
+Record the visible `focus` and one rejected `alternative` with its tradeoff. The task suggests
+a first trial. If a different form serves the evidence or an explicit requirement better, give
+the concrete `reason`. For example, a booth-by-booth dispatch roster can use
+`{"readerTask":"lookup","kind":"native-table","proves":"Each departure has a gate and an exact wait","focus":"Gate B at 07:20","alternative":"A route diagram hides the duration at each gate."}`.
+Use a precise task-specific kind when needed. These are planning terms, not slide type names.
+
+Read `planning.decisions` before building. Trial real content in the named kit first.
+For diagram tasks use [the diagram trial](native-diagrams.md) with the named kit pinned.
+On a capacity or capability gap, retain the specific error and the proposed editable fallback
+in lock assumptions. Test that fallback against the original task. Preserve required object kinds
+and revise the outline before rebuilding. A suggested fallback has no guarantee of fit.
+Earlier outlines without any `readerTask` remain valid. Once used, cover every page.
+
 ## Check the visual plan
 
 For new standard Express and Studio decks, do this in the existing outline pass. Dedicated
@@ -113,6 +142,10 @@ Add `visualPlan` and use the existing `slides` array in `outline.json`. For exam
       "purpose": "Identify the last action before transfer",
       "proofObject": {
         "kind": "sequence",
+        "readerTask": "process",
+        "focus": "The outgoing lead's signature",
+        "alternative": "A checklist leaves the transfer order ambiguous.",
+        "reason": "Three aligned native states let the reader locate the signature without a separate legend.",
         "proves": "The signature sits between inspection and transfer"
       },
       "layoutIntent": "Follow the arrows to the highlighted signature, then read the new owner",
@@ -232,7 +265,19 @@ problem, retain the rejected review and repair the source. Build and inspect the
 again in a fresh directory before recording `revised`. Missing labels, stale data and lost
 objects require repair even if other checks passed.
 
+Use the thumbnail strip in `visual-evidence/review.html` to compare the main form, focus
+and common reference. `composition.structures` separates chart types and tables within
+`composition.forms`' data category. Where freeform drawing prevents text-frame comparison,
+the resolved layout can prompt a sequence check. Check `composition.decisions` against the visible page.
+The picture check looks for a substantial image and excludes semantic icons. Inspect legitimate
+small details and verify that the subject actually supports the claim.
+For a `choice-*` prompt, verify the deviation or repair a missing object. A detected object
+alone does not prove the point. Keep the rejected review when rebuilding.
+
 For a delivery v1 prompt with `requiresSequenceReview: true`, add `sequence` to its decision.
+When `composition.decisions` is present, also supply `sharedReference`, for example
+`"Gates A–D stay in order on a 0–25 minute axis while the peak moves from B to C to A."`
+In `recheck`, address `prompt.neighbors` and any new repetition across the boundary.
 Use an array of `{ "slide": 3, "observation": "..." }` entries in the exact order of
 `prompt.slides`, one distinct visible observation per page. Compare the overview with captions
 covered. Identify what the eye can follow or compare across the run. If pages merely exchange

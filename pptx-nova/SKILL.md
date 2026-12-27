@@ -301,6 +301,7 @@ These rules apply to all new decks, including Express and Studio:
 - Before selection follow [design quality](references/create/design-quality.md#design-the-story-before-selecting-layouts).
   Standard Express and Studio must check the visual plan against the brief using
   `cli/design/context.mjs --outline`, test combined fit and inspect samples.
+  Choose by `proofObject.readerTask`. Review runs of 3+ similar pages together.
   Copy `planning.planSha256` to `deck_lock.visualPlanSha256`.
   Bind requirements by page ID.
   Keep the named kit's identity unless the brief warrants a change.

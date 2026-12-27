@@ -22,13 +22,13 @@ function hasIsolatedEnding(op) {
   )
 }
 
-export function inspectComposition(patch, count, contract, diagrams = []) {
+export function inspectComposition(patch, count, contract, diagrams = [], layouts = []) {
   const width = contract?.canvas?.widthIn
   const height = contract?.canvas?.heightIn
   const pages = Array.from({ length: count }, () => ({
     images: [],
     text: [],
-    data: false,
+    data: [],
     frames: [],
     drawing: false,
   }))
@@ -41,7 +41,8 @@ export function inspectComposition(patch, count, contract, diagrams = []) {
     if (!page) continue
     // Only authored breaks are observable here. Runtime wrapping still needs PNG inspection.
     if (hasIsolatedEnding(op)) shortLines.add(op.slide + 1)
-    if (['add-table', 'add-chart'].includes(op.op)) page.data = true
+    if (op.op === 'add-chart') page.data.push('chart-' + (op.kind ?? 'unknown'))
+    if (op.op === 'add-table') page.data.push('table')
     if (op.op === 'add-freeform') page.drawing = true
     if (op.op === 'set-image' && op.crop) crops.set(op.slide + ':' + op.shape?.name, op.crop)
     if (!['add-image', 'add-text-box'].includes(op.op)) continue
@@ -58,7 +59,7 @@ export function inspectComposition(patch, count, contract, diagrams = []) {
             [Math.min(x, 1 - x - w), y, w, h].map((v) => Math.round(v * 20)).join('/'),
           )
       }
-    } else if (w * h >= minImageArea) {
+    } else if (w * h >= minImageArea && !/_SemanticIcon_/.test(op.name)) {
       page.images.push({ x, w, h })
       const source = op.assetSource?.path
       if (!source) continue
@@ -72,7 +73,7 @@ export function inspectComposition(patch, count, contract, diagrams = []) {
   const diagramForms = new Map(diagrams.map(({ page, kind }) => [page, 'diagram-' + kind]))
   const forms = pages.map(({ images, text, data }, index) => {
     if (diagramForms.has(index + 1)) return diagramForms.get(index + 1)
-    if (data) return 'data'
+    if (data.length) return 'data'
     if (!images.length) return 'other'
     if (images.length > 1) return 'spread'
     const [{ x, w, h }] = images
@@ -81,25 +82,35 @@ export function inspectComposition(patch, count, contract, diagrams = []) {
     if (h >= minSplitHeight && text.some((cx) => cx < x || cx > x + w)) return 'split'
     return 'image'
   })
-  const sequence = forms.map((form, i) => {
+  // Some kits draw a process with freeform arrows. Text frames alone cannot
+  // describe that composition. Use the resolved layout only as a fallback.
+  const layoutIds = new Map(layouts.map(({ slideIndex, layoutId }) => [slideIndex, layoutId]))
+  const structures = forms.map((form, i) => {
     const page = pages[i]
-    if (form === 'other' && page.frames.length && !page.drawing)
-      return 'text-' + page.frames.sort().join('|')
+    if (form === 'data') return page.data.sort().join('+')
+    if (form === 'other') {
+      if (page.frames.length && !page.drawing) return 'text'
+      if (layoutIds.get(i)) return 'layout-' + layoutIds.get(i)
+    }
     return form
   })
+  const sequence = structures.map((form, i) =>
+    form === 'text' ? 'text-' + pages[i].frames.sort().join('|') : form,
+  )
   for (let i = 0; i < count;) {
     let end = i + 1
     while (end < count && sequence[end] === sequence[i]) end++
     if (end - i >= minSequence && sequence[i] !== 'other') {
-      const form = forms[i] === 'other' ? 'text' : forms[i]
+      const form = structures[i]
       prompts.push({
         id: 'sequence-' + (i + 1),
         slides: Array.from({ length: end - i }, (_, j) => i + j + 1),
-        ...(form === 'split' ? { requiresSequenceReview: true } : {}),
+        requiresSequenceReview: true,
+        neighbors: [i, end + 1].filter((n) => n >= 1 && n <= count),
         question:
           form === 'split'
             ? 'Repeated split composition. Compare the whole run with captions covered. What visible change does each page contribute? Recompose interchangeable views and recheck both neighbors.'
-            : `Repeated ${form} composition. Does the sequence reveal a change or just alternate sides?`,
+            : `Repeated ${form} composition. Which shared reference helps the reader compare these pages? Recompose interchangeable pages and recheck both neighbors.`,
       })
     }
     i = end
@@ -136,7 +147,8 @@ export function inspectComposition(patch, count, contract, diagrams = []) {
       question:
         'A single Han character ends a multi-line block. Inspect the break at reading size.',
     })
-  return { forms, prompts }
+  const picturePages = pages.flatMap((page, i) => (page.images.length ? [i + 1] : []))
+  return { forms, structures, picturePages, prompts }
 }
 
 export function photoReviewNote(forms) {
@@ -145,10 +157,11 @@ export function photoReviewNote(forms) {
   return `Single-picture splits: ${count}/${forms.length}. Compare the fitted views at thumbnail size. For landscapes and architecture prefer quiet, unoccupied views. Replace distracting crowds or foreground figures unless people are the subject or essential for scale.`
 }
 
-export function compositionNote({ id, slides, question, occurrences }, slide) {
+export function compositionNote({ id, slides, question, occurrences, neighbors }, slide) {
   const locations = occurrences
     ?.filter((item) => slide === undefined || item.slide === slide)
     .map((item) => `${item.slide}: ${item.shape}`)
   const targets = locations?.length ? locations.join(', ') : 'slides ' + slides.join(', ')
-  return `${id} (${targets}): ${question}`
+  const boundary = neighbors?.length ? ' Check adjacent slides ' + neighbors.join(', ') + '.' : ''
+  return `${id} (${targets}): ${question}${boundary}`
 }

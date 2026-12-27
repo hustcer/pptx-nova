@@ -6,6 +6,7 @@ import { checkSelection } from './trial-render.mjs'
 import { verifyRequestPages } from './request-delivery.mjs'
 import { planDecision } from './decision-proof.mjs'
 import { compositionNote, photoReviewNote } from './composition.mjs'
+import { decisionNote } from './visual-decisions.mjs'
 import { verifyRenderContext } from '../review/render-context.mjs'
 import { contrastArgs, contrastNote } from '../review/rendered-contrast.mjs'
 import { auditReceiptArgs } from '../review/audit-detail.mjs'
@@ -173,18 +174,22 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
     .sort((a, b) => a.slide - b.slide)
   const imagePath = (p) => p.path.split('/').map(encodeURIComponent).join('/')
   const photoNote = photoReviewNote(summary.composition?.forms)
-  const overview = photoNote
-    ? '<p>' +
-      photoNote +
-      '</p><nav style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px">' +
-      pages
-        .map(
-          (p) =>
-            `<a href="#page-${p.slide}"><img src="${imagePath(p)}" alt="Slide ${p.slide}">${p.slide}</a>`,
-        )
-        .join('') +
-      '</nav>'
-    : ''
+  const overview =
+    photoNote ||
+    summary.composition?.decisions ||
+    summary.composition?.prompts?.some((p) => p.requiresSequenceReview)
+      ? '<p>' +
+        (photoNote ||
+          'Compare the full sequence at thumbnail size. Recheck the boundaries after each revision.') +
+        '</p><nav style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px">' +
+        pages
+          .map(
+            (p) =>
+              `<a href="#page-${p.slide}"><img src="${imagePath(p)}" alt="Slide ${p.slide}">${p.slide}</a>`,
+          )
+          .join('') +
+        '</nav>'
+      : ''
   const escape = (s) =>
     String(s)
       .replaceAll('&', '&amp;')
@@ -217,6 +222,9 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
           ? `<input type="checkbox" id="s${p.slide}"><label for="s${p.slide}">Show contrast regions</label>`
           : ''
         const notes = [
+          ...(summary.composition?.decisions
+            ? [decisionNote(summary.composition.decisions[p.slide - 1])]
+            : []),
           ...(summary.composition?.prompts ?? [])
             .filter((item) => item.slides.includes(p.slide))
             .map((item) => compositionNote(item, p.slide)),
@@ -246,7 +254,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
     summary.composition.prompts.some((p) => p.requiresSequenceReview)
   )
     summary.review.instructions +=
-      ' For requiresSequenceReview prompts add sequence: [{slide, observation}, ...] to the response covering the full run in order.'
+      ' For requiresSequenceReview prompts add sequence: [{slide, observation}, ...] covering the full run in order. With visual decisions, name the sharedReference and recheck the neighboring slides.'
   if (gate.machineChecksPassed && gate.textFit?.outcome === 'review')
     summary.review.instructions +=
       ' Inspect highlighted text fit findings before recording --check textFit=pass.'

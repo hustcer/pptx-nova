@@ -2,6 +2,7 @@ import { readFileSync, statSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { DESIGN_MODES } from '../review/design-quality.mjs'
 import { canonicalSha256V1 } from '../runtime/canonical-json.mjs'
+import { planVisualDecisions } from './visual-decisions.mjs'
 
 export const SLIDE_RHYTHM_VALUES = ['anchor', 'dense', 'breathing', 'appendix']
 export const VISUAL_DENSITIES = new Set(['low', 'medium', 'high'])
@@ -148,6 +149,7 @@ export function assessVisualPlan(outline, brief) {
   const requirements = Array.isArray(plan?.requirements) ? plan.requirements : []
   const slides = Array.isArray(outline?.slides) ? outline.slides : []
   const trials = checkRequirements(requirements, slides, brief, errors)
+  const decisions = planVisualDecisions(slides, errors)
   const reviewSequence = []
   const seen = new Map()
   for (const [index, slide] of slides.entries()) {
@@ -161,6 +163,7 @@ export function assessVisualPlan(outline, brief) {
     errors,
     reviewBrief: reviewBrief(brief, requirements),
     reviewSequence,
+    ...(decisions && !errors.length ? { decisions } : {}),
     coverage: requirements.map((item) => ({
       id: item?.id,
       quote: item?.quote,
@@ -225,6 +228,10 @@ export function checkLockedPlan(lock, lockPath, content) {
     const proof = slide.proofObject
     if (proof?.kind !== planned.proofObject.kind || proof?.proves !== planned.proofObject.proves)
       errors.push(`Slide ${page} proofObject changed from the visual plan`)
+    if (report.decisions && proof)
+      for (const key of ['readerTask', 'focus', 'alternative', 'reason'])
+        if (Object.hasOwn(proof, key) && proof[key] !== planned.proofObject[key])
+          errors.push(`Slide ${page} proofObject.${key} changed from the visual plan`)
     if (copiesBody(proof, contentSlide))
       errors.push(`Slide ${page} proofObject.proves copies body text`)
     if (

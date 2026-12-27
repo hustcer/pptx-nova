@@ -44,7 +44,8 @@ main assumptions in the final summary.
    Record the audience question, evidence and sequence in `outline.json`. From a short topic,
    choose a question with an observable answer. Plan a detail, a change of viewpoint and a return
    to that detail where useful. Use only evidence available for this brief.
-   [Check the visual plan](design-quality.md#check-the-visual-plan) in the same pass.
+   Choose [evidence by reader task](design-quality.md#choose-the-evidence-for-the-reader-task)
+   and [check the visual plan](design-quality.md#check-the-visual-plan) in the same pass.
    For a decision, [plan the opening and proof](decision-proof.md) in the same pass.
    Preserve a fixed cover or closing order. Put the answer and its test on the permitted pages.
 3. Reconcile the brief reminders, resolve each page's combined fit with actual content, and

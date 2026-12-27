@@ -109,8 +109,13 @@ function shortlist(selection, pinned) {
   if (pinned) {
     const entry = [...selection.ranked, ...selection.rejected].find((item) => item.id === pinned)
     if (!entry) throw new Error(`Unknown DeckKit '${pinned}'; no substitute was selected`)
-    if (!entry.eligible)
-      throw new Error(`DeckKit '${pinned}' is ineligible: ${entry.blockers.join('; ')}`)
+    if (!entry.eligible) {
+      const hint =
+        selection.query.capability?.name === 'native-diagram'
+          ? ' Keep the named kit. Record this gap, trial a shorter chain or an editable sequence in the same kit if allowed, and recheck the original requirement.'
+          : ''
+      throw new Error(`DeckKit '${pinned}' is ineligible: ${entry.blockers.join('; ')}${hint}`)
+    }
     return [entry]
   }
   if (!selection.selected && selection.query.capability) {
@@ -224,6 +229,12 @@ export function prepareDesignContext(options = {}) {
       ? shortlist(selection, deckkit).map((entry) => capsule(entry, catalog.entries, catalogPath))
       : []
   const warnings = [...(selection?.warnings ?? [])]
+  for (const decision of planning?.decisions ?? []) {
+    if (decision.kind !== decision.firstTrial)
+      warnings.push(
+        `Slide ${decision.page}: compare ${decision.kind} with ${decision.firstTrial} at actual capacity. Verify the exception on the rendered page.`,
+      )
+  }
   for (const cue of planning?.reviewBrief ?? [])
     warnings.push(
       `Review "${cue.phrase}" in the original brief for a possible ${cue.kind} requirement`,

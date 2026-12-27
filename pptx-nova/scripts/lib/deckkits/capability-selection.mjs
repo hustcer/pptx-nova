@@ -10,6 +10,7 @@ const requirements = {
   'ordered-comparison': ['same-page-charts', 'native-table'],
   'directed-path': ['physical-path', 'bound-links'],
   'overview-detail': ['photo-crop', 'bound-links'],
+  'region-artwork': ['same-page-table'],
 }
 
 export const capabilityUsage = `  --capability <name>    Optional Create trial: ${Object.keys(requirements).join('|')}
@@ -52,6 +53,18 @@ export function describeCapability({ name, input, require: required = [], assets
 // feedback curves do not establish a bound, directional chain on the detail page.
 function features({ plan: { patch, lock }, chartSlides }, input, name) {
   const { ops } = patch
+  if (name === 'region-artwork') {
+    const tables = new Set(ops.filter((op) => op.op === 'add-table').map((op) => op.slide))
+    const contours = new Set(ops.filter((op) => op.op === 'add-freeform').map((op) => op.name))
+    let combined = false
+    for (const [index, slide] of input.slides.entries()) {
+      if (!slide.data.artwork) continue
+      if (slide.data.artwork.some((item) => !contours.has('S' + index + '_Art_' + item.id)))
+        throw Error('Missing native contour on slide ' + (index + 1))
+      if (tables.has(index)) combined = true
+    }
+    return { 'same-page-table': combined }
+  }
   if (name === 'ordered-comparison') {
     const charts = ops.filter((o) => o.op === 'add-chart' && chartSlides.includes(o.slide))
     if (
@@ -114,7 +127,11 @@ export function trialCapability(id, query, { input, assets }, bundled) {
     }
   if (input.photo && (!assets || !existsSync(assets)))
     return { status: 'missing', reason: 'Photo input needs an existing --assets manifest' }
-  if (id === 'editorial-photo' && !(input.photo?.anchor && input.photo.span < 1))
+  if (
+    id === 'editorial-photo' &&
+    name === 'overview-detail' &&
+    !(input.photo?.anchor && input.photo.span < 1)
+  )
     return {
       status: 'missing',
       reason: 'A photograph with a verified anchor and tighter crop is required',

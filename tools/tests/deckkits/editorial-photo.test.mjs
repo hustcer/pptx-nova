@@ -637,3 +637,186 @@ test('saffron prints stay inside the slot and meet across paired and triptych gu
   assert.ok(!createDeck(legacy).patch.ops.some((o) => o.op === 'add-freeform'))
   assert.ok(!createDeck(sample).patch.ops.some((o) => o.op === 'add-freeform'))
 })
+
+test('registered artwork stays editable on a cover, a sequence and a table without touching the data', () => {
+  const artwork = [
+    {
+      id: 'bench',
+      tone: 'ink',
+      label: '装配 Assembly',
+      points: [
+        [0, 700],
+        [1000, 700],
+        [1000, 900],
+        [0, 900],
+      ],
+    },
+    {
+      id: 'gear',
+      tone: 'accent',
+      restsOn: 'bench',
+      points: [
+        [400, 700],
+        [320, 500],
+        [500, 250],
+        [680, 500],
+        [600, 700],
+      ],
+    },
+  ]
+  const slides = ['hero-split', 'panoramic-band', 'table'].map((layoutId) => {
+    const slide = structuredClone(cases.get(layoutId))
+    slide.data.artwork = artwork
+    if (layoutId === 'table') {
+      slide.layoutId = 'illustrated-table'
+      slide.data.rows = slide.data.rows.slice(0, 4)
+      slide.data.body = 'Verify the fixture before assembly.'
+    }
+    return slide
+  })
+  const content = { meta: { deckkit: kit }, slides }
+  const { patch, designPlan } = createDeck(content)
+  const paths = patch.ops.filter((op) => op.op === 'add-freeform')
+  assert.equal(paths.length, 6)
+  for (const op of paths) {
+    const [x, y, w, h] = designPlan.layouts[op.slide].artworkRegion
+    assert.ok(parseFloat(op.x) >= x && parseFloat(op.y) >= y)
+    assert.ok(parseFloat(op.x) + parseFloat(op.w) <= x + w + 1e-6)
+    assert.ok(parseFloat(op.y) + parseFloat(op.h) <= y + h + 1e-6)
+    assert.equal(op.path.commands.at(-1).type, 'close')
+  }
+  assert.equal(paths[5].name, 'S2_Art_gear')
+  assert.deepEqual(
+    patch.ops.find((op) => op.op === 'add-table').data,
+    slides[2].data.rows.map((r) => [r.item, r.start, r.duration]),
+  )
+  assert.ok(!patch.ops.some((op) => op.op === 'add-image'))
+  assert.doesNotMatch(JSON.stringify(patch), /园林|高远|深远|平远/)
+  const before = structuredClone(patch.ops)
+  artwork[1].points[2][0] = 600
+  const fixed = (ops) => ops.filter((op) => !op.name?.endsWith('_gear'))
+  assert.deepEqual(fixed(createDeck(content).patch.ops), fixed(before))
+})
+
+test('artwork rejects unsupported regions, missed contacts, bad contours, labels and excess rows', () => {
+  const sample = structuredClone(cases.get('table'))
+  sample.data.rows = sample.data.rows.slice(0, 3)
+  sample.data.body = 'Check support.'
+  sample.layoutId = 'auto'
+  sample.data.artwork = [
+    {
+      id: 'base',
+      tone: 'line',
+      points: [
+        [0, 600],
+        [1000, 600],
+        [1000, 900],
+        [0, 900],
+      ],
+    },
+    {
+      id: 'part',
+      tone: 'ink',
+      restsOn: 'base',
+      points: [
+        [400, 600],
+        [500, 30],
+        [600, 600],
+      ],
+    },
+  ]
+  const build = (page) => createDeck({ meta: { deckkit: kit }, slides: [page] })
+  assert.equal(build(sample).designPlan.layouts[0].layoutId, 'illustrated-table')
+  for (const [change, expected] of [
+    [
+      (s) => {
+        s.layoutId = 'table'
+      },
+      /No layout fits/,
+    ],
+    [
+      (s) => {
+        s.imageSlots = { 'photo.1': 'x' }
+      },
+      /slot|unbound/,
+    ],
+    [
+      (s, a) => {
+        a[1].points[0][1] = 570
+        a[1].points[2][1] = 570
+      },
+      /must touch/,
+    ],
+    [
+      (s, a) => {
+        a[1].points[1][0] = 1001
+      },
+      /maximum/,
+    ],
+    [
+      (s, a) => {
+        a[1].points[1][0] = 0.5
+      },
+      /integer/,
+    ],
+    [
+      (s, a) => {
+        a[0].points = [
+          [0, 0],
+          [1, 1],
+          [2, 2],
+        ]
+      },
+      /Degenerate/,
+    ],
+    [
+      (s, a) => {
+        a[1].id = 'base'
+      },
+      /Duplicate/,
+    ],
+    [
+      (s, a) => {
+        a[0].customOps = []
+      },
+      /unknown field/,
+    ],
+    [
+      (s, a) => {
+        a[1].label = ' '
+      },
+      /format/,
+    ],
+    [
+      (s, a) => {
+        a[1].label = '长'.repeat(30)
+      },
+      /exceeds frame/,
+    ],
+    [
+      (s, a) => {
+        a[0].label = 'A'
+        a[1].label = 'B'
+      },
+      /Overlapping/,
+    ],
+    [
+      (s, a) => {
+        s.data.artwork = Array(41).fill(a[0])
+      },
+      /too many/,
+    ],
+    [
+      (s) => {
+        s.data.rows.push(s.data.rows[1], s.data.rows[2])
+      },
+      /four rows/,
+    ],
+  ]) {
+    const page = structuredClone(sample)
+    change(page, page.data.artwork)
+    assert.throws(() => build(page), expected)
+  }
+  const original = structuredClone(cases.get('table'))
+  assert.equal(build(original).designPlan.layouts[0].layoutId, 'table')
+})

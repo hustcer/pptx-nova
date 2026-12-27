@@ -193,7 +193,15 @@ export function render(design, content, layouts, assets) {
       const op = (op, extra) => p.ops.push({ op, slide: s, ...extra })
       const rect = { x: x + 'in', y: y + 'in', w: w + 'in', h: h + 'in', name }
       if (c.kind === 'text') tx(c.name, c.frame, c.value, c.key, c.color, c.align)
-      else if (c.kind === 'placeholder') pictureGuide(p, op, design, C, layouts[s], c, name)
+      else if (c.kind === 'contour') {
+        op('add-freeform', { ...rect, path: c.pathData })
+        op('set-shape', {
+          shape: { name },
+          fill: { type: 'solid', color: C[c.color] },
+          line: { noLine: true },
+          effect: { inherit: false },
+        })
+      } else if (c.kind === 'placeholder') pictureGuide(p, op, design, C, layouts[s], c, name)
       else if (c.kind === 'image') {
         const asset = assets?.resolveImageSlot(slide, c.slotId)
         if (!asset) throw Error('Missing slot ' + c.slotId)

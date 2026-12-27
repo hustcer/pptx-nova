@@ -157,7 +157,9 @@ Sky Compass 提供十二类运营复盘职责与二十四个注册构图，以�
 
 ## Editorial Photo
 
-`editorial-photo` 2.2.0 为 production。采用 `photo-journal/v1` 合同，含二十种图文布局及原生陈述、单系列柱图、三列表格。图表接收 3–6 个不同分类，表格含表头共 3–5 行。故事页可用一个 Tabler `icons` 数组项替换刊头标记。
+`editorial-photo` 2.3.0 为 production。采用 `photo-journal/v1` 合同，含二十种图文布局及原生陈述、单系列柱图、三列表格。图表接收 3–6 个不同分类，常规表格含表头共 3–5 行。故事页可用一个 Tabler `icons` 数组项替换刊头标记。
+
+2.3 新增可选的 [区域插图](editorial-photo/intent.md#editable-artwork)。封面 `hero-split`、故事页 `panoramic-band` 可在未绑定图片的区域绘制原生轮廓，`illustrated-table` 支持插图与原生表格同页，含表头 3–4 行，正文限一行。原有输入沿用原布局。设计哈希变化后重新生成并核验已有绑定。
 
 2.2 默认使用 `saffron`，以象牙白和深咖为底色，搭配金黄与柿橙。示意模式下，用可编辑的圆形和曲线标出图框，双联和三联图共享连续的轮廓。填入不透明图片会覆盖底图。使用透明素材或留白时，按图位名检查并移除多余的 `Mat`、`Sun`、`Fold`、`Edge`、`Guide` 对象。指定 `meta.photoPalette` 为 `indigo` 可保留 2.1 的配色和纯色示意。更新后请重新生成并核对实图绑定。
 

@@ -7,6 +7,7 @@ import {
 } from '../shared/design-contract.mjs'
 import { estimateSlotBudgetTextFit } from '../shared/core-primitives.kit.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
+import { regionArtwork } from '../../../scripts/lib/create/region-artwork.mjs'
 
 // Only infer from the opening heading. An edit on an interior slide must
 // never silently recolor an entire presentation.
@@ -263,6 +264,11 @@ export function resolvePhoto(design, content) {
     validateData(design, slide)
     const keys = Object.keys(slide.imageSlots ?? {}),
       N = slide.data.captions?.length ?? 0
+    const artwork = slide.data.artwork
+    if (artwork && (preview || keys.length))
+      throw Error('Artwork needs an unbound region without picture placeholders')
+    if (artwork && slide.data.rows?.length > 4)
+      throw Error('illustrated-table fits at most four rows including the header')
     if (
       keys.length &&
       (keys.length !== N ||
@@ -273,10 +279,20 @@ export function resolvePhoto(design, content) {
       throw Error('Bind every registered picture slot or replan the page')
     const errors = []
     const candidates = Object.entries(family.variants).flatMap(([layoutId, { regions }]) => {
+      if (artwork && !['hero-split', 'panoramic-band', 'illustrated-table'].includes(layoutId))
+        return []
+      if (!artwork && regions.artwork) return []
       if (effects.includes(layoutId) && slide.layoutId !== layoutId) return []
       try {
         const plan = compose(design, layoutId, regions, slide.data, i)
-        if (!preview && !keys.length && N) plan.components = reading(plan.components, layoutId)
+        if (artwork) {
+          plan.artworkRegion = regions.artwork ?? regions.image
+          plan.components = [
+            ...regionArtwork(artwork, plan.artworkRegion),
+            ...plan.components.filter((c) => c.kind !== 'image'),
+          ]
+        } else if (!preview && !keys.length && N)
+          plan.components = reading(plan.components, layoutId)
         for (const c of plan.components) if (c.kind === 'text') fit(design, c, layoutId)
         if (
           keys.length ||

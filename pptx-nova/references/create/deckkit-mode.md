@@ -219,7 +219,11 @@ node scripts/cli/design/context.mjs --workflow create --capability directed-path
 ```
 
 Use `--require` for mandatory features. The trial does not infer them from free text.
-These adapters produce Chinese sample copy. Language and density filters still apply to kit coverage.
+The comparison and route adapters produce Chinese sample copy. Language and density filters still apply to kit coverage.
+
+- `region-artwork` takes actual [Editorial Photo drawing content](../../assets/deckkits/editorial-photo/intent.md#editable-artwork)
+  as `--input content.json`. Add `--require same-page-table` to require at least one native table
+  on a drawing page. Review the resolved layouts, capacities and native counts before rendering.
 
 - `ordered-comparison` takes [quarterly observations](../../assets/examples/create/ordered-comparison.json).
   Keep Q1–Q4, the same reporting period and the denominator of all requests. Supply volumes in

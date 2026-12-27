@@ -47,6 +47,7 @@ if (registered) {
   for (const [type, family] of Object.entries(design[registered.key].families)) {
     const path = resolve(root, id, 'schemas', type + '.schema.json')
     const schema = JSON.parse(readFileSync(path, 'utf8'))
+    Object.assign(schema.properties, registered.projectedProperties?.(design, family))
     for (const [field, [minItems, maxItems]] of Object.entries(
       registered.projectedCapacities?.(design, family) ?? {},
     )) {

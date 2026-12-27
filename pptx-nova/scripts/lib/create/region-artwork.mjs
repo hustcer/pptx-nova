@@ -1,0 +1,85 @@
+// The kit owns the frame and schema. Each closed contour uses its own tight
+// PowerPoint bounds so selecting a small subject never selects the whole scene.
+function bounds(points) {
+  const xs = points.map(([x]) => x)
+  const ys = points.map(([, y]) => y)
+  const left = Math.min(...xs)
+  const top = Math.min(...ys)
+  return [left, top, Math.max(...xs) - left, Math.max(...ys) - top]
+}
+
+// A split base can have multiple feet with empty space between them.
+// Test the upper contour directly below each foot, not the support's box.
+function upperEdge(points, x) {
+  let surface = Infinity
+  for (const [i, [a, b]] of points.entries()) {
+    const [c, d] = points[(i + 1) % points.length]
+    if (x < Math.min(a, c) || x > Math.max(a, c)) continue
+    const y = a === c ? Math.min(b, d) : b + ((d - b) * (x - a)) / (c - a)
+    surface = Math.min(surface, y)
+  }
+  return surface
+}
+
+function checkContact(subject, support) {
+  const bottom = Math.max(...subject.points.map(([, y]) => y))
+  const feet = subject.points.filter(([, y]) => y === bottom)
+  if (!support || feet.some(([x]) => Math.abs(upperEdge(support.points, x) - bottom) > 1))
+    throw Error(`${subject.id} must touch the upper edge of ${subject.restsOn}`)
+}
+
+export function regionArtwork(objects, region) {
+  const [x, y, w, h] = region
+  const height = objects.some((o) => o.label) ? h - 0.4 : h
+  const layers = []
+  const labels = []
+  const seen = new Map()
+  for (const object of objects) {
+    const { id, tone, points, restsOn, label } = object
+    if (seen.has(id)) throw Error('Duplicate artwork id ' + id)
+    if (restsOn) checkContact(object, seen.get(restsOn))
+    seen.set(id, object)
+    const [left, top, width, depth] = bounds(points)
+    let area = 0
+    const commands = points.map(([u, v], i) => {
+      const [a, b] = points[(i + 1) % points.length]
+      if (!Number.isInteger(u) || !Number.isInteger(v) || (a === u && b === v))
+        throw Error('Use distinct successive integer vertices for ' + id)
+      area += u * b - v * a
+      return { type: i ? 'line' : 'move', x: u - left, y: v - top }
+    })
+    if (!area || w * width < 10 || height * depth < 10)
+      throw Error('Degenerate artwork contour ' + id)
+    commands.push({ type: 'close' })
+    const frame = [
+      x + (w * left) / 1000,
+      y + (height * top) / 1000,
+      (w * width) / 1000,
+      (height * depth) / 1000,
+    ]
+    layers.push({
+      kind: 'contour',
+      name: 'Art_' + id,
+      frame,
+      color: tone,
+      pathData: { width, height: depth, commands },
+    })
+    if (label) {
+      const center = frame[0] + frame[2] / 2
+      const start = Math.max(x, Math.min(center - 0.9, x + w - 1.8))
+      if (labels.some((other) => Math.abs(other.frame[0] - start) < 1.82))
+        throw Error('Overlapping artwork label ' + id)
+      labels.push({
+        kind: 'text',
+        name: 'ArtLabel_' + id,
+        key: 'data',
+        color: 'ink',
+        value: label,
+        frame: [start, y + h - 0.34, 1.8, 0.34],
+        align: 'center',
+        path: 'artwork[].label',
+      })
+    }
+  }
+  return [...layers, ...labels]
+}

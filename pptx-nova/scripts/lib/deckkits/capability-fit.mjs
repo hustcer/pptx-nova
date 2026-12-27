@@ -268,10 +268,28 @@ function route(input, assets) {
   }
 }
 
+function regionStudy(content) {
+  need(
+    content.meta?.deckkit === 'editorial-photo' && !content.photo,
+    'Expected Editorial Photo content with registered drawing regions',
+  )
+  need(
+    content.slides?.some((slide) => slide.data?.artwork?.length),
+    'Supply at least one drawing in data.artwork',
+  )
+  const { patch } = editorial.createDeck(content)
+  return {
+    plan: { content, patch },
+    scope: 'Editable contours in registered Editorial Photo regions.',
+    limits: ['Check visible contact, occlusion and label placement on the actual render.'],
+  }
+}
+
 const adapters = {
   'ordered-comparison': { cartesian: paired, 'clear-impact': ordered },
   'directed-path': { cartesian: route, 'clear-impact': handoff },
   'overview-detail': { cartesian: route, 'editorial-photo': pictures },
+  'region-artwork': { 'editorial-photo': regionStudy },
 }
 
 export function hasCapabilityFit(id, query) {

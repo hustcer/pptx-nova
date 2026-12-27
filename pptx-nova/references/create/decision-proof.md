@@ -144,10 +144,18 @@ scope report as visual approval.
 ## Compare two static layouts only when the choice matters
 
 Prepare two input folders with `content.json` and `deck_lock.json`. Hold the source,
-copy, kit, slide count and review conditions fixed. Only slide `layoutId` can differ in
-the content files. Reflect that choice in the lock. Vary a meaningful design decision
+copy, kit, slide count and review conditions fixed. For a layout trial vary only slide
+`layoutId` in the content files. Reflect that choice in the lock. Vary a meaningful design decision
 such as whether a wide opening separates a conclusion from the title. Use a fresh
 directory for each invocation and the same xdoc version, fonts and field date throughout.
+
+For a same-layout [Editorial Photo artwork trial](../../assets/deckkits/editorial-photo/intent.md#editable-artwork),
+keep the layout and lock fixed, including the viewing order. Change only `points` or `tone`
+on existing `data.artwork` objects. Keep the same ids, stacking order, labels and supports.
+State one hypothesis before comparing, such as whether a foreground contour clarifies depth.
+The gallery includes equal-size drawing regions and changed pixel counts. Inspect the actual
+meaning and contact points. An unchanged drawing region, differences outside the region or
+unrelated operation changes stop the comparison.
 
 ```sh
 node scripts/cli/create/run.mjs --content first/content.json --lock first/deck_lock.json \
@@ -160,8 +168,9 @@ node scripts/cli/create/run.mjs --content second/content.json --lock second/deck
 Add the same `--proof-source facts.json` to both commands for exact comparisons.
 Use this path for static, asset-free DeckKit builds with rendered contrast. For unsupported
 operations, motion, external images or changing the kit, use separate full builds.
-The first trial renders every page. The second reuses unchanged pages within this pair
-only. Compare the first glance, proof scale and rhythm across the whole sequence. Keep
+Artwork comparisons and decks with native tables render both versions in full. Other
+eligible static pairs can reuse unchanged pages from A within this invocation.
+Compare the first glance, proof scale and rhythm across the whole sequence. Keep
 the stronger visual treatment only if it preserves the reader's ability to verify the answer.
 
 Neither trial can publish. Rebuild the chosen inputs in full and examine the fresh canonical

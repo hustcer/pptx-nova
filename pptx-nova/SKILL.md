@@ -298,7 +298,9 @@ During xdoc PPTX creation or editing in Feedback Mode, investigate newly observe
 These rules apply to all new decks, including Express and Studio:
 
 - Before selection follow [design quality](references/create/design-quality.md#design-the-story-before-selecting-layouts).
-  Infer audience and mode, storyboard the visual argument and inspect eligible kit examples.
+  Standard Express and Studio must check the visual plan against the brief using
+  `cli/design/context.mjs --outline`, test combined fit and inspect samples.
+  Copy `planning.planSha256` to `deck_lock.visualPlanSha256`.
   Keep the named kit's identity unless the brief warrants a change.
 - Read `references/create/presentation-expression.md` for every new deck, including Express.
   Plan semantic icons, native transitions/builds and meaningful Morph through registered slots

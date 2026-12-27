@@ -152,6 +152,7 @@ try {
     _instructions: [
       'Copy this file to deck_lock.json or write deck_lock.json from scratch, then remove _template and _instructions.',
       `For Create, set artDirection.mode to one of ${DESIGN_MODES.join(', ')} and fill the remaining artDirection fields before building.`,
+      'For standard Create, plan the story in outline.json per design-quality.md. Run design/context.mjs with --brief-file and --outline before selection, then set visualPlanSha256 from planning.planSha256.',
       'Do not append another JSON object to this template.',
     ].join(' '),
     mode: args.mode,

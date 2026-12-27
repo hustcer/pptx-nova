@@ -1945,7 +1945,7 @@
       "caseId": "editorial-photo.golden-placeholder",
       "kind": "golden",
       "readiness": "production",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "title": "The first proof",
       "bestFor": ["photo essay", "field report", "illustrated feature", "visual case study"],
       "defaultFor": [],

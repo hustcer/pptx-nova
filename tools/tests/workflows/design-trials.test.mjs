@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { directionPlan } from '../../lib/design-directions.mjs'
 import { evidence, read } from '../../lib/study-evidence.mjs'
 import { planRequestStory } from '../../../pptx-nova/scripts/lib/create/request-story.mjs'
@@ -13,7 +13,12 @@ import {
 } from '../../../pptx-nova/scripts/lib/create/route-study.mjs'
 import { verifyStudyReview } from '../../../pptx-nova/scripts/lib/create/create-delivery.mjs'
 import { operationsSource } from '../helpers/operations-pilot.mjs'
-import { runNode, runNodeStatus, writeJson, fileIdentity } from '../helpers/common.mjs'
+import { runNode, runNodeStatus, writeJson, fileIdentity, skillPath } from '../helpers/common.mjs'
+import {
+  checkTrialPair,
+  compareArtwork,
+} from '../../../pptx-nova/scripts/lib/create/trial-render.mjs'
+import { prepareDesignContext } from '../../../pptx-nova/scripts/lib/design/context.mjs'
 
 const temp = () => mkdtempSync(join(tmpdir(), 'design-study-'))
 test('same facts support two proof directions and a reversible headline tied to notes', () => {
@@ -280,5 +285,201 @@ test(
         )
       }
     }
+  },
+)
+
+function loadStudy(width) {
+  const slide = {
+    type: 'photoTableSlide',
+    layoutId: 'illustrated-table',
+    data: {
+      title: 'Load placement',
+      label: '装配 / Assembly',
+      body: 'Center the load on the platform.',
+      rows: [
+        { item: 'Part', start: 'Material', duration: 'Check' },
+        { item: 'Platform', start: 'Steel', duration: 'Level' },
+        { item: 'Load', start: 'Wood', duration: 'Centered' },
+      ],
+      artwork: [
+        {
+          id: 'platform',
+          tone: 'ink',
+          points: [
+            [50, 750],
+            [950, 750],
+            [950, 950],
+            [50, 950],
+          ],
+        },
+        {
+          id: 'load',
+          tone: 'accent',
+          label: 'Load',
+          restsOn: 'platform',
+          points: [
+            [500 - width, 750],
+            [500 - width, 100],
+            [500 + width, 100],
+            [500 + width, 750],
+          ],
+        },
+      ],
+    },
+  }
+  const content = { meta: { deckkit: 'editorial-photo' }, slides: [slide] }
+  const lock = {
+    schemaVersion: 'pptx-nova-deck-lock/v1',
+    mode: 'studio',
+    canvas: { format: 'ppt169' },
+    deckkit: { id: 'editorial-photo' },
+    artDirection: { mode: 'read' },
+    slides: [
+      {
+        slideType: slide.type,
+        title: slide.data.title,
+        rhythm: 'dense',
+        layoutIntent: 'Locate the load then check the table',
+      },
+    ],
+  }
+  return { content, lock }
+}
+
+test('artwork selection verifies native contours and tables on the same page', () => {
+  const { content } = loadStudy(100)
+  const select = () =>
+    prepareDesignContext({
+      workflow: 'create',
+      capability: { name: 'region-artwork', input: content, require: ['same-page-table'] },
+    })
+  const [candidate] = select().candidates
+  assert.equal(candidate.id, 'editorial-photo')
+  assert.equal(candidate.capability.pages[0].native.freeform, 2)
+  assert.equal(candidate.capability.pages[0].native.table, 1)
+  assert.equal(candidate.capability.features['same-page-table'], true)
+  const table = content.slides[0]
+  const { artwork } = table.data
+  delete table.data.artwork
+  table.layoutId = 'table'
+  content.slides.unshift({
+    type: 'photoStorySlide',
+    layoutId: 'panoramic-band',
+    data: {
+      title: 'Load',
+      label: 'Parts',
+      body: 'Check position.',
+      captions: ['Side view'],
+      artwork,
+    },
+  })
+  assert.throws(select, /same-page-table/)
+})
+
+test('a same-layout trial freezes labels, object identity, relationships, copy and table cells', () => {
+  const a = loadStudy(80)
+  const b = loadStudy(150)
+  const compare = (other) => checkTrialPair(a.content, other.content, a.lock, other.lock)
+  assert.deepEqual(compare(b), [{ slide: 1, objects: ['load'] }])
+  assert.throws(
+    () => checkTrialPair(a.content, b.content, a.lock, b.lock, 'consulting-dark'),
+    /unregistered artwork trial/,
+  )
+  for (const mutate of [
+    (s) => {
+      s.data.artwork[1].label = 'Changed'
+    },
+    (s) => {
+      s.data.artwork[1].id = 'replacement'
+    },
+    (s) => {
+      delete s.data.artwork[1].restsOn
+    },
+    (s) => {
+      s.layoutId = 'auto'
+    },
+    (s) => {
+      s.data.rows[1].item = 'Other'
+    },
+    (s) => {
+      s.data.title = 'New claim'
+    },
+    (s) => {
+      s.data.artwork.reverse()
+    },
+  ]) {
+    const other = structuredClone(b)
+    mutate(other.content.slides[0])
+    assert.throws(() => compare(other), /Hold content/)
+  }
+  b.lock.slides[0].layoutIntent = 'Different question'
+  assert.throws(() => compare(b), /Hold content/)
+})
+
+test(
+  'native table trials render independently, reject stale selection and rebuild the winner',
+  {
+    skip: !process.env.XDOC_TEST_BIN,
+  },
+  () => {
+    const root = temp()
+    const pair = join(root, 'pair')
+    const input = (id, width) => {
+      const folder = join(root, id)
+      mkdirSync(folder)
+      const { content, lock } = loadStudy(width)
+      writeJson(join(folder, 'content.json'), content)
+      writeJson(join(folder, 'deck_lock.json'), lock)
+      return folder
+    }
+    const a = input('narrow', 80)
+    const b = input('wide', 150)
+    const build = (folder, target) => [
+      skillPath('scripts/cli/create/run.mjs'),
+      '--deckkit',
+      'editorial-photo',
+      '--content',
+      join(folder, 'content.json'),
+      '--lock',
+      join(folder, 'deck_lock.json'),
+      '--run-dir',
+      join(root, target),
+      '--output',
+      join(root, 'output.pptx'),
+      '--progress',
+      'off',
+      '--xdoc-bin',
+      process.env.XDOC_TEST_BIN,
+      '--json',
+    ]
+    const report = JSON.parse(runNode([...build(a, 'pair'), '--explore-with', b]).stdout)
+    assert.deepEqual(report.rendered, { a: [1], b: [1] })
+    assert.deepEqual(report.reused, [])
+    assert.ok(report.artwork[0].changedPixels > 0)
+    assert.match(readFileSync(report.gallery, 'utf8'), /viewBox/)
+    const winner = join(pair, 'b')
+    assert.equal(existsSync(join(winner, 'create-binding.json')), false)
+    const selected = ['--selected-trial', winner]
+    const result = JSON.parse(runNode([...build(b, 'chosen'), ...selected]).stdout)
+    assert.equal(result.status, 'needs-visual-review')
+    assert.equal(result.machineGatesPassed, true)
+    const first = read(join(pair, 'a', 'trial.json'))
+    const second = read(join(winner, 'trial.json'))
+    const preview = join(winner, 'gallery', 'slide-1.png')
+    const original = readFileSync(preview)
+    writeFileSync(preview, readFileSync(join(pair, 'a', 'gallery', 'slide-1.png')))
+    assert.throws(() => compareArtwork(pair, report.artwork, first, second), /preview drift/)
+    const identical = { ...second, pages: first.pages }
+    assert.throws(() => compareArtwork(pair, report.artwork, first, identical), /no visible change/)
+    writeFileSync(preview, original)
+    assert.throws(
+      () => compareArtwork(pair, report.artwork, first, { ...second, patch: first.patch }),
+      /patch drift/,
+    )
+    const stale = runNodeStatus([...build(a, 'stale'), ...selected], 1)
+    assert.match(stale.stdout + stale.stderr, /rebuild changed/)
+    writeFileSync(join(winner, 'gallery', 'slide-1.png'), 'stale')
+    const changed = runNodeStatus([...build(b, 'changed'), ...selected], 1)
+    assert.match(changed.stdout + changed.stderr, /rebuild drift/)
   },
 )

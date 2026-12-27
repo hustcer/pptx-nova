@@ -23,6 +23,71 @@ import { cartesianImageContent } from '../helpers/asset-fixtures.mjs'
 import { designReviewFixture } from '../helpers/design-review-fixtures.mjs'
 import { font } from '../helpers/text-fit.mjs'
 import { captureVisualBinding } from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
+import { prepareDesignContext } from '../../../pptx-nova/scripts/lib/design/context.mjs'
+
+test('Create checks the selected outline and viewing order before building a patch', () => {
+  const root = mkdtempSync(join(tmpdir(), 'nova-create-plan-'))
+  const runDir = join(root, 'run')
+  mkdirSync(runDir)
+  const finalPptx = join(root, 'out.pptx')
+  const lock = swissColumnLock({ finalPptx, runDir })
+  const page = {
+    purpose: 'Find the preview tools',
+    proofObject: { kind: 'list', proves: 'The View column groups inspection actions' },
+    layoutIntent: 'Read from the column label to the examples below',
+    visualDensity: 'low',
+    rhythm: 'dense',
+  }
+  const outline = {
+    visualPlan: {
+      schemaVersion: 'pptx-nova-visual-plan/v1',
+      audience: 'Editors',
+      setting: 'Training',
+      requirements: [],
+      question: 'Where can we inspect a deck?',
+      answer: 'Open View.',
+    },
+    slides: [page],
+  }
+  const context = prepareDesignContext({ workflow: 'create', brief: 'Introduce View', outline })
+  lock.visualPlanSha256 = context.planning.planSha256
+  lock.artDirection = {
+    mode: 'read',
+    audience: 'Editors',
+    idea: 'One column per tool',
+    visualAnchor: 'Swiss Grid example',
+    intentionalRestraint: 'Omit icons',
+  }
+  Object.assign(lock.slides[0], page)
+  const lockPath = join(runDir, 'deck_lock.json')
+  const input = join(runDir, 'content.json')
+  writeJson(lockPath, lock)
+  writeJson(input, swissColumnContent())
+  const args = [
+    skillPath('scripts/cli/create/run.mjs'),
+    '--content',
+    input,
+    '--lock',
+    lockPath,
+    '--output',
+    finalPptx,
+    '--run-dir',
+    runDir,
+    '--json',
+    '--xdoc-bin',
+    writeFakeXdoc(root, successfulFakeXdocSource()),
+  ]
+  writeJson(join(runDir, 'outline.json'), { ...outline, objective: 'changed' })
+  const failed = readCreateSummary(runNodeStatus(args, 1))
+  assert.equal(failed.error.phase, 'preflight')
+  assert.match(failed.error.message, /Outline changed/)
+  assert.deepEqual(failed.phases, [])
+  writeJson(join(runDir, 'outline.json'), outline)
+  const summary = readCreateSummary(runNode(args))
+  assert.equal(summary.machineGatesPassed, true)
+  const archived = JSON.parse(readFileSync(summary.artifacts.designContext))
+  assert.equal(archived.planning.planSha256, lock.visualPlanSha256)
+})
 
 test('create runner rejects unfilled and invalid template modes before building', () => {
   const root = mkdtempSync(join(tmpdir(), 'pptx-nova-create-art-direction-'))

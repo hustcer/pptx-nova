@@ -28,7 +28,7 @@ const layouts = {
   grid: ['image-grid'],
   statement: ['statement', 'interlude'],
   chart: ['chart'],
-  table: ['table'],
+  table: ['table', 'illustrated-table'],
 }
 function assertPhoto(design, { assertFrame }) {
   for (const palette of photoPalettes) photoColors(design, palette)
@@ -69,7 +69,7 @@ function assertPhoto(design, { assertFrame }) {
           pair: ['image', 'image2'],
           stat: ['image', 'layer', 'metric', 'unit'],
           chart: ['chart'],
-          table: ['table'],
+          table: id === 'illustrated-table' ? ['table', 'artwork'] : ['table'],
           statement: [],
         }[role] ?? ['image']),
         ...(['hero-full', 'hero-right', 'hero-fade', 'scene-fade'].includes(id) ? ['plate'] : []),
@@ -136,6 +136,64 @@ export const PHOTO_FAMILY = {
     },
   },
   projectedBudgets,
+  projectedProperties(design, { role }) {
+    if (!['cover', 'story', 'table'].includes(role)) return {}
+    const identifier = {
+      type: 'string',
+      pattern: '^[A-Za-z][A-Za-z0-9_-]{0,39}$',
+      'x-slotRole': 'control',
+    }
+    return {
+      artwork: {
+        type: 'array',
+        minItems: 1,
+        maxItems: 40,
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['id', 'tone', 'points'],
+          properties: {
+            id: { ...identifier, 'x-slotProbeSequence': ['left', 'right'] },
+            restsOn: { ...identifier, 'x-slotProbeOmit': true },
+            tone: {
+              type: 'string',
+              enum: ['ink', 'body', 'line', 'sea', 'mint', 'accent', 'signal', 'mist'],
+              'x-slotRole': 'control',
+            },
+            label: {
+              type: 'string',
+              pattern: '\\S',
+              'x-slotBudget': budget(design, 'data', [0, 0, 1.8, 0.34]),
+            },
+            points: {
+              type: 'array',
+              minItems: 3,
+              maxItems: 128,
+              'x-slotRole': 'control',
+              'x-slotProbeSequence': [
+                [
+                  [10, 900],
+                  [240, 100],
+                  [420, 900],
+                ],
+                [
+                  [550, 900],
+                  [800, 100],
+                  [990, 900],
+                ],
+              ],
+              items: {
+                type: 'array',
+                minItems: 2,
+                maxItems: 2,
+                items: { type: 'number', minimum: 0, maximum: 1000, multipleOf: 1 },
+              },
+            },
+          },
+        },
+      },
+    }
+  },
   projectedCapacities(design, { role }) {
     const { chartPoints, rows } = design.photo.capacity
     if (role === 'chart')

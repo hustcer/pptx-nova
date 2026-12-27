@@ -8,6 +8,11 @@ import { isDeepStrictEqual } from 'node:util'
 import { checkRequestStory } from '../../lib/create/request-story.mjs'
 import { reviewRisks, checkReview } from '../../lib/create/review-evidence.mjs'
 import { checkStory } from '../../lib/create/decision-story.mjs'
+import {
+  checkLockedPlan,
+  SLIDE_RHYTHM_VALUES,
+  VISUAL_DENSITIES,
+} from '../../lib/create/visual-plan.mjs'
 import { SKILL_ROOT as skillRoot } from '../../lib/runtime/skill-paths.mjs'
 import { createAssetContext } from '../../lib/assets/asset-manifest.mjs'
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -33,9 +38,7 @@ const IDENTITY_ASSET_RE =
   /(logo|brand|mark|app-icon|product-ui|product-screenshot|customer|client|portrait|person|headshot)/i
 const IMAGE_SLOT_RATIOS = new Set(['21:9', '16:10', '16:9', '4:3', '3:2', '3:4', '1:1'])
 const IMAGE_FIT_POLICIES = new Set(['cover', 'contain', 'no-crop', 'crop-safe'])
-const SLIDE_RHYTHM_VALUES = ['anchor', 'dense', 'breathing', 'appendix']
 const SLIDE_RHYTHMS = new Set(SLIDE_RHYTHM_VALUES)
-const VISUAL_DENSITIES = new Set(['low', 'medium', 'high'])
 const CHART_LEGENDS = new Set(['right', 'left', 'top', 'bottom', 'top-right'])
 const CHART_LABEL_POSITIONS = new Set([
   'above',
@@ -1329,6 +1332,12 @@ function main() {
   ])
 
   checkLock(lock, errors, warnings)
+  let planning
+  try {
+    planning = checkLockedPlan(lock, args.lock, content)
+  } catch (error) {
+    push(errors, 'visual-plan-invalid', error.message)
+  }
   try {
     reviewPrompts(lock, lock.slides?.length)
     if (Object.hasOwn(lock, 'decisionProof') || args.proofSource) {
@@ -1425,6 +1434,7 @@ function main() {
       ...(reviewEvidence ? { reviewEvidence } : {}),
       ...(requestStory ? { requestStory } : {}),
       ...(decisionStory ? { decisionStory } : {}),
+      ...(planning ? { planning } : {}),
     },
     errors,
     warnings,

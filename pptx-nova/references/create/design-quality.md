@@ -69,6 +69,97 @@ listed slides. Use exactly the current IDs, or an empty object for no prompts. R
 angle-bracket placeholders with observations. The standard runner verifies coverage on
 finalize. This checks the record only. It cannot decide whether the design succeeds.
 
+## Check the visual plan
+
+For new standard Express and Studio decks, do this in the existing outline pass. Dedicated
+source-driven generators with their own story contracts and older locks keep their existing paths.
+Start with the original task, independent of previous decks on the same topic. For a short topic,
+pick something the audience can trace, compare or predict. Show a change, then return to the
+opening evidence so the reader can test the answer. Respect a fixed sequence. Never import a
+different brief's numbers or force a chart into a qualitative explanation.
+
+Add `visualPlan` and use the existing `slides` array in `outline.json`. For example, given
+“Explain the 3-step sequence for shift handoff”, with the steps supplied separately:
+
+```json
+{
+  "visualPlan": {
+    "schemaVersion": "pptx-nova-visual-plan/v1",
+    "audience": "Shift leads",
+    "setting": "On-site training",
+    "question": "When does responsibility transfer?",
+    "answer": "After the outgoing lead signs the inspection record.",
+    "facts": ["Handoff guide §2 lists inspect, sign, transfer."],
+    "derivations": ["The signature separates inspection from transfer (§2)."],
+    "choices": ["Emphasize the signature with a single accent."],
+    "requirements": [
+      {
+        "id": "handoff",
+        "quote": "3-step sequence",
+        "kind": "sequence",
+        "count": 3,
+        "scope": [1],
+        "verify": "Trace all three states in order on the PNG."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "purpose": "Identify the last action before transfer",
+      "proofObject": {
+        "kind": "sequence",
+        "proves": "The signature sits between inspection and transfer"
+      },
+      "layoutIntent": "Follow the arrows to the highlighted signature, then read the new owner",
+      "rhythm": "anchor",
+      "visualDensity": "medium",
+      "objects": [
+        { "requirement": "handoff", "kind": "sequence", "items": ["Inspect", "Sign", "Transfer"] }
+      ]
+    }
+  ]
+}
+```
+
+- Extract each explicit obligation from the task. Use a unique id, a verbatim quote, object kind,
+  one-based page list or `"all"`, and a concrete verification action. Use `"deck"` only for a
+  `constraint` or `deliverable` such as brand, page count or PDF export. Use `requirements: []`
+  when there are no explicit obligations. Separate sourced facts, checkable derivations and
+  design choices in the three optional string lists. Include source locations where applicable.
+- On every targeted page include one `objects` entry per requirement with its id and matching kind.
+  Use `speaker-notes` on each page for a full script. Use `native-chart`, `native-table`, `sequence`,
+  `palette` or another precise kind for other responsibilities. For a required number of parts
+  supply `count` and distinct `items` in reading order. For `quadrants`, use 4 and identify
+  what each region shows. A paragraph mentioning all four terms fails this test.
+- Each page needs a reader action, a proof kind and explanation, and a viewing order distinct
+  from both the purpose and layout name. Use rhythm `anchor|dense|breathing|appendix` and
+  visual density `low|medium|high`. Read three consecutive purposes aloud. Specify the new
+  observation on each return to the same object.
+
+```bash
+node <skill-root>/scripts/cli/design/context.mjs --workflow create \
+  --brief-file <original-task.txt> --outline <run-dir>/outline.json --json
+```
+
+Pass an explicit kit with `--deckkit`. On `planning.status: revise`, fix the listed errors
+before selection. Compare the whole task with `planning.coverage`, including omissions outside
+the limited English/Chinese phrase reminders in `reviewBrief`. Resolve negations and examples
+in context. Inspect `reviewSequence` page pairs for repeated purposes. A planned object still
+needs a fit check. For each `trials` page test all its objects together at real capacity.
+Use [capability trials](deckkit-mode.md) where supported, otherwise examine a registered
+sample or run a focused pilot. Record the supporting evidence or outstanding gap in the lock's
+assumptions. If a mandatory form cannot be built, report the gap and pursue a supported layout
+or extension before claiming fulfillment.
+
+Set `deck_lock.outlinePath` relative to the lock or embed the outline in `deck_lock.outline`.
+Set `visualPlanSha256` on the lock from `planning.planSha256` and carry over each page's
+`purpose`, `proofObject.kind`, `proofObject.proves`, `layoutIntent`, `rhythm` and `visualDensity`.
+Fill `artDirection` with mode, audience, idea, visualAnchor and intentionalRestraint. Describe
+the recurring device in the idea and the inspected sample in the anchor. Recheck the original
+brief before writing content. Repeat planning after any outline revision. During final review
+walk each verification action against the actual objects, notes, files and rendered pages.
+The digest binds the selected outline. Object presence and visual meaning need separate evidence.
+
 ## Give the reader a way to check the decision
 
 For a decision brief, write down what the viewer can act on after the opening and what

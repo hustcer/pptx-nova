@@ -13,3 +13,63 @@ Use inset-left or inset-right to keep both ends of a landscape scene inside the 
 Choose one palette for the essay. Give a dark opening room to breathe with a centered interlude. Use the left-aligned statement for a change of emphasis. Preserve deliberate echoes with explicit layouts.
 
 Bind all ordered photo slots on a spread together. Without assets the captions become independent pull quotes by default. Use `meta.photoMode: "placeholder"` only for an unbound template to show the picture frames and their proportions. Replan a partial set as a pair, a single story or an entirely typographic spread. Use the right split cover or a scene to close. Inspect the full deck at reading size, including transparent edges, repeated viewpoints and the separation of text and subject.
+
+## Editable artwork
+
+Use `data.artwork` when an illustration can explain a relationship. Label reconstructed views as diagrams. Choose `photoCoverSlide` / `hero-split` for a subject beside a title, `photoStorySlide` / `panoramic-band` for a sequence or `photoTableSlide` / `illustrated-table` for a diagram above a three-column native table. Auto layout resolves these choices from the slide type. Keep the cover/story caption. Leave image slots unbound on the illustrated page and omit placeholder mode. The illustrated table fits 3–4 rows including the header and a single line of body copy.
+
+Example slide:
+
+```json
+{
+  "type": "photoTableSlide",
+  "layoutId": "illustrated-table",
+  "data": {
+    "label": "ASSEMBLY",
+    "title": "Center the load",
+    "body": "Compare the clearances on both sides.",
+    "artwork": [
+      {
+        "id": "base",
+        "tone": "ink",
+        "points": [
+          [50, 750],
+          [950, 750],
+          [950, 950],
+          [50, 950]
+        ]
+      },
+      {
+        "id": "load",
+        "tone": "accent",
+        "label": "Load",
+        "restsOn": "base",
+        "points": [
+          [400, 750],
+          [400, 100],
+          [600, 100],
+          [600, 750]
+        ]
+      }
+    ],
+    "rows": [
+      { "item": "Part", "start": "Material", "duration": "Check" },
+      { "item": "Base", "start": "Steel", "duration": "Level" },
+      { "item": "Load", "start": "Wood", "duration": "Centered" }
+    ]
+  }
+}
+```
+
+Draw 1–40 filled silhouettes, back to front. Each has 3–128 integer vertices in the local
+0–1000 square, starting at top left with y increasing downward. The renderer scales x and y
+independently and closes the contour. Omit the repeated closing point. Choose a palette role
+from `ink`, `body`, `line`, `sea`, `mint`, `accent`, `signal` or `mist`. Give each subject a
+unique ASCII id starting with a letter, then letters, digits, hyphens or underscores, up to 40
+characters. Each becomes a separate native freeform named `S<zero-based slide>_Art_<id>`.
+
+Use `restsOn` for an earlier support. Every lowest vertex must touch its upper edge within
+one local unit. Recheck the actual contact and occlusion at reading size after moving objects.
+Optional short labels reserve a shared bottom strip and follow their subject's horizontal center.
+Inspect the gaps at full size. To compare two drawings, keep identities, order, text and
+relationships fixed and vary the vertices or tones in a [static trial](../../../references/create/decision-proof.md#compare-two-static-layouts-only-when-the-choice-matters).

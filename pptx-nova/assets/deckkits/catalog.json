@@ -8800,7 +8800,7 @@
     },
     {
       "id": "editorial-photo",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "path": "editorial-photo/editorial-photo.kit.mjs",
       "designContract": "editorial-photo/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
@@ -9029,7 +9029,7 @@
           },
           "photoTableSlide": {
             "requiredSlots": ["data.label", "data.title", "data.body", "data.rows"],
-            "allowedLayoutIds": ["auto", "table"],
+            "allowedLayoutIds": ["auto", "table", "illustrated-table"],
             "semanticIconSlots": []
           }
         }

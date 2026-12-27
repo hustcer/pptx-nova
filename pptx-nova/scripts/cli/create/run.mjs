@@ -5,8 +5,14 @@ import {
   reviewPrompts,
   verifyDecision,
 } from '../../lib/create/decision-proof.mjs'
-import { checkTrialPair, renderTrial, trialBoard } from '../../lib/create/trial-render.mjs'
+import {
+  checkTrialPair,
+  compareArtwork,
+  renderTrial,
+  trialBoard,
+} from '../../lib/create/trial-render.mjs'
 import { storyDelivery } from '../../lib/create/story-delivery.mjs'
+import { checkLockedPlan } from '../../lib/create/visual-plan.mjs'
 import { isRouteStudy } from '../../lib/create/route-study.mjs'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import {
@@ -1118,6 +1124,7 @@ function runCreate(inputArgs) {
     verifyRequestSource(args, artifacts)
     const summary = readJson(artifacts.summary)
     validateCreateDelivery(summary, args, artifacts)
+    checkLockedPlan(lock, args.lock, contentJson)
     story.checkAssets()
     const imageReport = verifyPictures(args, artifacts)
     if (summary.imageBinding || imageReport) {
@@ -1154,7 +1161,7 @@ function runCreate(inputArgs) {
       buildAgentSummary,
     })
   }
-  if (existsSync(join(args.runDir, 'trial.json')))
+  if (existsSync(join(args.runDir, 'trial.json')) || existsSync(join(args.runDir, 'trial-audit')))
     throw Error('A trial directory cannot be used for delivery. Use a fresh run.')
   if (existsSync(artifacts.canonicalManifest))
     throw new Error(
@@ -1184,6 +1191,12 @@ function runCreate(inputArgs) {
       language: contentJson?.meta?.language ?? '',
     })
     context.artDirection = artDirection ?? null
+    try {
+      const planning = checkLockedPlan(lock, args.lock, contentJson)
+      if (planning) context.planning = planning
+    } catch (error) {
+      throw new PhaseFailure('preflight', error.message)
+    }
     summary.warnings.push(...context.warnings)
     writeFileSync(artifacts.designContext, `${JSON.stringify(context, null, 2)}\n`)
     summary.requiredReferences.push({
@@ -1292,22 +1305,30 @@ function explore(input) {
   const dir = resolveFilesystemPath(input.runDir)
   const other = resolveFilesystemPath(input.exploreWith)
   const second = { content: join(other, 'content.json'), lock: join(other, 'deck_lock.json') }
-  checkTrialPair(
+  const changes = checkTrialPair(
     readJson(input.content),
     readJson(second.content),
     readJson(input.lock),
     readJson(second.lock),
+    input.deckkit,
   )
   mkdirSync(dir)
   const a = runCreate({ ...input, runDir: join(dir, 'a'), trial: {} }).trial
-  const b = runCreate({ ...input, ...second, runDir: join(dir, 'b'), trial: { previous: a } }).trial
+  const b = runCreate({
+    ...input,
+    ...second,
+    runDir: join(dir, 'b'),
+    trial: { previous: a, artwork: changes.length > 0 },
+  }).trial
+  const details = compareArtwork(dir, changes, a, b)
   return {
     mode: 'trial',
     status: 'selection-only',
     deliveryReady: false,
     machineGatesPassed: false,
     runDir: dir,
-    gallery: trialBoard(dir, a, b),
+    gallery: trialBoard(dir, a, b, details),
+    ...(details.length ? { artwork: details } : {}),
     rendered: { a: a.rendered, b: b.rendered },
     reused: b.keys.flatMap((_, i) => (b.rendered.includes(i + 1) ? [] : [i + 1])),
   }

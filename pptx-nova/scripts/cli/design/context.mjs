@@ -16,6 +16,7 @@ Options:
 ${capabilityUsage}
   --brief <text>         User task; used as data, never as executable instructions.
   --brief-file <path>    Read the task from a UTF-8 file instead of --brief.
+  --outline <path>       Check a Create visual plan against the brief before selection.
   --deckkit <id>         Explicit target kit for Create/Refurbish; never silently substituted.
   --scenario <name>      Explicit topic routing takes priority over brief inference.
   --language <code>      Required kit language coverage.
@@ -56,6 +57,7 @@ try {
     ['workflow', 'workflow'],
     ['brief', 'brief'],
     ['brief-file', 'briefFile'],
+    ['outline', 'outlinePath'],
     ['deckkit', 'deckkit'],
     ['scenario', 'scenario'],
     ['language', 'language'],
@@ -105,6 +107,7 @@ try {
       .map((s) => s.trim())
       .filter(Boolean)
   if (args.inspectPath) args.inspect = JSON.parse(readFileSync(resolve(args.inspectPath), 'utf8'))
+  if (args.outlinePath) args.outline = JSON.parse(readFileSync(resolve(args.outlinePath), 'utf8'))
   args.capability = readCapabilityOptions(args)
   const report = prepareDesignContext(args)
   if (args.output)
@@ -113,6 +116,7 @@ try {
       label: 'design context',
     })
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`)
+  if (report.planning?.status === 'revise') process.exitCode = 1
 } catch (error) {
   process.stderr.write(`[error] ${error.message}\n`)
   process.exitCode = 1

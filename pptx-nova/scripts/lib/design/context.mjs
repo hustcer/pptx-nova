@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { CATALOG_PATH, selectDeckKit } from '../deckkits/selection.mjs'
+import { assessVisualPlan, reviewBrief } from '../create/visual-plan.mjs'
 import { buildLayoutSnapshot } from '../review/layout-snapshot.mjs'
 import { resolveFilesystemPath } from '../runtime/filesystem-paths.mjs'
 import { SKILL_ROOT } from '../runtime/skill-paths.mjs'
@@ -189,6 +190,14 @@ export function prepareDesignContext(options = {}) {
   const scopedSlides = unique(slides).sort((a, b) => a - b)
   if (options.capability !== undefined && workflow !== 'create')
     throw Error('Capability trials require workflow create')
+  let planning
+  if (options.outline !== undefined) {
+    if (workflow !== 'create' || !options.brief?.trim())
+      throw Error('--outline requires workflow create and the original brief')
+    planning = assessVisualPlan(options.outline, options.brief)
+  } else if (workflow === 'create' && options.brief) {
+    planning = { status: 'unplanned', reviewBrief: reviewBrief(options.brief) }
+  }
   const incumbent = workflow === 'edit'
   if (incumbent && deckkit)
     throw new Error(
@@ -197,14 +206,15 @@ export function prepareDesignContext(options = {}) {
   const catalogPath = resolveFilesystemPath(options.catalog ?? CATALOG_PATH)
   const pinnedRefurbish = workflow === 'refurbish' && Boolean(deckkit)
   const selection =
-    incumbent || pinnedRefurbish
+    incumbent || pinnedRefurbish || planning?.status === 'revise'
       ? null
       : selectDeckKit({
           ...options,
           deckkit: options.capability ? deckkit : undefined,
           catalog: catalogPath,
         })
-  const catalog = incumbent ? null : JSON.parse(readFileSync(catalogPath, 'utf8'))
+  const catalog =
+    selection || pinnedRefurbish ? JSON.parse(readFileSync(catalogPath, 'utf8')) : null
   const targetEntry = pinnedRefurbish ? catalog.entries.find((entry) => entry.id === deckkit) : null
   if (pinnedRefurbish && !targetEntry)
     throw new Error(`Unknown DeckKit '${deckkit}'; no substitute was selected`)
@@ -214,6 +224,18 @@ export function prepareDesignContext(options = {}) {
       ? shortlist(selection, deckkit).map((entry) => capsule(entry, catalog.entries, catalogPath))
       : []
   const warnings = [...(selection?.warnings ?? [])]
+  for (const cue of planning?.reviewBrief ?? [])
+    warnings.push(
+      `Review "${cue.phrase}" in the original brief for a possible ${cue.kind} requirement`,
+    )
+  for (const [first, next] of planning?.reviewSequence ?? [])
+    warnings.push(
+      `Slides ${first} and ${next} repeat a purpose. Check what the reader learns on the return.`,
+    )
+  if (planning?.trials?.length)
+    warnings.push(
+      'Check planned objects together on each page. Catalog eligibility alone cannot confirm fit.',
+    )
   if (pinnedRefurbish)
     warnings.push(
       'Target design is explicit; preservation and refurbishment eligibility remain owned by the normal Refurbish plan and gates, not generator selection',
@@ -241,7 +263,11 @@ export function prepareDesignContext(options = {}) {
     decisionAuthority: 'advisory',
     deliveryAuthorized: false,
     visualReviewCompleted: false,
-    query: selection?.query ?? { language: options.language || null, scenarioSource: 'incumbent' },
+    ...(planning ? { planning } : {}),
+    query: selection?.query ?? {
+      language: options.language || null,
+      scenarioSource: planning?.status === 'revise' ? 'unspecified' : 'incumbent',
+    },
     visualAuthority: {
       kind: incumbent ? 'incumbent' : deckkit ? 'explicit-deckkit' : 'undecided',
       deckkit: deckkit || null,

@@ -41,13 +41,18 @@ main assumptions in the final summary.
 1. Create run directory and check final output collision; for DeckKit-first runs prefer
    `cli/runtime/init-run.mjs`.
 2. Follow [story and art direction](design-quality.md#design-the-story-before-selecting-layouts).
-   Record the audience question, evidence and sequence in `outline.json`.
+   Record the audience question, evidence and sequence in `outline.json`. From a short topic,
+   choose a question with an observable answer. Plan a detail, a change of viewpoint and a return
+   to that detail where useful. Use only evidence available for this brief.
+   [Check the visual plan](design-quality.md#check-the-visual-plan) in the same pass.
    For a decision, [plan the opening and proof](decision-proof.md) in the same pass.
    Preserve a fixed cover or closing order. Put the answer and its test on the permitted pages.
-3. Honor a named kit or select an eligible kit with a meaningful brief and actual samples.
+3. Reconcile the brief reminders, resolve each page's combined fit with actual content, and
+   honor a named kit or select an eligible kit with a meaningful brief and actual samples.
 4. Generate `deck_lock.json` with art direction, canvas, DeckKit, theme/style, font, color,
    language, page-type decisions, and for persuasive decks the lightweight
-   narrative fields from `narrative-quality.md`.
+   narrative fields from `narrative-quality.md`. Copy the planned slide fields and
+   `planning.planSha256` as `visualPlanSha256`. Keep one full build by default.
 5. Write `content.json`, filling suitable registered semantic icon slots. Record reveal order and
    useful cross-page continuity in the existing lock using `presentation-expression.md`; a
    one-sentence prompt receives the same design judgment without extra questions.

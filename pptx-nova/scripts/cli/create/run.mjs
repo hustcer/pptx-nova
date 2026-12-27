@@ -13,6 +13,7 @@ import {
 } from '../../lib/create/trial-render.mjs'
 import { storyDelivery } from '../../lib/create/story-delivery.mjs'
 import { checkLockedPlan } from '../../lib/create/visual-plan.mjs'
+import { artworkReadback } from '../../lib/create/region-artwork.mjs'
 import { isRouteStudy } from '../../lib/create/route-study.mjs'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import {
@@ -893,7 +894,7 @@ function runApply(summary, args, artifacts) {
   )
 }
 
-function runDesignReadback(summary, args, artifacts) {
+function runDesignReadback(summary, args, artifacts, content) {
   const patch = readJson(artifacts.patch)
   const native = nativeOps(patch).length > 0
   const design = existsSync(artifacts.designPlan)
@@ -919,6 +920,14 @@ function runDesignReadback(summary, args, artifacts) {
   }
   if (!design) return
   const plan = readJson(artifacts.designPlan)
+  if (args.deckkit === 'editorial-photo' && content.slides.some((s) => s.data?.artwork)) {
+    try {
+      summary.artworkReadback = artworkReadback(content, plan, inspect)
+    } catch (error) {
+      throw new PhaseFailure('artwork-readback', error.message)
+    }
+    requireGate(summary, 'artwork-readback', true, { pages: summary.artworkReadback })
+  }
   const checkArgs = [
     DESIGN_SCRIPT,
     '--deckkit',
@@ -1220,7 +1229,7 @@ function runCreate(inputArgs) {
     runCheckLock(summary, args, artifacts)
     runDryRun(summary, args, artifacts)
     runApply(summary, args, artifacts)
-    runDesignReadback(summary, args, artifacts)
+    runDesignReadback(summary, args, artifacts, contentJson)
     story.checkReadback(revision, requireGate.bind(null, summary), runJsonPhase.bind(null, summary))
     const imageReport = verifyPictures(args, artifacts)
     if (imageReport) {

@@ -71,5 +71,7 @@ characters. Each becomes a separate native freeform named `S<zero-based slide>_A
 Use `restsOn` for an earlier support. Every lowest vertex must touch its upper edge within
 one local unit. Recheck the actual contact and occlusion at reading size after moving objects.
 Optional short labels reserve a shared bottom strip and follow their subject's horizontal center.
-Inspect the gaps at full size. To compare two drawings, keep identities, order, text and
-relationships fixed and vary the vertices or tones in a [static trial](../../../references/create/decision-proof.md#compare-two-static-layouts-only-when-the-choice-matters).
+Inspect the gaps at full size. In a [static trial](../../../references/create/decision-proof.md#compare-two-static-layouts-only-when-the-choice-matters),
+keep identities, text and support relationships fixed. Either vary vertices or tones in the
+same order, or reorder intact objects to compare occlusion. Inspect both the full page and
+the paired contact close-ups before choosing a drawing.

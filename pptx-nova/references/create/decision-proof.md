@@ -150,12 +150,22 @@ such as whether a wide opening separates a conclusion from the title. Use a fres
 directory for each invocation and the same xdoc version, fonts and field date throughout.
 
 For a same-layout [Editorial Photo artwork trial](../../assets/deckkits/editorial-photo/intent.md#editable-artwork),
-keep the layout and lock fixed, including the viewing order. Change only `points` or `tone`
-on existing `data.artwork` objects. Keep the same ids, stacking order, labels and supports.
-State one hypothesis before comparing, such as whether a foreground contour clarifies depth.
-The gallery includes equal-size drawing regions and changed pixel counts. Inspect the actual
-meaning and contact points. An unchanged drawing region, differences outside the region or
-unrelated operation changes stop the comparison.
+keep the layout and lock fixed, including the viewing order. State one hypothesis before
+comparing. Keep object ids, labels, supports and table cells fixed. Choose one experiment
+for the entire pair.
+
+- To test scale or contrast, change only `points` or `tone` on existing `data.artwork`
+  objects. Keep the array order fixed.
+- To test occlusion, reorder complete objects in `data.artwork` from back to front.
+  For example, move a rail behind a load to expose its attachment. Keep each support
+  before the object resting on it. Leave every vertex and tone unchanged.
+
+Create checks native freeform paths, frames and paint order on both builds and the full
+rebuild. The gallery shows equal-size drawing regions and, for each `restsOn` on a changed
+page, matching close-ups centered on the bottom contact span. Check whether foreground
+objects obscure a contact even when both contours are correct. The JSON result records
+the crop rectangles in PNG pixels and both stacking orders for a layer trial. An unchanged
+drawing region, differences outside the region or unrelated operation changes stop the comparison.
 
 ```sh
 node scripts/cli/create/run.mjs --content first/content.json --lock first/deck_lock.json \
@@ -175,7 +185,8 @@ the stronger visual treatment only if it preserves the reader's ability to verif
 
 Neither trial can publish. Rebuild the chosen inputs in full and examine the fresh canonical
 PNGs. Create checks the selection against the rebuilt inputs, patch, page identities, PNGs
-and rendered font metrics. Use the rebuilt candidate's `composition.reviewId` as
+and rendered font metrics. Artwork trials also bind the native layer order and contact positions.
+Repeat the comparison if an older artwork trial lacks this readback. Use the rebuilt candidate's `composition.reviewId` as
 `comparison.reviewId`. Answer `trial-selection` in the new comparison responses with the
 visible tradeoff and the result of the full check. Follow [delivery](create-runner.md#delivery-boundary)
 using the same chosen inputs, output and run directory. Omit the build-only trial flags

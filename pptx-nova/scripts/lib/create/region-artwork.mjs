@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util'
+
 // The kit owns the frame and schema. Each closed contour uses its own tight
 // PowerPoint bounds so selecting a small subject never selects the whole scene.
 function bounds(points) {
@@ -82,4 +84,56 @@ export function regionArtwork(objects, region) {
     }
   }
   return [...layers, ...labels]
+}
+
+// A matching bounding box cannot prove that the ridge is still under a foot,
+// or that a foreground shape is still in front. Check the native drawing in
+// paint order against the authored paths before trusting any close-ups.
+export function artworkReadback(content, plan, inspect) {
+  const pages = []
+  for (const [index, slide] of content.slides.entries()) {
+    const objects = slide.data?.artwork
+    if (!objects) continue
+    const region = plan.layouts[index]?.artworkRegion
+    if (!region) throw Error('Missing drawing region on slide ' + (index + 1))
+    const expected = regionArtwork(objects, region)
+    const prefix = 'S' + index + '_Art_'
+    const shapes = inspect.slides[index].shapes.filter((s) => s.name?.startsWith(prefix))
+    if (shapes.length !== objects.length)
+      throw Error('Artwork count changed on slide ' + (index + 1))
+    const contacts = []
+    for (const [i, { id, restsOn }] of objects.entries()) {
+      const shape = shapes[i]
+      const name = prefix + id
+      if (shape.name !== name) throw Error('Artwork stacking order changed at ' + name)
+      if (
+        shape.shapeType !== 'freeform' ||
+        shape.freeform?.status !== 'supported' ||
+        !isDeepStrictEqual(shape.freeform.path, expected[i].pathData)
+      )
+        throw Error('Native contour changed at ' + name)
+      const box = ['xEmu', 'yEmu', 'wEmu', 'hEmu'].map((k) => {
+        const value = shape.bbox?.[k]
+        return typeof value === 'string' && /^-?\d+$/.test(value) ? Number(value) : value
+      })
+      // Decimal inches can be rounded or truncated to whole EMUs by the writer.
+      if (
+        box.some((v, j) => !Number.isInteger(v) || Math.abs(v - expected[i].frame[j] * 914400) > 1)
+      )
+        throw Error('Native contour moved at ' + name)
+      if (!restsOn) continue
+      const [x, y, w, h] = box
+      const { width, height, commands } = shape.freeform.path
+      const feet = commands.filter((p) => p.y === height).map((p) => x + (w * p.x) / width)
+      contacts.push({
+        id,
+        restsOn,
+        bottomEmu: y + h,
+        leftEmu: Math.min(...feet),
+        rightEmu: Math.max(...feet),
+      })
+    }
+    pages.push({ slide: index + 1, order: objects.map((o) => o.id), contacts })
+  }
+  return pages
 }

@@ -19,6 +19,10 @@ import {
   compareArtwork,
 } from '../../../pptx-nova/scripts/lib/create/trial-render.mjs'
 import { prepareDesignContext } from '../../../pptx-nova/scripts/lib/design/context.mjs'
+import {
+  artworkReadback,
+  regionArtwork,
+} from '../../../pptx-nova/scripts/lib/create/region-artwork.mjs'
 
 const temp = () => mkdtempSync(join(tmpdir(), 'design-study-'))
 test('same facts support two proof directions and a reversible headline tied to notes', () => {
@@ -416,6 +420,80 @@ test('a same-layout trial freezes labels, object identity, relationships, copy a
   assert.throws(() => compare(b), /Hold content/)
 })
 
+function stackedStudy(front) {
+  const study = loadStudy(100)
+  const objects = study.content.slides[0].data.artwork
+  objects.splice(front ? 2 : 1, 0, {
+    id: 'rail',
+    tone: 'sea',
+    points: [
+      [100, 410],
+      [900, 410],
+      [900, 520],
+      [100, 520],
+    ],
+  })
+  return study
+}
+
+test('a stacking trial moves intact objects and keeps supports behind the same subjects', () => {
+  const a = stackedStudy(false)
+  const b = stackedStudy(true)
+  const compare = () => checkTrialPair(a.content, b.content, a.lock, b.lock)
+  assert.deepEqual(compare(), [
+    {
+      slide: 1,
+      objects: ['rail', 'load'],
+      stacking: { a: ['platform', 'rail', 'load'], b: ['platform', 'load', 'rail'] },
+    },
+  ])
+  const objects = b.content.slides[0].data.artwork
+  objects[2].tone = 'ink'
+  assert.throws(compare, /Hold content/)
+  objects[2].tone = 'sea'
+  objects[1].points[0][0] += 1
+  assert.throws(compare, /Hold content/)
+  objects[1].points[0][0] -= 1
+  objects.reverse()
+  assert.throws(compare, /supports behind/)
+})
+
+test('artwork readback checks the actual contour, native order and foot positions', () => {
+  const { content } = stackedStudy(true)
+  content.slides[0].data.artwork[1].points[1][1] = 0
+  const artworkRegion = [1, 0, 10, 3]
+  const plan = { layouts: [{ artworkRegion }] }
+  const shapes = regionArtwork(content.slides[0].data.artwork, artworkRegion)
+    .filter((o) => o.kind === 'contour')
+    .map(({ name, frame, pathData }) => {
+      const [xEmu, yEmu, wEmu, hEmu] = frame.map((v) => Math.round(v * 914400))
+      return {
+        name: 'S0_' + name,
+        shapeType: 'freeform',
+        freeform: { status: 'supported', path: pathData },
+        bbox: { xEmu, yEmu, wEmu, hEmu },
+      }
+    })
+  const check = (items) => artworkReadback(content, plan, { slides: [{ shapes: items }] })
+  const [page] = check(shapes)
+  const [foot] = page.contacts
+  assert.equal(foot.id, 'load')
+  assert.equal(foot.restsOn, 'platform')
+  assert.equal(foot.bottomEmu, shapes[0].bbox.yEmu)
+  assert.equal(foot.leftEmu, shapes[1].bbox.xEmu)
+  assert.equal(foot.rightEmu, shapes[1].bbox.xEmu + shapes[1].bbox.wEmu)
+  assert.throws(() => check(shapes.slice(1)), /count changed/)
+  assert.throws(() => check([...shapes].reverse()), /stacking order/)
+  const shifted = structuredClone(shapes)
+  assert.equal(shifted[1].bbox.yEmu, 0)
+  shifted[1].bbox.yEmu = null
+  assert.throws(() => check(shifted), /contour moved/)
+  shifted[1].bbox.yEmu = -500
+  assert.throws(() => check(shifted), /contour moved/)
+  shapes[1].freeform.path.commands[0].y -= 5
+  assert.throws(() => check(shapes), /contour changed/)
+})
+
 test(
   'native table trials render independently, reject stale selection and rebuild the winner',
   {
@@ -424,16 +502,15 @@ test(
   () => {
     const root = temp()
     const pair = join(root, 'pair')
-    const input = (id, width) => {
+    const input = (id, { content, lock }) => {
       const folder = join(root, id)
       mkdirSync(folder)
-      const { content, lock } = loadStudy(width)
       writeJson(join(folder, 'content.json'), content)
       writeJson(join(folder, 'deck_lock.json'), lock)
       return folder
     }
-    const a = input('narrow', 80)
-    const b = input('wide', 150)
+    const a = input('narrow', loadStudy(80))
+    const b = input('wide', loadStudy(150))
     const build = (folder, target) => [
       skillPath('scripts/cli/create/run.mjs'),
       '--deckkit',
@@ -457,6 +534,9 @@ test(
     assert.deepEqual(report.reused, [])
     assert.ok(report.artwork[0].changedPixels > 0)
     assert.match(readFileSync(report.gallery, 'utf8'), /viewBox/)
+    const [contact] = report.artwork[0].contacts
+    assert.deepEqual(contact.a.slice(2), contact.b.slice(2))
+    assert.match(readFileSync(report.gallery, 'utf8'), /load on platform/)
     const winner = join(pair, 'b')
     assert.equal(existsSync(join(winner, 'create-binding.json')), false)
     const selected = ['--selected-trial', winner]
@@ -465,6 +545,12 @@ test(
     assert.equal(result.machineGatesPassed, true)
     const first = read(join(pair, 'a', 'trial.json'))
     const second = read(join(winner, 'trial.json'))
+    const altered = structuredClone(second)
+    altered.artworkReadback[0].contacts[0].bottomEmu += 914400
+    writeJson(join(winner, 'trial.json'), altered)
+    const drift = runNodeStatus([...build(b, 'altered-contact'), ...selected], 1)
+    assert.match(drift.stdout + drift.stderr, /rebuild changed artworkReadback/)
+    writeJson(join(winner, 'trial.json'), second)
     const preview = join(winner, 'gallery', 'slide-1.png')
     const original = readFileSync(preview)
     writeFileSync(preview, readFileSync(join(pair, 'a', 'gallery', 'slide-1.png')))
@@ -481,5 +567,26 @@ test(
     writeFileSync(join(winner, 'gallery', 'slide-1.png'), 'stale')
     const changed = runNodeStatus([...build(b, 'changed'), ...selected], 1)
     assert.match(changed.stdout + changed.stderr, /rebuild drift/)
+    const behind = input('behind', stackedStudy(false))
+    const front = input('front', stackedStudy(true))
+    const layers = JSON.parse(runNode([...build(behind, 'layers'), '--explore-with', front]).stdout)
+    assert.deepEqual(layers.artwork[0].stacking.b, ['platform', 'load', 'rail'])
+    assert.ok(layers.artwork[0].changedPixels > 0)
+    assert.match(readFileSync(layers.gallery, 'utf8'), /Back to front/)
+    // Preserve the per-object operations but move a contour over the table.
+    const layerDir = join(root, 'layers')
+    const before = read(join(layerDir, 'a', 'trial.json'))
+    const after = read(join(layerDir, 'b', 'trial.json'))
+    const patchPath = join(layerDir, 'b', 'patch.json')
+    const patch = read(patchPath)
+    const rail = (op) => (op.name ?? op.shape?.name) === 'S0_Art_rail'
+    assert.ok(patch.ops.some(rail))
+    patch.ops = [...patch.ops.filter((op) => !rail(op)), ...patch.ops.filter(rail)]
+    writeJson(patchPath, patch)
+    after.patch = fileIdentity(patchPath).sha256
+    assert.throws(
+      () => compareArtwork(layerDir, layers.artwork, before, after),
+      /outside the declared artwork/,
+    )
   },
 )

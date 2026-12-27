@@ -23,14 +23,35 @@ export function checkTrialPair(first, second, a, b, deckkit) {
       first.meta?.deckkit === 'editorial-photo' && (!deckkit || deckkit === first.meta.deckkit),
       'unregistered artwork trial',
     )
-    const objects = left.filter((item, i) => !right[i] || hash(item) !== hash(right[i]))
-    changes.push({ slide: index + 1, objects: objects.map((item) => item.id) })
+    const order = left.map((item) => item.id)
+    const next = right.map((item) => item.id)
+    if (hash(order) !== hash(next)) {
+      // A stacking study can only permute complete, uniquely identified subjects.
+      for (const items of [left, right]) {
+        const seen = new Set()
+        for (const { id, restsOn } of items) {
+          need(
+            !seen.has(id) && (!restsOn || seen.has(restsOn)),
+            'Hold content and keep supports behind their subjects',
+          )
+          seen.add(id)
+        }
+      }
+      const objects = order.filter((id, i) => next[i] !== id)
+      changes.push({ slide: index + 1, objects, stacking: { a: order, b: next } })
+    } else {
+      const objects = left.filter((item, i) => hash(item) !== hash(right[i]))
+      changes.push({ slide: index + 1, objects: objects.map((item) => item.id) })
+    }
   }
+  const stacking = changes.some((change) => change.stacking)
   const source = (content, lock) => {
     const copy = structuredClone(content)
     for (const page of copy.slides) {
       if (!changes.length) delete page.layoutId
-      else if (Array.isArray(page.data?.artwork)) {
+      else if (stacking && Array.isArray(page.data?.artwork)) {
+        page.data.artwork.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+      } else if (Array.isArray(page.data?.artwork)) {
         for (const item of page.data.artwork) {
           delete item.points
           delete item.tone
@@ -48,7 +69,7 @@ export function checkTrialPair(first, second, a, b, deckkit) {
   }
   need(
     source(first, a) === source(second, b),
-    'Hold content, kit and review conditions fixed. Vary layoutId or registered contour geometry and tones separately.',
+    'Hold content, kit and review conditions fixed. Compare layout, contour geometry and tones, or stacking order separately.',
   )
   return changes
 }
@@ -117,6 +138,7 @@ function identity(summary, args, artifacts) {
     lock: hash(lock),
     content: hash(read(args.content)),
     patch: fileSha256(artifacts.patch),
+    ...(summary.artworkReadback ? { artworkReadback: summary.artworkReadback } : {}),
   }
 }
 function metrics(m, n) {
@@ -201,16 +223,40 @@ export function renderTrial(summary, args, artifacts, runJsonPhase, previous) {
   return { ...current, pages, rendered: selected }
 }
 
+// Center the same-size crops on each version's actual feet. A changed
+// foreground can hide even a subject that did not itself move.
+function contactViews(a, b, width, height, size) {
+  const sx = width / Number(size.wEmu)
+  const sy = height / Number(size.hEmu)
+  const byId = new Map(b.contacts.map((c) => [c.id, c]))
+  need(a.contacts.length === byId.size, 'support count changed')
+  return a.contacts.map((first) => {
+    const second = byId.get(first.id)
+    need(second?.restsOn === first.restsOn, 'support changed for ' + first.id)
+    const span = Math.max(...[first, second].map((c) => (c.rightEmu - c.leftEmu) * sx))
+    const w = Math.min(width, Math.ceil(Math.max(width / 16, span + width / 30)))
+    const h = Math.min(height, Math.ceil(Math.max(height / 14, w / 4)))
+    const crop = (c) => [
+      Math.max(0, Math.min(width - w, Math.round(((c.leftEmu + c.rightEmu) * sx - w) / 2))),
+      Math.max(0, Math.min(height - h, Math.round(c.bottomEmu * sy - h / 2))),
+      w,
+      h,
+    ]
+    return { id: first.id, restsOn: first.restsOn, a: crop(first), b: crop(second) }
+  })
+}
+
 // Check the two emitted patches as well as the authoring inputs. Auto layout,
 // font fitting or a moved anchor can otherwise change unrelated objects.
 export function compareArtwork(dir, changes, a, b) {
   if (!changes.length) return []
   const names = new Set()
-  for (const { slide, objects } of changes)
-    for (const id of objects) {
+  for (const { slide, objects, stacking } of changes)
+    for (const id of stacking?.a ?? objects) {
       names.add('S' + (slide - 1) + '_Art_' + id)
       names.add('S' + (slide - 1) + '_ArtLabel_' + id)
     }
+  const stackingOnly = changes.some((change) => change.stacking)
   const fixed = (side, trial) => {
     const patch = join(dir, side, 'patch.json')
     need(fileSha256(patch) === trial.patch, 'patch drift in trial ' + side)
@@ -219,7 +265,22 @@ export function compareArtwork(dir, changes, a, b) {
         fileSha256(join(dir, side, 'gallery', image(i + 1))) === page.sha,
         'preview drift in trial ' + side + ' on slide ' + (i + 1),
       )
-    return read(patch).ops.filter((op) => !names.has(op.name ?? op.shape?.name))
+    const ops = read(patch).ops
+    const name = (op) => op.name ?? op.shape?.name
+    if (!stackingOnly) return ops.filter((op) => !names.has(name(op)))
+    // Keep each subject's operations intact, including style and text edits.
+    // Retain creation slots so a contour cannot cross a label or a native table.
+    const subjects = new Map([...names].map((id) => [id, []]))
+    const outside = []
+    for (const op of ops) {
+      const subject = subjects.get(name(op))
+      if (!subject) outside.push(op)
+      else {
+        subject.push(op)
+        if (op.op.startsWith('add-')) outside.push({ artwork: op.op, slide: op.slide })
+      }
+    }
+    return { outside, subjects: [...subjects] }
   }
   need(hash(fixed('a', a)) === hash(fixed('b', b)), 'objects outside the declared artwork changed')
   const plans = ['a', 'b'].map((side) => read(join(dir, side, 'design-plan.json')))
@@ -228,7 +289,7 @@ export function compareArtwork(dir, changes, a, b) {
     if (!changes.some((change) => change.slide === i + 1))
       need(page.sha === b.pages[i].sha, 'unrelated page changed on slide ' + (i + 1))
   }
-  return changes.map(({ slide, objects }) => {
+  return changes.map(({ slide, objects, stacking }) => {
     const [left, right] = plans.map((plan) => plan.layouts[slide - 1])
     need(
       left.artworkRegion &&
@@ -263,8 +324,48 @@ export function compareArtwork(dir, changes, a, b) {
       }
     }
     need(changedPixels > 0, 'no visible change in the drawing region on slide ' + slide)
-    return { slide, objects, changedPixels, width, height, region: [x0, y0, x1 - x0, y1 - y0] }
+    const [pageA, pageB] = [a, b].map((trial) =>
+      trial.artworkReadback?.find((p) => p.slide === slide),
+    )
+    need(pageA && pageB, 'missing native artwork readback on slide ' + slide)
+    need(
+      stacking
+        ? hash(stacking) === hash({ a: pageA.order, b: pageB.order })
+        : hash(pageA.order) === hash(pageB.order),
+      'unexpected stacking order on slide ' + slide,
+    )
+    const contacts = contactViews(pageA, pageB, width, height, size)
+    return {
+      slide,
+      objects,
+      ...(stacking ? { stacking } : {}),
+      contacts,
+      changedPixels,
+      width,
+      height,
+      region: [x0, y0, x1 - x0, y1 - y0],
+    }
   })
+}
+
+function drawingDetail(detail, side, path) {
+  if (!detail) return ''
+  const crop = (box) =>
+    `<svg viewBox="${box.join(' ')}"><image href="${path}" width="${detail.width}" height="${detail.height}"/></svg>`
+  const order = detail.stacking
+    ? '<p>Back to front · ' + detail.stacking[side].join(' → ') + '</p>'
+    : ''
+  const contacts = detail.contacts.map(
+    (c) =>
+      '<figure><figcaption>' +
+      c.id +
+      ' on ' +
+      c.restsOn +
+      '</figcaption>' +
+      crop(c[side]) +
+      '</figure>',
+  )
+  return crop(detail.region) + order + '<div>' + contacts.join('') + '</div>'
 }
 
 export function trialBoard(dir, a, b, details = []) {
@@ -291,17 +392,7 @@ export function trialBoard(dir, a, b, details = []) {
               '" src="' +
               path +
               '">' +
-              (detail
-                ? '<svg viewBox="' +
-                  detail.region.join(' ') +
-                  '"><image href="' +
-                  path +
-                  '" width="' +
-                  detail.width +
-                  '" height="' +
-                  detail.height +
-                  '"/></svg>'
-                : '') +
+              drawingDetail(detail, id, path) +
               '</a>'
             )
           })
@@ -316,7 +407,7 @@ export function trialBoard(dir, a, b, details = []) {
   const path = join(dir, 'compare.html')
   writeFileSync(
     path,
-    '<!doctype html><meta charset="utf-8"><title>Create trials</title><style>body{font:16px system-ui;background:#eee;padding:2vw}section{display:flex;gap:1vw}a{width:49%}img{width:100%}</style><h1>Selection only · rebuild before delivery</h1>' +
+    '<!doctype html><meta charset="utf-8"><title>Create trials</title><style>body{font:16px system-ui;background:#eee;padding:2vw}section{display:flex;gap:1vw}a{width:49%;color:inherit;text-decoration:none;overflow-wrap:anywhere}img,svg{display:block;width:100%;margin:8px 0}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}figure{margin:0;max-width:380px}</style><h1>Selection only · rebuild before delivery</h1>' +
       html,
     { flag: 'wx' },
   )
@@ -334,7 +425,7 @@ export function checkSelection(summary, args, artifacts, manifest) {
   const selected = read(join(dir, 'trial.json'))
   const actual = identity(summary, args, artifacts)
   for (const [k, v] of Object.entries(actual))
-    need(hash(v) === hash(selected[k]), 'rebuild changed ' + k)
+    need(Object.hasOwn(selected, k) && hash(v) === hash(selected[k]), 'rebuild changed ' + k)
   need(selected.pages.length === actual.keys.length, 'wrong page count')
   for (const [i, page] of selected.pages.entries()) {
     const n = i + 1

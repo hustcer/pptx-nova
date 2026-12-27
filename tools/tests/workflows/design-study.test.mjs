@@ -126,3 +126,44 @@ test(
     assert.match(runNodeStatus(args(fixture), 1).stderr, /Changed photograph/)
   },
 )
+
+test('replay timing separates archived candidates and refuses partial or duplicated arms', async () => {
+  const { replaySummary } = await import('../../lib/replay-summary.mjs')
+  const rows = tasks.flatMap(({ id, pages }) =>
+    ['A', 'B', 'C'].map((arm) => ({
+      id,
+      pages,
+      arm,
+      renders: 1,
+      renderMs: 35.4,
+      elapsedMs: arm === 'A' ? 100 : 150,
+      matchesArchive: arm !== 'C',
+    })),
+  )
+  rows[2].elapsedMs = 1200
+  const result = replaySummary(rows)
+  assert.deepEqual(result.medianMs, { A: 100, B: 150, C: 150 })
+  assert.equal(result.slowest.elapsedMs, 1200)
+  assert.equal(result.renders, 36)
+  assert.equal(result.pages, 108)
+  assert.equal(result.matchesArchive, 24)
+  assert.equal(result.replayWithinExpressBudget, true)
+  for (const row of rows) if (row.arm === 'B') row.elapsedMs++
+  assert.equal(replaySummary(rows).replayWithinExpressBudget, false)
+  assert.throws(() => replaySummary(rows.slice(1)), /complete triples/)
+  assert.throws(() => replaySummary([...rows.slice(1), rows[3]]), /duplicate arm/)
+  for (const invalid of [
+    { renders: undefined },
+    { renders: 0 },
+    { renders: 0.5 },
+    { renderMs: -1 },
+    { renderMs: 200 },
+  ]) {
+    assert.throws(
+      () => replaySummary([{ ...rows[0], ...invalid }, ...rows.slice(1)]),
+      /Invalid render/,
+    )
+  }
+  rows[0].elapsedMs = 0
+  assert.throws(() => replaySummary(rows), /Invalid elapsed/)
+})

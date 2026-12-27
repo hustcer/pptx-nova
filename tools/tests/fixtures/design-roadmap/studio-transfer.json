@@ -1,0 +1,27 @@
+{
+  "brand": "NORI",
+  "brief": "NORI 摄影工坊月会。比较门店面积与坪效，展示取景四象限、打样顺序和纸样色谱。每页配讲稿、转场和元素动画。无照片，使用中英混排和原生示意。",
+  "stores": [
+    { "id": "lake", "name": "湖滨", "area": 80, "sales": 96000 },
+    { "id": "east", "name": "东岸", "area": 40, "sales": 72000 },
+    { "id": "bridge", "name": "桥西", "area": 60, "sales": 54000 }
+  ],
+  "frames": ["居中", "偏置", "远景", "近景"],
+  "steps": ["选片", "打样", "交付"],
+  "proof": "打样",
+  "samples": [
+    { "id": "silk", "name": "丝绸", "tone": "mist", "fill": "card" },
+    { "id": "grain", "name": "粗纹", "tone": "sea", "fill": "line" },
+    { "id": "matte", "name": "哑光", "tone": "ink", "fill": "bg2" },
+    { "id": "gloss", "name": "亮面", "tone": "accent", "fill": "ring30" }
+  ],
+  "offset": 0.26,
+  "order": ["opening", "stores", "sales", "framing", "proof", "paper"],
+  "revision": {
+    "order": ["opening", "stores", "sales", "paper", "framing", "proof"],
+    "stores": ["east", "lake", "bridge"],
+    "samples": ["matte", "gloss", "grain", "silk"],
+    "steps": ["选片", "校色", "裁切", "打样", "签样", "交付"],
+    "offset": 0.74
+  }
+}

@@ -104,11 +104,16 @@ function assertCartesian(design, { assertFrame }) {
       throw Error(`${key}: invalid capacity`)
 }
 function checkCartesian(design, op, fail) {
+  const name = op.name ?? op.shape?.name ?? ''
   // Exhibit specimens have their own bounded renderer; editorial chrome remains unchanged.
-  if (/^S\d+_Exhibit/.test(op.name ?? op.shape?.name ?? '')) return
+  if (/^S\d+_Exhibit/.test(name)) return
+  const diagram = /^S\d+_Diagram/.test(name)
   if (op.op === 'set-shape' && parseFloat(op.line?.width) > 1)
     fail('Cartesian structural outlines are hairlines')
-  if (op.op === 'add-shape' && !['rectangle', 'oval'].includes(op.kind))
+  if (
+    op.op === 'add-shape' &&
+    !['rectangle', 'oval', ...(diagram ? ['round-rect'] : [])].includes(op.kind)
+  )
     fail('Unregistered Cartesian shape')
   if (op.op === 'add-chart' && !['column', 'line'].includes(op.kind))
     fail('Unregistered Cartesian chart')

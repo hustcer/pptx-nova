@@ -202,6 +202,12 @@ export function render(design, content, layouts, assets) {
           surface: C.paper,
           reverse: C.white,
           openSteps: true,
+          corners: 'round',
+          branchConnector: 'elbow',
+          gradient: {
+            header: [C.ink, C.sea],
+            bar: [C.accent, C.sea],
+          },
         })
       } else if (c.kind === 'contour') {
         op('add-freeform', { ...rect, path: c.pathData })

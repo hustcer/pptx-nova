@@ -3,6 +3,66 @@ import { directedLink } from './directed-links.mjs'
 
 export const diagramName = (slide, key) => 'S' + slide + '_Diagram' + key
 
+const TEXT_ONLY_STYLES = new Set(['number', 'heading', 'caption', 'plain', 'note'])
+const BRANCH_RELATIONS = new Set(['hierarchy', 'mechanism', 'decomposition'])
+
+function nodeShapeKind(plan, n, paint) {
+  if (!n.focus && TEXT_ONLY_STYLES.has(n.style)) return 'rectangle'
+  // Contiguous stacked decomposition bars must remain sharp rectangles so segments abut cleanly.
+  if (plan.relation === 'decomposition' && (n.style === 'bar' || n.style === 'stripe'))
+    return 'rectangle'
+  return paint.corners === 'sharp' ? 'rectangle' : 'round-rect'
+}
+
+function nodeFill(plan, n, fill, paint) {
+  if (!fill) return { type: 'none' }
+  const grad = paint.gradient
+  if (grad && typeof grad === 'object') {
+    const key = n.focus
+      ? 'focus'
+      : n.style === 'header'
+        ? 'header'
+        : n.style === 'panel'
+          ? 'panel'
+          : plan.relation === 'funnel' && (n.style === 'bar' || n.style === 'stripe')
+            ? n.style
+            : null
+    const stops = key ? grad[key] : null
+    if (Array.isArray(stops) && stops.length === 2 && stops[0] && stops[1]) {
+      return {
+        type: 'gradient',
+        angle: key === 'bar' || key === 'stripe' ? 0 : 135,
+        stops: [
+          { position: 0, color: stops[0] },
+          { position: 1, color: stops[1] },
+        ],
+      }
+    }
+  }
+  return { type: 'solid', color: fill }
+}
+
+function nodeEffect(n, fill, paint) {
+  if (paint.shadow && fill && (n.focus || n.style === 'panel' || n.style === 'header')) {
+    return {
+      shadow: {
+        color: paint.shadow.color ?? paint.ink,
+        alpha: paint.shadow.alpha ?? 0.12,
+        blur: paint.shadow.blur ?? '6pt',
+        distance: paint.shadow.distance ?? '2pt',
+        angle: paint.shadow.angle ?? 90,
+      },
+    }
+  }
+  return { inherit: false }
+}
+
+function connectorKind(plan, paint) {
+  if (paint.connectorKind) return paint.connectorKind
+  if (BRANCH_RELATIONS.has(plan.relation)) return paint.branchConnector ?? 'elbow'
+  return 'straight'
+}
+
 export function renderDiagram(p, slide, plan, fonts, paint) {
   const name = (key) => diagramName(slide, key)
   const { ink, accent, soft, panel, surface, reverse, rule } = paint
@@ -26,16 +86,17 @@ export function renderDiagram(p, slide, plan, fonts, paint) {
         : ['heading', 'number', 'caption'].includes(n.style)
           ? accent
           : ink
-    p.shape(slide, id, 'rectangle', ...n.frame)
+    const kind = nodeShapeKind(plan, n, paint)
+    p.shape(slide, id, kind, ...n.frame)
     if (n.text) p.ops.at(-1).text = n.text
     const outlined = paint.outline && !n.focus && n.style === 'panel' && !open
     p.ops.push({
       op: 'set-shape',
       slide,
       shape: { name: id },
-      fill: fill ? { type: 'solid', color: fill } : { type: 'none' },
+      fill: nodeFill(plan, n, fill, paint),
       line: outlined ? { color: rule, width: '0.75pt' } : { noLine: true },
-      effect: { inherit: false },
+      effect: nodeEffect(n, fill, paint),
     })
     if (!n.text) continue
     const display = ['number', 'heading'].includes(n.style)
@@ -47,6 +108,7 @@ export function renderDiagram(p, slide, plan, fonts, paint) {
       color,
       bold: !display && Boolean(n.focus || n.style === 'header' || n.style === 'caption'),
     })
+    const cardPad = kind === 'round-rect' && fill ? '0.06in' : '0in'
     p.ops.push(
       {
         op: 'set-paragraph',
@@ -66,14 +128,15 @@ export function renderDiagram(p, slide, plan, fonts, paint) {
         frame: {
           marginTop: '0in',
           marginBottom: '0in',
-          marginLeft: n.style === 'note' ? '0.1in' : '0in',
-          marginRight: '0in',
+          marginLeft: n.style === 'note' ? '0.1in' : cardPad,
+          marginRight: n.style === 'note' ? '0in' : cardPad,
           verticalAnchor: 'middle',
           autofit: { mode: 'none' },
         },
       },
     )
   }
+  const kind = connectorKind(plan, paint)
   for (const edge of plan.links) {
     const op = directedLink(
       slide,
@@ -81,6 +144,7 @@ export function renderDiagram(p, slide, plan, fonts, paint) {
       name(edge.from),
       name(edge.to),
       accent,
+      { kind },
     )
     op.begin.site = edge.begin
     op.end.site = edge.end

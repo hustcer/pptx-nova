@@ -99,6 +99,13 @@ export function renderPulsePlan(design, layouts, content, options = {}) {
           reverse: C.deep,
           rule: C.connector,
           outline: true,
+          corners: 'round',
+          branchConnector: 'elbow',
+          gradient: {
+            header: [C.ink, C.ice],
+            panel: [C.rule, C.track],
+            bar: [C.accent, C.connector],
+          },
         })
       } else if (c.kind === 'text') {
         p.textbox(s, name, x, y, w, h)

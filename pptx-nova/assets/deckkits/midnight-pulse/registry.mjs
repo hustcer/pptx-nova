@@ -83,7 +83,12 @@ function checkPulse(design, op, fail) {
       !/(TrendChart|Gauge[0-2])$/.test(name))
   )
     fail('Only registered single-series pulse evidence charts are allowed')
-  if (op.op === 'add-shape' && !['ellipse', 'rectangle'].includes(op.kind))
+  if (
+    op.op === 'add-shape' &&
+    !['ellipse', 'rectangle', ...(/^S\d+_Diagram/.test(name) ? ['round-rect'] : [])].includes(
+      op.kind,
+    )
+  )
     fail('Only flat native pulse shapes are allowed')
   if (
     op.op === 'add-freeform' &&
@@ -136,7 +141,7 @@ function checkPulse(design, op, fail) {
     if (
       key === 'fill' &&
       ['gradient', 'picture', 'pattern'].includes(v.type) &&
-      !(v.type === 'gradient' && /_Atmosphere[0-2]$/.test(name))
+      !(v.type === 'gradient' && /_(?:Atmosphere[0-2]$|Diagram)/.test(name))
     )
       fail('Only registered background atmosphere may use gradients')
     for (const [k, child] of Object.entries(v)) walk(child, k)

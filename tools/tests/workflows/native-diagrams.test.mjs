@@ -134,6 +134,37 @@ test('each registered host keeps all labels, emphasis and native connections acr
   assert.equal(paints.size, 3)
 })
 
+test('diagram material primitives emit kit-appropriate shapes, gradients and elbow routing', () => {
+  for (const [id, build] of Object.entries(kits)) {
+    const content = diagramContent(id, sample)
+    const { patch } = build(content)
+    const shapeOp = (name) => patch.ops.find((o) => o.op === 'add-shape' && o.name === name)
+    const setOp = (name) => patch.ops.find((o) => o.op === 'set-shape' && o.shape?.name === name)
+    const linksOn = (slide) =>
+      patch.ops.filter((o) => o.op === 'add-connector' && o.slide === slide)
+
+    // Framed cards and focused timeline badges use rounded corners; stacked decomposition stays flush.
+    assert.equal(shapeOp('S0_DiagramStep3').kind, 'round-rect')
+    assert.equal(shapeOp('S4_DiagramStep2').kind, 'round-rect')
+    assert.equal(shapeOp('S7_DiagramBar0').kind, 'round-rect')
+    assert.equal(shapeOp('S8_DiagramShare0').kind, 'rectangle')
+
+    // Branching diagrams use orthogonal elbow connectors; linear/loop diagrams stay straight.
+    for (const slide of [6, 8, 10])
+      assert.ok(linksOn(slide).length > 0 && linksOn(slide).every((o) => o.kind === 'elbow'))
+    for (const slide of [0, 4, 5, 11])
+      assert.ok(linksOn(slide).length > 0 && linksOn(slide).every((o) => o.kind === 'straight'))
+
+    // Gradient material is opt-in per kit while respecting Cartesian's flat editorial language.
+    const headerFill = setOp('S3_DiagramLayer0').fill
+    if (id === 'cartesian') assert.equal(headerFill.type, 'solid')
+    else {
+      assert.equal(headerFill.type, 'gradient')
+      assert.equal(headerFill.stops.length, 2)
+    }
+  }
+})
+
 function boundary(schema, max, i = 0) {
   if (schema.const) return schema.const
   if (schema.enum) return schema.enum[i]

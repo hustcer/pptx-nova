@@ -9,12 +9,16 @@ export function diagramReadback(content, plan, inspect, patch) {
   const fills = new Map()
   const textColors = new Map()
   const lineColors = new Map()
+  const connectorKinds = new Map()
   for (const op of patch.ops) {
     const name = op.shape?.name ?? op.name
     if (!name?.startsWith(diagramName(op.slide, ''))) continue
     if (op.op === 'set-shape' && op.fill) fills.set(name, op.fill)
     if (op.op === 'set-run' && op.font?.color) textColors.set(name, op.font.color)
-    if (op.op === 'add-connector') lineColors.set(name, op.line?.color)
+    if (op.op === 'add-connector') {
+      lineColors.set(name, op.line?.color)
+      connectorKinds.set(name, op.kind ?? 'straight')
+    }
   }
   const pages = []
   for (const [i, slide] of content.slides.entries()) {
@@ -37,11 +41,13 @@ export function diagramReadback(content, plan, inspect, patch) {
       const shape = get(n.key)
       if (shape?.shapeType !== 'autoShape') fail(n.key)
       const fill = fills.get(shape.name)
+      const filled = fill?.type === 'solid' || fill?.type === 'gradient'
       if (
         !fill ||
         shape.fillType !== fill.type ||
         (fill.type === 'solid' && (!fill.color || shape.fillColor !== fill.color)) ||
-        ((!n.text || n.focus) && fill.type !== 'solid')
+        (fill.type === 'gradient' && (!Array.isArray(fill.stops) || fill.stops.length < 2)) ||
+        ((!n.text || n.focus) && !filled)
       )
         fail(n.key + ' fill')
       const runs = shape.fontFacts?.filter((f) => f.scope === 'textRun' && f.text) ?? []
@@ -60,8 +66,9 @@ export function diagramReadback(content, plan, inspect, patch) {
       const key = e.from + 'To' + e.to
       const shape = get(key)
       const line = shape?.connector
+      const expectedKind = connectorKinds.get(shape.name) ?? 'straight'
       if (
-        line?.kind !== 'straight' ||
+        line?.kind !== expectedKind ||
         shape.lineNoFill ||
         !shape.lineColor ||
         shape.lineColor !== lineColors.get(shape.name) ||

@@ -244,17 +244,19 @@ export function composeCartesianDeck(design, content, options = {}) {
           })),
         })
       } else if (c.kind === 'nativeDiagram') {
-        const { ink, accent, bg, bg2, card, line } = design.colors
+        const { ink, accent, bg, bg2, card, line, specimenStone } = design.colors
         renderDiagram(p, s, c, design.fonts, {
           ink,
           accent,
           soft: card,
           panel: bg2,
-          secondary: design.colors.specimenStone,
+          secondary: specimenStone,
           surface: bg,
           reverse: card,
           rule: line,
           outline: true,
+          corners: 'round',
+          branchConnector: 'elbow',
         })
       } else if (c.kind === 'exhibit') {
         renderCartesianExhibit({ p, s, c, design, text, named })

@@ -474,8 +474,24 @@ test('artwork readback checks the actual contour, native order and foot position
         bbox: { xEmu, yEmu, wEmu, hEmu },
       }
     })
-  const check = (items) => artworkReadback(content, plan, { slides: [{ shapes: items }] })
+  const ops = shapes.map(({ name }) => ({ op: 'add-freeform', slide: 0, name }))
+  const check = (items, patch = { ops }) =>
+    artworkReadback(content, plan, { slides: [{ shapes: items }] }, patch)
   const [page] = check(shapes)
+  const renamed = structuredClone(shapes)
+  renamed[1].name = '!!load'
+  const patch = {
+    ops: [
+      ...ops,
+      { op: 'set-shape', slide: 0, shape: { name: 'S0_Art_load' }, name: '!!first' },
+      { op: 'set-shape', slide: 0, shape: { name: '!!first' }, name: '!!load' },
+      { op: 'set-shape', slide: 1, shape: { name: '!!load' }, name: '!!other' },
+    ],
+  }
+  assert.deepEqual(check(renamed, patch), [page])
+  assert.throws(() => check(shapes, patch), /stacking order|count changed/)
+  assert.throws(() => check([...renamed].reverse(), patch), /stacking order/)
+  assert.throws(() => check([...renamed, renamed[1]], patch), /count changed/)
   const [foot] = page.contacts
   assert.equal(foot.id, 'load')
   assert.equal(foot.restsOn, 'platform')
@@ -492,6 +508,46 @@ test('artwork readback checks the actual contour, native order and foot position
   assert.throws(() => check(shifted), /contour moved/)
   shapes[1].freeform.path.commands[0].y -= 5
   assert.throws(() => check(shapes), /contour changed/)
+})
+
+test('Create follows artwork across a two-page Morph', { skip: !process.env.XDOC_TEST_BIN }, () => {
+  const root = temp()
+  const { content, lock } = loadStudy(80)
+  const next = loadStudy(150)
+  content.slides.push(...next.content.slides)
+  lock.slides.push(...next.lock.slides)
+  const choreography = {
+    schemaVersion: 'pptx-patch/v1',
+    ops: [
+      ...[0, 1].map((slide) => ({
+        op: 'set-shape',
+        slide,
+        shape: { name: 'S' + slide + '_Art_load' },
+        name: '!!load',
+      })),
+      {
+        op: 'set-slide-transition',
+        slide: 1,
+        kind: 'morph',
+        morphMode: 'by-object',
+        duration: 900,
+      },
+    ],
+  }
+  const args = [skillPath('scripts/cli/create/run.mjs'), '--deckkit', 'editorial-photo']
+  for (const [key, value] of Object.entries({ content, lock, choreography })) {
+    const path = join(root, key + '.json')
+    writeJson(path, value)
+    args.push('--' + key, path)
+  }
+  const dir = join(root, 'run')
+  args.push('--run-dir', dir, '--output', join(root, 'result.pptx'), '--json')
+  args.push('--xdoc-bin', process.env.XDOC_TEST_BIN, '--progress', 'off')
+  assert.equal(JSON.parse(runNode(args).stdout).machineGatesPassed, true)
+  const { slides } = read(join(dir, 'design-inspect.json'))
+  assert.equal(slides[1].transition.kind, 'morph')
+  for (const slide of slides)
+    assert.equal(slide.shapes.filter((s) => s.name === '!!load').length, 1)
 })
 
 test(

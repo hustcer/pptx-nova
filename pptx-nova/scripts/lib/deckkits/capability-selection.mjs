@@ -31,6 +31,14 @@ export function readCapabilityOptions(args) {
   }
 }
 
+function needsAssets(name, input) {
+  if (name !== 'region-artwork') return Boolean(input.photo)
+  return (
+    Array.isArray(input.slides) &&
+    input.slides.some((slide) => Object.keys(slide?.imageSlots ?? {}).length)
+  )
+}
+
 export function describeCapability({ name, input, require: required = [], assets }) {
   if (typeof name !== 'string' || !Object.hasOwn(requirements, name))
     throw Error('Unknown capability. Expected ' + Object.keys(requirements).join(', '))
@@ -44,7 +52,7 @@ export function describeCapability({ name, input, require: required = [], assets
     throw Error(
       'Expected distinct requirements for ' + name + ' from ' + requirements[name].join(', '),
     )
-  if (assets && (!input.photo || name === 'ordered-comparison'))
+  if (assets && (!needsAssets(name, input) || name === 'ordered-comparison'))
     throw Error('Unexpected --assets for this input')
   return { name, require: required, inputSha256: hash(input), rendered: false }
 }
@@ -125,7 +133,7 @@ export function trialCapability(id, query, { input, assets }, bundled) {
       status: 'unknown',
       reason: 'No verified adapter for this catalog entry and capability',
     }
-  if (input.photo && (!assets || !existsSync(assets)))
+  if (needsAssets(name, input) && (!assets || !existsSync(assets)))
     return { status: 'missing', reason: 'Photo input needs an existing --assets manifest' }
   if (
     id === 'editorial-photo' &&

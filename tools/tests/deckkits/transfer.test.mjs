@@ -164,6 +164,38 @@ function photoInput() {
   return { task, assets: createAssetContext(manifest, path), image }
 }
 
+test('region artwork trials resolve bound photographs on other pages only', () => {
+  const { task, assets } = photoInput()
+  const { plan, manifest } = fitCapability('editorial-photo', 'overview-detail', task, assets)
+  const input = plan.content
+  const mixed = assets.manifestPath + '.mixed.json'
+  save(mixed, manifest)
+  const drawing = input.slides[1]
+  delete drawing.imageSlots
+  drawing.layoutId = 'panoramic-band'
+  drawing.data.artwork = [
+    {
+      id: 'hill',
+      tone: 'ink',
+      points: [
+        [0, 900],
+        [500, 100],
+        [900, 900],
+      ],
+    },
+  ]
+  const trial = (path) =>
+    selectDeckKit({ capability: { name: 'region-artwork', input, assets: path } })
+  const missing = trial().rejected.find((e) => e.id === 'editorial-photo')
+  assert.equal(missing.capability.status, 'missing')
+  const [candidate] = trial(mixed).ranked
+  assert.equal(candidate.capability.pages[0].native.image, 1)
+  assert.equal(candidate.capability.pages[1].native.freeform, 1)
+  drawing.imageSlots = input.slides[0].imageSlots
+  const conflict = trial(mixed).rejected.find((e) => e.id === 'editorial-photo')
+  assert.match(conflict.capability.reason, /unbound region/)
+})
+
 test('reframing pins the verified nested image path and rejects conflicting credit', () => {
   const { task, assets } = photoInput()
   const manifest = read(assets.manifestPath)

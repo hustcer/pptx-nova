@@ -80,7 +80,9 @@ export function checkBottleViews(shapes, source) {
       Math.abs(center(b) - center(c)) < 3 &&
         Math.abs(c.yEmu + c.hEmu - b.yEmu) < 3 &&
         Math.abs(c.wEmu / b.wEmu - 0.54) < 0.002 &&
-        b.yEmu + b.hEmu < s.yEmu &&
+        // The gap is 0.013 of the stage, relative to a 0.09-high caption strip.
+        Math.abs(s.yEmu - b.yEmu - b.hEmu - (s.hEmu * 13) / 90) < 3 &&
+        (i < 2 || c.yEmu >= parts[i + 6].bbox.yEmu + parts[i + 6].bbox.hEmu) &&
         b.xEmu >= s.xEmu &&
         b.xEmu + b.wEmu <= s.xEmu + s.wEmu,
       'Detached bottle part',

@@ -54,11 +54,16 @@ test('speaker scripts follow stable page IDs, reject missing notes, credits and 
     'Photo credit: A. Artist',
     '摄影：张三\nCC BY-SA 4.0',
     '图片署名：张三',
+    '图片来源：张三\n授权：CC BY 4.0',
+    '图源：张三\n许可协议：CC BY 4.0',
+    '使用许可：CC BY-SA 4.0\n授权方式：书面许可',
     'Credits: Alice',
   ]) {
     lock.delivery.notes[0].text = text
     assert.throws(build, /credit/)
   }
+  lock.delivery.notes[0].text = '先看水岸的走向。\n图源：张三\n许可协议：CC BY 4.0'
+  assert.equal(build().notes[1].text, lock.delivery.notes[0].text)
   lock.delivery.notes.pop()
   lock.delivery.notes[0].text = 'Read the shoreline.'
   assert.throws(build, /missing/i)

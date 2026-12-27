@@ -2,6 +2,19 @@
 // xdoc dry-run remains the authority for effect parameters and timing grammar.
 const object = (value) => value && typeof value === 'object' && !Array.isArray(value)
 
+// Follow one slide's operations in order. Morph can rename a DeckKit object
+// before or after its animation binding, including multiple times.
+export function targetIdentity(ops, created) {
+  let name = created.name
+  let animated = false
+  for (const op of ops.slice(ops.indexOf(created) + 1)) {
+    if (op.op === 'set-shape' && op.shape?.name === name && op.name) name = op.name
+    if (op.op === 'set-slide-animations')
+      animated = op.animations?.some((a) => (a.target?.shape ?? a.shape)?.name === name)
+  }
+  return { name, animated }
+}
+
 export function composeChoreography({ basePatch, choreography, slideCount }) {
   if (
     !object(choreography) ||

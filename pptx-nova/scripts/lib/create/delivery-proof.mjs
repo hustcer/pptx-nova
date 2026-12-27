@@ -1,6 +1,7 @@
 // Bind planned claims to real slide identities. Human review still owns whether
 // the visible evidence answers the question, including chart label visibility.
 import { isDeepStrictEqual as equal } from 'node:util'
+import { targetIdentity } from '../animation/animation-choreography.mjs'
 import { readPptxPackage } from '../pptx/pptx-package.mjs'
 import {
   nativeChartMatches,
@@ -19,7 +20,8 @@ const manualKinds = new Set(['constraint', 'deliverable', 'speaker-notes', 'tran
 function hasScript(body, title) {
   const credit =
     /^(?:(?:photos?|photograph(?:y|s)?|images?|sources?|credits?|licen[cs]es?|摄影(?:师|署名)?|图片(?:来源|署名)?|图源|署名|版权|来源)\s*(?:credits?|by)?\s*[:：©]|photo(?:graph)? by\b|摄影与授权|©|https?:\/\/)/i
-  const license = /^(?:CC0\b|CC[\s-]+BY\b|Creative Commons\b)/i
+  const license =
+    /^(?:CC0\b|CC[\s-]+BY\b|Creative Commons\b|(?:授权(?:方式)?|许可协议|使用许可)\s*[:：])/i
   return body.split('\n').some((value) => {
     const line = value.trim()
     return line && line !== title && !credit.test(line) && !license.test(line)
@@ -159,19 +161,6 @@ function verifyArrangement(check, items, readback) {
         [0, 1].some((k) => frames.slice(1).every((f, i) => before(frames[i], f, k))),
       id + ' needs ordered separate steps',
     )
-}
-
-// Keep the lock keyed to the original DeckKit name, even if choreography
-// renames an object before or after the animation binding.
-function targetIdentity(ops, created) {
-  let name = created.name
-  let animated = false
-  for (const op of ops.slice(ops.indexOf(created) + 1)) {
-    if (op.op === 'set-shape' && op.shape?.name === name && op.name) name = op.name
-    if (op.op === 'set-slide-animations')
-      animated = op.animations?.some((a) => (a.target?.shape ?? a.shape)?.name === name)
-  }
-  return { name, animated }
 }
 
 export function checkTargets(checks, patch, inspect) {

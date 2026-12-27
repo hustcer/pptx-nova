@@ -30,6 +30,9 @@ test('bottle views reject detached caps and ambiguous offsets independently of c
   }))
   checkBottleViews(parts, t)
   checkProductFrame({ index: 1, shapes: parts }, t, false)
+  const misplaced = structuredClone(parts)
+  for (const i of [2, 3, 6, 7]) misplaced[i].bbox.yEmu -= 0.51 * 445000
+  assert.throws(() => checkProductFrame({ index: 1, shapes: misplaced }, t, false), /Detached/)
   const crossed = structuredClone(parts)
   for (const i of [0, 4, 8]) {
     const distance = parts[9].bbox.xEmu - parts[8].bbox.xEmu

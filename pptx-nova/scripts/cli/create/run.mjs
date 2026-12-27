@@ -949,7 +949,7 @@ function runDesignReadback(summary, args, artifacts, content, delivery) {
   const plan = readJson(artifacts.designPlan)
   if (args.deckkit === 'editorial-photo' && content.slides.some((s) => s.data?.artwork)) {
     try {
-      summary.artworkReadback = artworkReadback(content, plan, inspect)
+      summary.artworkReadback = artworkReadback(content, plan, inspect, patch)
     } catch (error) {
       throw new PhaseFailure('artwork-readback', error.message)
     }

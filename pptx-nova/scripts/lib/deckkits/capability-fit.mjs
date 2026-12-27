@@ -268,7 +268,7 @@ function route(input, assets) {
   }
 }
 
-function regionStudy(content) {
+function regionStudy(content, assets) {
   need(
     content.meta?.deckkit === 'editorial-photo' && !content.photo,
     'Expected Editorial Photo content with registered drawing regions',
@@ -277,7 +277,7 @@ function regionStudy(content) {
     content.slides?.some((slide) => slide.data?.artwork?.length),
     'Supply at least one drawing in data.artwork',
   )
-  const { patch } = editorial.createDeck(content)
+  const { patch } = editorial.createDeck(content, { assets })
   return {
     plan: { content, patch },
     scope: 'Editable contours in registered Editorial Photo regions.',

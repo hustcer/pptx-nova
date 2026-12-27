@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
+import { targetIdentity } from '../animation/animation-choreography.mjs'
 
 // The kit owns the frame and schema. Each closed contour uses its own tight
 // PowerPoint bounds so selecting a small subject never selects the whole scene.
@@ -89,7 +90,7 @@ export function regionArtwork(objects, region) {
 // A matching bounding box cannot prove that the ridge is still under a foot,
 // or that a foreground shape is still in front. Check the native drawing in
 // paint order against the authored paths before trusting any close-ups.
-export function artworkReadback(content, plan, inspect) {
+export function artworkReadback(content, plan, inspect, patch) {
   const pages = []
   for (const [index, slide] of content.slides.entries()) {
     const objects = slide.data?.artwork
@@ -98,13 +99,22 @@ export function artworkReadback(content, plan, inspect) {
     if (!region) throw Error('Missing drawing region on slide ' + (index + 1))
     const expected = regionArtwork(objects, region)
     const prefix = 'S' + index + '_Art_'
-    const shapes = inspect.slides[index].shapes.filter((s) => s.name?.startsWith(prefix))
+    const ops = patch.ops.filter((op) => op.slide === index)
+    const names = objects.map(({ id }) => {
+      const matches = ops.filter((op) => op.op === 'add-freeform' && op.name === prefix + id)
+      if (matches.length !== 1) throw Error('Missing or ambiguous contour ' + prefix + id)
+      return targetIdentity(ops, matches[0]).name
+    })
+    // Preserve paint order and still reject unexpected contours in the original namespace.
+    const shapes = inspect.slides[index].shapes.filter(
+      (s) => s.name?.startsWith(prefix) || names.includes(s.name),
+    )
     if (shapes.length !== objects.length)
       throw Error('Artwork count changed on slide ' + (index + 1))
     const contacts = []
     for (const [i, { id, restsOn }] of objects.entries()) {
       const shape = shapes[i]
-      const name = prefix + id
+      const name = names[i]
       if (shape.name !== name) throw Error('Artwork stacking order changed at ' + name)
       if (
         shape.shapeType !== 'freeform' ||

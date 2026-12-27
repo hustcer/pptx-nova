@@ -50,6 +50,8 @@ export function photoColors(design, palette) {
     if (!value) throw Error('Missing palette role ' + role)
     colors[role] = value
   }
+  colors.print_orange = C[palette + '_print_mid']
+  colors.print_red = colors.sea
   return colors
 }
 
@@ -300,7 +302,7 @@ export function resolvePhoto(design, content) {
           ((illustrated || preview) && family.role === 'statement')
         )
           groupCopy(design, plan.components, layoutId)
-        if (['saffron', 'iris', 'indigo'].includes(palette) && layoutId === 'statement')
+        if (layoutId === 'statement')
           plan.components.find((c) => c.name === 'Title').color = 'signal'
         if (preview) for (const c of plan.components) if (c.kind === 'image') c.kind = 'placeholder'
         return [

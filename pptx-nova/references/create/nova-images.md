@@ -269,8 +269,8 @@ alone cannot release the deck. Keep the private state and prompt exports out of 
 
 ## Editorial Photo storyboard
 
-Editorial Photo 2.2 defaults to `saffron` with ivory, espresso, gold and orange.
-Pin `indigo` for the previous palette and flat picture guides. Use
+Editorial Photo defaults to `saffron` with ivory, espresso, gold and orange.
+All palettes share the same editable picture guides and layout geometry. Use
 `"meta": {"deckkit": "editorial-photo", "photoPalette": "auto"}` for a first pass.
 The opening title and label supply Chinese or English keywords. Storybooks favor
 `iris`, craft and food `clay`, care and travel `azure`, and hardware and architecture

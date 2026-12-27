@@ -605,22 +605,16 @@ test('bundled template has 14 empty native picture placeholders above their guid
   assert.equal(count, 14)
 })
 
-test('iris and indigo triptychs alternate flat mats and reverse the middle guide', () => {
-  for (const photoPalette of ['iris', 'indigo']) {
-    const { patch, designPlan } = createDeck({
-      ...template,
-      meta: { ...template.meta, photoPalette },
-    })
-    const spread = designPlan.layouts.find(
-      (layout) => layout.components.filter((c) => c.kind === 'placeholder').length === 3,
+test('all photo palettes preserve Saffron geometry, drawing order and guide typography', () => {
+  const render = (photoPalette) => {
+    const { patch } = createDeck({ ...template, meta: { ...template.meta, photoPalette } })
+    return JSON.stringify(patch.ops, (_, value) =>
+      typeof value === 'string' && /^[A-F0-9]{6}$/.test(value) ? 'COLOR' : value,
     )
-    const ops = patch.ops.filter((o) => o.slide === spread.slideIndex)
-    const mats = ops.filter((o) => o.shape?.name?.endsWith('Mat') && o.fill)
-    assert.equal(new Set(mats.map((o) => o.fill.color)).size, 3)
-    const guides = ops.filter((o) => o.shape?.name?.endsWith('Guide') && o.font)
-    assert.equal(guides[1].font.color, patch.ops[0].colors.lt1)
-    assert.equal(guides[0].font.color, patch.ops[0].colors.dk1)
-    assert.equal(guides[2].font.color, patch.ops[0].colors.dk1)
+  }
+  const reference = render('saffron')
+  for (const palette of ['iris', 'indigo', 'clay', 'azure', 'graphite']) {
+    assert.equal(render(palette), reference, palette)
   }
 })
 
@@ -654,9 +648,6 @@ test('saffron prints stay inside the slot and meet across paired and triptych gu
       assert.equal(objects.filter((o) => o.op === 'add-freeform').length, slots.length * 2)
     }
   }
-  const legacy = structuredClone(template)
-  legacy.meta.photoPalette = 'indigo'
-  assert.ok(!createDeck(legacy).patch.ops.some((o) => o.op === 'add-freeform'))
   assert.ok(!createDeck(sample).patch.ops.some((o) => o.op === 'add-freeform'))
 })
 

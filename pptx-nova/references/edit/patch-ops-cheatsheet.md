@@ -138,7 +138,7 @@ table setter 已全部并入对应的聚合 op
 | `add-equation`    | 内建排版或外部 SVG，或可编辑的 `native-omml`，见 `../content/formulas.md`                                                  |
 | `add-video`       | 加视频，含 poster frame                                                                                                    |
 | `add-ole-object`  | 嵌入 OLE 对象（Excel/Word/PDF 等），含 ProgID 与 icon                                                                      |
-| `add-group`       | 创建空 group shape，可后续填子 shape                                                                                       |
+| `add-group`       | 创建空组；运行时披露 `shapes` 时可传同页至少两个形状选择器，按绘制顺序组合主体，复核遮挡与动画目标                         |
 | `add-connector`   | 加连接线（`kind: straight / elbow / curve`）                                                                               |
 | `add-freeform`    | 显式形状框与整数 viewport；`path.commands` 使用 move / line / cubic / close，以运行时 schema 为准。                        |
 | `add-table`       | 加表，可内联 `style`，可从非空矩形 `data` 推断行列                                                                         |

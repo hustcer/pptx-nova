@@ -6,6 +6,7 @@ import { verifyComparison } from '../../../pptx-nova/scripts/lib/review/design-q
 import {
   inspectComposition,
   compositionNote,
+  photoReviewNote,
 } from '../../../pptx-nova/scripts/lib/create/composition.mjs'
 
 const contract = { canvas: { widthIn: 12, heightIn: 7 } }
@@ -68,6 +69,49 @@ test('mirroring a photo does not hide a split sequence, small logos do not count
     ],
   )
   assert.deepEqual(inspectComposition({ ops }, 5).prompts, [])
+})
+
+test('new split reviews cover the entire run including both sides of a local repair', () => {
+  const ops = [0, 1, 2].flatMap((slide) => spread(slide, '0in', 'image-' + slide))
+  const composition = inspectComposition({ ops }, 3, contract)
+  assert.match(photoReviewNote(composition.forms), /3\/3.*crowds/)
+  assert.equal(photoReviewNote(['data', 'other']), '')
+  composition.deliveryVersion = 1
+  const decision = {
+    slide: 2,
+    decision: 'revised',
+    observation: 'Leaves were cut off',
+    action: 'Changed crop',
+    recheck: 'Leaves visible',
+  }
+  const comparison = {
+    reference: 'Sample',
+    kept: 'Margins',
+    departure: 'New crops',
+    revision: 'Restored leaves',
+    responses: { 'sequence-1': decision },
+  }
+  const check = () =>
+    verifyComparison(composition, { designReview: { comparison, weakestSlide: decision } })
+  const sequence = ['Whole tree', 'Leaf edge', 'Vein detail'].map((observation, i) => ({
+    slide: i + 1,
+    observation,
+  }))
+  for (const invalid of [
+    undefined,
+    [sequence[1]],
+    sequence.slice().reverse(),
+    sequence.map((s) => ({ ...s, observation: 'Looks fine' })),
+    [...sequence.slice(0, 2), { slide: 3, observation: '<check>' }],
+  ]) {
+    decision.sequence = invalid
+    assert.throws(check, /sequence-1.*1, 2, 3/)
+  }
+  decision.sequence = sequence
+  check()
+  delete composition.prompts[0].requiresSequenceReview
+  delete decision.sequence
+  check()
 })
 
 test('repeated pictures on the same slides have distinct targets independent of sequences', () => {

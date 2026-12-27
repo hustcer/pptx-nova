@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { basename, dirname, resolve } from 'node:path'
 import {
+  canonicalFindingNotes,
   readBoundVisualEvidence,
   fileSha256,
   REVIEW_CHECKS,
@@ -391,12 +392,32 @@ function makeReport(args) {
     report.artifacts.manifest = args.manifest
   }
   if (args.mode === 'create') {
+    if (manifest?.policyId !== 'pptx-visual-oracle-create/v1') {
+      issue(
+        report,
+        'error',
+        'create-policy-required',
+        'Create requires bound visual evidence with --visual-mode create',
+      )
+    } else if (manifest.decision.action !== 'proceed') {
+      const { action, reasons } = manifest.decision
+      issue(
+        report,
+        'error',
+        'create-evidence-blocked',
+        [
+          `Create visual evidence: ${action}`,
+          ...(Array.isArray(reasons) ? reasons : []),
+          ...canonicalFindingNotes(manifest),
+        ].join('; '),
+      )
+    }
     report.designReview = args.designReview
       ? JSON.parse(readFileSync(args.designReview, 'utf8'))
       : null
     for (const message of validateDesignReview(report.designReview, report.binding))
       issue(report, 'error', 'design-review-incomplete', message)
-    if (args.runDir && args.candidate === resolve(args.runDir, 'candidate.pptx')) {
+    if (args.candidate && basename(args.candidate) === 'candidate.pptx') {
       const path = resolve(dirname(args.candidate), 'quality.json')
       if (existsSync(path)) {
         const { composition } = JSON.parse(readFileSync(path, 'utf8'))
@@ -456,8 +477,13 @@ try {
   if (args.json) process.stdout.write(JSON.stringify(report, null, 2) + '\n')
   else {
     process.stdout.write('pptx-nova visual review: ' + report.status + '\n')
+    if (args.mode === 'create' && report.status !== 'fail')
+      process.stdout.write(
+        'Before publication use Create --finalize or the manual visual-evidence-gate with --lock.\n',
+      )
     process.stdout.write('- slides reviewed: ' + report.summary.slidesReviewed + '\n')
     process.stdout.write('- errors: ' + report.summary.errors + '\n')
+    for (const error of report.errors) process.stdout.write('- ' + error.message + '\n')
     process.stdout.write('- warnings: ' + report.summary.warnings + '\n')
     process.stdout.write('- report: ' + args.output + '\n')
   }

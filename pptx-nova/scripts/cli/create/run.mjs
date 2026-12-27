@@ -22,7 +22,7 @@ import {
   verifyRequestPages,
   verifyRequestSource,
 } from '../../lib/create/request-delivery.mjs'
-import { compositionNote } from '../../lib/create/composition.mjs'
+import { compositionNote, photoReviewNote } from '../../lib/create/composition.mjs'
 import { checkNativeReadback, nativeOps } from '../../lib/create/native-readback.mjs'
 import { captureVisualBinding, fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
 import { selectContrast } from '../../lib/review/rendered-contrast.mjs'
@@ -760,6 +760,8 @@ function runBuild(summary, args, artifacts, content, story, delivery) {
     writeFileSync(artifacts.quality, JSON.stringify(quality, null, 2) + '\n')
   }
   summary.composition = quality.composition
+  const photoNote = photoReviewNote(quality.composition.forms)
+  if (photoNote) summary.warnings.push(photoNote)
   for (const prompt of quality.composition.prompts)
     summary.warnings.push('Design review ' + compositionNote(prompt))
   requireGate(summary, 'build', Array.isArray(patch?.ops) && patch.ops.length > 0, {

@@ -25,6 +25,18 @@ function checkDecision(value, slides, id) {
     )
 }
 
+function checkSequence(sequence, slides, id) {
+  if (
+    !Array.isArray(sequence) ||
+    sequence.length !== slides.length ||
+    sequence.some((entry, i) => entry?.slide !== slides[i] || !observation(entry.observation)) ||
+    new Set(sequence.map((entry) => entry.observation.trim())).size !== slides.length
+  )
+    throw Error(
+      `Review ${id} as a whole. Add sequence: [{slide, observation}, ...] with distinct visible evidence for slides ${slides.join(', ')} in order.`,
+    )
+}
+
 // Legacy frozen builds have no composition report.
 export function verifyComparison(composition, review) {
   if (composition === undefined) return
@@ -45,9 +57,11 @@ export function verifyComparison(composition, review) {
   const expected = new Set(prompts.map(({ id }) => id))
   for (const id of Object.keys(responses))
     if (!expected.has(id)) throw Error('Unexpected comparison.responses key: ' + id)
-  for (const { id, slides } of prompts) {
-    if (composition.deliveryVersion === 1) checkDecision(responses[id], slides, id)
-    else if (!observation(responses[id]))
+  for (const { id, slides, requiresSequenceReview } of prompts) {
+    if (composition.deliveryVersion === 1) {
+      checkDecision(responses[id], slides, id)
+      if (requiresSequenceReview) checkSequence(responses[id].sequence, slides, id)
+    } else if (!observation(responses[id]))
       throw Error('Review ' + id + ' on slides ' + slides.join(', ') + ' in comparison.responses')
   }
   if (composition.deliveryVersion === 1) {

@@ -120,6 +120,7 @@ try {
     candidate: args.candidate,
     reference: args.reference,
     review: args.review,
+    requireCreate: Boolean(args.lock),
     expectedDesignMode,
     expectedMode: args['rendered-contrast'],
     translationEvidence: args.translationEvidence,

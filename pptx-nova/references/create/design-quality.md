@@ -46,6 +46,11 @@ outline, lock, quality report and review as working documents. No additional app
    maintained extension path. Never inject arbitrary ops into choreography. Compare photo candidates
    at the actual crop. Check resolution, light, busy edges, licensing, subject visibility and
    whether each picture proves its caption. Reject near-duplicates without a narrative reason.
+   In landscapes and architecture prefer empty views, soft directional light, legible depth
+   and a clear focal point. Reject tour groups, bright clothing or faces competing with the
+   subject. A distant figure can supply scale when relevant. Respect briefs about people.
+   If a crop sacrifices the subject, choose another source. For a change of viewpoint,
+   verify that the visible relationship actually changes. Magnification alone shows detail.
 7. **Prove and refine.** For ambitious or unfamiliar work test the opening, most difficult
    explanation and a contrasting spread with real copy and assets in a separate pilot directory.
    Reuse a suitable existing proof for small familiar jobs. During the usual motion build pass
@@ -225,7 +230,15 @@ When `quality.json.composition.deliveryVersion` is 1, use its fresh `reviewId` i
 Use `keep` with a visible reason for deliberate repetition. Use `revise` for an unresolved
 problem, retain the rejected review and repair the source. Build and inspect the full deck
 again in a fresh directory before recording `revised`. Missing labels, stale data and lost
-objects require repair even if other checks passed. Repetition prompts are advisory.
+objects require repair even if other checks passed.
+
+For a delivery v1 prompt with `requiresSequenceReview: true`, add `sequence` to its decision.
+Use an array of `{ "slide": 3, "observation": "..." }` entries in the exact order of
+`prompt.slides`, one distinct visible observation per page. Compare the overview with captions
+covered. Identify what the eye can follow or compare across the run. If pages merely exchange
+sides, try a wider establishing view, a detail or a paired comparison using relevant material.
+Recheck the new run boundaries after any change. A local crop fix alone cannot justify the run.
+Keep repeated framing when it serves a comparison, progression or explicit brief.
 
 ## Give the reader a way to check the decision
 

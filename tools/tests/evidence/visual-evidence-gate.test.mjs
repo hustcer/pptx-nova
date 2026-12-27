@@ -144,8 +144,8 @@ test('mixed watermark pixel changes require review even with candidate-checks as
   assert.equal(evaluate(), 'passed')
 })
 
-function runGate(manifest, expectedStatus, output = '') {
-  const args = [gateScript, '--manifest', manifest, '--json']
+function runGate(manifest, expectedStatus, output = '', options = []) {
+  const args = [gateScript, '--manifest', manifest, '--json', ...options]
   if (output) args.push('--output', output)
   const result = spawnSync(process.execPath, args, {
     cwd: repository,
@@ -246,6 +246,17 @@ function runVisualReview(fixture, mode, count = 2) {
   ]
   return spawnSync(process.execPath, args, { encoding: 'utf8' })
 }
+
+test('a Create lock cannot authorize delivery with passing regression evidence', () => {
+  const f = scopedFixture()
+  const lock = join(f.root, 'deck_lock.json')
+  writeFileSync(lock, JSON.stringify({ artDirection: { mode: 'read' } }))
+  const candidate = ['--candidate', f.candidate]
+  assert.equal(runGate(f.manifestPath, 0, '', candidate).deliveryAuthorized, true)
+  const report = runGate(f.manifestPath, 3, '', [...candidate, '--lock', lock])
+  assert.equal(report.deliveryAuthorized, false)
+  assert.match(report.errors.join(' '), /Create requires/)
+})
 
 test('regression visual bindings accept the selected slide scope and still reject missing or stale artifacts', () => {
   const f = scopedFixture()

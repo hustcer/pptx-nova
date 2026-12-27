@@ -130,7 +130,9 @@ registered content, check the final lock/patch/assets, dry-run, apply, inspect, 
 and structure checks, vision, then canonical `visual-audit --visual-mode create`. Assert semantic
 success and zero high/medium vision findings **before** starting the full render. Review the exact
 canonical PNGs, record the Create design/visual reviews, and consume them with
-`visual-evidence-gate.mjs --candidate ... --review ... --lock ...`. Keep the applicable high-risk,
+`visual-evidence-gate.mjs --candidate ... --review ... --lock ...`. The lock requires Create evidence.
+This standalone gate does not verify the runner's composition prompts. Review sequences on the
+final manual pages, and always use `--finalize` for standard runs. Keep the applicable high-risk,
 compatibility, clean-open and Morph checks. Publish only those reviewed candidate bytes to the
 unoccupied requested output and record both SHA-256 values; do not label this a standard-runner
 `delivered` result or claim registered-layout readback for replaced specimen bodies.
@@ -247,7 +249,7 @@ slide number from the manifest or a numeric loop: a lexical listing or shell glo
 A locally assembled overview is a reading aid for rhythm; judge craft on the full-size PNGs.
 Review narrative and brand quality as applicable. Record the actual
 design judgment following [Design quality](design-quality.md), then record the actual
-review using `node <skill-root>/scripts/cli/review/visual-review.mjs --mode create --candidate <run-dir>/candidate.pptx
+review using `node <skill-root>/scripts/cli/review/visual-review.mjs --mode create --run-dir <run-dir> --candidate <run-dir>/candidate.pptx
 --manifest <run-dir>/visual-evidence/manifest.json --previews <run-dir>/visual-evidence
 --design-review <run-dir>/design_review.json --slides-reviewed <count>` and the required `--check` values from that helper's help. Record only
 checks actually performed; the helper validates the record, it does not understand images.

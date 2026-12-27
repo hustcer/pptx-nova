@@ -57,7 +57,16 @@ node <skill-root>/scripts/cli/assets/native-artwork.mjs \
   --spec <run-dir>/native-artwork.json --output <run-dir>/native-artwork.patch.json
 ```
 
-This works without selecting a kit. It emits additions only, not a new slide or automatic application.
+This works without selecting a kit. Add an optional `groupName` to select the generated motif as
+one object. For a subject already drawn with named native parts, use a separate spec with the
+same CLI, for example `{"slide":0,"groupName":"Boat","members":["Hull","Mast","Sail"]}`.
+Check that the runtime discloses `add-group.shapes`. Use zero-based slide indexes. Compose the
+group operation after drawing and styling adjacent parts in paint order. Keep foreground masks,
+captions, reflections and independently animated parts separate. Group meaningful movable subjects
+where useful. Texture strokes can remain independent. Avoid grouping an entire illustration just
+to reduce the count. Inspect the group and its children and compare a test move on a copy with
+the original PNG, checking occlusion, timing targets and unrelated pages. Respect kit restrictions.
+
 Use the same palette roles as the deck and compose through its owned layout/patch contract before
 check-lock, dry-run and canonical review. The shared motifs are starting points; new subjects extend
 this shared layer or use other supported native objects, rather than duplicating kit-specific implementations.

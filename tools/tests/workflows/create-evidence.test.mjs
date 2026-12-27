@@ -184,7 +184,7 @@ test('Create input binding rejects edited or omitted choreography and a changed 
   }
 })
 
-function review(f) {
+function review(f, expectedStatus = 0) {
   const path = join(f.root, 'visual_review.json')
   const designPath = join(f.root, 'design_review.json')
   writeFileSync(
@@ -213,9 +213,36 @@ function review(f) {
     ],
     { encoding: 'utf8' },
   )
-  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.status, expectedStatus, result.stderr || result.stdout)
   return path
 }
+
+test('a completed Create review cannot override canonical stop or pending confirmation', () => {
+  for (const [action, assurance, outcome] of [
+    ['stop', 'content-blocked', 'fail'],
+    ['require-human-confirmation', 'candidate-only', 'inconclusive'],
+  ]) {
+    const f = fixture()
+    f.manifest.decision = { action, assurance, reasons: ['Review required'] }
+    f.manifest.checks.find((c) => c.id === 'policy').outcome = outcome
+    f.manifest.checks.find((c) => c.id === 'pdf-final-layout').outcome = outcome
+    f.manifest.findings = [
+      ...Array.from({ length: 6 }, () => ({ severity: 'low', kind: 'arrangement-imbalance' })),
+      {
+        severity: 'high',
+        kind: 'rendered-text-frame-overflow',
+        slide: 1,
+        candidates: [{ shapeName: 'Cover' }],
+      },
+    ]
+    writeFileSync(f.manifestPath, JSON.stringify(f.manifest))
+    const report = JSON.parse(readFileSync(review(f, 1)))
+    assert.equal(report.status, 'fail')
+    assert.equal(report.errors[0].code, 'create-evidence-blocked')
+    assert.ok(report.errors[0].message.includes(action))
+    assert.match(report.errors[0].message, /rendered-text-frame-overflow .*slide 1 .*Cover/)
+  }
+})
 
 test('create requires a completed review and binds candidate plus exact PDF/PNG evidence', () => {
   const f = fixture()

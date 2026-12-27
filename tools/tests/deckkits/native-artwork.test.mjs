@@ -102,6 +102,58 @@ test('shared artwork CLI works without a selected DeckKit and preserves occupied
   assert.deepEqual(readFileSync(output), before)
 })
 
+test('native artwork CLI can group one generated motif or explicit existing members', () => {
+  const root = mkdtempSync(join(tmpdir(), 'native-group-'))
+  const spec = join(root, 'spec.json')
+  const output = join(root, 'patch.json')
+  function run(value, expectedStatus = 0) {
+    writeFileSync(spec, JSON.stringify(value))
+    const result = spawnSync(
+      process.execPath,
+      [
+        'pptx-nova/scripts/cli/assets/native-artwork.mjs',
+        '--spec',
+        spec,
+        '--output',
+        output,
+        '--overwrite',
+      ],
+      { encoding: 'utf8' },
+    )
+    assert.equal(result.status, expectedStatus, result.stderr)
+    return JSON.parse(readFileSync(output))
+  }
+  const subject = { slide: 2, groupName: 'Boat' }
+  const frame = [1, 1, 3, 2]
+  for (const kind of NATIVE_ARTWORK_KINDS) {
+    const motif = run({
+      slide: 2,
+      groupName: 'Illustration',
+      prefix: 'Detail',
+      frame,
+      kind,
+      palette: { surface: 'FFFFFF', ink: '112233', accent: 'AABBCC', secondary: 'DDEEFF' },
+    })
+    assert.deepEqual(motif.ops.at(-1), {
+      op: 'add-group',
+      slide: 2,
+      name: 'Illustration',
+      shapes: createNativeArtwork({ frame, kind }).map(({ name }) => ({ name: 'Detail_' + name })),
+    })
+  }
+  const existing = run({ ...subject, members: ['Hull', 'Sail'] })
+  assert.deepEqual(existing.ops, [
+    {
+      op: 'add-group',
+      slide: 2,
+      name: 'Boat',
+      shapes: [{ name: 'Hull' }, { name: 'Sail' }],
+    },
+  ])
+  for (const invalid of [['Hull'], ['Hull', 'Hull'], ['Hull', 'Boat'], ['Hull', ' '], null])
+    assert.deepEqual(run({ ...subject, members: invalid }, 1), existing)
+})
+
 test('shared artwork CLI refuses an output symlink that aliases its input', (t) => {
   if (process.platform === 'win32') return t.skip('POSIX symlink test')
   const root = mkdtempSync(join(tmpdir(), 'native-artwork-alias-')),

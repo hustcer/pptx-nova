@@ -133,8 +133,9 @@ Use these only to choose the entry reference; the routing table owns details.
 - **Local CLI license / renewal / authorization failure**: `references/runtime/licensing.md`;
   choose the helper action by user intent. For file verification only, stop after `verify`.
 - **Create**: `references/create/create-runner.md`, `references/create/design-quality.md` and `references/create/presentation-expression.md`; the design floor and proactive icons/motion apply even to a one-sentence Express brief. Formal/high-risk work also follows the Studio/design-lock references.
-  Check canonical evidence and `native-semantic-readback` for directed links and chart scales.
-  After actual PNG review, use `--finalize --visual-review` to publish the same hash-bound candidate without rendering again.
+  Check canonical evidence and `native-semantic-readback` for links and chart scales.
+  After PNG review publish the bound candidate with `--finalize --visual-review`.
+  Manual extensions require `visual-evidence-gate.mjs` with `deliveryAuthorized=true`.
 - **Edit or micro-edit**: inspect/select, normalize the Edit Contract, dry-run, apply in the run,
   collect scoped evidence, run the contract gate, then review changed slides. Guarded `set-run` and
   all `replace-paragraph-text` edits require top-level ops, zero-based input slide indexes and numeric
@@ -344,8 +345,8 @@ These rules apply to all new decks, including Express and Studio:
   requested by the user/task; a slot or example is not opt-in. Omit icon fields and reclaim insets;
   repair kits that force icons. Existing-deck edits, translation and refurbishment retain their
   preservation scope.
-- Plan real composition changes: statements, relationships/processes, native data, open comparisons or
-  authentic product visuals. Judge overview geometry/density; changing markers alone does not create variety.
+- Vary composition and density across the overview. Recheck whole split sequences after repairs.
+  Prefer scenic views free of tourists unless people serve the brief or show scale.
 - For approved Create picture tasks in Editorial Photo, Cartesian image.editorial or Midnight Pulse cover.photo,
   read [Nova Images](references/create/nova-images.md). Prefer local imports or an authorized host.
   For Editorial Photo, [start from a brief](references/create/nova-images.md#direct-a-new-photo-essay) or [plan the sequence](references/create/nova-images.md#plan-a-photo-essay). [Check subjects before selection](references/create/nova-images.md#scene-review-and-art-direction).

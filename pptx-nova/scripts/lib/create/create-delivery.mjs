@@ -5,13 +5,14 @@ import { inside } from '../images/common.mjs'
 import { checkSelection } from './trial-render.mjs'
 import { verifyRequestPages } from './request-delivery.mjs'
 import { planDecision } from './decision-proof.mjs'
-import { compositionNote } from './composition.mjs'
+import { compositionNote, photoReviewNote } from './composition.mjs'
 import { verifyRenderContext } from '../review/render-context.mjs'
 import { contrastArgs, contrastNote } from '../review/rendered-contrast.mjs'
 import { auditReceiptArgs } from '../review/audit-detail.mjs'
 import { textFitNote } from '../review/text-fit.mjs'
 import {
   captureVisualBinding,
+  canonicalFindingNotes,
   evaluateVisualEvidence,
   fileSha256,
 } from '../review/canonical-visual-evidence.mjs'
@@ -129,6 +130,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
   verifyRenderContext(manifest)
   const gate = evaluateVisualEvidence(artifacts.canonicalManifest, {
     candidate: artifacts.candidate,
+    requireCreate: true,
     expectedMode: summary.contrastMode,
   })
   writeFileSync(artifacts.visualGate, JSON.stringify(gate, null, 2) + '\n')
@@ -138,22 +140,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
       'The candidate audit render carries a runtime watermark. Disclose it and verify any unwatermarked delivery requirement.',
     )
   const failGate = () => {
-    const findings = (manifest.findings ?? []).slice(0, 5).map((finding) => {
-      const owner = finding.candidates
-        ?.map(
-          ({ shapeName, shapeId, elementKey }) =>
-            shapeName ||
-            (shapeId !== null && shapeId !== undefined
-              ? `shape ${shapeId}`
-              : elementKey !== null && elementKey !== undefined
-                ? `element ${elementKey}`
-                : null),
-        )
-        .find(Boolean)
-      return [finding.severity, finding.kind, `slide ${finding.slide ?? '?'}`, owner]
-        .filter(Boolean)
-        .join(' / ')
-    })
+    const findings = canonicalFindingNotes(manifest)
     throw new Error(
       `Canonical create gate: ${gate.status}; ${gate.errors.join('; ')} ${gate.decision?.reasons?.join('; ') ?? ''}` +
         (findings.length ? ` Findings: ${findings.join('; ')}.` : '') +
@@ -161,8 +148,6 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
     )
   }
   if (gate.status === 'invalid') failGate()
-  if (manifest.policyId !== 'pptx-visual-oracle-create/v1')
-    throw new Error('Create requires the explicit candidate policy')
   const binding = captureVisualBinding(
     artifacts.canonicalManifest,
     artifacts.candidate,
@@ -183,9 +168,23 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
     ...counts,
     affectedSlides: [...new Set(targets.map((t) => t.slide))],
   }
-  const pages = binding.artifacts.filter(
-    (a) => a.mimeType === 'image/png' && a.subjectId === 'candidate',
-  )
+  const pages = binding.artifacts
+    .filter((a) => a.mimeType === 'image/png' && a.subjectId === 'candidate')
+    .sort((a, b) => a.slide - b.slide)
+  const imagePath = (p) => p.path.split('/').map(encodeURIComponent).join('/')
+  const photoNote = photoReviewNote(summary.composition?.forms)
+  const overview = photoNote
+    ? '<p>' +
+      photoNote +
+      '</p><nav style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px">' +
+      pages
+        .map(
+          (p) =>
+            `<a href="#page-${p.slide}"><img src="${imagePath(p)}" alt="Slide ${p.slide}">${p.slide}</a>`,
+        )
+        .join('') +
+      '</nav>'
+    : ''
   const escape = (s) =>
     String(s)
       .replaceAll('&', '&amp;')
@@ -209,6 +208,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
         escape(summary.composition.reviewId) +
         '</code> with the new answers.</p>'
       : '') +
+    overview +
     pages
       .map((p) => {
         const issues = bySlide.get(p.slide) ?? []
@@ -225,8 +225,7 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
         ]
           .map((note) => '<p>' + escape(note) + '</p>')
           .join('')
-        const path = escape(p.path.split('/').map(encodeURIComponent).join('/'))
-        return `<figure><figcaption>Slide ${p.slide}</figcaption>${toggle}<div><img src="${path}" alt="Slide ${p.slide}">${marks}</div>${notes}</figure>`
+        return `<figure id="page-${p.slide}"><figcaption>Slide ${p.slide}</figcaption>${toggle}<div><img src="${imagePath(p)}" alt="Slide ${p.slide}">${marks}</div>${notes}</figure>`
       })
       .join('\n')
   writeFileSync(artifacts.reviewGallery, gallery)
@@ -242,6 +241,12 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
   if (summary.composition?.deliveryVersion === 1)
     summary.review.instructions +=
       ' Record slide, observation, decision (keep or revised), action and recheck in every comparison response, weakestSlide and required signatureMoment. Retain rejected reviews and rebuild after changes.'
+  if (
+    summary.composition?.deliveryVersion === 1 &&
+    summary.composition.prompts.some((p) => p.requiresSequenceReview)
+  )
+    summary.review.instructions +=
+      ' For requiresSequenceReview prompts add sequence: [{slide, observation}, ...] to the response covering the full run in order.'
   if (gate.machineChecksPassed && gate.textFit?.outcome === 'review')
     summary.review.instructions +=
       ' Inspect highlighted text fit findings before recording --check textFit=pass.'
@@ -315,6 +320,7 @@ export function validateCreateDelivery(summary, args, artifacts) {
   verifyStudyReview(lock, args, artifacts, composition)
   const gate = evaluateVisualEvidence(artifacts.canonicalManifest, {
     candidate: artifacts.candidate,
+    requireCreate: true,
     review: args.visualReview,
     expectedMode: summary.contrastMode,
     expectedDesignMode: lock.artDirection?.mode ?? '',

@@ -89,13 +89,15 @@ export function inspectComposition(patch, count, contract) {
     let end = i + 1
     while (end < count && sequence[end] === sequence[i]) end++
     if (end - i >= minSequence && sequence[i] !== 'other') {
+      const form = forms[i] === 'other' ? 'text' : forms[i]
       prompts.push({
         id: 'sequence-' + (i + 1),
         slides: Array.from({ length: end - i }, (_, j) => i + j + 1),
+        ...(form === 'split' ? { requiresSequenceReview: true } : {}),
         question:
-          'Repeated ' +
-          (forms[i] === 'other' ? 'text' : forms[i]) +
-          ' composition. Does the sequence reveal a change or just alternate sides?',
+          form === 'split'
+            ? 'Repeated split composition. Compare the whole run with captions covered. What visible change does each page contribute? Recompose interchangeable views and recheck both neighbors.'
+            : `Repeated ${form} composition. Does the sequence reveal a change or just alternate sides?`,
       })
     }
     i = end
@@ -133,6 +135,12 @@ export function inspectComposition(patch, count, contract) {
         'A single Han character ends a multi-line block. Inspect the break at reading size.',
     })
   return { forms, prompts }
+}
+
+export function photoReviewNote(forms) {
+  if (!forms?.some((form) => ['split', 'band', 'image', 'full', 'spread'].includes(form))) return ''
+  const count = forms.filter((form) => form === 'split').length
+  return `Single-picture splits: ${count}/${forms.length}. Compare the fitted views at thumbnail size. For landscapes and architecture prefer quiet, unoccupied views. Replace distracting crowds or foreground figures unless people are the subject or essential for scale.`
 }
 
 export function compositionNote({ id, slides, question, occurrences }, slide) {

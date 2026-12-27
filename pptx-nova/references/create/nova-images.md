@@ -541,6 +541,12 @@ on the canonical slide before delivery.
 
 ### Scene review and art direction
 
+For scenic pictures, request a clear view free of tour groups and foreground passersby.
+Compare the rendered crops for crowded edges, bright clothing, blocked sight lines and
+figures competing with the subject. Prefer an alternative view when the crop loses context.
+Retain a small figure when it explains scale, or people central to the brief. Apply this
+selection to imported images as well. Preserve the provenance of documentary photographs.
+
 In Editorial Photo, compare candidates before selection or check a selected sequence.
 Keep this work in the private run. A human or an authorized vision Agent marks the
 originals. The CLI does not send them to a model. Use a fresh directory for each export.

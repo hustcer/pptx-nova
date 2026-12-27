@@ -336,6 +336,7 @@ export function evaluateVisualEvidence(
     candidate = '',
     reference = '',
     review = '',
+    requireCreate = false,
     expectedDesignMode = '',
     expectedMode,
     expectedComposition,
@@ -345,6 +346,7 @@ export function evaluateVisualEvidence(
   const manifest = JSON.parse(bytes)
   const { errors, renderedContrast } = inspectManifest(manifest, expectedMode)
   const create = manifest?.policyId === 'pptx-visual-oracle-create/v1'
+  if (requireCreate && !create) errors.push('Create requires the explicit candidate policy')
   let binding, textFit
   if (!errors.length && (create || candidate || reference || renderedContrast)) {
     try {
@@ -405,6 +407,32 @@ export function evaluateVisualEvidence(
     }
   }
   return report
+}
+
+export function canonicalFindingNotes(manifest) {
+  const findings = Array.isArray(manifest.findings) ? manifest.findings : []
+  return findings
+    .filter((f) => f && f.disposition !== 'contradicted-by-rendered-layout')
+    .sort((a, b) => Number(b.severity === 'high') - Number(a.severity === 'high'))
+    .slice(0, 5)
+    .map((finding) => {
+      const candidates = Array.isArray(finding.candidates) ? finding.candidates : []
+      const owner = candidates
+        .filter(Boolean)
+        .map(
+          ({ shapeName, shapeId, elementKey }) =>
+            shapeName ||
+            (shapeId !== null && shapeId !== undefined
+              ? `shape ${shapeId}`
+              : elementKey !== null && elementKey !== undefined
+                ? `element ${elementKey}`
+                : null),
+        )
+        .find(Boolean)
+      return [finding.severity, finding.kind, `slide ${finding.slide ?? '?'}`, owner]
+        .filter(Boolean)
+        .join(' / ')
+    })
 }
 
 export function gateReport(manifestPath, manifest, errors) {

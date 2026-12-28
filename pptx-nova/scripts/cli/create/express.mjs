@@ -1,0 +1,244 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
+import { prepareExpressInputs, resolveExpressTargets } from '../../lib/create/express-inputs.mjs'
+import {
+  checkLockedPlan,
+  SLIDE_RHYTHM_VALUES,
+  VISUAL_DENSITIES,
+} from '../../lib/create/visual-plan.mjs'
+import { bindVisualDecisions, readerTaskTrials } from '../../lib/create/visual-decisions.mjs'
+import { DESIGN_MODES } from '../../lib/review/design-quality.mjs'
+import { deliveryPlan } from '../../lib/create/delivery-proof.mjs'
+import { renderExpressTrial } from '../../lib/create/express-trial.mjs'
+import { finishExpress } from '../../lib/create/express-review.mjs'
+import { composeChoreography } from '../../lib/animation/animation-choreography.mjs'
+
+const usage = `express.mjs guide --deckkit ID [--types TYPE,TYPE]
+express.mjs prepare (--draft FILE | --content FILE --lock FILE) --dir FRESH
+  [--assets FILE] [--choreography FILE] [--pages 2,4] [--xdoc-bin PATH]
+express.mjs finish --dir RUN --review FILE --output FILE [--xdoc-bin PATH]
+See references/create/create-express.md for input and review fields.`
+const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
+const write = (path, data) =>
+  writeFileSync(path, JSON.stringify(data, null, 2) + '\n', { flag: 'wx' })
+
+function guide(argv) {
+  const {
+    values: { deckkit, types },
+  } = parseArgs({ args: argv, options: { deckkit: { type: 'string' }, types: { type: 'string' } } })
+  const root = join(SKILL_ROOT, 'assets/deckkits')
+  const kit = read(join(root, 'catalog.json')).entries.find((entry) => entry.id === deckkit)
+  if (!kit) throw Error('Choose a registered DeckKit')
+  const examples = read(join(root, deckkit, 'examples/content.json')).slides
+  const gate = kit.diversityGate
+  const pages = (types?.split(',') ?? kit.supportedSlideTypes).map((type) => {
+    if (!kit.supportedSlideTypes.includes(type)) throw Error('Unsupported slide type ' + type)
+    const path = join(root, deckkit, 'schemas', type + '.schema.json')
+    const schema = read(path)
+    const example = examples.find((page) => page.type === type)
+    return {
+      type,
+      group: Object.keys(gate?.groups ?? {}).find((key) => gate.groups[key].includes(type)),
+      required: schema.required ?? [],
+      fields: Object.keys(schema.properties ?? {}),
+      layoutId: example?.layoutId,
+      ...(types ? { example, schema: path } : {}),
+    }
+  })
+  return {
+    deckkit,
+    version: kit.version,
+    readiness: kit.readiness,
+    layoutRequirements: gate && {
+      severity: gate.deliverySeverity,
+      maxConsecutiveSameGroup: gate.maxConsecutiveSameGroup,
+      thresholds: gate.thresholds,
+    },
+    draft: {
+      brief: 'Original request',
+      outline: {
+        visualPlan: ['audience', 'setting', 'question', 'answer', 'requirements'],
+        slides: ['pageId', 'purpose', 'layoutIntent', 'proofObject', 'visualDensity', 'rhythm'],
+      },
+      lock: {
+        deckkit: { id: deckkit },
+        artDirection: ['mode', 'audience', 'idea', 'visualAnchor', 'intentionalRestraint'],
+      },
+      content: { slides: ['type', 'layoutId', 'data'] },
+    },
+    proofObject: ['readerTask', 'kind', 'proves', 'focus', 'alternative', 'reason'],
+    readerTaskToTrialKinds: readerTaskTrials(),
+    artDirectionMode: DESIGN_MODES,
+    photos:
+      'pptx-nova-assets-manifest/v1, status available, source, licenseRisk and pptxUse with sourcePixels {width,height} for upright JPEG/PNG or allowed ratio.',
+    requirements:
+      'Use {id, quote, kind, scope, verify}. Reserve deck scope for constraint and deliverable. For all or a 1-based page list supply objects[{requirement,kind}]. For a single native table or chart include target:"unique" in the object. Otherwise supply targets[id] with actual patch names for named objects. Provide --choreography for declared motion. Its op.slide is 0-based (page 1 = slide 0), while scope and --pages are 1-based.',
+    evidence:
+      'Write an independent visible observation in proves. Do not copy the body or name a layout as intent.',
+    rhythm: SLIDE_RHYTHM_VALUES,
+    visualDensity: [...VISUAL_DENSITIES],
+    pages,
+    next: 'express.mjs prepare --draft draft.json --dir prep1 [--assets FILE] [--choreography FILE] [--pages 2,5]',
+  }
+}
+
+function prepare(args) {
+  const { dir, draft, pages, assets } = args
+  if (draft ? args.content || args.lock : !args.content || !args.lock) throw Error(usage)
+  const result = draft
+    ? prepareExpressInputs(read(draft))
+    : {
+        content: read(args.content),
+        lock: read(args.lock),
+        errors: [],
+      }
+  const { errors, lock, content } = result
+  if (lock.mode !== 'express') throw Error('Use the standard workflow for non-Express locks')
+  mkdirSync(dir)
+  write(join(dir, 'trial.json'), { purpose: 'preparation-only', deliveryReady: false })
+  const lockPath = draft ? join(dir, 'deck_lock.json') : resolve(args.lock)
+  const contentPath = draft ? join(dir, 'content.json') : resolve(args.content)
+  if (draft) write(contentPath, content)
+  const patch = join(dir, 'static.patch.json')
+  const kit = lock.deckkit.id
+  const assetArgs = assets ? ['--assets', resolve(assets)] : []
+  const launch = (script, argv) =>
+    spawnSync(process.execPath, [cliPath('create/' + script), ...argv], {
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+    })
+  const build = launch('build.mjs', [
+    '--deckkit',
+    kit,
+    contentPath,
+    ...assetArgs,
+    '-o',
+    patch,
+    '--quality-json',
+    join(dir, 'quality.json'),
+    '--fail-on-quality',
+    'error',
+  ])
+  if (build.status !== 0) errors.push(build.stderr.trim() || build.error?.message || 'Patch failed')
+  const base = build.status === 0 ? read(patch) : null
+  if (draft) {
+    if (base) resolveExpressTargets(result, base)
+    write(join(dir, 'outline.json'), result.outline)
+    write(lockPath, lock)
+  }
+  let checkPatch = patch,
+    composition
+  try {
+    const planning = checkLockedPlan(lock, lockPath, content)
+    const delivery = deliveryPlan(lock, content, planning)
+    if (build.status === 0) {
+      composition = read(join(dir, 'quality.json')).composition
+      bindVisualDecisions(composition, planning?.decisions, base)
+      if (draft)
+        for (const choice of composition.decisions ?? [])
+          if (choice.evidenceCheck === 'missing')
+            errors.push(
+              'Slide ' +
+                choice.page +
+                ': missing ' +
+                choice.kind +
+                ' in patch. Reconcile the plan with the actual object.',
+            )
+    }
+    if (build.status === 0 && (delivery?.notes.length || args.choreography)) {
+      const withNotes = read(patch)
+      if (delivery?.notes.length && withNotes.ops.some((op) => op.op === 'set-slide-notes'))
+        throw Error('Multiple speaker note sources')
+      withNotes.ops.push(...(delivery?.notes ?? []))
+      let composed = withNotes
+      if (args.choreography) {
+        try {
+          composed = composeChoreography({
+            basePatch: withNotes,
+            choreography: read(args.choreography),
+            slideCount: content.slides.length,
+          })
+        } catch (error) {
+          // Keep the notes in the patch checked below even when motion is invalid.
+          errors.push(error.message)
+        }
+      }
+      checkPatch = join(dir, 'composed.patch.json')
+      write(checkPatch, composed)
+    }
+  } catch (error) {
+    errors.push(error.message)
+  }
+  const check = launch('check-lock.mjs', [
+    '--lock',
+    lockPath,
+    '--content',
+    contentPath,
+    ...assetArgs,
+    ...(build.status === 0 ? ['--patch', checkPatch] : []),
+    '--json',
+  ])
+  if (check.stdout) {
+    const report = JSON.parse(check.stdout)
+    write(join(dir, 'check-lock.json'), report)
+    errors.push(...report.errors.map((e) => e.message))
+    if (check.status !== 0 && !report.errors.length) errors.push('Lock check failed')
+  } else errors.push(check.stderr.trim() || 'Lock check failed')
+  const report = {
+    status: errors.length ? 'revise' : 'prepared',
+    deliveryReady: false,
+    content: contentPath,
+    lock: lockPath,
+    errors: [...new Set(errors)],
+    reminders: result.reminders,
+  }
+  if (build.status === 0) {
+    report.staticPatch = patch
+    if (errors.some((e) => e.includes('Delivery:'))) {
+      const ops = read(patch).ops
+      report.availableTargets = (lock.slides ?? []).flatMap((page, slide) => {
+        const names = ops.filter((op) => op.slide === slide && op.name && op.op.startsWith('add-'))
+        return names.length ? [{ pageId: page.pageId, names: names.map((op) => op.name) }] : []
+      })
+    }
+  }
+  if (!errors.length) {
+    report.sequences = composition.prompts.filter((p) => p.requiresSequenceReview)
+    report.inspect = composition.prompts
+      .filter((p) => !p.requiresSequenceReview)
+      .map(({ id, slides }) => ({ id, slides }))
+    if (pages) {
+      report.preview = renderExpressTrial(args, read(patch), content.slides.length)
+      if (report.preview.decision !== 'proceed') report.status = 'review-required'
+    }
+  }
+  write(join(dir, 'preflight.json'), report)
+  if (report.status !== 'prepared') process.exitCode = 1
+  return report
+}
+
+try {
+  const [action, ...argv] = process.argv.slice(2)
+  if (!action || action === '--help') console.log(usage)
+  else if (action === 'guide') console.log(JSON.stringify(guide(argv), null, 2))
+  else {
+    const flags =
+      action === 'finish'
+        ? ['review', 'output']
+        : ['draft', 'content', 'lock', 'assets', 'pages', 'choreography']
+    const options = Object.fromEntries(
+      [...flags, 'dir', 'xdoc-bin'].map((k) => [k, { type: 'string' }]),
+    )
+    const { values } = parseArgs({ args: argv, options })
+    if (!values.dir || !['prepare', 'finish'].includes(action)) throw Error(usage)
+    const args = { ...values, dir: resolve(values.dir), xdocBin: values['xdoc-bin'] || 'xdoc' }
+    console.log(JSON.stringify(action === 'prepare' ? prepare(args) : finishExpress(args), null, 2))
+  }
+} catch (error) {
+  console.error(error.message)
+  process.exitCode = 1
+}

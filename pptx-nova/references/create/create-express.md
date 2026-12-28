@@ -7,6 +7,67 @@ for detailed control.
 Express mode is still delivery-quality by default. It has less ceremony, not
 lower quality.
 
+## Express commands
+
+Use this path for a new standard Express DeckKit deck. Keep the standard runner for Studio,
+request-driven revisions, custom studies, Nova Images and manual extensions. Resolve scripts
+under the skill's `scripts/` directory. Pin one absolute Node and xdoc path across shells.
+Use `node scripts/cli/create/express.mjs guide --deckkit ID [--types TYPE,TYPE]` to see
+registered types, data fields and selected examples. Before writing, check layoutRequirements
+for the page count and include all required groups. Compare the real sample separately.
+
+1. In one authoring pass, prepare `draft.json` with `{brief, outline, lock, content}`. Use
+   [the visual plan](design-quality.md#check-the-visual-plan) and compare the selected sample.
+   Put {audience, setting, question, answer, requirements} in outline.visualPlan.
+   Give each outline slide a stable pageId, purpose, proofObject (readerTask, kind, proves,
+   focus, alternative and reason), layoutIntent, rhythm and visualDensity. Use the actual
+   task for each page. Write an independent observation in proves, distinct from body text.
+   Use rhythm anchor/dense/breathing/appendix and visualDensity low/medium/high.
+   Each requirement needs {id, quote, kind, scope, verify}. For a page scope include
+   objects with {requirement,kind} and, for named objects, targets[id] with actual patch
+   names on corresponding outline slides. For a single native table or chart use
+   `objects:[{requirement:"monthly",kind:"native-table",target:"unique"}]` to bind
+   the one actual named object. Omitted, ambiguous or conflicting targets still fail.
+   The lock needs deckkit.id and artDirection (mode, audience, idea,
+   visualAnchor, intentionalRestraint), plus the usual style, motion and narrative decisions.
+   Keep notes in lock.delivery.notes as {pageId,text}. Include real narration alongside credits.
+   Supply titles once in content.slides[].data.title. For a split titleA/titleB, keep the two
+   fields and optionally give the outline a reading title. The helper derives the shared lock slides,
+   delivery version, titles, IDs and outline hash. Explicit conflicts block preparation.
+2. Run `node scripts/cli/create/express.mjs prepare --draft draft.json --dir prep1`
+   with `--assets FILE` for photographs. This replaces separate content validation, base patch
+   generation and preliminary lock checks. Local assets use pptx-nova-assets-manifest/v1
+   and status available. Pass the same `--choreography FILE` as full Create for motion.
+   Choreography uses zero-based `op.slide` indices. Both `scope` and `--pages` count from 1.
+   If names are unknown, inspect prep1/static.patch.json even on a target error, then
+   supply the real bindings and choreography in a fresh preparation. Keep motion requirements.
+   Use prep1/content.json and prep1/deck_lock.json only after status prepared. If the three files
+   already exist, replace --draft with --content FILE --lock FILE to check them in place.
+   Keep asset paths relative to their manifest. Use a new directory for every attempt.
+3. Run standard [Create](create-runner.md#standard-command) once. On a failed render inspect
+   revisionQueue and all findings, including adjacent and linked pages. Add `--compare-run PRIOR`
+   on a fresh full rebuild to mark changed PNGs by position, neighbors and prior findings
+   in review.html. Differences can include rasterization noise. Collect fixes across
+   the deck before trying again. For uncertain crops, line breaks, tables or drawings add
+   `--pages 3,5 --xdoc-bin PATH` to prepare. Review the returned page → PNG mapping.
+   When text contrast cannot be verified, use `revisionQueue.prepareArgs` if present
+   on the next prepare with the corrected inputs. Resolve recurring findings locally
+   before another full build. The suggested subset includes every flagged page.
+   Review the inspect list for repeated photos, choices and line endings. A local
+   `review-required` returns a nonzero exit. Inspect its PNGs, source and region when
+   available, and the reported reason before retrying. These static subset renders omit motion, can differ in font rasterization and
+   never authorize delivery. Rebuild the complete corrected inputs in a fresh Create run.
+4. Inspect each exact PNG listed in RUN/express-review.json and the repeated runs with their
+   neighbors. In a copy of the worksheet fill slidesReviewed, all checks (pass or justified na,
+   textFit must pass), six criterion verdicts with actual slides and observations, comparison,
+   decisions (keep or revised), rechecks and any signatureMoment. Set unresolvedIssues to []
+   only after resolution. Record a numeric 0–10 score and a one-line evaluation per score row.
+   Explicit Feedback Mode still requires full skill-feedback.md in RUN before finishing.
+   Run `node scripts/cli/create/express.mjs finish --dir RUN --review completed.json --output SAME.pptx`.
+   It invokes visual-review, strict feedback validation and the original Create --finalize with
+   the bound inputs. Use the returned validated scorecard. If an existing feedback file is
+   present it takes precedence over worksheet scores. Correct a failed record before retrying.
+
 ## Load Order
 
 For Express creation read:
@@ -37,6 +98,10 @@ Still create `outline.json` and `deck_lock.json` in the run directory. List the
 main assumptions in the final summary.
 
 ## Minimal Express Pipeline
+
+For standard decks, follow [Express commands](#express-commands) once. The steps below
+describe the work those commands combine. The helper writes the shared fields in steps
+2–5, checks 6–7 and handles the recording and publication in step 9 after your review.
 
 1. Create run directory and check final output collision; for DeckKit-first runs prefer
    `cli/runtime/init-run.mjs`.

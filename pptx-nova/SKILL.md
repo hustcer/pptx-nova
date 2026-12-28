@@ -133,6 +133,8 @@ Use these only to choose the entry reference; the routing table owns details.
 - **Local CLI license / renewal / authorization failure**: `references/runtime/licensing.md`;
   choose the helper action by user intent. For file verification only, stop after `verify`.
 - **Create**: `references/create/create-runner.md`, `references/create/design-quality.md` and `references/create/presentation-expression.md`; the design floor and proactive icons/motion apply even to a one-sentence Express brief. Formal/high-risk work also follows the Studio/design-lock references.
+  For ordinary Express decks use [one preparation and review pass](references/create/create-express.md#express-commands).
+  Use `cli/create/express.mjs prepare` before full Create and `finish` after reviewing all canonical PNGs.
   Check canonical evidence and `native-semantic-readback` for links and chart scales.
   After PNG review publish the bound candidate with `--finalize --visual-review`.
   Manual extensions require `visual-evidence-gate.mjs` with `deliveryAuthorized=true`.

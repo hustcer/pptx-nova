@@ -13,6 +13,8 @@ import {
 } from '../../lib/create/trial-render.mjs'
 import { storyDelivery } from '../../lib/create/story-delivery.mjs'
 import { checkLockedPlan } from '../../lib/create/visual-plan.mjs'
+import { expressWorksheet } from '../../lib/create/express-review.mjs'
+import { revisionQueue } from '../../lib/create/express-trial.mjs'
 import { bindVisualDecisions } from '../../lib/create/visual-decisions.mjs'
 import { artworkReadback } from '../../lib/create/region-artwork.mjs'
 import { diagramReadback } from '../../lib/create/diagram-readback.mjs'
@@ -100,6 +102,7 @@ Options:
   --proof-source <path>  Two-option comparison source for lock.decisionProof. Repeat at finalize.
   --explore-with <dir>   Compare with another static content.json and deck_lock.json, selection only.
   --selected-trial <dir> Rebuild the selected a/ or b/ trial and verify its pages.
+  --compare-run <dir>    Express rebuild only. Highlight changes since a previous full render.
   --request-source <path> Original quarterly requests JSON, also required on finalize.
   --previous-deck <path>  Current PPTX when revising a request story.
   --previous-binding <path> Previous trusted create-binding.json. A missing binding or changed PPTX requires Edit.
@@ -188,6 +191,7 @@ function parseArgs(argv) {
 }
 
 const valueFlags = {
+  '--compare-run': 'compareRun',
   '--proof-source': 'proofSource',
   '--explore-with': 'exploreWith',
   '--selected-trial': 'selectedTrial',
@@ -352,6 +356,7 @@ function normalizeArgs(inputArgs) {
     xdocBin: normalizeExecutablePath(inputArgs.xdocBin, cwd),
   }
   for (const key of [
+    'compareRun',
     'requestSource',
     'previousDeck',
     'previousBinding',
@@ -607,6 +612,7 @@ function buildAgentSummary(summary) {
       canonicalManifest: summary.artifacts.canonicalManifest,
       visualGate: summary.artifacts.visualGate,
       reviewGallery: summary.artifacts.reviewGallery,
+      ...(summary.review.worksheet ? { worksheet: summary.review.worksheet } : {}),
       ...(designReadback
         ? {
             designContract: summary.artifacts.designContract,
@@ -619,6 +625,7 @@ function buildAgentSummary(summary) {
           }
         : {}),
     },
+    ...(summary.revisionQueue ? { revisionQueue: summary.revisionQueue } : {}),
     warnings: summary.warnings,
     error: summary.error
       ? {
@@ -1165,6 +1172,11 @@ function runCreate(inputArgs) {
   const story = storyDelivery(args, contentJson, artifacts)
   validatePaths(args, artifacts)
   const lock = readJson(args.lock)
+  if (
+    args.compareRun &&
+    (args.finalize || args.compareRun === args.runDir || lock.mode !== 'express')
+  )
+    throw Error('--compare-run requires an earlier, separate Express render and a new build')
   if (Object.hasOwn(lock, 'decisionProof') !== Boolean(args.proofSource))
     throw Error('decisionProof and --proof-source must be supplied together')
   mkdirSync(args.runDir, { recursive: true })
@@ -1299,6 +1311,21 @@ function runCreate(inputArgs) {
         }
       canonicalCreatePreview(summary, args, artifacts, runJsonPhase, revision, pictures)
       verifyRequestSource(args, artifacts)
+      if (
+        lock.mode === 'express' &&
+        !args.requestSource &&
+        !args.imageBinding &&
+        !args.selectedTrial &&
+        !lock.designStudy
+      ) {
+        const worksheet = join(args.runDir, 'express-review.json')
+        if (!existsSync(worksheet)) {
+          const form = expressWorksheet(lock, summary.composition, artifacts)
+          if (summary.review.changes) form.changes = summary.review.changes
+          writeFileSync(worksheet, JSON.stringify(form, null, 2) + '\n', { flag: 'wx' })
+          summary.review.worksheet = worksheet
+        }
+      }
       requireGate(summary, 'canonical-create', true, {
         count: summary.slideCount,
         expectedCount: summary.slideCount,
@@ -1329,6 +1356,16 @@ function runCreate(inputArgs) {
     summary.status = 'failed'
     summary.machineGatesPassed = false
     summary.deliveryReady = false
+    if (lock.mode === 'express' && existsSync(artifacts.canonicalManifest)) {
+      try {
+        summary.revisionQueue = revisionQueue(
+          readJson(artifacts.canonicalManifest),
+          summary.slideCount,
+        )
+      } catch {
+        // Keep the original runner failure if the manifest itself was incomplete.
+      }
+    }
     summary.error = summarizePhaseError(error)
     finalizeRunnerSummary(summary, {
       summaryPath: artifacts.summary,

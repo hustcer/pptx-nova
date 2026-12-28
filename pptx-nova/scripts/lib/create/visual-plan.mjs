@@ -193,6 +193,15 @@ function hasVisualPlan(lock, lockPath) {
   return outline !== null && Object.hasOwn(outline, 'visualPlan')
 }
 
+export function artDirectionErrors(lock) {
+  const errors = []
+  if (!DESIGN_MODES.includes(lock.artDirection?.mode))
+    errors.push('Set artDirection.mode to one of ' + DESIGN_MODES.join(', '))
+  for (const key of ['audience', 'idea', 'visualAnchor', 'intentionalRestraint'])
+    if (!text(lock.artDirection?.[key])) errors.push(`Fill artDirection.${key}`)
+  return errors
+}
+
 export function checkLockedPlan(lock, lockPath, content) {
   if (!Object.hasOwn(lock, 'visualPlanSha256')) {
     if (hasVisualPlan(lock, lockPath))
@@ -211,11 +220,7 @@ export function checkLockedPlan(lock, lockPath, content) {
     )
   if (outline.slides.length !== lock.slides?.length)
     throw Error('Visual plan and lock slide counts differ')
-  const errors = []
-  if (!DESIGN_MODES.includes(lock.artDirection?.mode))
-    errors.push('Set artDirection.mode to one of ' + DESIGN_MODES.join(', '))
-  for (const key of ['audience', 'idea', 'visualAnchor', 'intentionalRestraint'])
-    if (!text(lock.artDirection?.[key])) errors.push(`Fill artDirection.${key}`)
+  const errors = artDirectionErrors(lock)
   for (const [index, slide] of lock.slides.entries()) {
     const planned = outline.slides[index]
     const page = index + 1

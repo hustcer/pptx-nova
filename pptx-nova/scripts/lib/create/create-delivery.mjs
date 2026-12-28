@@ -7,6 +7,7 @@ import { verifyRequestPages } from './request-delivery.mjs'
 import { planDecision } from './decision-proof.mjs'
 import { compositionNote, photoReviewNote } from './composition.mjs'
 import { decisionNote } from './visual-decisions.mjs'
+import { renderChanges } from './express-changes.mjs'
 import { verifyRenderContext } from '../review/render-context.mjs'
 import { contrastArgs, contrastNote } from '../review/rendered-contrast.mjs'
 import { auditReceiptArgs } from '../review/audit-detail.mjs'
@@ -174,6 +175,11 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
     .sort((a, b) => a.slide - b.slide)
   const imagePath = (p) => p.path.split('/').map(encodeURIComponent).join('/')
   const photoNote = photoReviewNote(summary.composition?.forms)
+  if (args.compareRun) {
+    const prior = join(args.compareRun, 'visual-evidence', 'manifest.json')
+    summary.review.changes = renderChanges(JSON.parse(readFileSync(prior, 'utf8')), manifest)
+  }
+  const changes = summary.review.changes
   const overview =
     photoNote ||
     summary.composition?.decisions ||
@@ -214,6 +220,15 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
         '</code> with the new answers.</p>'
       : '') +
     overview +
+    (changes
+      ? '<p>Compared by position with ' +
+        changes.previousCount +
+        ' previous pages. PNG bytes changed on ' +
+        (changes.changed.join(', ') || 'none') +
+        '. Check neighbors ' +
+        (changes.neighbors.join(', ') || 'none') +
+        '. Review every page again.</p>'
+      : '') +
     pages
       .map((p) => {
         const issues = bySlide.get(p.slide) ?? []
@@ -222,6 +237,9 @@ export function canonicalCreatePreview(summary, args, artifacts, runJsonPhase, r
           ? `<input type="checkbox" id="s${p.slide}"><label for="s${p.slide}">Show contrast regions</label>`
           : ''
         const notes = [
+          ...(changes?.previousFindings ?? [])
+            .filter((f) => f.slide === p.slide)
+            .map((f) => 'Previous render: ' + f.message),
           ...(summary.composition?.decisions
             ? [decisionNote(summary.composition.decisions[p.slide - 1])]
             : []),

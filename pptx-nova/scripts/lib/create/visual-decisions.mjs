@@ -10,6 +10,10 @@ const tasks = {
   parallel: ['aligned-text', 'cards'],
 }
 
+export function readerTaskTrials() {
+  return structuredClone(tasks)
+}
+
 const meaningful = (value) =>
   typeof value === 'string' && value.trim() && !/^<[^<>]+>$/.test(value.trim())
 

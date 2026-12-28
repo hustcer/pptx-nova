@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -76,6 +76,41 @@ test('round-two reporting rejects inconsistent delivery flags before counting a 
   })
   const result = runNodeStatus(['tools/create-round2-report.mjs', root, 'sales1'], 1)
   assert.match(result.stderr, /Delivery status or path drift/)
+})
+
+test('round-two reporting separates empty auto samples from missing trial evidence', () => {
+  const root = mkdtempSync(join(tmpdir(), 'create-auto-report-'))
+  const folder = join(root, 'sales1')
+  const measure = join(folder, 'work', 'measure')
+  const prep = join(folder, 'work', 'prep1')
+  mkdirSync(measure, { recursive: true })
+  mkdirSync(prep)
+  const state = session('auto')
+  state.events = state.events.filter((e) => !['build', 'review'].includes(e.stage))
+  state.attempts = []
+  state.finished = { outcome: 'failed', reason: 'Stopped after preparation' }
+  writeJson(join(measure, 'session.json'), state)
+  writeJson(join(folder, 'launch.json'), {})
+  writeFileSync(join(folder, 'events.jsonl'), JSON.stringify({ at: 0, line: '{}' }) + '\n')
+  writeJson(join(folder, 'exit.json'), { started: 0, ended: 1000, code: 1 })
+  const args = ['tools/create-round2-report.mjs', root, 'sales1']
+  const path = join(prep, 'preflight.json')
+  const hint = { page: 3, kind: 'short-last-line' }
+  writeJson(path, { status: 'prepared', sampledPages: [], copyChecks: [{ ...hint, name: 'Body' }] })
+  const [row] = JSON.parse(runNode(args).stdout).rows
+  assert.deepEqual(row.preparations[0].sampledPages, [])
+  assert.deepEqual(row.preparations[0].copyChecks, [hint])
+  assert.equal(row.renders, 0)
+  writeJson(path, { status: 'prepared', sampledPages: [2] })
+  assert.match(runNodeStatus(args, 1).stderr, /Auto trial selection drift/)
+  writeJson(path, { status: 'review-required' })
+  assert.match(runNodeStatus(args, 1).stderr, /Missing local trial preview/)
+  writeJson(path, { status: 'prepared', sampledPages: [] })
+  mkdirSync(join(prep, 'trial-audit'))
+  writeJson(join(prep, 'trial-audit', 'manifest.json'), {})
+  assert.match(runNodeStatus(args, 1).stderr, /Missing local trial preview/)
+  renameSync(path, join(prep, 'saved-preflight.json'))
+  assert.match(runNodeStatus(args, 1).stderr, /Missing local trial preflight/)
 })
 
 test('session clock includes failed attempts and retries without counting rendering twice', () => {

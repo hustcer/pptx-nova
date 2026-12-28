@@ -1,5 +1,5 @@
 // Join Codex CLI events to the observer's stage boundaries without exporting prompts or logs.
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { verifyRenderContext } from '../pptx-nova/scripts/lib/review/render-context.mjs'
 import {
@@ -7,6 +7,8 @@ import {
   verifyVisualReview,
 } from '../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
 import { createHash } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
+import { projectPages } from '../pptx-nova/scripts/lib/create/express-trial.mjs'
 import { baselineReport, need, sample } from './lib/create-baseline.mjs'
 import { readZipEntries, readZipEntry } from '../pptx-nova/scripts/lib/pptx/pptx-package.mjs'
 
@@ -180,19 +182,76 @@ function evidence(attempt, untilNextBuildMs, protocol) {
 
 // Count saved preflight reports separately. A failed input can cost time without
 // producing a Create attempt. Local renders never belong to the full-deck counts.
-function preparations(dir) {
+function preparations(dir, protocol) {
   const work = join(dir, 'work')
   return readdirSync(work, { withFileTypes: true }).flatMap((entry) => {
     if (!entry.isDirectory()) return []
-    const path = join(work, entry.name, 'preflight.json')
-    if (!existsSync(path)) return []
-    const { status, errors, preview } = read(path)
+    const folder = join(work, entry.name)
+    const path = join(folder, 'preflight.json')
+    const audit = join(folder, 'trial-audit')
+    const manifestPath = join(audit, 'manifest.json')
+    if (!existsSync(path)) {
+      need(!existsSync(manifestPath), 'Missing local trial preflight in ' + folder)
+      return []
+    }
+    const { status, errors, preview, sampledPages, copyChecks } = read(path)
+    if (!preview)
+      need(
+        status !== 'review-required' && !existsSync(manifestPath),
+        'Missing local trial preview in ' + folder,
+      )
+    const localPages = preview?.pages.map((p) => p.page)
+    if (sampledPages !== undefined)
+      need(isDeepStrictEqual(sampledPages, localPages ?? []), 'Auto trial selection drift')
+    if (preview) {
+      const { manifest, binding } = readBoundVisualEvidence(
+        manifestPath,
+        join(folder, 'selection.pptx'),
+        'standard',
+      )
+      verifyRenderContext(manifest, protocol)
+      const images = binding.artifacts
+        .filter((a) => a.subjectId === 'candidate' && a.mimeType === 'image/png')
+        .sort((a, b) => a.slide - b.slide)
+      need(
+        manifest.policyId === 'pptx-visual-oracle-create/v1' &&
+          binding.slideCount === localPages.length &&
+          images.length === localPages.length &&
+          images.every(
+            (image, i) =>
+              realpathSync(preview.pages[i].png) === realpathSync(join(audit, image.path)),
+          ) &&
+          localPages.length < protocol.pages &&
+          localPages.every(
+            (p, i) => Number.isInteger(p) && p > (localPages[i - 1] ?? 0) && p <= protocol.pages,
+          ) &&
+          isDeepStrictEqual(
+            preview.findings.map((f) => [f.page, f.kind]),
+            manifest.findings.map((f) => [localPages[f.slide - 1], f.kind]),
+          ) &&
+          preview.decision === manifest.decision.action &&
+          status === (preview.decision === 'proceed' ? 'prepared' : 'review-required'),
+        'Local trial evidence drift',
+      )
+      const selection = projectPages(
+        read(join(folder, 'static.patch.json')),
+        protocol.pages,
+        localPages.join(','),
+      )
+      need(
+        isDeepStrictEqual(selection.patch, read(join(folder, 'selection.patch.json'))),
+        'Local trial patch drift',
+      )
+    }
     return [
       {
         name: entry.name,
         status,
         errors: errors?.length,
-        localPages: preview?.pages?.map((p) => p.page),
+        copyChecks: copyChecks?.map(({ page, kind }) => ({ page, kind })),
+        sampledPages,
+        localPages,
+        flaggedPages: preview && [...new Set(preview.findings.map((f) => f.page))],
         decision: preview?.decision,
       },
     ]
@@ -229,7 +288,7 @@ function row(state) {
   return {
     name,
     workflow,
-    preparations: preparations(dir),
+    preparations: preparations(dir, state.protocol),
     beforeFirstBuildMs: starts.length ? starts[0].at - state.events[0].at : null,
     commit,
     cli,

@@ -268,7 +268,7 @@ node pptx-nova/scripts/cli/deckkits/select.mjs --capability native-diagram \
 
 按[第二轮提速方案](visual-baseline-round2.md#p2-2-express-提速方案)完成四项实现。启动器固定运行环境，`express.mjs guide / prepare` 汇总字段、预检和局部试排，Create 支持按前稿对照改页，`express.mjs finish` 在逐页看图后合并审核记录、评分检查和发布。[首档实测](visual-express.md)分别报告摄影和经营，P50 均达到 240 秒且 P90、失败率与质量未退化才进入下一档。
 
-**首档待验收。** D 版摄影 P50 / P90 为 221.2 / 239.0 秒，经营为 296.5 / 304.2 秒。E 版经营专项为 250.3 / 279.9 秒，三份首稿均因文字对比度无法验证而退回。下一轮先验证局部试排能否减少此类整稿重建，再用同版交错复测两题并独立复核读图质量。保留 240 秒目标。
+**[经营稿专项复测](visual-express-numeric.md)达到首档小样本目标。** H 版三份经营稿的 P50 / P90 为 221.7 / 243.1 秒，E 版为 250.3 / 279.9 秒。额外整稿重建从 5 次降到 1 次，计入局部试排后总渲染量从 120 降到 62 页次。三份均交付，36 组月度金额与原数据一致。摄影上次为 D 版的 221.2 / 239.0 秒。两题仍需同版交错复测并独立复核读图质量，暂不进入 180 秒档。
 
 [Express](../pptx-nova/references/create/create-express.md)优先复用已验证的规划信息，[Studio](../pptx-nova/references/create/create-studio.md)继续承接详细约束与多稿比较。两条路径共享事实、必需对象、原生回读、整稿渲染、逐页复核和最终交付检查。保留 Edit、翻新和翻译的用户修改保护。
 

@@ -84,10 +84,12 @@ against the visible table. A correct workbook does not verify a separate text bo
    Use prep1/content.json and prep1/deck_lock.json only after status prepared. If the three files
    already exist, replace --draft with --content FILE --lock FILE to check them in place.
    Keep asset paths relative to their manifest. Use a new directory for every attempt.
-   Before the first full build read `copyChecks` even when prepared. It flags single
-   Chinese characters stranded on a final line and long identical text in two boxes
-   on one page. Correct unintended repeats and awkward endings across affected fields
-   in one edit. Keep intentional shared references and required attributions.
+   Read `copyChecks` and `revisionQueue.lastLinePages` after every prepare, even on
+   `prepared`. Inspect isolated Han characters, closing punctuation and percent signs
+   separated from their values. Check long identical text in two boxes on one page.
+   Correct unintended repeats and awkward endings together. Keep deliberate line
+   breaks, shared references and required attributions. The last-line list includes
+   unsampled pages. These are review prompts, separate from machine findings.
    On a cadence error, check `cadence.page` and `cadence.pages` (one-based). If
    `tryAuto` is present, setting those layout IDs to auto together passed deck capacity.
    Respect locked layouts. Recheck neighboring pages and motion after any change.
@@ -98,7 +100,7 @@ against the visible table. A correct workbook does not verify a separate text bo
    Use it only for a real transformation. It is a separate option from `tryAuto`.
    Neither changes the draft or checks the final image. Update the plan and reprepare.
    Use `--xdoc-bin PATH` to pin the renderer. Auto samples up to four pages (at most
-   half the deck) using small numeric captions, percentages, tiny page counters, offset
+   half the deck) using risky endings, small numeric captions, percentages, tiny page counters, offset
    text columns, rules crossing text frames and crops removing at least 40% of the source area.
    Inspect `dividerChecks` on the PNG to see whether the line covers any actual letters.
    Compare the lead and peer boxes in `rowChecks`. If the PNG shows an alignment problem,
@@ -125,6 +127,8 @@ against the visible table. A correct workbook does not verify a separate text bo
    failure, change the presentation of the evidence instead of adding more text
    around the same small number. Keep the trial focused on the affected pages and
    retry the flagged pages together with `revisionQueue.prepareArgs` when available.
+   After an edit, check the new PNGs for all remaining endings. Add any omitted
+   pages in a separate subset if necessary. Explicit page lists take precedence.
    Preserve required data, emphasis and attribution. A passing trial still needs
    complete Create verification and review.
 3. Run standard [Create](create-runner.md#standard-command) once. On a failed render inspect
@@ -134,8 +138,15 @@ against the visible table. A correct workbook does not verify a separate text bo
    the deck before trying again. For uncertain crops, line breaks, tables or drawings add
    `--pages 3,5 --xdoc-bin PATH` to prepare. Review the returned page → PNG mapping.
    When text contrast cannot be verified, use `revisionQueue.prepareArgs` if present
-   on the next prepare with the corrected inputs. Resolve recurring findings locally
-   before another full build. The suggested subset includes every flagged page.
+   on the next prepare with the corrected inputs. Inspect `revisionQueue.contrastHints`
+   on failed builds and `preview.findings` on trials. For a PDF ink isolation gap,
+   `pdfHint` can locate the fragment inside a label split across font runs. Compare
+   its context and `possibleFields` with the PNG. PDF object numbers can shift when
+   earlier text changes. If the same label recurs, test that field in isolation
+   before editing unrelated titles or notes. Keep the number, unit and meaning.
+   Missing geometry or an ambiguous match requires visual inspection. An unverified
+   measurement alone does not establish low contrast. Resolve recurring findings
+   locally before another full build. Suggested subsets retain every flagged page.
    Review the inspect list for repeated photos, choices and line endings. A local
    `review-required` returns a nonzero exit. Inspect its PNGs, source and region when
    available, and the reported reason before retrying. These static subset renders omit motion, can differ in font rasterization and

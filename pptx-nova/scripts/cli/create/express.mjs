@@ -18,6 +18,7 @@ import { DESIGN_MODES } from '../../lib/review/design-quality.mjs'
 import { deliveryPlan } from '../../lib/create/delivery-proof.mjs'
 import {
   inspectTrialCopy,
+  lastLinePages,
   autoTrialPages,
   inspectTrialGeometry,
   untestedLayoutPeers,
@@ -241,6 +242,7 @@ function prepare(args) {
     report.inspect = composition.prompts
       .filter((p) => !p.requiresSequenceReview)
       .map(({ id, slides }) => ({ id, slides }))
+    const endings = lastLinePages(report.inspect, report.copyChecks)
     if (pages !== undefined) {
       if (pages === 'auto')
         report.sampledPages = autoTrialPages(
@@ -248,6 +250,7 @@ function prepare(args) {
           content.slides.length,
           report.cropChecks ?? [],
           geometry,
+          endings,
         )
       if (pages !== 'auto' || report.sampledPages.length) {
         const selection = report.sampledPages?.join(',') ?? pages
@@ -259,10 +262,6 @@ function prepare(args) {
             const peers = untestedLayoutPeers(read(plan).layouts ?? [], report.preview)
             if (peers.length) report.untestedLayoutPeers = peers
           }
-          report.revisionQueue = revisionQueue(
-            { findings: report.preview.findings.map((f) => ({ ...f, slide: f.page })) },
-            content.slides.length,
-          )
           report.relatedNumericFields = relatedNumericFields(
             base,
             content.slides,
@@ -270,6 +269,10 @@ function prepare(args) {
           )
         }
       }
+    }
+    if (endings.length || report.status === 'review-required') {
+      const findings = (report.preview?.findings ?? []).map((f) => ({ ...f, slide: f.page }))
+      report.revisionQueue = revisionQueue({ findings }, content.slides.length, endings)
     }
   }
   if (report.status !== 'prepared')

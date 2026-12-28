@@ -2,14 +2,72 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { validateDeckkitContent } from '../../../pptx-nova/assets/deckkits/shared/validate-deckkit.mjs'
 import { inspectExpressRhythm } from '../../../pptx-nova/scripts/lib/create/express-rhythm.mjs'
+import { objectContext } from '../../../pptx-nova/scripts/lib/create/express-contrast.mjs'
 import {
   autoTrialPages,
+  inspectTrialCopy,
+  lastLinePages,
   projectPages,
   revisionQueue,
   inspectTrialGeometry,
   relatedNumericFields,
   untestedLayoutPeers,
 } from '../../../pptx-nova/scripts/lib/create/express-trial.mjs'
+
+test('Auto samples body endings and stranded punctuation, retaining unsampled review pages', () => {
+  const labels = [
+    '风\n雨',
+    '检查出口是否关\n闭。',
+    '6 月同比增长 25.6\n%。',
+    '核对柜号后再说“收到。\n”',
+    '核对信息后取件。 ',
+    '说明自己没有开过\n柜。',
+  ]
+  const slides = labels.map((body) => ({ data: { body: body.replace('\n', '') } }))
+  const ops = labels.flatMap((text, slide) => {
+    const shape = { name: 'S' + slide + '_Body' }
+    return [
+      { op: 'set-text-frame', shape, slide, text },
+      { op: 'set-run', shape, slide, font: { size: '16pt' } },
+    ]
+  })
+  const checks = inspectTrialCopy({ ops }, slides)
+  assert.deepEqual(
+    checks.map((c) => c.page),
+    [2, 3, 4, 6],
+  )
+  assert.ok(checks.every((c) => c.possibleFields[0] === 'data.body'))
+  const prompts = [
+    { id: 'last-line-6', slides: [6] },
+    { id: 'choice-5', slides: [5] },
+  ]
+  const endings = lastLinePages(prompts, checks)
+  assert.deepEqual(autoTrialPages({ ops }, 6), [2, 3, 4])
+  const clean = revisionQueue({ findings: [] }, 6, endings)
+  assert.deepEqual(clean.pages, [])
+  assert.deepEqual(clean.lastLinePages, [2, 3, 4, 6])
+  assert.deepEqual(clean.prepareArgs, ['--pages', '2,3,4'])
+  const failures = [{ slide: 5, kind: 'rendered-contrast-unverified' }]
+  const queue = revisionQueue({ findings: failures }, 6, endings)
+  assert.deepEqual(queue.pages, [5])
+  assert.deepEqual(queue.prepareArgs, ['--pages', '2,3,5'])
+  assert.equal(revisionQueue({ findings: [] }, 1, [1]).prepareArgs, undefined)
+})
+
+test('PDF ink diagnostics join split label runs but never cross a layout break or guess a glyph', () => {
+  const glyph = (rawText, independentTextObject) => ({
+    rawText,
+    independentTextObject,
+    disposition: 'needs-visible-check',
+  })
+  const gap = { rawText: ' ', disposition: 'layout-only' }
+  const row = [glyph('2', 8), glyph('月', 9), gap, glyph('6', 11), glyph('月', 12)]
+  assert.deepEqual(objectContext(row, 9), { pdfObject: 9, fragment: '月', context: '2月' })
+  assert.equal(objectContext(row, 12).context, '6月')
+  assert.equal(objectContext(row, 10), undefined)
+  assert.equal(objectContext([...row, glyph('字', 9)], 9), undefined)
+  assert.equal(objectContext([{ ...glyph('月', 9), disposition: 'ocr' }], 9), undefined)
+})
 
 function deck(count = 3) {
   return {

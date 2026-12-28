@@ -7,6 +7,8 @@ import { cliPath } from '../runtime/skill-paths.mjs'
 import { ensureRenderContext, verifyRenderContext } from '../review/render-context.mjs'
 import { readBoundVisualEvidence } from '../review/canonical-visual-evidence.mjs'
 import { pictureInputs } from './create-delivery.mjs'
+import { hasIsolatedEnding } from './composition.mjs'
+import { contrastObjectHints } from './express-contrast.mjs'
 
 const local = new Set([
   'set-slide-background',
@@ -139,15 +141,38 @@ export function inspectTrialGeometry(patch) {
   return { rows, dividers }
 }
 
+// Composition also covers inline shape text that is not a named frame.
+export function lastLinePages(prompts = [], copyChecks = []) {
+  const pages = prompts.filter((p) => p.id.startsWith('last-line-')).flatMap((p) => p.slides)
+  for (const check of copyChecks) if (check.kind === 'short-last-line') pages.push(check.page)
+  return [...new Set(pages)].sort((a, b) => a - b)
+}
+
+function shortEnding(text, pt) {
+  const lines = text.trim().split(/\r\n|\r|\n/)
+  if (lines.length < 2) return false
+  const last = lines.at(-1).trim()
+  const previous = lines.at(-2)
+  return (
+    hasIsolatedEnding(text) ||
+    (/^[。！？，；：…」』”）】》]+$/u.test(last) && /\p{Script=Han}/u.test(previous)) ||
+    (/^[%％][。！？…」”）]*$/u.test(last) && /\d\s*$/.test(previous)) ||
+    (pt <= 14 && /\p{Script=Han}/u.test(previous) && /^\p{Script=Han}[。！？…」”）]*$/u.test(last))
+  )
+}
+
 export function autoTrialPages(
   patch,
   count,
   cropChecks = [],
   geometry = inspectTrialGeometry(patch),
+  endings,
 ) {
   const scores = new Map()
+  const lastLines = endings ?? []
   let folio
   for (const { page, text, pt, name } of textFrames(patch)) {
+    if (!endings && shortEnding(text, pt)) lastLines.push(page)
     if (pt <= 10 && /_Page$/.test(name) && /^\d+\s*\/\s*\d+$/.test(text)) folio ??= page
     if (pt > 12 || !/\p{Script=Han}/u.test(text)) continue
     const numbers = text.match(/\d+(?:\.\d+)?/g) ?? []
@@ -173,6 +198,7 @@ export function autoTrialPages(
   }
   for (const { page } of geometry.rows) scores.set(page, Math.max(scores.get(page) ?? 0, 3))
   for (const { page } of geometry.dividers) scores.set(page, Math.max(scores.get(page) ?? 0, 4))
+  for (const page of lastLines) scores.set(page, Math.max(scores.get(page) ?? 0, 3))
   return [...scores.keys()]
     .sort((a, b) => scores.get(b) - scores.get(a) || a - b)
     .slice(0, Math.min(4, Math.floor(count / 2)))
@@ -181,7 +207,7 @@ export function autoTrialPages(
 
 // A frame can combine several content fields. Return all plausible locations
 // on the original page, without claiming unique attribution or editing text.
-function fieldHints(data, text, numericOnly = false) {
+function fieldHints(data, text, { numericOnly = false, exactOnly = false } = {}) {
   const normalized = text.replace(/\s/g, '')
   const hits = []
   const exact = []
@@ -197,7 +223,11 @@ function fieldHints(data, text, numericOnly = false) {
     }
   }
   visit(data, 'data')
-  return exact.length ? exact : hits
+  return exactOnly || exact.length ? exact : hits
+}
+
+export function pdfFieldHint(data, pdfHint) {
+  return { pdfHint, possibleFields: fieldHints(data, pdfHint.context, { exactOnly: true }) }
 }
 
 // Inspect the line breaks the kit actually emitted, including text without
@@ -206,17 +236,7 @@ export function inspectTrialCopy(patch, slides) {
   const checks = []
   const seen = new Map()
   for (const { page, text, pt, name } of textFrames(patch)) {
-    const lines = text
-      .trim()
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-    const last = lines.at(-1)
-    if (
-      pt <= 14 &&
-      lines.length > 1 &&
-      /\p{Script=Han}/u.test(lines.at(-2)) &&
-      /^\p{Script=Han}[。！？…」”）]*$/u.test(last)
-    )
+    if (shortEnding(text, pt))
       checks.push({
         page,
         kind: 'short-last-line',
@@ -251,7 +271,7 @@ export function relatedNumericFields(patch, slides, findings) {
   const byField = new Map()
   for (const { name, text, pt, page } of textFrames(patch)) {
     if (!roles.has(role(name)) || pt > 12 || !/\d/.test(text)) continue
-    for (const field of fieldHints(slides[page - 1].data, text, true)) {
+    for (const field of fieldHints(slides[page - 1].data, text, { numericOnly: true })) {
       const pages = byField.get(field) ?? new Set()
       pages.add(page)
       byField.set(field, pages)
@@ -387,6 +407,10 @@ function renderSelection({ dir, assets, xdocBin, deadline }, base, slides, pages
     .sort((a, b) => a.slide - b.slide)
     .map((a) => ({ page: pages[a.slide - 1], png: join(audit, a.path) }))
   const targets = new Map(renderedContrast.targets.map((t) => [t.findingId, t]))
+  const hints =
+    deadline === undefined
+      ? contrastObjectHints({ targets: targets.values(), binding, dir: audit, xdocBin })
+      : new Map()
   const frames = textFrames(base)
   return {
     deliveryReady: false,
@@ -396,22 +420,58 @@ function renderSelection({ dir, assets, xdocBin, deadline }, base, slides, pages
       const page = pages[f.slide - 1]
       const source = target?.source ?? (f.candidates?.length === 1 ? f.candidates[0] : undefined)
       const frame = frames.find((p) => p.page === page && p.name === source?.shapeName)
+      const hint = hints.get(f.id)
       return {
         page,
         ...(frame ? { possibleFields: fieldHints(slides[page - 1].data, frame.text) } : {}),
+        ...(hint ? pdfFieldHint(slides[page - 1].data, hint) : {}),
         kind: f.kind,
         message: f.message,
         region: target?.region ?? f.region,
         source: source && { ...source, slide: page },
-        suggestion: target?.suggestion,
+        suggestion: hint
+          ? 'Check this PDF fragment in its label on the PNG. Verify possibleFields before editing. Preserve the value and retry this page. PDF object numbers can change.'
+          : target?.suggestion,
       }
     }),
     decision: report.decision.action,
   }
 }
 
+export function expressFailureQueue(artifacts, summary, content, patch, xdocBin) {
+  const { manifest, binding, renderedContrast } = readBoundVisualEvidence(
+    artifacts.canonicalManifest,
+    artifacts.candidate,
+    summary.contrastMode,
+  )
+  const endings = lastLinePages(
+    summary.composition?.prompts,
+    inspectTrialCopy(patch, content.slides),
+  )
+  const queue = revisionQueue(manifest, summary.slideCount, endings)
+  const targets = renderedContrast?.targets ?? []
+  const hints = contrastObjectHints({ targets, binding, dir: artifacts.canonicalDir, xdocBin })
+  const contrastHints = []
+  const frames = textFrames(patch)
+  for (const target of targets) {
+    if (target.risk !== 'unknown') continue
+    const hint = hints.get(target.findingId)
+    const page = target.slide
+    const name = target.source?.shapeName
+    const frame = name && frames.find((f) => f.page === page && f.name === name)
+    if (!hint && !frame) continue
+    const { data } = content.slides[page - 1]
+    contrastHints.push({
+      page,
+      ...(hint ? pdfFieldHint(data, hint) : { name, possibleFields: fieldHints(data, frame.text) }),
+    })
+  }
+  if (contrastHints.length) queue.contrastHints = contrastHints
+  return queue
+}
+
 // Group finding kinds once per page. Keep every individual finding in the manifest.
-export function revisionQueue(manifest, count) {
+export function revisionQueue(manifest, count, endings = []) {
   const byPage = new Map()
   for (const f of manifest.findings ?? []) {
     const page = f.slide
@@ -429,9 +489,20 @@ export function revisionQueue(manifest, count) {
       byPage.get(p).has('rendered-contrast-unverified') ||
       byPage.get(p).has('arrangement-imbalance'),
   )
+  // Never drop a machine finding to fit an advisory page. Keep a strict subset
+  // and the usual sample budget for extra pages, even on a clean preview.
+  const recheck = new Set(pages)
+  for (const page of endings) {
+    if (recheck.size >= Math.min(4, Math.floor(count / 2))) break
+    recheck.add(page)
+  }
+  const selection = [...recheck].sort((a, b) => a - b)
   return {
     pages,
-    ...(retry && pages.length < count ? { prepareArgs: ['--pages', pages.join(',')] } : {}),
+    ...(endings.length ? { lastLinePages: endings } : {}),
+    ...((retry || endings.length) && selection.length && selection.length < count
+      ? { prepareArgs: ['--pages', selection.join(',')] }
+      : {}),
     neighbors: [...neighbors].sort((a, b) => a - b),
     findings: pages.map((page) => ({ page, kinds: [...byPage.get(page)] })),
   }

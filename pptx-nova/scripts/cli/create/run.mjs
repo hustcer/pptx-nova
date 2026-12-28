@@ -14,7 +14,7 @@ import {
 import { storyDelivery } from '../../lib/create/story-delivery.mjs'
 import { checkLockedPlan } from '../../lib/create/visual-plan.mjs'
 import { expressWorksheet } from '../../lib/create/express-review.mjs'
-import { revisionQueue } from '../../lib/create/express-trial.mjs'
+import { expressFailureQueue } from '../../lib/create/express-trial.mjs'
 import { bindVisualDecisions } from '../../lib/create/visual-decisions.mjs'
 import { artworkReadback } from '../../lib/create/region-artwork.mjs'
 import { diagramReadback } from '../../lib/create/diagram-readback.mjs'
@@ -1359,9 +1359,12 @@ function runCreate(inputArgs) {
     summary.deliveryReady = false
     if (lock.mode === 'express' && existsSync(artifacts.canonicalManifest)) {
       try {
-        summary.revisionQueue = revisionQueue(
-          readJson(artifacts.canonicalManifest),
-          summary.slideCount,
+        summary.revisionQueue = expressFailureQueue(
+          artifacts,
+          summary,
+          contentJson,
+          readJson(artifacts.patch),
+          args.xdocBin,
         )
       } catch {
         // Keep the original runner failure if the manifest itself was incomplete.

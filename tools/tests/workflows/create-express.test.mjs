@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -12,10 +12,13 @@ import {
   resolveExpressTargets,
 } from '../../../pptx-nova/scripts/lib/create/express-inputs.mjs'
 import { renderChanges } from '../../../pptx-nova/scripts/lib/create/express-changes.mjs'
+import { contrastObjectHints } from '../../../pptx-nova/scripts/lib/create/express-contrast.mjs'
+import { readBoundVisualEvidence } from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
 import {
   inspectTrialCopy,
   inspectTrialCrops,
   autoTrialPages,
+  pdfFieldHint,
   projectPages,
   relatedNumericFields,
   revisionQueue,
@@ -439,6 +442,69 @@ test(
     assert.equal(info.status, passed ? 'prepared' : 'review-required')
     assert.equal(r.status, passed ? 0 : 1)
     if (!passed) assert.deepEqual(info.revisionQueue.pages, [2])
+  },
+)
+
+test(
+  'A real trial PDF locates an isolated header fragment without assuming a stable object number',
+  { skip: !process.env.XDOC_TEST_BIN },
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'nova-label-'))
+    const xdocBin = process.env.XDOC_TEST_BIN
+    const input = tableDraft()
+    const data = input.content.slides[3].data
+    data.rows[0].start = '2月'
+    data.rows[0].duration = '6月'
+    writeFileSync(join(cwd, 'draft.json'), JSON.stringify(input))
+    const entry = fileURLToPath(
+      new URL('../../../pptx-nova/scripts/cli/create/express.mjs', import.meta.url),
+    )
+    const result = spawnSync(
+      process.execPath,
+      [
+        entry,
+        'prepare',
+        '--draft',
+        'draft.json',
+        '--dir',
+        'prep',
+        '--pages',
+        '3,4',
+        '--xdoc-bin',
+        xdocBin,
+      ],
+      { cwd, encoding: 'utf8' },
+    )
+    const dir = join(cwd, 'prep', 'trial-audit')
+    assert.ok(existsSync(join(dir, 'manifest.json')), result.stderr || result.stdout)
+    const { binding } = readBoundVisualEvidence(
+      join(dir, 'manifest.json'),
+      join(cwd, 'prep', 'selection.pptx'),
+      'standard',
+    )
+    const pdf = binding.artifacts.find((a) => a.mimeType === 'application/pdf')
+    const geometry = JSON.parse(
+      execFileSync(xdocBin, [
+        'pdf',
+        'text-geometry',
+        join(dir, pdf.path),
+        '--pages',
+        '2',
+        '--text-style',
+        '--json',
+      ]),
+    )
+    const glyphs = geometry.pages[0].fragments
+    const month = glyphs.find((g, i) => g.rawText === '月' && glyphs[i - 1]?.rawText === '2')
+    assert.ok(Number.isInteger(month?.independentTextObject))
+    // Exercise an isolation diagnostic independently of the runtime's actual verdict.
+    const reason = 'cannot isolate PDF text ink for object ' + month.independentTextObject
+    const targets = [{ slide: 2, risk: 'unknown', reason, findingId: 'fixture' }]
+    const args = { targets, binding, dir, xdocBin }
+    const hint = contrastObjectHints(args).get('fixture')
+    assert.equal(hint.context, '2月')
+    assert.deepEqual(pdfFieldHint(data, hint).possibleFields, ['data.rows[0].start'])
+    assert.equal(contrastObjectHints({ ...args, xdocBin: join(cwd, 'missing') }).size, 0)
   },
 )
 

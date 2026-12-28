@@ -11,10 +11,9 @@ const minSplitHeight = 0.48
 const minSequence = 3
 const minPreviousHan = 6
 
-function hasIsolatedEnding(op) {
-  if (!['set-text-frame', 'add-shape', 'add-text-box'].includes(op.op)) return false
-  if (typeof op.text !== 'string') return false
-  const lines = op.text.trim().split(/\r\n|\r|\n/)
+export function hasIsolatedEnding(text) {
+  if (typeof text !== 'string') return false
+  const lines = text.trim().split(/\r\n|\r|\n/)
   return (
     lines.length > 1 &&
     /^\p{Script=Han}$/u.test(lines.at(-1).replace(/[\s\p{P}]/gu, '')) &&
@@ -40,7 +39,11 @@ export function inspectComposition(patch, count, contract, diagrams = [], layout
     const page = pages[op.slide]
     if (!page) continue
     // Only authored breaks are observable here. Runtime wrapping still needs PNG inspection.
-    if (hasIsolatedEnding(op)) shortLines.add(op.slide + 1)
+    if (
+      ['set-text-frame', 'add-shape', 'add-text-box'].includes(op.op) &&
+      hasIsolatedEnding(op.text)
+    )
+      shortLines.add(op.slide + 1)
     if (op.op === 'add-chart') page.data.push('chart-' + (op.kind ?? 'unknown'))
     if (op.op === 'add-table') page.data.push('table')
     if (op.op === 'add-freeform') page.drawing = true

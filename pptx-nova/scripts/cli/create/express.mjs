@@ -13,13 +13,19 @@ import {
 import { bindVisualDecisions, readerTaskTrials } from '../../lib/create/visual-decisions.mjs'
 import { DESIGN_MODES } from '../../lib/review/design-quality.mjs'
 import { deliveryPlan } from '../../lib/create/delivery-proof.mjs'
-import { renderExpressTrial } from '../../lib/create/express-trial.mjs'
+import {
+  inspectTrialCopy,
+  numericTrialPages,
+  relatedNumericFields,
+  renderExpressTrial,
+  revisionQueue,
+} from '../../lib/create/express-trial.mjs'
 import { finishExpress } from '../../lib/create/express-review.mjs'
 import { composeChoreography } from '../../lib/animation/animation-choreography.mjs'
 
 const usage = `express.mjs guide --deckkit ID [--types TYPE,TYPE]
 express.mjs prepare (--draft FILE | --content FILE --lock FILE) --dir FRESH
-  [--assets FILE] [--choreography FILE] [--pages 2,4] [--xdoc-bin PATH]
+  [--assets FILE] [--choreography FILE] [--pages auto|2,4] [--xdoc-bin PATH]
 express.mjs finish --dir RUN --review FILE --output FILE [--xdoc-bin PATH]
 See references/create/create-express.md for input and review fields.`
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
@@ -79,6 +85,8 @@ function guide(argv) {
       'Use {id, quote, kind, scope, verify}. Reserve deck scope for constraint and deliverable. For all or a 1-based page list supply objects[{requirement,kind}]. For a single native table or chart include target:"unique" in the object. Otherwise supply targets[id] with actual patch names for named objects. Provide --choreography for declared motion. Its op.slide is 0-based (page 1 = slide 0), while scope and --pages are 1-based.',
     evidence:
       'Write an independent visible observation in proves. Do not copy the body or name a layout as intent.',
+    numericReview:
+      'Use native tables for lookup and charts for changes. Keep exact values, dates and units visible there or in large headings. In Chinese use short qualitative subtitles, verdicts, notes and action labels. Avoid repeating digits in small print, including phase ranges. For four or more actual/target pairs prefer aligned rows over crowded cards. Trial with --pages auto on first prepare.',
     rhythm: SLIDE_RHYTHM_VALUES,
     visualDensity: [...VISUAL_DENSITIES],
     pages,
@@ -207,13 +215,29 @@ function prepare(args) {
     }
   }
   if (!errors.length) {
+    report.copyChecks = inspectTrialCopy(base, content.slides)
     report.sequences = composition.prompts.filter((p) => p.requiresSequenceReview)
     report.inspect = composition.prompts
       .filter((p) => !p.requiresSequenceReview)
       .map(({ id, slides }) => ({ id, slides }))
-    if (pages) {
-      report.preview = renderExpressTrial(args, read(patch), content.slides.length)
-      if (report.preview.decision !== 'proceed') report.status = 'review-required'
+    if (pages !== undefined) {
+      if (pages === 'auto') report.sampledPages = numericTrialPages(base, content.slides.length)
+      if (pages !== 'auto' || report.sampledPages.length) {
+        const selection = report.sampledPages?.join(',') ?? pages
+        report.preview = renderExpressTrial({ ...args, pages: selection }, base, content.slides)
+        if (report.preview.decision !== 'proceed') {
+          report.status = 'review-required'
+          report.revisionQueue = revisionQueue(
+            { findings: report.preview.findings.map((f) => ({ ...f, slide: f.page })) },
+            content.slides.length,
+          )
+          report.relatedNumericFields = relatedNumericFields(
+            base,
+            content.slides,
+            report.preview.findings,
+          )
+        }
+      }
     }
   }
   write(join(dir, 'preflight.json'), report)

@@ -12,7 +12,10 @@ import {
 } from '../../../pptx-nova/scripts/lib/create/express-inputs.mjs'
 import { renderChanges } from '../../../pptx-nova/scripts/lib/create/express-changes.mjs'
 import {
+  inspectTrialCopy,
+  numericTrialPages,
   projectPages,
+  relatedNumericFields,
   revisionQueue,
 } from '../../../pptx-nova/scripts/lib/create/express-trial.mjs'
 
@@ -226,6 +229,161 @@ test('Express derives shared fields without mutating the draft or accepting cont
   assert.match(combined, /artDirection.mode/)
   assert.match(combined, /readerTask/)
 })
+
+test('Auto sampling ranks small numeric labels by original page and stays a subset', () => {
+  const box = (slide, text, size = '12pt', name = 'Note') => [
+    { op: 'set-text-frame', slide, shape: { name }, text },
+    { op: 'set-run', slide, shape: { name }, font: { size } },
+  ]
+  const figures = '客流从120人增至150人，增长25%'
+  const patch = {
+    ops: [
+      ...box(0, '查阅第3页 | 秋季', '10.5pt'),
+      ...box(1, figures, '24pt'),
+      ...box(2, figures),
+      ...box(3, '仅一次换乘'),
+      ...box(4, '5、8、9号线'),
+      ...box(5, '8% to 16%'),
+      ...box(6, '换乘占比从8％升到16％'),
+      ...box(7, '晚班车次: 终点站等候15分钟', '10pt'),
+      ...box(8, figures),
+      ...box(8, figures, '11pt', 'Caption'),
+    ],
+  }
+  const original = structuredClone(patch)
+  assert.deepEqual(numericTrialPages(patch, 9), [3, 5, 7, 9])
+  assert.deepEqual(patch, original)
+  assert.deepEqual(numericTrialPages({ ops: box(0, figures) }, 1), [])
+  assert.deepEqual(numericTrialPages({ ops: box(0, '等候时间') }, 2), [])
+  assert.deepEqual(numericTrialPages({ ops: box(2, '第3至7天', '10.5pt') }, 6), [3])
+  assert.deepEqual(
+    numericTrialPages({ ops: [...box(0, '4—6月', '10.5pt'), ...box(1, figures)] }, 2),
+    [2],
+  )
+  assert.deepEqual(numericTrialPages({ ops: [...box(0, figures), ...box(1, figures)] }, 3), [1])
+})
+
+test('Copy inspection identifies short endings and repeated long text only within a slide', () => {
+  const line = '重新核对换乘时刻和站台安排'
+  const frame = (name, text, slide = 0) => [
+    { op: 'set-text-frame', slide, shape: { name }, text },
+    { op: 'set-run', slide, shape: { name }, font: { size: '12pt' } },
+  ]
+  const ops = [
+    ...frame('body', '请检查是否到\n站。'),
+    ...frame('closing', line),
+    ...frame('verdict', line),
+    ...frame('verdict', line, 1),
+    ...frame('first', '值班经理', 1),
+    ...frame('second', '值班经理', 1),
+  ]
+  const data = { note: '请检查是否到站。', closing: line, verdict: line }
+  assert.deepEqual(inspectTrialCopy({ ops }, [{ data }, { data }]), [
+    { page: 1, kind: 'short-last-line', name: 'body', possibleFields: ['data.note'] },
+    {
+      page: 1,
+      kind: 'repeated-text',
+      names: ['closing', 'verdict'],
+      possibleFields: ['data.closing', 'data.verdict'],
+    },
+  ])
+})
+
+test('Repeated labels suggest corresponding numeric fields without inventing findings', () => {
+  const slides = ['旅客增加320人', '同比增长', '旅客减少120人', '旅客增加90人'].map((subtitle) => ({
+    data: { subtitle, period: '本季度' },
+  }))
+  const ops = slides.flatMap(({ data }, slide) => {
+    const shape = { name: 'S' + slide + (slide === 3 ? '_Title' : '_Subtitle') }
+    return [
+      { op: 'set-text-frame', slide, shape, text: data.subtitle + ' | 本季度' },
+      { op: 'set-run', slide, shape, font: { size: '10.5pt' } },
+    ]
+  })
+  const finding = {
+    page: 1,
+    kind: 'rendered-contrast-unverified',
+    source: { shapeName: 'S0_Subtitle' },
+  }
+  assert.deepEqual(relatedNumericFields({ ops }, slides, [finding]), [
+    { field: 'data.subtitle', pages: [1, 3] },
+  ])
+  assert.deepEqual(relatedNumericFields({ ops }, slides, [{ ...finding, source: null }]), [])
+  assert.deepEqual(relatedNumericFields({ ops }, slides, [{ ...finding, kind: 'other' }]), [])
+})
+
+test('Auto preparation skips rendering without numeric risks and never grants delivery', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'nova-auto-'))
+  const entry = fileURLToPath(
+    new URL('../../../pptx-nova/scripts/cli/create/express.mjs', import.meta.url),
+  )
+  writeFileSync(join(cwd, 'draft.json'), JSON.stringify(tableDraft()))
+  const r = spawnSync(
+    process.execPath,
+    [
+      entry,
+      'prepare',
+      '--draft',
+      'draft.json',
+      '--dir',
+      'prep',
+      '--pages',
+      'auto',
+      '--xdoc-bin',
+      'missing-xdoc',
+    ],
+    { cwd, encoding: 'utf8' },
+  )
+  assert.equal(r.status, 0, r.stderr || r.stdout)
+  const info = JSON.parse(r.stdout)
+  assert.deepEqual(info.sampledPages, [])
+  assert.equal(info.preview, undefined)
+  assert.equal(info.deliveryReady, false)
+  assert.equal(existsSync(join(cwd, 'prep', 'selection.pptx')), false)
+})
+
+test(
+  'Auto preparation projects a mixed numeric caption onto its original slide',
+  { skip: !process.env.XDOC_TEST_BIN },
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'nova-auto-live-'))
+    const entry = fileURLToPath(
+      new URL('../../../pptx-nova/scripts/cli/create/express.mjs', import.meta.url),
+    )
+    const input = tableDraft()
+    input.content.slides[1].data.source = '班次记录第12、13、14页'
+    writeFileSync(join(cwd, 'draft.json'), JSON.stringify(input))
+    const r = spawnSync(
+      process.execPath,
+      [
+        entry,
+        'prepare',
+        '--draft',
+        'draft.json',
+        '--dir',
+        'prep',
+        '--pages',
+        'auto',
+        '--xdoc-bin',
+        process.env.XDOC_TEST_BIN,
+      ],
+      { cwd, encoding: 'utf8' },
+    )
+    assert.ok(r.stdout, r.stderr)
+    const info = JSON.parse(r.stdout)
+    assert.deepEqual(info.sampledPages, [2], r.stdout)
+    assert.deepEqual(
+      info.preview.pages.map((p) => p.page),
+      [2],
+    )
+    assert.equal(info.deliveryReady, false)
+    assert.ok(existsSync(info.preview.pages[0].png))
+    const passed = info.preview.decision === 'proceed'
+    assert.equal(info.status, passed ? 'prepared' : 'review-required')
+    assert.equal(r.status, passed ? 0 : 1)
+    if (!passed) assert.deepEqual(info.revisionQueue.pages, [2])
+  },
+)
 
 test('Static selections retain original object identities and reject cross-slide operations', () => {
   const add = { op: 'add-slide', layout: 'blank' }

@@ -16,6 +16,13 @@ Use `node scripts/cli/create/express.mjs guide --deckkit ID [--types TYPE,TYPE]`
 registered types, data fields and selected examples. Before writing, check layoutRequirements
 for the page count and include all required groups. Compare the real sample separately.
 
+For numeric decks, put precise amounts and units in the primary editable evidence.
+Keep columns in the same order across periods. Use a chart for a trend and a table
+for exact lookup. Prefer aligned rows over several crowded actual/target/ratio cards.
+Use small captions to interpret the change. Avoid repeating strings of dates, amounts
+and percentages there. Retain all required values and sources. Check the scope of
+each claim against the table, especially totals versus individual groups.
+
 1. In one authoring pass, prepare `draft.json` with `{brief, outline, lock, content}`. Use
    [the visual plan](design-quality.md#check-the-visual-plan) and compare the selected sample.
    Put {audience, setting, question, answer, requirements} in outline.visualPlan.
@@ -44,6 +51,24 @@ for the page count and include all required groups. Compare the real sample sepa
    Use prep1/content.json and prep1/deck_lock.json only after status prepared. If the three files
    already exist, replace --draft with --content FILE --lock FILE to check them in place.
    Keep asset paths relative to their manifest. Use a new directory for every attempt.
+   Before the first full build read `copyChecks` even when prepared. It flags single
+   Chinese characters stranded on a final line and long identical text in two boxes
+   on one page. Correct unintended repeats and awkward endings across affected fields
+   in one edit. Keep intentional shared references and required attributions.
+   On the first data-heavy Chinese draft add `--pages auto --xdoc-bin PATH`.
+   This samples up to four pages (at most half the deck) using small mixed numeric
+   labels in the actual patch. Empty `sampledPages` means no trial ran. Explicit page
+   lists still take precedence by using them instead of auto. A sample can miss issues.
+   For `review-required`, inspect each marked PNG. Use `possibleFields` as hints
+   within the original slide data. Check `relatedNumericFields` for other instances
+   of the same text role, including untested pages. These are hints only.
+   Edit the actual content fields, including repeated subtitles and date labels.
+   Keep the outline consistent and check all changes together. For a recurring
+   failure, change the presentation of the evidence instead of adding more text
+   around the same small number. Keep the trial focused on the affected pages and
+   retry the flagged pages together with `revisionQueue.prepareArgs` when available.
+   Preserve required data, emphasis and attribution. A passing trial still needs
+   complete Create verification and review.
 3. Run standard [Create](create-runner.md#standard-command) once. On a failed render inspect
    revisionQueue and all findings, including adjacent and linked pages. Add `--compare-run PRIOR`
    on a fresh full rebuild to mark changed PNGs by position, neighbors and prior findings

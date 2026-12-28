@@ -107,6 +107,15 @@ test('Branch uses the exact fork, highlights the condition and never rejoins del
   assert.ok(result.fits.length > 3)
   assert.ok(result.fits.some((f) => f.id === 'editorial-photo' && f.type === 'photoStorySlide'))
   assert.ok(result.fits.every((f) => f.type && f.layoutId))
+  assert.ok(result.fits.every((f) => f.supportedSlideTypes.includes(f.type)))
+  const catalog = JSON.parse(
+    readFileSync(new URL('../../../pptx-nova/assets/deckkits/catalog.json', import.meta.url)),
+  )
+  for (const fit of result.fits) {
+    const kit = catalog.entries.find((entry) => entry.id === fit.id)
+    assert.deepEqual(fit.bestFor, kit.bestFor)
+    assert.deepEqual(fit.supportedSlideTypes, kit.supportedSlideTypes)
+  }
   for (const branch of ['错别字→异常', '相符交付→退回', '核对→A→B→C→D', '核对→']) {
     assert.throws(() => discoverRelation({ ...handoff, branch }))
   }

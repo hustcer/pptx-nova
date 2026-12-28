@@ -148,11 +148,13 @@ export function scoutRelation(args) {
   let selected
   // Keep every successful host visible. Default status breaks ties only for the preview.
   kits.sort((a, b) => Number(b.readiness === 'default') - Number(a.readiness === 'default'))
-  for (const { id } of kits) {
+  for (const { id, bestFor, supportedSlideTypes } of kits) {
     try {
       const { plan, report: fit } = fitCapability(id, 'native-diagram', { slides: [page] })
       const { type, layoutId } = fit.pages[0]
-      report.fits.push({ id, type, layoutId })
+      // The preview host only proves one diagram fits. Compare the rest of the
+      // deck here before requesting the full guide for one host.
+      report.fits.push({ id, type, layoutId, bestFor, supportedSlideTypes })
       selected ??= plan
     } catch (error) {
       report.rejected.push({ id, reason: error.message.split('\n')[0] })

@@ -36,9 +36,16 @@ or a comparison instead. In a summary, emphasize the part that carries the chang
 No separate A/B, choice file or repeat scout. If the trial fails or hides the answer,
 use the alternative. See [native diagrams](native-diagrams.md#quick-relationship-check).
 
-Use `node scripts/cli/create/express.mjs guide --deckkit ID [--types TYPE,TYPE]` to see
-registered types, data fields and selected examples. Before writing, check layoutRequirements
-for the page count and include all required groups. Compare the real sample separately.
+For process decks, compare `fits[].bestFor` and `supportedSlideTypes` in the scout result.
+Choose a host that supports both the decision and the surrounding examples. The preview
+host is one possible fit. Respect a pinned kit.
+
+Run `node scripts/cli/create/express.mjs guide --deckkit ID [--types TYPE,TYPE]` for
+the selected host. Check its `sample` when available, `layoutRequirements` and required
+groups. Use each type's own `allowedLayoutIds`, preferring auto when available, and
+check `fieldDetails` for top-level array bounds and required keys one level down.
+For deeper constraints, request the relevant types together with `--types` and
+inspect their examples and schema files. Revisit selection only for a real fit or design gap.
 
 For numeric decks, put precise amounts and units in the primary editable evidence.
 Keep columns in the same order across periods. Use a chart for a trend and a table
@@ -154,7 +161,11 @@ against the visible table. A correct workbook does not verify a separate text bo
    available, and the reported reason before retrying. These static subset renders omit motion, can differ in font rasterization and
    never authorize delivery. Rebuild the complete corrected inputs in a fresh Create run.
 4. Inspect each exact PNG listed in RUN/express-review.json and the repeated runs with their
-   neighbors. In a copy of the worksheet fill slidesReviewed, all checks (pass or justified na,
+   neighbors. In a copy of the worksheet set `slidesReviewed` to the exact integer count
+   or the complete ordered page list from 1 through the count. Complete every
+   `design.comparison.responses` entry, including requirement prompts. For multi-page
+   decisions choose one affected slide and retain all required sequence observations.
+   Fill all checks (pass or justified na,
    textFit must pass), six criterion verdicts with actual slides and observations, comparison,
    decisions (keep or revised), rechecks and any signatureMoment. Set unresolvedIssues to []
    only after resolution. Record a numeric 0–10 score and a one-line evaluation per score row.

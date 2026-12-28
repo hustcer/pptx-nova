@@ -135,10 +135,12 @@ Use these only to choose the entry reference; the routing table owns details.
 - **Create**: `references/create/create-runner.md`, `references/create/design-quality.md` and `references/create/presentation-expression.md`; the design floor and proactive icons/motion apply even to a one-sentence Express brief. Formal/high-risk work also follows the Studio/design-lock references.
   [Express](references/create/create-express.md#express-commands) checks handoffs, returns and exceptions before kit selection.
   If the main visual misses one, run `express.mjs scout` once with real labels.
+  Compare the returned host types before calling `guide` for the chosen kit.
   Run `cli/create/express.mjs prepare --pages auto`. Check processRuns, rowChecks and copyChecks.
   Recheck revisionQueue.lastLinePages when present. For contrast gaps, inspect pdfHint and
   possibleFields before changing copy. Retry affected pages together.
-  Run Create only on `prepared`, then `finish` after reviewing all canonical PNGs.
+  Run Create only on `prepared`. Review all canonical PNGs, set slidesReviewed to the
+  exact count and answer every worksheet prompt, including requirements, before `finish`.
   Check canonical evidence and `native-semantic-readback` for links and chart scales.
   After PNG review publish the bound candidate with `--finalize --visual-review`.
   Manual extensions require `visual-evidence-gate.mjs` with `deliveryAuthorized=true`.

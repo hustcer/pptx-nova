@@ -38,6 +38,13 @@ export function expressWorksheet(lock, composition, artifacts) {
       .sort((a, b) => a.slide - b.slide)
       .map((p) => 'visual-evidence/' + p.path),
     prompts: composition.prompts,
+    instructions: {
+      slidesReviewed:
+        'After inspecting every PNG, enter the integer page count or the full ordered list of one-based page numbers.',
+      responses:
+        'Complete every design.comparison.responses entry, including requirements. For each decision choose one affected slide from the prompt and record observation, decision, action and recheck. Retain all sequence entries.',
+      chooseSlideFor: Object.keys(responses).filter((id) => responses[id].slide === null),
+    },
     slidesReviewed: null,
     checks: Object.fromEntries(checks.map((k) => [k, ''])),
     design: {
@@ -109,6 +116,22 @@ function run(script, args) {
   return JSON.parse(r.stdout)
 }
 
+export function reviewedSlideCount(slidesReviewed, count) {
+  // Only normalize an explicit, complete enumeration. Never infer review from PNGs.
+  const completeList =
+    Array.isArray(slidesReviewed) &&
+    slidesReviewed.length === count &&
+    slidesReviewed.findIndex((page, index) => page !== index + 1) === -1
+  if (!Number.isSafeInteger(count) || count < 1 || (slidesReviewed !== count && !completeList))
+    throw Error(
+      'After PNG review, set slidesReviewed to ' +
+        count +
+        ' or list every page in order from 1 to ' +
+        count,
+    )
+  return count
+}
+
 export function finishExpress({ dir, review, output, xdocBin }) {
   const started = performance.now()
   if (!review || !output) throw Error('Specify --review and --output')
@@ -143,14 +166,14 @@ export function finishExpress({ dir, review, output, xdocBin }) {
   )
   if (errors.length) throw Error(errors.join('; '))
   verifyComparison(composition, { designReview: design })
+  const count = reviewedSlideCount(slidesReviewed, s.slideCount)
   if (
-    slidesReviewed !== s.slideCount ||
     !answers ||
     Object.keys(answers).length !== checks.length ||
     !checks.every((name) => ['pass', 'na'].includes(answers[name])) ||
     answers.textFit !== 'pass'
   )
-    throw Error('Complete each visual check and report the exact slide count after PNG inspection')
+    throw Error('Complete each visual check after PNG inspection. textFit must pass.')
   const feedback = join(dir, 'skill-feedback.md')
   const text = existsSync(feedback) ? null : scorecard(scores)
   const dest = mkdtempSync(join(dir, 'express-review-'))
@@ -173,7 +196,7 @@ export function finishExpress({ dir, review, output, xdocBin }) {
     '--design-review',
     designPath,
     '--slides-reviewed',
-    String(slidesReviewed),
+    String(count),
     ...checks.flatMap((k) => ['--check', k + '=' + answers[k]]),
   ])
   if (visual.status !== 'pass') throw Error('Review failed: ' + visualPath)

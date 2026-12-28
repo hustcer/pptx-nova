@@ -12,6 +12,7 @@ import {
   resolveExpressTargets,
 } from '../../../pptx-nova/scripts/lib/create/express-inputs.mjs'
 import { renderChanges } from '../../../pptx-nova/scripts/lib/create/express-changes.mjs'
+import { reviewedSlideCount } from '../../../pptx-nova/scripts/lib/create/express-review.mjs'
 import { contrastObjectHints } from '../../../pptx-nova/scripts/lib/create/express-contrast.mjs'
 import { readBoundVisualEvidence } from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
 import {
@@ -34,22 +35,44 @@ test('Guide reads the registered schemas and examples without accepting path tra
   const entry = fileURLToPath(
     new URL('../../../pptx-nova/scripts/cli/create/express.mjs', import.meta.url),
   )
-  const guide = (type) =>
-    spawnSync(process.execPath, [entry, 'guide', '--deckkit', 'editorial-photo', '--types', type], {
-      encoding: 'utf8',
-    })
-  const result = guide('photoTableSlide')
-  assert.equal(result.status, 0, result.stderr)
-  const [page] = JSON.parse(result.stdout).pages
+  const guide = (kit, type) => {
+    const args = [entry, 'guide', '--deckkit', kit]
+    if (type) args.push('--types', type)
+    return JSON.parse(execFileSync(process.execPath, args, { encoding: 'utf8', stdio: 'pipe' }))
+  }
+  const [page] = guide('editorial-photo', 'photoTableSlide').pages
   assert.ok(page.required.includes('rows'))
   assert.equal(page.example.type, 'photoTableSlide')
-  assert.notEqual(guide('../other').status, 0)
-  const swiss = spawnSync(process.execPath, [entry, 'guide', '--deckkit', 'swiss-grid'], {
-    encoding: 'utf8',
-  })
-  const { pages, layoutRequirements } = JSON.parse(swiss.stdout)
+  assert.throws(() => guide('editorial-photo', '../other'), /Unsupported slide type/)
+  const { pages, layoutRequirements } = guide('swiss-grid')
   assert.equal(pages.find((p) => p.type === 'swissClosingSlide').group, 'anchor')
   assert.ok(layoutRequirements.thresholds.some((t) => t.requiredGroups.includes('system')))
+  const journal = guide('teal-journal')
+  assert.ok(existsSync(journal.sample))
+  const audience = journal.pages.find((p) => p.type === 'journalAudienceSlide')
+  assert.ok(audience.allowedLayoutIds.includes('leadLeft'))
+  assert.ok(!audience.allowedLayoutIds.includes('leadRight'))
+  const { steps } = journal.pages.find((p) => p.type === 'journalJourneySlide').fieldDetails
+  assert.ok(steps.perItem && steps.required.includes('measure'))
+})
+
+test('Reviewed slide count requires an exact count or a complete ordered page list', () => {
+  assert.equal(reviewedSlideCount(3, 3), 3)
+  assert.equal(reviewedSlideCount([1, 2, 3], 3), 3)
+  for (const pages of [
+    null,
+    2,
+    '3',
+    [],
+    [1, 2],
+    [1, 2, 2],
+    [1, 3, 2],
+    [0, 1, 2],
+    [1, '2', 3],
+    Array(3),
+  ])
+    assert.throws(() => reviewedSlideCount(pages, 3), /slidesReviewed/)
+  assert.throws(() => reviewedSlideCount([], 0), /slidesReviewed/)
 })
 
 test('Split headings keep both lines in the lock without adding unknown content fields', () => {
@@ -581,6 +604,12 @@ test(
     command('run', [...build, 'prep'], false)
     command('run', [...build, 'run'])
     const w = read('run/express-review.json')
+    assert.equal(w.slidesReviewed, null)
+    assert.match(w.instructions.responses, /requirements/)
+    assert.deepEqual(
+      w.instructions.chooseSlideFor,
+      w.prompts.filter((p) => p.slides.length > 1).map((p) => p.id),
+    )
     const manifest = readFileSync(file('run/visual-evidence/manifest.json'))
     const finish = (ok = false) => {
       write('filled.json', w)
@@ -601,6 +630,9 @@ test(
     w.checks.textFit = 'na'
     assert.match(finish().stderr, /visual check/)
     w.checks.textFit = 'pass'
+    w.slidesReviewed = [1, 2, 3, 4, 5, 5]
+    assert.match(finish().stderr, /slidesReviewed/)
+    w.slidesReviewed = [1, 2, 3, 4, 5, 6]
     w.design.unresolvedIssues = ['Pending repair']
     assert.match(finish().stderr, /unresolved/)
     w.design.unresolvedIssues = []

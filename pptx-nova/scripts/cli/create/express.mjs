@@ -41,6 +41,18 @@ const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const write = (path, data) =>
   writeFileSync(path, JSON.stringify(data, null, 2) + '\n', { flag: 'wx' })
 
+// Summarize common nested inputs without copying the full schema into every guide.
+function fieldDetails(properties) {
+  const details = {}
+  for (const [name, field] of Object.entries(properties ?? {})) {
+    const { minItems, maxItems, items } = field
+    const required = (items ?? field).required
+    if (minItems !== undefined || maxItems !== undefined || required?.length)
+      details[name] = { minItems, maxItems, required, ...(items && { perItem: true }) }
+  }
+  return Object.keys(details).length ? details : undefined
+}
+
 function guide(argv) {
   const {
     values: { deckkit, types },
@@ -60,12 +72,16 @@ function guide(argv) {
       group: Object.keys(gate?.groups ?? {}).find((key) => gate.groups[key].includes(type)),
       required: schema.required ?? [],
       fields: Object.keys(schema.properties ?? {}),
+      fieldDetails: fieldDetails(schema.properties),
+      allowedLayoutIds: kit.layoutContract?.slideTypes?.[type]?.allowedLayoutIds,
       layoutId: example?.layoutId,
       ...(types ? { example, schema: path } : {}),
     }
   })
+  const sample = join(SKILL_ROOT, 'assets/examples/deckkits', deckkit, 'contact-sheet.webp')
   return {
     deckkit,
+    ...(existsSync(sample) && { sample }),
     version: kit.version,
     readiness: kit.readiness,
     layoutRequirements: gate && {

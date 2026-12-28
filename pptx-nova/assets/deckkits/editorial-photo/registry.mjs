@@ -16,6 +16,7 @@ const layouts = {
     'editorial-right',
     'vertical-rail',
     'panoramic-band',
+    'panoramic-dark',
     'portrait-left',
     'feature-left',
     'feature-right',

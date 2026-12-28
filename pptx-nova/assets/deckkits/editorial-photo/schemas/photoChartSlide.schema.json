@@ -36,6 +36,28 @@
         "maxLines": 7
       }
     },
+    "metric": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 47,
+        "widthIn": 4.42,
+        "heightIn": 0.9,
+        "lineHeight": 1.1,
+        "maxLines": 1
+      }
+    },
+    "unit": {
+      "type": "string",
+      "pattern": "\\S",
+      "x-slotBudget": {
+        "fontPt": 14,
+        "widthIn": 4.42,
+        "heightIn": 0.45,
+        "lineHeight": 1.1,
+        "maxLines": 1
+      }
+    },
     "chart": {
       "type": "object",
       "properties": {

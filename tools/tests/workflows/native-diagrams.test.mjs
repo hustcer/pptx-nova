@@ -183,10 +183,11 @@ test('diagram material primitives emit kit-appropriate shapes, gradients and elb
     assert.equal(shapeOp('S7_DiagramBar0').kind, 'round-rect')
     assert.equal(shapeOp('S8_DiagramShare0').kind, 'rectangle')
 
-    // Branching diagrams use orthogonal elbow connectors; linear/loop diagrams stay straight.
-    for (const slide of [6, 8, 10])
-      assert.ok(linksOn(slide).length > 0 && linksOn(slide).every((o) => o.kind === 'elbow'))
-    for (const slide of [0, 4, 5, 11])
+    // Horizontal branching (mechanism) uses orthogonal elbow connectors; vertical-site
+    // diagrams (hierarchy, decomposition) and linear/loop diagrams stay straight so
+    // OOXML bentConnector3 (H-V-H) never scrapes along top/bottom box edges.
+    assert.ok(linksOn(10).length > 0 && linksOn(10).every((o) => o.kind === 'elbow'))
+    for (const slide of [0, 4, 5, 6, 8, 11])
       assert.ok(linksOn(slide).length > 0 && linksOn(slide).every((o) => o.kind === 'straight'))
 
     // Gradient material is opt-in per kit while respecting flat editorial/scholarly kits.
@@ -525,11 +526,12 @@ test('cross-layer architecture, multi-level hierarchy and branching process comp
       archLinks.every((o) => o.kind === 'straight'),
       id,
     )
-    // 3-level hierarchy emits root + 3 children + 5 leaves = 9 nodes, 8 orthogonal elbow brackets.
+    // 3-level hierarchy emits root + 3 children + 5 leaves = 9 nodes, 8 straight vertical connectors
+    // (OOXML bentConnector3 routes H-V-H and scrapes along top/bottom box edges).
     const treeLinks = patch.ops.filter((o) => o.op === 'add-connector' && o.slide === 1)
     assert.equal(treeLinks.length, 8, id)
     assert.ok(
-      treeLinks.every((o) => o.kind === 'elbow'),
+      treeLinks.every((o) => o.kind === 'straight'),
       id,
     )
     // Branching process: 3 main + 3 branch0 (fork+step+merge) + 1 branch1 = 7.

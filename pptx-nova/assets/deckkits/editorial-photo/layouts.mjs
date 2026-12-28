@@ -289,7 +289,9 @@ export function resolvePhoto(design, content, assets = null) {
       throw Error('Bind every registered picture slot or replan the page')
     const errors = []
     const candidates = Object.entries(family.variants).flatMap(([layoutId, { regions }]) => {
-      if (diagram && layoutId !== 'panoramic-band') return []
+      if (diagram && !['panoramic-band', 'panoramic-dark'].includes(layoutId)) return []
+      if (layoutId === 'panoramic-dark' && slide.layoutId !== 'panoramic-dark') return []
+      if (slide.data.pillars?.length && layoutId !== 'statement') return []
       if (artwork && !['hero-split', 'panoramic-band', 'illustrated-table'].includes(layoutId))
         return []
       if (!artwork && regions.artwork) return []
@@ -316,7 +318,7 @@ export function resolvePhoto(design, content, assets = null) {
         if (
           keys.length ||
           (preview && N) ||
-          ((illustrated || preview) && family.role === 'statement')
+          ((illustrated || preview) && family.role === 'statement' && !slide.data.pillars?.length)
         )
           groupCopy(design, plan.components, layoutId)
         if (layoutId === 'statement')
@@ -368,10 +370,10 @@ export function compose(design, id, r, d, n) {
     wide = id === 'hero-wide',
     chapter = id === 'chapter-scene' || wide,
     rail = id === 'vertical-rail' || id === 'portrait-left',
-    band = id === 'panoramic-band',
+    band = id === 'panoramic-band' || id === 'panoramic-dark',
     interlude = id === 'interlude',
     statement = id === 'statement'
-  const dark = full || chapter || statement
+  const dark = full || chapter || statement || id === 'panoramic-dark'
   const ink = dark ? 'white' : 'ink',
     muted = dark ? 'mint' : 'body'
   const frames = [r.image, r.image2, r.image3].filter(Boolean)
@@ -414,17 +416,59 @@ export function compose(design, id, r, d, n) {
   )
   if (!full && !split && !chapter)
     add('rectangle', 'Rule', [offset + 0.62, 0.782, w, 0.012], { color: dark ? 'sea' : 'line' })
+  const hasPillars = statement && Boolean(d.pillars?.length)
+  const titleFrame = hasPillars ? [0.61, 1.12, 11.96, 1.15] : r.title
+  const bodyFrame = hasPillars
+    ? [0.64, 2.38, 10.6, 0.96]
+    : id === 'chart' && d.metric
+      ? [0.64, 3.32, 4.42, 1.48]
+      : r.body
   text(
     'Title',
-    r.title,
+    titleFrame,
     d.title,
-    statement || interlude ? 'statement' : full || split || rail ? 'hero' : 'title',
+    hasPillars
+      ? 'hero'
+      : statement || interlude
+        ? 'statement'
+        : full || split || rail
+          ? 'hero'
+          : 'title',
     ink,
     'title',
     interlude ? 'center' : 'left',
   )
-  text('Body', r.body, d.body, 'body', muted, 'body', interlude ? 'center' : 'left')
+  text('Body', bodyFrame, d.body, 'body', muted, 'body', interlude ? 'center' : 'left')
   if (interlude) add('rectangle', 'Divider', [6.1665, 1.67, 1, 0.055], { color: 'accent' })
+  if (statement)
+    add('rectangle', 'Divider', [0.61, hasPillars ? 3.56 : 4.35, 1.15, 0.055], { color: 'signal' })
+  if (hasPillars) {
+    const count = d.pillars.length
+    const gap = 0.28
+    const totalW = 12.08
+    const cardW = (totalW - gap * (count - 1)) / count
+    for (const [k, pillar] of d.pillars.entries()) {
+      const px = 0.62 + k * (cardW + gap)
+      add('card', 'PillarBg' + k, [px, 3.92, cardW, 2.55], { color: 'sea', border: 'print_orange' })
+      add('rectangle', 'PillarBar' + k, [px + 0.24, 4.18, 0.52, 0.06], { color: 'signal' })
+      text(
+        'PillarTitle' + k,
+        [px + 0.24, 4.4, cardW - 0.48, 0.44],
+        pillar.title,
+        'unit',
+        'white',
+        'pillars[].title',
+      )
+      text(
+        'PillarBody' + k,
+        [px + 0.24, 4.96, cardW - 0.48, 1.32],
+        pillar.body,
+        'data',
+        'mint',
+        'pillars[].body',
+      )
+    }
+  }
   for (const [j, [x, fy, width, height]] of frames.entries()) {
     let frame = [x + 0.02, fy + height + 0.13, width - 0.04, 0.36]
     if (full) frame = [offset + 0.67, 5.81, offset ? 5.1 : 5.26, 0.32]
@@ -447,6 +491,10 @@ export function compose(design, id, r, d, n) {
   if (r.metric) {
     text('Metric', r.metric, d.metric, 'metric', 'accent', 'metric')
     text('Unit', r.unit, d.unit, 'unit', 'sea', 'unit')
+  } else if (id === 'chart' && d.metric) {
+    add('rectangle', 'MetricRule', [0.64, 4.95, 0.72, 0.045], { color: 'accent' })
+    text('Metric', [0.62, 5.12, 4.42, 0.9], d.metric, 'hero', 'accent', 'metric')
+    if (d.unit) text('Unit', [0.64, 6.02, 4.42, 0.42], d.unit, 'data', 'sea', 'unit')
   }
   if (d.source)
     text(
@@ -454,7 +502,7 @@ export function compose(design, id, r, d, n) {
       r.metric ? [7.28, 6.7, 5.4, 0.38] : [0.64, 6.66, 11.85, 0.36],
       d.source,
       'small',
-      'body',
+      dark ? 'mint' : 'body',
       'source',
     )
   if (r.table)

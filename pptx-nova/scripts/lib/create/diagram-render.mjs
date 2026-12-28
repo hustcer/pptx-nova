@@ -10,8 +10,7 @@ function nodeShapeKind(plan, n, paint) {
   if (n.style === 'pin') return 'oval'
   if (!n.focus && TEXT_ONLY_STYLES.has(n.style)) return 'rectangle'
   // Contiguous stacked decomposition bars must remain sharp rectangles so segments abut cleanly.
-  if (plan.relation === 'decomposition' && (n.style === 'bar' || n.style === 'stripe'))
-    return 'rectangle'
+  if (plan.relation === 'decomposition' && n.key.startsWith('Share')) return 'rectangle'
   return paint.corners === 'sharp' ? 'rectangle' : 'round-rect'
 }
 
@@ -61,10 +60,10 @@ function nodeEffect(n, fill, paint) {
 
 function connectorKind(plan, paint, edge) {
   if (paint.connectorKind) return paint.connectorKind
-  // OOXML bentConnector3 routes horizontally first (H-V-H), so directed arrows
-  // entering or leaving top/bottom sites (0 or 2) point sideways instead of into
-  // the target face. Keep those arrows straight so arrowheads align with the path.
-  if (edge.arrow && (edge.begin === 0 || edge.begin === 2 || edge.end === 0 || edge.end === 2))
+  // OOXML bentConnector3 routes horizontally first (H-V-H), so any connector
+  // entering or leaving top/bottom sites (0 or 2) scrapes along the shape edge
+  // and points arrowheads sideways. Keep vertical-site connectors straight.
+  if (edge.begin === 0 || edge.begin === 2 || edge.end === 0 || edge.end === 2)
     return 'straight'
   if (BRANCH_RELATIONS.has(plan.relation) || plan.hasBranches || plan.photo)
     return paint.branchConnector ?? 'elbow'
@@ -109,13 +108,17 @@ export function renderDiagram(p, slide, plan, fonts, paint, options = {}) {
     const kind = nodeShapeKind(plan, n, paint)
     p.shape(slide, id, kind, ...n.frame)
     if (n.text) p.ops.at(-1).text = n.text
-    const outlined = paint.outline && !n.focus && n.style === 'panel' && !open
+    const outlined =
+      paint.outline && !n.focus && (n.style === 'panel' || n.style === 'soft') && !open
+    const isDecompShare = plan.relation === 'decomposition' && n.key.startsWith('Share')
     const line =
       n.style === 'pin'
         ? { color: surface, width: '1pt' }
-        : outlined
-          ? { color: rule, width: '0.75pt' }
-          : { noLine: true }
+        : isDecompShare
+          ? { color: surface, width: '0.75pt' }
+          : outlined
+            ? { color: rule, width: '0.75pt' }
+            : { noLine: true }
     p.ops.push({
       op: 'set-shape',
       slide,

@@ -839,3 +839,58 @@ test('artwork rejects unsupported regions, missed contacts, bad contours, labels
   const original = structuredClone(cases.get('table'))
   assert.equal(build(original).designPlan.layouts[0].layoutId, 'table')
 })
+
+test('panoramic-dark, chart KPI anchor and statement pillars compile cleanly across palettes', () => {
+  const darkStory = {
+    type: 'photoStorySlide',
+    layoutId: 'panoramic-dark',
+    data: {
+      label: '01 / Architecture',
+      title: 'Dark panoramic diagram',
+      body: 'High-contrast dark editorial stage for native diagrams.',
+      captions: ['Dark diagram'],
+      diagram: {
+        kind: 'process',
+        steps: ['Ingest', 'Route', 'Switch', 'Deliver'],
+        branches: [
+          { from: 'Route', steps: ['Reroute'], mergeTo: 'Deliver' },
+          { from: 'Switch', steps: ['Audit'] },
+        ],
+        emphasis: ['Reroute'],
+      },
+    },
+  }
+  const chartSlide = structuredClone(cases.get('chart'))
+  chartSlide.data.metric = '10.2K+'
+  chartSlide.data.unit = 'Active units'
+  const closingSlide = structuredClone(cases.get('statement'))
+  closingSlide.layoutId = 'auto'
+  closingSlide.data.pillars = [
+    { title: '01 · Core', body: 'First roadmap pillar.' },
+    { title: '02 · Scale', body: 'Second roadmap pillar.' },
+  ]
+  for (const photoPalette of ['saffron', 'azure', 'graphite']) {
+    const content = {
+      meta: { deckkit: kit, photoPalette },
+      slides: [darkStory, chartSlide, closingSlide],
+    }
+    const { patch, designPlan, designCheck } = createDeck(content)
+    assert.equal(designCheck.status, 'pass', photoPalette)
+    assert.equal(designPlan.layouts[0].layoutId, 'panoramic-dark')
+    assert.equal(designPlan.layouts[0].dark, true)
+    // Two-branch process centers main track between upper branch 0 and lower branch 1.
+    const yOf = (name) => parseFloat(patch.ops.find((o) => o.op === 'add-shape' && o.name === name).y)
+    assert.ok(yOf('S0_DiagramBranch0Step0') < yOf('S0_DiagramStep0'))
+    assert.ok(yOf('S0_DiagramStep0') < yOf('S0_DiagramBranch1Step0'))
+    // Chart emits value data labels and KPI anchor.
+    const setChart = patch.ops.find((o) => o.op === 'set-chart' && o.slide === 1)
+    assert.equal(setChart.dataLabels[0].showValue, true)
+    assert.ok(patch.ops.some((o) => o.op === 'add-text-box' && o.name === 'S1_Metric'))
+    // Statement with pillars never falls back to interlude even after a dark slide.
+    assert.equal(designPlan.layouts[2].layoutId, 'statement')
+    assert.equal(
+      patch.ops.filter((o) => o.op === 'add-shape' && /^S2_PillarBg\d+$/.test(o.name)).length,
+      2,
+    )
+  }
+})

@@ -138,10 +138,15 @@ try {
   const deckkit = args.deckkit || content?.meta?.deckkit
   if (!deckkit) throw new Error('--deckkit is required when content.meta.deckkit is missing')
 
+  const assets = args.assets
+    ? createAssetContext(readAssetManifest(args.assets), args.assets)
+    : null
+
   const validation = validateContent(content, {
     deckkit,
     mode: args.mode,
     ignoreSoftLimits: args.ignoreSoftLimits,
+    assets,
   })
   if (!validation.valid) {
     const messages = validation.errors.map((error) => `  [${error.type}] ${error.message}`)
@@ -149,9 +154,6 @@ try {
   }
 
   const deckkitModule = loadDeckkit(deckkit)
-  const assets = args.assets
-    ? createAssetContext(readAssetManifest(args.assets), args.assets)
-    : null
   if (isRouteStudy(content) !== Boolean(args.routeLock))
     throw Error('Route study requires its matching lock through the Create runner')
   if (

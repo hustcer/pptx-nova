@@ -129,8 +129,12 @@ function pathDiagram(d, { frame, node, link }) {
     const trackCount = 1 + d.branches.length
     const vGap = Math.max(0.24, h * 0.1)
     const trackH = (h - vGap * (trackCount - 1)) / trackCount
+    // With two branches, center the main track between an upper track (branch 0)
+    // and a lower track (branch 1) so branches occupy disjoint half-planes and never cross.
+    const splitPlanes = d.branches.length === 2
+    const mainY = splitPlanes ? y + trackH + vGap : y
     const columns = split(
-      [x, y, w, trackH],
+      [x, mainY, w, trackH],
       items.length,
       Math.min(0.56, (w / items.length) * 0.19),
     )
@@ -139,10 +143,15 @@ function pathDiagram(d, { frame, node, link }) {
       const [left, , width] = columns[i]
       const key = 'Step' + i
       if (showIndex) {
-        node('Index' + i, String(i + 1).padStart(2, '0'), [left, y, width, trackH * 0.28], 'number')
-        node(key, item, [left, y + trackH * 0.32, width, trackH * 0.68], 'panel', true)
+        node(
+          'Index' + i,
+          String(i + 1).padStart(2, '0'),
+          [left, mainY, width, trackH * 0.28],
+          'number',
+        )
+        node(key, item, [left, mainY + trackH * 0.32, width, trackH * 0.68], 'panel', true)
       } else {
-        node(key, item, [left, y, width, trackH], 'panel', true)
+        node(key, item, [left, mainY, width, trackH], 'panel', true)
       }
       if (i) link('Step' + (i - 1), key, 3, 1, true)
     }
@@ -154,7 +163,12 @@ function pathDiagram(d, { frame, node, link }) {
           : undefined
       if (mergeIdx !== undefined && mergeIdx <= fromIdx)
         throw Error(`Diagram branches[${b}].mergeTo must follow branches[${b}].from`)
-      const by = y + (b + 1) * (trackH + vGap)
+      const above = splitPlanes && b === 0
+      const by = splitPlanes
+        ? b === 0
+          ? y
+          : y + 2 * (trackH + vGap)
+        : y + (b + 1) * (trackH + vGap)
       const colW = columns[0][2]
       const prefGap = Math.min(0.42, colW * 0.22)
       const naturalW = branch.steps.length * colW + (branch.steps.length - 1) * prefGap
@@ -175,11 +189,17 @@ function pathDiagram(d, { frame, node, link }) {
       branch.steps.forEach((step, j) => {
         const key = 'Branch' + b + 'Step' + j
         node(key, step, boxes[j], 'soft', true)
-        if (j === 0) link('Step' + fromIdx, key, 2, 0, true)
+        if (j === 0) link('Step' + fromIdx, key, above ? 0 : 2, above ? 2 : 0, true)
         else link('Branch' + b + 'Step' + (j - 1), key, 3, 1, true)
       })
       if (mergeIdx !== undefined)
-        link('Branch' + b + 'Step' + (branch.steps.length - 1), 'Step' + mergeIdx, 3, 2, true)
+        link(
+          'Branch' + b + 'Step' + (branch.steps.length - 1),
+          'Step' + mergeIdx,
+          3,
+          above ? 0 : 2,
+          true,
+        )
     }
     return
   }
@@ -188,9 +208,15 @@ function pathDiagram(d, { frame, node, link }) {
     const [left, , width] = columns[i]
     const key = 'Step' + i
     if (timeline) {
-      node('Date' + i, item.date, [left, y + h * 0.12, width, h * 0.28], 'heading')
-      node('Mark' + i, '', center(columns[i], 0.17, 0.17), 'dot')
-      node(key, item.label, [left, y + h * 0.58, width, h * 0.35], 'plain', true)
+      const markD = 0.2
+      node('Date' + i, item.date, [left, y + h * 0.1, width, h * 0.25], 'heading')
+      node(
+        'Mark' + i,
+        '',
+        [left + (width - markD) / 2, y + h * 0.42 - markD / 2, markD, markD],
+        'dot',
+      )
+      node(key, item.label, [left, y + h * 0.56, width, h * 0.38], 'soft', true)
     } else {
       node(
         'Index' + i,
@@ -353,14 +379,14 @@ function amounts(d, { frame, node, link }) {
       node('Share' + i, '', [offset, y + h * 0.03, width, h * 0.24], i % 2 ? 'stripe' : 'bar')
       offset += width
     }
-    split([x, y + h * 0.48, w, h * 0.52], items.length, 0.1).forEach(
+    split([x, y + h * 0.46, w, h * 0.54], items.length, 0.12).forEach(
       ([left, top, width, height], i) => {
         const { label, value } = items[i]
-        node('Part' + i, label, [left, top, width, height * 0.46], 'plain', true)
+        node('Part' + i, label, [left, top, width, height * 0.48], 'soft', true)
         node(
           'Value' + i,
           value + ' ' + d.unit,
-          [left, top + height * 0.5, width, height * 0.5],
+          [left, top + height * 0.54, width, height * 0.46],
           'heading',
         )
         // Parallel reading order keeps leaders non-crossing even with unequal shares.
@@ -421,7 +447,7 @@ function annotated(d, { frame, node, link, photoFit, setPhoto }) {
     node('Pin' + i, String(slotIndex + 1), pinBox, 'pin', false)
     const [cx, cy, cw, ch] = slots[slotIndex]
     const headH = Math.min(ch * 0.44, 0.38)
-    node('Part' + i, part.label, [cx, cy, cw, headH], 'header', true)
+    node('Part' + i, part.label, [cx, cy, cw, headH], 'panel', true)
     node('Note' + i, part.note, [cx, cy + headH + 0.04, cw, ch - headH - 0.04], 'note')
     link('Pin' + i, 'Part' + i, 3, 1, false)
   })
@@ -500,6 +526,15 @@ export function planDiagram(data, frame, options = {}) {
     if (hits.length !== 1)
       throw Error('Diagram emphasis needs one matching primary label: ' + label)
     hits[0].focus = true
+  }
+  // Sync decomposition stacked bar segment tones with emphasized parts so bar and callout encoding agree.
+  if (data.kind === 'decomposition' && data.emphasis?.length) {
+    let mutedIdx = 0
+    for (let i = 0; i < data.parts.length; i++) {
+      const partNode = nodes.find((n) => n.key === 'Part' + i)
+      const shareNode = nodes.find((n) => n.key === 'Share' + i)
+      if (shareNode) shareNode.style = partNode?.focus ? 'bar' : mutedIdx++ % 2 ? 'soft' : 'stripe'
+    }
   }
   return {
     kind: 'nativeDiagram',

@@ -51,7 +51,7 @@ export function validateDeckkitContent(content, options = {}) {
       result.warnings = result.warnings.filter((e) => e.type !== 'diversity')
       result.fitDiagnostics = result.fitDiagnostics.filter((d) => !d.code?.startsWith('diversity.'))
       const resolved = registered
-        ? registered.resolve(design, content)
+        ? registered.resolve(design, content, options.assets ?? null)
         : design.biennale
           ? resolveBiennaleDeck(design, content)
           : design.annual

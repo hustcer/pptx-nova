@@ -3,6 +3,8 @@
 // 用法: node validate-content.mjs content.json --deckkit consulting-dark
 import { loadContent } from './shared/core-primitives.kit.mjs'
 import { validateDeckkitContent as validateContent } from './shared/validate-deckkit.mjs'
+import { createAssetContext, readAssetManifest } from '../../scripts/lib/assets/asset-manifest.mjs'
+import { resolveFilesystemPath } from '../../scripts/lib/runtime/filesystem-paths.mjs'
 
 const argValue = (name, fallback = '') => {
   const idx = process.argv.indexOf(name)
@@ -16,6 +18,7 @@ if (!contentPath) {
 }
 
 const deckkitId = argValue('--deckkit', '')
+const assetsPath = argValue('--assets', '')
 const ignoreSoft = process.argv.includes('--ignore-soft-limits')
 const mode = argValue('--mode', 'draft')
 
@@ -27,10 +30,16 @@ try {
   process.exit(1)
 }
 
+const resolvedAssetsPath = assetsPath ? resolveFilesystemPath(assetsPath) : ''
+const assets = resolvedAssetsPath
+  ? createAssetContext(readAssetManifest(resolvedAssetsPath), resolvedAssetsPath)
+  : null
+
 const result = validateContent(content, {
   deckkit: deckkitId || content?.meta?.deckkit,
   ignoreSoftLimits: ignoreSoft,
   mode,
+  assets,
 })
 
 output(result)

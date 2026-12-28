@@ -35,6 +35,40 @@
         "lineHeight": 1.1,
         "maxLines": 4
       }
+    },
+    "pillars": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 17,
+              "widthIn": 3.4,
+              "heightIn": 0.42,
+              "lineHeight": 1.1,
+              "maxLines": 1
+            }
+          },
+          "body": {
+            "type": "string",
+            "pattern": "\\S",
+            "x-slotBudget": {
+              "fontPt": 14,
+              "widthIn": 3.4,
+              "heightIn": 1.15,
+              "lineHeight": 1.2,
+              "maxLines": 4
+            }
+          }
+        },
+        "required": ["title", "body"],
+        "additionalProperties": false
+      }
     }
   },
   "required": ["label", "title", "body"],

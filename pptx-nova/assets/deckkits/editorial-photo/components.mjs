@@ -195,29 +195,54 @@ export function render(design, content, layouts, assets) {
       const rect = { x: x + 'in', y: y + 'in', w: w + 'in', h: h + 'in', name }
       if (c.kind === 'text') tx(c.name, c.frame, c.value, c.key, c.color, c.align)
       else if (c.kind === 'nativeDiagram') {
-        renderDiagram(
-          p,
-          s,
-          c,
-          design.fonts,
-          {
-            ink: C.ink,
-            accent: C.accent,
-            soft: C.mist,
-            panel: C.mint,
-            secondary: C.signal,
-            surface: C.paper,
-            reverse: C.white,
-            openSteps: true,
-            corners: 'round',
-            branchConnector: 'elbow',
-            gradient: {
-              header: [C.ink, C.sea],
-              bar: [C.accent, C.sea],
-            },
-          },
-          { assets, slide },
-        )
+        const paint = dark
+          ? {
+              ink: C.white,
+              accent: C.signal,
+              soft: C.accent,
+              panel: C.sea,
+              secondary: C.print_orange,
+              surface: C.ink,
+              reverse: C.ink,
+              rule: C.print_orange,
+              outline: true,
+              openSteps: true,
+              corners: 'round',
+              branchConnector: 'elbow',
+              gradient: {
+                header: [C.accent, C.sea],
+                focus: [C.signal, C.mint],
+                bar: [C.signal, C.print_orange],
+              },
+            }
+          : {
+              ink: C.ink,
+              accent: C.accent,
+              soft: C.mist,
+              panel: C.white,
+              secondary: C.signal,
+              surface: C.paper,
+              reverse: C.white,
+              rule: C.line,
+              outline: true,
+              openSteps: true,
+              corners: 'round',
+              branchConnector: 'elbow',
+              gradient: {
+                header: [C.ink, C.sea],
+                focus: [C.accent, C.ink],
+                bar: [C.accent, C.sea],
+              },
+            }
+        renderDiagram(p, s, c, design.fonts, paint, { assets, slide })
+      } else if (c.kind === 'card') {
+        p.shape(s, name, 'rectangle', ...c.frame)
+        op('set-shape', {
+          shape: { name },
+          fill: { type: 'solid', color: C[c.color] },
+          line: { color: C[c.border ?? 'line'], width: '0.75pt' },
+          effect: { inherit: false },
+        })
       } else if (c.kind === 'contour') {
         op('add-freeform', { ...rect, path: c.pathData })
         op('set-shape', {
@@ -310,6 +335,18 @@ export function render(design, content, layouts, assets) {
               invertIfNegative: false,
             },
           ],
+          dataLabels: [
+            {
+              showValue: true,
+              showSeriesName: false,
+              showCategoryName: false,
+              showLegendKey: false,
+              position: 'outside-end',
+              font: designFont(design, role, sizePt, { color: C.ink, bold: true }),
+              numberFormat: 'General',
+            },
+          ],
+          plot: { gapWidth: 65 },
         })
       } else if (c.kind === 'table') {
         const rows = c.cells.length

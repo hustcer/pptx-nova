@@ -15,6 +15,22 @@ export const numberFormat = (xs) =>
     : xs.every(Number.isInteger)
       ? '0'
       : '0.0'
+// Keep the measured widths. Clamping only the first or last column can push
+// it into a neighbour, so propagate clearance in both directions.
+function timelineLefts(centres, widths, left, right) {
+  const gap = 0.12
+  const positions = centres.map((cx, i) => {
+    const start = Math.max(left, cx - widths[i] / 2)
+    left = start + widths[i] + gap
+    return start
+  })
+  for (let i = positions.length - 1; i >= 0; i--) {
+    positions[i] = Math.min(positions[i], right - widths[i])
+    right = positions[i] - gap
+  }
+  return positions
+}
+
 export function compileResearchLayout(design, family, id, variant, d, path = 'data') {
   const b = design.research,
     r = variant.regions,
@@ -32,6 +48,14 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
       throw Error(
         `${paths[0]}: requested line spacing exceeds ${frame[3].toFixed(2)}in; select a legal layout, reorganize or split`,
       )
+    // Small Songti labels can leave too little solid ink for contrast sampling.
+    // Keep regular weight near capacity so existing input still fits.
+    if (
+      ['ChapterHeading', 'ReportDate', 'TimelineUnit'].includes(name) &&
+      /\p{Script=Han}/u.test(value) &&
+      textUnits(value) * style.sizePt * 1.2 <= (frame[2] - 0.04) * 72
+    )
+      fit.style.bold = true
     const c = {
       ...fit,
       name,
@@ -115,6 +139,16 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
           (k) => `${path}.${k}`,
         )
         fitTextPlan(v, frame, st, ps[0])
+        // Short Songti headers and row keys can lose thin strokes at table size.
+        const pt = b.styles.body.sizePt
+        if (
+          name === 'HeatMatrix' &&
+          st.bold &&
+          /\p{Script=Han}/u.test(v) &&
+          textUnits(v) * pt * 1.2 <= (frame[2] - 0.04) * 72 &&
+          frame[3] >= (pt * 1.5) / 72 + 0.025
+        )
+          st.sizePt = pt
         bindings.push({ paths: ps, frame, style: st })
         x += widths[j]
       })
@@ -495,22 +529,40 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
     ])
     if (vertical) line('TimelineAxis', x + 0.2, y + 0.15, h - 0.3, 'muted', true)
     else line('TimelineAxis', x + 0.5, y + 0.75, w - 1, 'muted')
-    cells(f, n, vertical, 0.24).forEach(([xx, yy, ww, hh], i) => {
+    const frames = cells(f, n, vertical, 0.24)
+    const centres = events.map((v) => x + 0.5 + ((w - 1) * (v.at - d.start)) / (d.end - d.start))
+    let dates, dateWidths
+    if (!vertical) {
+      const widths = centres.map((cx, i) =>
+        Math.min(
+          frames[i][2],
+          i ? cx - centres[i - 1] - 0.12 : Infinity,
+          i < n - 1 ? centres[i + 1] - cx - 0.12 : Infinity,
+        ),
+      )
+      // Bound date pills by neighbour clearance so dense markers never push a
+      // date pill over an adjacent dot.
+      dateWidths = centres.map((cx, i) =>
+        Math.min(
+          1.2,
+          i ? cx - centres[i - 1] - 0.12 : Infinity,
+          i < n - 1 ? centres[i + 1] - cx - 0.12 : Infinity,
+        ),
+      )
+      if (widths.some((v) => v <= 0.04) || dateWidths.some((v) => v <= 0.04))
+        throw Error('Timeline events too close for horizontal layout')
+      const starts = timelineLefts(centres, widths, x, x + w)
+      // Dates extend 0.1in past the axis region at each endpoint.
+      dates = timelineLefts(centres, dateWidths, x - 0.1, x + w + 0.1)
+      frames.forEach((frame, i) => {
+        frame[0] = starts[i]
+        frame[2] = widths[i]
+      })
+    }
+    frames.forEach(([xx, yy, ww, hh], i) => {
       const v = events[i],
-        cx = vertical ? x + 0.2 : x + 0.5 + ((w - 1) * (v.at - d.start)) / (d.end - d.start),
+        cx = vertical ? x + 0.2 : centres[i],
         cy = vertical ? yy + 0.24 : y + 0.75
-      if (!vertical) {
-        ww = Math.min(
-          ww,
-          i
-            ? cx - (x + 0.5 + ((w - 1) * (events[i - 1].at - d.start)) / (d.end - d.start)) - 0.12
-            : ww,
-          i < n - 1
-            ? x + 0.5 + ((w - 1) * (events[i + 1].at - d.start)) / (d.end - d.start) - cx - 0.12
-            : ww,
-        )
-        xx = Math.max(x, Math.min(x + w - ww, cx - ww / 2))
-      }
       owned(
         'EventNumber' + i,
         [cx - 0.16, cy - 0.16, 0.32, 0.32],
@@ -539,7 +591,7 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
       } else {
         owned(
           'EventDate' + i,
-          [cx - 0.6, y, 1.2, 0.4],
+          [dates[i], y, dateWidths[i], 0.4],
           `${number(v.at)} ${d.unit}`,
           'pale',
           [`events[${i}].elapsed`, 'unit'],
@@ -547,10 +599,18 @@ export function compileResearchLayout(design, family, id, variant, d, path = 'da
           'rectangle',
           'navy',
         )
-        tx('EventLabel' + i, [xx, y + 1.13, ww, 0.75], v.label, 'heading', `events[${i}].label`)
-        tx('EventBody' + i, [xx, y + 1.91, ww, h - 2.7], v.body, 'body', `events[${i}].body`)
-        line('GateRule' + i, xx, y + h - 0.67, ww * 0.72)
+        // Keep short text closest to its own marker after edge clearance.
+        const anchor = Math.max(0, Math.min(2, Math.round((2 * (cx - xx)) / ww))) / 2
+        const alignment = anchor === 0 ? 'left' : anchor === 1 ? 'right' : 'center'
+        tx('EventLabel' + i, [xx, y + 1.13, ww, 0.75], v.label, 'heading', `events[${i}].label`, {
+          alignment,
+        })
+        tx('EventBody' + i, [xx, y + 1.91, ww, h - 2.7], v.body, 'body', `events[${i}].body`, {
+          alignment,
+        })
+        line('GateRule' + i, xx + ww * 0.28 * anchor, y + h - 0.67, ww * 0.72)
         tx('EventGate' + i, [xx, y + h - 0.57, ww, 0.55], v.gate, 'small', `events[${i}].gate`, {
+          alignment,
           bold: true,
           color: 'navy',
         })

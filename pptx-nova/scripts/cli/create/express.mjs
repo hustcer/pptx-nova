@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
+import { imageSlotConflicts, readAssetManifest } from '../../lib/assets/asset-manifest.mjs'
 import { prepareExpressInputs, resolveExpressTargets } from '../../lib/create/express-inputs.mjs'
 import {
   checkLockedPlan,
@@ -15,7 +16,8 @@ import { DESIGN_MODES } from '../../lib/review/design-quality.mjs'
 import { deliveryPlan } from '../../lib/create/delivery-proof.mjs'
 import {
   inspectTrialCopy,
-  numericTrialPages,
+  autoTrialPages,
+  inspectTrialCrops,
   relatedNumericFields,
   renderExpressTrial,
   revisionQueue,
@@ -80,7 +82,7 @@ function guide(argv) {
     readerTaskToTrialKinds: readerTaskTrials(),
     artDirectionMode: DESIGN_MODES,
     photos:
-      'pptx-nova-assets-manifest/v1, status available, source, licenseRisk and pptxUse with sourcePixels {width,height} for upright JPEG/PNG or allowed ratio.',
+      'pptx-nova-assets-manifest/v1, status available, source, licenseRisk and pptxUse with sourcePixels {width,height} for upright JPEG/PNG or allowed ratio. For a new reusable photo omit slotId and bind the same id in each slide.imageSlots, e.g. {"photo.1":"pond"} then {"photo.2":"pond"}. Keep required slot restrictions. Use --pages auto and check cropChecks against preview PNGs before the full build.',
     requirements:
       'Use {id, quote, kind, scope, verify}. Reserve deck scope for constraint and deliverable. For all or a 1-based page list supply objects[{requirement,kind}]. For a single native table or chart include target:"unique" in the object. Otherwise supply targets[id] with actual patch names for named objects. Provide --choreography for declared motion. Its op.slide is 0-based (page 1 = slide 0), while scope and --pages are 1-based.',
     evidence:
@@ -204,8 +206,15 @@ function prepare(args) {
     errors: [...new Set(errors)],
     reminders: result.reminders,
   }
+  if (assets && build.status !== 0 && build.stderr.includes('registered for slot')) {
+    report.slotConflicts = imageSlotConflicts(readAssetManifest(assets), content.slides)
+    report.slotAdvice =
+      'Correct the imageSlots reference. For intentional cross-slot reuse in a new manifest, omit the optional slotId on that entry. Preserve required bindings and credits.'
+  }
   if (build.status === 0) {
     report.staticPatch = patch
+    const crops = inspectTrialCrops(base, content.slides)
+    if (crops.length) report.cropChecks = crops
     if (errors.some((e) => e.includes('Delivery:'))) {
       const ops = read(patch).ops
       report.availableTargets = (lock.slides ?? []).flatMap((page, slide) => {
@@ -221,7 +230,8 @@ function prepare(args) {
       .filter((p) => !p.requiresSequenceReview)
       .map(({ id, slides }) => ({ id, slides }))
     if (pages !== undefined) {
-      if (pages === 'auto') report.sampledPages = numericTrialPages(base, content.slides.length)
+      if (pages === 'auto')
+        report.sampledPages = autoTrialPages(base, content.slides.length, report.cropChecks ?? [])
       if (pages !== 'auto' || report.sampledPages.length) {
         const selection = report.sampledPages?.join(',') ?? pages
         report.preview = renderExpressTrial({ ...args, pages: selection }, base, content.slides)

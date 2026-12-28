@@ -1,5 +1,7 @@
 # P2-2 · 15 页 Express 提速实测
 
+最新的[同版交错复测](visual-express-cross.md)交付 5/6，摄影 P50 超过 240 秒，经营有一次外部中断。下文保留 A–E 轮数据。
+
 2026-12-28 · [视觉改进计划](visual-improve.md#p2-2--缩短-express-的重复工作) · [上一轮基线](visual-baseline-round2.md) · [使用说明](../pptx-nova/references/create/create-express.md#express-commands)
 
 **A–E 轮首档尚未通过。** 最后一轮同时测两题的 D 版，摄影 P50 为 221.2 秒，经营为 296.5 秒。E 版只复测经营，降至 250.3 秒，仍超出目标 10.3 秒。与固定环境对照 A 相比，D 两题和 E 经营的 P90 均降低。D 的经营 P50 反而比 A 多 21.5 秒。不能合并不同版本的最好成绩，也不能据此进入 180 秒档。

@@ -143,6 +143,23 @@ test('blue-research: native table headers and emphasis respect each cell backgro
     }
   }
 })
+test('blue-research: short Chinese matrix headings stay distinct from editable data', () => {
+  const matrix = fixture().slides[3]
+  matrix.data.eyebrow = '季度概览'
+  matrix.data.columns[1].label = '目标额'
+  matrix.data.rows[0].cells[0].text = '东区'
+  matrix.data.rows[0].cells[1].text = '315'
+  const ops = createDeck(excerpt([matrix])).patch.ops
+  const { cells } = ops.find((o) => o.op === 'set-table')
+  const size = (i, j) => cells.find((c) => c.row === i && c.column === j).style.font.size
+  assert.equal(size(0, 1), '12pt')
+  assert.equal(size(1, 0), '12pt')
+  assert.equal(size(1, 1), '11pt')
+  assert.ok(
+    ops.find((o) => o.op === 'set-run' && o.shape.name.endsWith('ChapterHeading')).font.bold,
+  )
+})
+
 test('blue-research: both covers center the edition and mixed mastheads avoid Latin tracking', () => {
   const [cover, overview] = fixture().slides
   overview.data.reportTitle = '社区学习网络  /  SERVICE OUTLOOK'
@@ -191,6 +208,77 @@ test('blue-research: measured large-title paragraph advance rejects overflow', (
     /line spacing/i,
   )
 })
+test('blue-research: timeline text clears both edges without moving proportional markers', () => {
+  for (const offsets of [
+    [1, 2, 3, 4],
+    [0, 1, 2, 4],
+    [0, 1, 2, 12],
+  ]) {
+    const slide = fixture().slides.find((s) => s.type === 'researchTimelineSlide')
+    const { data } = slide
+    data.start = 0
+    data.end = offsets.at(-1)
+    data.unit = '周'
+    data.events = offsets.map((at, i) => ({
+      elapsed: at - (offsets[i - 1] ?? 0),
+      label: '查',
+      body: '清点',
+      gate: '完',
+    }))
+    const family = DESIGN.research.families[slide.type]
+    const [left, , width] = family.variants.horizontal.regions.events
+    for (const layoutId of ['horizontal', 'auto']) {
+      const ops = createDeck(excerpt([{ ...slide, layoutId }])).patch.ops
+      const frame = (role, i) => {
+        const op = ops.find((o) => o.name?.endsWith('Event' + role + i))
+        return [parseFloat(op.x), parseFloat(op.w)]
+      }
+      const centres = offsets.map((at) => left + 0.5 + ((width - 1) * at) / data.end)
+      for (const role of ['Label', 'Body', 'Gate', 'Date']) {
+        let right = 0
+        for (const [i] of offsets.entries()) {
+          const [x, w] = frame(role, i)
+          assert.ok(x > right, role + i + ' overlaps the preceding event')
+          right = x + w
+          const [mx, mw] = frame('Number', i)
+          assert.ok(Math.abs(mx + mw / 2 - centres[i]) < 1e-6)
+          if (role === 'Date') {
+            assert.ok(
+              Math.abs(x + w / 2 - centres[i]) < 1e-6,
+              `EventDate${i} drifted off EventNumber${i}`,
+            )
+            for (const [j, otherCx] of centres.entries()) {
+              if (j !== i)
+                assert.ok(
+                  otherCx < x || otherCx > right,
+                  `EventDate${i} sits over adjacent marker EventNumber${j}`,
+                )
+            }
+          } else {
+            assert.ok(x >= left - 1e-6 && right <= left + width + 1e-6)
+          }
+        }
+      }
+    }
+  }
+  // When dense markers shrink date boxes below text width, horizontal fails
+  // closed instead of shifting a date pill onto a neighbour, and auto falls
+  // back to vertical.
+  const dense = fixture().slides.find((s) => s.type === 'researchTimelineSlide')
+  dense.data.start = 0
+  dense.data.end = 20
+  dense.data.unit = '季度'
+  dense.data.events = [0, 1, 2, 20].map((at, i, arr) => ({
+    elapsed: at - (arr[i - 1] ?? 0),
+    label: '核',
+    body: '核验',
+    gate: '通过',
+  }))
+  assert.throws(() => createDeck(excerpt([{ ...dense, layoutId: 'horizontal' }])))
+  const auto = createDeck(excerpt([{ ...dense, layoutId: 'auto' }]))
+  assert.equal(auto.designPlan.layouts[0].layoutId, 'vertical')
+})
+
 test('blue-research: cross-field and nonblank counterexamples fail before rendering', () => {
   const sample = (type) => structuredClone(fixture().slides.find((s) => s.type === type))
   const bad = (type, mutate, rx) => {

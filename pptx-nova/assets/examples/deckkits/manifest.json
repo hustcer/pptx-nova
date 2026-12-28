@@ -1534,7 +1534,7 @@
       "caseId": "blue-research.golden-learning",
       "kind": "golden",
       "readiness": "production",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "title": "Community Learning Service Network Outlook",
       "bestFor": [
         "research report",
@@ -1547,13 +1547,13 @@
       "files": {
         "deck": {
           "path": "blue-research/deck.pptx",
-          "bytes": 40361,
-          "sha256": "489669e1d1251b4a4c1e4ce913adedf96f467c6ca6c536154f2ae46078282c81"
+          "bytes": 40378,
+          "sha256": "2bc29f2104ab32bd113a8898b5d3cd9754f0d511270e65d92c8408aebf2a1e80"
         },
         "contactSheet": {
           "path": "blue-research/contact-sheet.webp",
-          "bytes": 176490,
-          "sha256": "d55f8780007bc57f9e4a480339bafa1722396c241fd7be871c577815cb261fe8",
+          "bytes": 176448,
+          "sha256": "91cb32ec9cb6b5a01e7111bc7ba3b5985a915804e1c50f7888e49592a4ee2a68",
           "quality": 85
         },
         "content": {
@@ -1569,7 +1569,7 @@
         "summary": {
           "path": "blue-research/summary.json",
           "bytes": 2788,
-          "sha256": "3065be56f5613c4c296bad18fe6c27b5f661bc91419142ed1c7b6749ce1d1dfa"
+          "sha256": "d3a757ffdbc510d7f906e7c87847c022bc4ca48c1a2242cf88218f1b70fd441f"
         }
       },
       "validation": {

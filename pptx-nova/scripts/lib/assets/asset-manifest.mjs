@@ -212,6 +212,26 @@ export function readAssetManifest(path) {
   }
 }
 
+// Report all placements together so an author can distinguish intentional reuse
+// from a wrong reference. The manifest and its slot restrictions stay intact.
+export function imageSlotConflicts(manifest, slides) {
+  const uses = new Map()
+  for (const [index, slide] of slides.entries()) {
+    for (const [slot, value] of Object.entries(slide?.imageSlots ?? {})) {
+      const id = String(value).trim()
+      if (!uses.has(id)) uses.set(id, [])
+      uses.get(id).push({ page: index + 1, slot })
+    }
+  }
+  return entriesOf(manifest).flatMap((entry) => {
+    const id = String(entry.id).trim()
+    const registered = imageSlotOf(entry).id
+    const placements = uses.get(id)
+    if (!registered || !placements?.some((p) => p.slot !== registered)) return []
+    return [{ id, registered, placements }]
+  })
+}
+
 export function createAssetContext(manifest, manifestPath) {
   if (!manifest || typeof manifest !== 'object') {
     throw new Error('assets_manifest.json must contain an object')

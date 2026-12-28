@@ -268,11 +268,13 @@ node pptx-nova/scripts/cli/deckkits/select.mjs --capability native-diagram \
 
 按[第二轮提速方案](visual-baseline-round2.md#p2-2-express-提速方案)完成四项实现。启动器固定运行环境，`express.mjs guide / prepare` 汇总字段、预检和局部试排，Create 支持按前稿对照改页，`express.mjs finish` 在逐页看图后合并审核记录、评分检查和发布。[首档实测](visual-express.md)分别报告摄影和经营，P50 均达到 240 秒且 P90、失败率与质量未退化才进入下一档。
 
-**[经营稿专项复测](visual-express-numeric.md)达到首档小样本目标。** H 版三份经营稿的 P50 / P90 为 221.7 / 243.1 秒，E 版为 250.3 / 279.9 秒。额外整稿重建从 5 次降到 1 次，计入局部试排后总渲染量从 120 降到 62 页次。三份均交付，36 组月度金额与原数据一致。摄影上次为 D 版的 221.2 / 239.0 秒。两题仍需同版交错复测并独立复核读图质量，暂不进入 180 秒档。
+**[同版交错复测](visual-express-cross.md)未通过首档，暂不进入 180 秒档。** 摄影交付 3/3，P50 / P90 为 276.2 / 281.1 秒，三份都在看图后重建。经营交付 2/3，两份分别用时 206.0、202.1 秒，24 组月度金额均与 CSV 一致。另一份在修订时间轴时触发 CLI 用量上限，208.6 秒中止，保留在失败分母内。[经营专项 H](visual-express-numeric.md)曾达到小样本目标，仍需验证跨套件稳定性。下一轮优先复查摄影跨槽复用、横幅裁切与图注，以及经营时间轴的文字框重叠。
 
 [Express](../pptx-nova/references/create/create-express.md)优先复用已验证的规划信息，[Studio](../pptx-nova/references/create/create-studio.md)继续承接详细约束与多稿比较。两条路径共享事实、必需对象、原生回读、整稿渲染、逐页复核和最终交付检查。保留 Edit、翻新和翻译的用户修改保护。
 
 先根据 P2-0 数据减少重复规划与无效重建。用 `apply --dry-run --explain`、`fit-text` 预查风险，最终以候选文件的 `visual-audit` 和逐页检查为准。可先修最弱的 1–2 页，联动页和未解决问题继续复查。修改后重新生成并绑定新证据。15 页常规短题的 P50 依次试验 240、180、150 秒，90 秒为远期探索值。只有质量和失败率未退化才进入下一档。
+
+**[修复回放](visual-express-cross.md#修复回放未重新计时)已完成。** Express 汇总跨槽冲突并试排大幅裁切页。Blue Research 0.2.3 修正时间轴文字重叠，原经营稿通过整稿机器检查。未重新计时，保留 240 秒目标。
 
 ### P2-3 · 在关键页试验混合构图
 

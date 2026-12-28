@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { brief, dispatch } from '../fixtures/create-decisions.mjs'
+import { imageSlotConflicts } from '../../../pptx-nova/scripts/lib/assets/asset-manifest.mjs'
 import {
   prepareExpressInputs,
   resolveExpressTargets,
@@ -13,7 +14,8 @@ import {
 import { renderChanges } from '../../../pptx-nova/scripts/lib/create/express-changes.mjs'
 import {
   inspectTrialCopy,
-  numericTrialPages,
+  inspectTrialCrops,
+  autoTrialPages,
   projectPages,
   relatedNumericFields,
   revisionQueue,
@@ -230,6 +232,61 @@ test('Express derives shared fields without mutating the draft or accepting cont
   assert.match(combined, /readerTask/)
 })
 
+test('Cross-slot diagnosis preserves restrictions and lists all uses of the same asset', () => {
+  const entry = { id: 'pond', pptxUse: { slotId: 'photo.1' } }
+  const slides = [
+    { imageSlots: { 'photo.1': 'pond' } },
+    {},
+    { imageSlots: { 'photo.1': 'hall', 'photo.2': 'pond' } },
+  ]
+  assert.deepEqual(imageSlotConflicts({ entries: [entry] }, slides), [
+    {
+      id: 'pond',
+      registered: 'photo.1',
+      placements: [
+        { page: 1, slot: 'photo.1' },
+        { page: 3, slot: 'photo.2' },
+      ],
+    },
+  ])
+  assert.equal(entry.pptxUse.slotId, 'photo.1')
+  assert.deepEqual(imageSlotConflicts({ assets: [{ id: 'pond' }] }, slides), [])
+})
+
+test('Trial crops bind by page and picture, rank visible area and retain original caption context', () => {
+  const slides = Array.from({ length: 6 }, (_, i) => ({
+    data: { title: 'View ' + i, captions: ['Footbridge', 'Arch'] },
+  }))
+  const photo = (slide, name, crop) => [
+    { op: 'add-image', slide, name },
+    { op: 'set-image', slide, shape: { name }, crop },
+  ]
+  const patch = {
+    ops: [
+      ...photo(0, 'A', { top: 0.2, bottom: 0.2 }),
+      ...photo(1, 'A', { left: 0.15, right: 0.15 }),
+      ...photo(2, 'A', { left: 0.3, top: 0.3 }),
+      ...photo(3, 'A', { bottom: 0.25, top: 0.2 }),
+      ...photo(3, 'B', { top: 0.6 }),
+      ...photo(4, 'A', { top: 0.42 }),
+    ],
+  }
+  const checks = inspectTrialCrops(patch, slides)
+  assert.deepEqual(
+    checks.map((c) => [c.page, c.name]),
+    [
+      [1, 'A'],
+      [3, 'A'],
+      [4, 'A'],
+      [4, 'B'],
+      [5, 'A'],
+    ],
+  )
+  assert.deepEqual(checks[3].captions, ['Footbridge', 'Arch'])
+  assert.deepEqual(autoTrialPages(patch, slides.length, checks), [3, 4, 5])
+  assert.deepEqual(autoTrialPages(patch, 1, checks), [])
+})
+
 test('Auto sampling ranks small numeric labels by original page and stays a subset', () => {
   const box = (slide, text, size = '12pt', name = 'Note') => [
     { op: 'set-text-frame', slide, shape: { name }, text },
@@ -251,16 +308,16 @@ test('Auto sampling ranks small numeric labels by original page and stays a subs
     ],
   }
   const original = structuredClone(patch)
-  assert.deepEqual(numericTrialPages(patch, 9), [3, 5, 7, 9])
+  assert.deepEqual(autoTrialPages(patch, 9), [3, 5, 7, 9])
   assert.deepEqual(patch, original)
-  assert.deepEqual(numericTrialPages({ ops: box(0, figures) }, 1), [])
-  assert.deepEqual(numericTrialPages({ ops: box(0, '等候时间') }, 2), [])
-  assert.deepEqual(numericTrialPages({ ops: box(2, '第3至7天', '10.5pt') }, 6), [3])
+  assert.deepEqual(autoTrialPages({ ops: box(0, figures) }, 1), [])
+  assert.deepEqual(autoTrialPages({ ops: box(0, '等候时间') }, 2), [])
+  assert.deepEqual(autoTrialPages({ ops: box(2, '第3至7天', '10.5pt') }, 6), [3])
   assert.deepEqual(
-    numericTrialPages({ ops: [...box(0, '4—6月', '10.5pt'), ...box(1, figures)] }, 2),
+    autoTrialPages({ ops: [...box(0, '4—6月', '10.5pt'), ...box(1, figures)] }, 2),
     [2],
   )
-  assert.deepEqual(numericTrialPages({ ops: [...box(0, figures), ...box(1, figures)] }, 3), [1])
+  assert.deepEqual(autoTrialPages({ ops: [...box(0, figures), ...box(1, figures)] }, 3), [1])
 })
 
 test('Copy inspection identifies short endings and repeated long text only within a slide', () => {

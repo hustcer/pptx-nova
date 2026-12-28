@@ -44,7 +44,12 @@ each claim against the table, especially totals versus individual groups.
 2. Run `node scripts/cli/create/express.mjs prepare --draft draft.json --dir prep1`
    with `--assets FILE` for photographs. This replaces separate content validation, base patch
    generation and preliminary lock checks. Local assets use pptx-nova-assets-manifest/v1
-   and status available. Pass the same `--choreography FILE` as full Create for motion.
+   and status available. For a new photo used in different positions, keep one asset
+   ID and omit the optional manifest slot restriction. Bind it in each slide's
+   `imageSlots`, for example `{"photo.1":"pond"}` on a single image page and
+   `{"photo.1":"gate","photo.2":"pond"}` on a pair. On conflict, check all pages
+   in `slotConflicts`. Preserve required restrictions and correct the placement.
+   Pass the same `--choreography FILE` as full Create for motion.
    Choreography uses zero-based `op.slide` indices. Both `scope` and `--pages` count from 1.
    If names are unknown, inspect prep1/static.patch.json even on a target error, then
    supply the real bindings and choreography in a fresh preparation. Keep motion requirements.
@@ -55,9 +60,15 @@ each claim against the table, especially totals versus individual groups.
    Chinese characters stranded on a final line and long identical text in two boxes
    on one page. Correct unintended repeats and awkward endings across affected fields
    in one edit. Keep intentional shared references and required attributions.
-   On the first data-heavy Chinese draft add `--pages auto --xdoc-bin PATH`.
+   On the first photo or data-heavy Chinese draft add `--pages auto --xdoc-bin PATH`.
    This samples up to four pages (at most half the deck) using small mixed numeric
-   labels in the actual patch. Empty `sampledPages` means no trial ran. Explicit page
+   labels and crops removing at least 40% of the source area in the actual patch.
+   Review the returned PNGs even on `proceed`. Compare each `cropChecks` title, body
+   and caption against the visible details in that placement. A roof visible in a
+   wide view may disappear in a horizontal band. Change the framing or use a claim
+   supported by the visible subject. Keep the required evidence and notes aligned.
+   Crop fractions do not detect occlusion or prove a claim. Check unsampled pictures
+   during full review. Empty `sampledPages` means no trial ran. Explicit page
    lists still take precedence by using them instead of auto. A sample can miss issues.
    For `review-required`, inspect each marked PNG. Use `possibleFields` as hints
    within the original slide data. Check `relatedNumericFields` for other instances

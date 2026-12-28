@@ -43,7 +43,37 @@ function textFrames(patch) {
   return [...frames.values()].filter((f) => f.text)
 }
 
-export function numericTrialPages(patch, count) {
+// Only flag a substantial loss of source area. The author must still compare
+// the rendered subject with the claim, including any overlays on the page.
+export function inspectTrialCrops(patch, slides) {
+  const crops = new Map()
+  for (const op of patch.ops) {
+    if (op.op === 'set-image' && op.crop && op.shape?.name)
+      crops.set(op.slide + ':' + op.shape.name, op.crop)
+  }
+  const checks = []
+  for (const op of patch.ops) {
+    if (op.op !== 'add-image') continue
+    const crop = crops.get(op.slide + ':' + op.name)
+    if (!crop) continue
+    const { left = 0, right = 0, top = 0, bottom = 0 } = crop
+    const visible = (1 - (left + right)) * (1 - (top + bottom))
+    if (visible > 0.6) continue
+    const { title, body, captions } = slides[op.slide].data
+    checks.push({
+      page: op.slide + 1,
+      name: op.name,
+      crop,
+      visibleFraction: visible,
+      title,
+      body,
+      captions,
+    })
+  }
+  return checks
+}
+
+export function autoTrialPages(patch, count, cropChecks = []) {
   const scores = new Map()
   for (const { page, text, pt } of textFrames(patch)) {
     if (pt > 12 || !/\p{Script=Han}/u.test(text)) continue
@@ -59,6 +89,11 @@ export function numericTrialPages(patch, count) {
     // Use them only to fill remaining sample slots.
     const score = dense || list || label ? 3 : caption ? 1 : 0
     if (score || range) scores.set(page, (scores.get(page) ?? 0) + score)
+  }
+  for (const { page, visibleFraction } of cropChecks) {
+    // Prefer the tightest crop on a page, without multiplying its weight for
+    // a multi-photo layout. Keep dense numeric evidence ahead of isolated dates.
+    scores.set(page, Math.max(scores.get(page) ?? 0, 3 + (1 - visibleFraction)))
   }
   return [...scores.keys()]
     .sort((a, b) => scores.get(b) - scores.get(a) || a - b)

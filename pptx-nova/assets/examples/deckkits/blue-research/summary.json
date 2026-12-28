@@ -96,12 +96,12 @@
       "command": "cwebp -quiet -q 85 -m 6 <png> -o <webp>"
     },
     "sourcePng": {
-      "bytes": 258289,
-      "sha256": "3a86d7982589e088688fe0ccd317d3c1b97a0df875e8416fbdb82cfe4e4cf8ee"
+      "bytes": 258083,
+      "sha256": "1ceefc1069ab1c684b141533b3457ec007d96b93f2eff4f1a063499ba43f2186"
     },
     "webp": {
-      "bytes": 176490,
-      "sha256": "d55f8780007bc57f9e4a480339bafa1722396c241fd7be871c577815cb261fe8"
+      "bytes": 176448,
+      "sha256": "91cb32ec9cb6b5a01e7111bc7ba3b5985a915804e1c50f7888e49592a4ee2a68"
     }
   }
 }

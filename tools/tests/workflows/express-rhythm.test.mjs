@@ -43,6 +43,7 @@ test('Auto samples body endings and stranded punctuation, retaining unsampled re
   ]
   const endings = lastLinePages(prompts, checks)
   assert.deepEqual(autoTrialPages({ ops }, 6), [2, 3, 4])
+  assert.deepEqual(autoTrialPages({ ops }, 6, [], undefined, endings), [2, 3, 4])
   const clean = revisionQueue({ findings: [] }, 6, endings)
   assert.deepEqual(clean.pages, [])
   assert.deepEqual(clean.lastLinePages, [2, 3, 4, 6])
@@ -52,6 +53,40 @@ test('Auto samples body endings and stranded punctuation, retaining unsampled re
   assert.deepEqual(queue.pages, [5])
   assert.deepEqual(queue.prepareArgs, ['--pages', '2,3,5'])
   assert.equal(revisionQueue({ findings: [] }, 1, [1]).prepareArgs, undefined)
+})
+
+test('Inline shape labels and composition-only prompts join the auto sample', () => {
+  const patch = {
+    ops: [
+      { op: 'add-shape', slide: 1, name: 'Amount', text: '同比增长 25\r\n%。' },
+      { op: 'add-text-box', slide: 2, name: 'Note', text: '核对后再说“收到。\r”' },
+    ],
+  }
+  const slides = Array.from({ length: 8 }, () => ({ data: {} }))
+  slides[1].data.label = '同比增长 25%。'
+  const checks = inspectTrialCopy(patch, slides)
+  assert.deepEqual(
+    checks.map((c) => c.page),
+    [2, 3],
+  )
+  assert.deepEqual(checks[0].possibleFields, ['data.label'])
+  const endings = lastLinePages([{ id: 'last-line-7', slides: [7] }], checks)
+  assert.deepEqual(autoTrialPages(patch, 8, [], undefined, endings), [2, 3, 7])
+})
+
+test('Findings contradicted by the render do not displace unresolved review pages', () => {
+  const findings = [1, 2, 3, 4].map((slide) => ({
+    slide,
+    kind: 'text-overflow',
+    disposition: 'contradicted-by-rendered-layout',
+  }))
+  const clean = revisionQueue({ findings }, 10, [7])
+  assert.deepEqual(clean.pages, [])
+  assert.deepEqual(clean.prepareArgs, ['--pages', '7'])
+  findings.push({ slide: 5, kind: 'rendered-contrast-unverified', disposition: 'observed' })
+  const mixed = revisionQueue({ findings }, 10, [7])
+  assert.deepEqual(mixed.pages, [5])
+  assert.deepEqual(mixed.prepareArgs, ['--pages', '5,7'])
 })
 
 test('PDF ink diagnostics join split label runs but never cross a layout break or guess a glyph', () => {

@@ -11,9 +11,7 @@ const minSplitHeight = 0.48
 const minSequence = 3
 const minPreviousHan = 6
 
-export function hasIsolatedEnding(text) {
-  if (typeof text !== 'string') return false
-  const lines = text.trim().split(/\r\n|\r|\n/)
+export function hasIsolatedEnding(lines) {
   return (
     lines.length > 1 &&
     /^\p{Script=Han}$/u.test(lines.at(-1).replace(/[\s\p{P}]/gu, '')) &&
@@ -41,7 +39,8 @@ export function inspectComposition(patch, count, contract, diagrams = [], layout
     // Only authored breaks are observable here. Runtime wrapping still needs PNG inspection.
     if (
       ['set-text-frame', 'add-shape', 'add-text-box'].includes(op.op) &&
-      hasIsolatedEnding(op.text)
+      typeof op.text === 'string' &&
+      hasIsolatedEnding(op.text.trim().split(/\r\n|\r|\n/))
     )
       shortLines.add(op.slide + 1)
     if (op.op === 'add-chart') page.data.push('chart-' + (op.kind ?? 'unknown'))

@@ -84,8 +84,8 @@ against the visible table. A correct workbook does not verify a separate text bo
    Use prep1/content.json and prep1/deck_lock.json only after status prepared. If the three files
    already exist, replace --draft with --content FILE --lock FILE to check them in place.
    Keep asset paths relative to their manifest. Use a new directory for every attempt.
-   Read `copyChecks` and `revisionQueue.lastLinePages` after every prepare, even on
-   `prepared`. Inspect isolated Han characters, closing punctuation and percent signs
+   After every prepare, read `copyChecks` and `revisionQueue.lastLinePages` when present,
+   even on `prepared`. Inspect isolated Han characters, closing punctuation and percent signs
    separated from their values. Check long identical text in two boxes on one page.
    Correct unintended repeats and awkward endings together. Keep deliberate line
    breaks, shared references and required attributions. The last-line list includes
@@ -146,7 +146,9 @@ against the visible table. A correct workbook does not verify a separate text bo
    before editing unrelated titles or notes. Keep the number, unit and meaning.
    Missing geometry or an ambiguous match requires visual inspection. An unverified
    measurement alone does not establish low contrast. Resolve recurring findings
-   locally before another full build. Suggested subsets retain every flagged page.
+   locally before another full build. Suggested subsets retain every unresolved page.
+   Findings marked `contradicted-by-rendered-layout` stay in the evidence and do not
+   consume retry slots.
    Review the inspect list for repeated photos, choices and line endings. A local
    `review-required` returns a nonzero exit. Inspect its PNGs, source and region when
    available, and the reported reason before retrying. These static subset renders omit motion, can differ in font rasterization and

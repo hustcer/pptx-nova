@@ -276,9 +276,11 @@ node pptx-nova/scripts/cli/deckkits/select.mjs --capability native-diagram \
 
 ### P2-2 · 缩短 Express 的重复工作
 
-**[末行与对比度修订回放](visual-independent-transfer-round2.md#末行与对比度修订回放)。** 自动试排现已覆盖快递柜第 7 页的孤字，经营题可在同一轮定位第 3 页旁注和第 8 页表头。三处修改后的局部 PNG 与十页整稿对应页逐字节一致。下一轮用独立新题检查提前发现问题是否减少整稿重建，同时记录准备次数和总耗时。
+**[四道新题两轮复测](visual-express-transfer.md)显示返工减少，尚未稳定提速。** 八对中整稿返工从 4/8 降到 2/8，五对更快。经营题四对都快，流程题只有一对快。验票连续两轮变慢，未达到预定标准。下一步查流程稿的准备与复核耗时。
 
-**[十页六题返工成本](visual-independent-transfer-round2.md#逐稿计时)。** 含补测的六对中，整稿构建由 13 次降至 10 次，首末稿之间共少用 66.7 秒，但准备轮次由 18 增至 22，到首稿共多用 79.7 秒。六题全程合计减少 36.1 秒。下一步优先复查[快递柜末行提示与实际抽页](visual-independent-transfer-round2.md#首稿通过后为什么还要重建)。十页并发实验不改变十五页单机 240 秒目标。
+**[末行与对比度修订回放](visual-independent-transfer-round2.md#末行与对比度修订回放)。** 自动试排现已覆盖快递柜第 7 页的孤字，经营题可在同一轮定位第 3 页旁注和第 8 页表头。三处修改后的局部 PNG 与十页整稿对应页逐字节一致。
+
+**[十页六题返工成本](visual-independent-transfer-round2.md#逐稿计时)。** 含补测的六对中，整稿构建由 13 次降至 10 次，首末稿之间共少用 66.7 秒，但准备轮次由 18 增至 22，到首稿共多用 79.7 秒。六题全程合计减少 36.1 秒。[快递柜末行提示与实际抽页](visual-independent-transfer-round2.md#首稿通过后为什么还要重建)暴露了首稿通过后仍需重建的原因。十页并发实验不改变十五页单机 240 秒目标。
 
 按[第二轮提速方案](visual-baseline-round2.md#p2-2-express-提速方案)完成四项实现。启动器固定运行环境，`express.mjs guide / prepare` 汇总字段、预检和局部试排，Create 支持按前稿对照改页，`express.mjs finish` 在逐页看图后合并审核记录、评分检查和发布。[首档实测](visual-express.md)分别报告摄影和经营，P50 均达到 240 秒且 P90、失败率与质量未退化才进入下一档。
 

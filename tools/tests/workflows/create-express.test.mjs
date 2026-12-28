@@ -372,13 +372,12 @@ test('Repeated labels suggest corresponding numeric fields without inventing fin
   assert.deepEqual(relatedNumericFields({ ops }, slides, [{ ...finding, kind: 'other' }]), [])
 })
 
-test('Auto preparation skips rendering without numeric risks and never grants delivery', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'nova-auto-'))
+function prepareTrial(cwd, input, pages, xdocBin) {
   const entry = fileURLToPath(
     new URL('../../../pptx-nova/scripts/cli/create/express.mjs', import.meta.url),
   )
-  writeFileSync(join(cwd, 'draft.json'), JSON.stringify(tableDraft()))
-  const r = spawnSync(
+  writeFileSync(join(cwd, 'draft.json'), JSON.stringify(input))
+  return spawnSync(
     process.execPath,
     [
       entry,
@@ -388,12 +387,17 @@ test('Auto preparation skips rendering without numeric risks and never grants de
       '--dir',
       'prep',
       '--pages',
-      'auto',
+      pages,
       '--xdoc-bin',
-      'missing-xdoc',
+      xdocBin,
     ],
     { cwd, encoding: 'utf8' },
   )
+}
+
+test('Auto preparation skips rendering without numeric risks and never grants delivery', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'nova-auto-'))
+  const r = prepareTrial(cwd, tableDraft(), 'auto', 'missing-xdoc')
   assert.equal(r.status, 0, r.stderr || r.stdout)
   const info = JSON.parse(r.stdout)
   assert.deepEqual(info.sampledPages, [])
@@ -407,28 +411,9 @@ test(
   { skip: !process.env.XDOC_TEST_BIN },
   () => {
     const cwd = mkdtempSync(join(tmpdir(), 'nova-auto-live-'))
-    const entry = fileURLToPath(
-      new URL('../../../pptx-nova/scripts/cli/create/express.mjs', import.meta.url),
-    )
     const input = tableDraft()
     input.content.slides[1].data.source = '班次记录第12、13、14页'
-    writeFileSync(join(cwd, 'draft.json'), JSON.stringify(input))
-    const r = spawnSync(
-      process.execPath,
-      [
-        entry,
-        'prepare',
-        '--draft',
-        'draft.json',
-        '--dir',
-        'prep',
-        '--pages',
-        'auto',
-        '--xdoc-bin',
-        process.env.XDOC_TEST_BIN,
-      ],
-      { cwd, encoding: 'utf8' },
-    )
+    const r = prepareTrial(cwd, input, 'auto', process.env.XDOC_TEST_BIN)
     assert.ok(r.stdout, r.stderr)
     const info = JSON.parse(r.stdout)
     assert.deepEqual(info.sampledPages, [2], r.stdout)
@@ -455,26 +440,7 @@ test(
     const data = input.content.slides[3].data
     data.rows[0].start = '2月'
     data.rows[0].duration = '6月'
-    writeFileSync(join(cwd, 'draft.json'), JSON.stringify(input))
-    const entry = fileURLToPath(
-      new URL('../../../pptx-nova/scripts/cli/create/express.mjs', import.meta.url),
-    )
-    const result = spawnSync(
-      process.execPath,
-      [
-        entry,
-        'prepare',
-        '--draft',
-        'draft.json',
-        '--dir',
-        'prep',
-        '--pages',
-        '3,4',
-        '--xdoc-bin',
-        xdocBin,
-      ],
-      { cwd, encoding: 'utf8' },
-    )
+    const result = prepareTrial(cwd, input, '3,4', xdocBin)
     const dir = join(cwd, 'prep', 'trial-audit')
     assert.ok(existsSync(join(dir, 'manifest.json')), result.stderr || result.stdout)
     const { binding } = readBoundVisualEvidence(

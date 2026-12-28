@@ -34,11 +34,16 @@ const local = new Set([
 function textFrames(patch) {
   const frames = new Map()
   for (const op of patch.ops) {
-    if (!['set-text-frame', 'set-run', 'add-run'].includes(op.op) || !op.shape?.name) continue
-    const key = JSON.stringify([op.slide, op.shape.name])
-    const frame = frames.get(key) ?? { page: op.slide + 1, name: op.shape.name, pt: Infinity }
+    // Some kits put the text on the shape at creation and only style it later.
+    const inline = op.op === 'add-shape' || op.op === 'add-text-box'
+    const name = inline ? op.name : op.shape?.name
+    if (!name) continue
+    if (inline && typeof op.text !== 'string') continue
+    if (!inline && !['set-text-frame', 'set-run', 'add-run'].includes(op.op)) continue
+    const key = JSON.stringify([op.slide, name])
+    const frame = frames.get(key) ?? { page: op.slide + 1, name, pt: Infinity }
     if (op.op === 'add-run') {
-      const lines = (frame.text ?? '').split(/\r?\n/)
+      const lines = (frame.text ?? '').split(/\r\n|\r|\n/)
       if (
         typeof op.text === 'string' &&
         Number.isInteger(op.paragraph) &&
@@ -154,12 +159,14 @@ function shortEnding(text, pt) {
   const last = lines.at(-1).trim()
   const previous = lines.at(-2)
   return (
-    hasIsolatedEnding(text) ||
+    hasIsolatedEnding(lines) ||
     (/^[。！？，；：…」』”）】》]+$/u.test(last) && /\p{Script=Han}/u.test(previous)) ||
     (/^[%％][。！？…」”）]*$/u.test(last) && /\d\s*$/.test(previous)) ||
     (pt <= 14 && /\p{Script=Han}/u.test(previous) && /^\p{Script=Han}[。！？…」”）]*$/u.test(last))
   )
 }
+
+const sampleLimit = (count) => Math.min(4, Math.floor(count / 2))
 
 export function autoTrialPages(
   patch,
@@ -201,7 +208,7 @@ export function autoTrialPages(
   for (const page of lastLines) scores.set(page, Math.max(scores.get(page) ?? 0, 3))
   return [...scores.keys()]
     .sort((a, b) => scores.get(b) - scores.get(a) || a - b)
-    .slice(0, Math.min(4, Math.floor(count / 2)))
+    .slice(0, sampleLimit(count))
     .sort((a, b) => a - b)
 }
 
@@ -228,6 +235,13 @@ function fieldHints(data, text, { numericOnly = false, exactOnly = false } = {})
 
 export function pdfFieldHint(data, pdfHint) {
   return { pdfHint, possibleFields: fieldHints(data, pdfHint.context, { exactOnly: true }) }
+}
+
+function sourceHint(frames, slides, page, name, hint) {
+  if (hint) return pdfFieldHint(slides[page - 1].data, hint)
+  if (!name) return
+  const frame = frames.find((f) => f.page === page && f.name === name)
+  if (frame) return { possibleFields: fieldHints(slides[page - 1].data, frame.text) }
 }
 
 // Inspect the line breaks the kit actually emitted, including text without
@@ -419,13 +433,12 @@ function renderSelection({ dir, assets, xdocBin, deadline }, base, slides, pages
       const target = targets.get(f.id)
       const page = pages[f.slide - 1]
       const source = target?.source ?? (f.candidates?.length === 1 ? f.candidates[0] : undefined)
-      const frame = frames.find((p) => p.page === page && p.name === source?.shapeName)
       const hint = hints.get(f.id)
       return {
         page,
-        ...(frame ? { possibleFields: fieldHints(slides[page - 1].data, frame.text) } : {}),
-        ...(hint ? pdfFieldHint(slides[page - 1].data, hint) : {}),
+        ...sourceHint(frames, slides, page, source?.shapeName, hint),
         kind: f.kind,
+        disposition: f.disposition,
         message: f.message,
         region: target?.region ?? f.region,
         source: source && { ...source, slide: page },
@@ -458,13 +471,8 @@ export function expressFailureQueue(artifacts, summary, content, patch, xdocBin)
     const hint = hints.get(target.findingId)
     const page = target.slide
     const name = target.source?.shapeName
-    const frame = name && frames.find((f) => f.page === page && f.name === name)
-    if (!hint && !frame) continue
-    const { data } = content.slides[page - 1]
-    contrastHints.push({
-      page,
-      ...(hint ? pdfFieldHint(data, hint) : { name, possibleFields: fieldHints(data, frame.text) }),
-    })
+    const source = sourceHint(frames, content.slides, page, name, hint)
+    if (source) contrastHints.push({ page, ...(name ? { name } : {}), ...source })
   }
   if (contrastHints.length) queue.contrastHints = contrastHints
   return queue
@@ -474,6 +482,7 @@ export function expressFailureQueue(artifacts, summary, content, patch, xdocBin)
 export function revisionQueue(manifest, count, endings = []) {
   const byPage = new Map()
   for (const f of manifest.findings ?? []) {
+    if (f.disposition === 'contradicted-by-rendered-layout') continue
     const page = f.slide
     if (!Number.isInteger(page) || page < 1 || page > count) continue
     if (!byPage.has(page)) byPage.set(page, new Set())
@@ -493,7 +502,7 @@ export function revisionQueue(manifest, count, endings = []) {
   // and the usual sample budget for extra pages, even on a clean preview.
   const recheck = new Set(pages)
   for (const page of endings) {
-    if (recheck.size >= Math.min(4, Math.floor(count / 2))) break
+    if (recheck.size >= sampleLimit(count)) break
     recheck.add(page)
   }
   const selection = [...recheck].sort((a, b) => a - b)

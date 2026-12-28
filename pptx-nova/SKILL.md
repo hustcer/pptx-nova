@@ -136,7 +136,7 @@ Use these only to choose the entry reference; the routing table owns details.
   [Express](references/create/create-express.md#express-commands) checks handoffs, returns and exceptions before kit selection.
   If the main visual misses one, run `express.mjs scout` once with real labels.
   Run `cli/create/express.mjs prepare --pages auto`. Check processRuns, rowChecks and copyChecks.
-  Recheck revisionQueue.lastLinePages after edits. For contrast gaps, inspect pdfHint and
+  Recheck revisionQueue.lastLinePages when present. For contrast gaps, inspect pdfHint and
   possibleFields before changing copy. Retry affected pages together.
   Run Create only on `prepared`, then `finish` after reviewing all canonical PNGs.
   Check canonical evidence and `native-semantic-readback` for links and chart scales.

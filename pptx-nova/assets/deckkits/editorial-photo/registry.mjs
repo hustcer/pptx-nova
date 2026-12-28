@@ -123,7 +123,7 @@ export const PHOTO_FAMILY = {
       if (
         op.op === 'add-image' &&
         !isSemanticIconOp(design, op) &&
-        !/^S\d+_Picture[123]$/.test(op.name)
+        !/^S\d+_(?:Picture[123]|DiagramPhoto)$/.test(op.name)
       )
         fail('Unregistered picture')
       if (op.op === 'add-chart' && op.kind !== 'column') fail('Unsupported chart')

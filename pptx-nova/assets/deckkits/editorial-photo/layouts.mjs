@@ -8,7 +8,7 @@ import {
 import { estimateSlotBudgetTextFit } from '../shared/core-primitives.kit.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
 import { regionArtwork } from '../../../scripts/lib/create/region-artwork.mjs'
-import { planDiagram } from '../../../scripts/lib/create/diagram-layout.mjs'
+import { planDiagram, resolveDiagramPhotoFit } from '../../../scripts/lib/create/diagram-layout.mjs'
 
 // Only infer from the opening heading. An edit on an interior slide must
 // never silently recolor an entire presentation.
@@ -250,7 +250,7 @@ function validateData(design, slide) {
     for (const row of data.rows)
       for (const key of Object.keys(row)) cell(row[key], [0, 0, key === 'item' ? 5.15 : 2.91, 0.36])
 }
-export function resolvePhoto(design, content) {
+export function resolvePhoto(design, content, assets = null) {
   const palette = photoPalette(content)
   const illustrated = content.slides.some((s) => Object.keys(s.imageSlots ?? {}).length)
   const mode = content.meta?.photoMode
@@ -269,13 +269,17 @@ export function resolvePhoto(design, content) {
       N = slide.data.captions?.length ?? 0
     const artwork = slide.data.artwork
     const diagram = slide.data.diagram
-    if (diagram && (artwork || preview || keys.length))
+    const photoDiagram = diagram?.kind === 'annotated' && Boolean(diagram.imageSlot)
+    if (diagram && (artwork || preview || (keys.length && !photoDiagram)))
       throw Error('Diagram needs an unbound panoramic-band without artwork or placeholders')
+    if (photoDiagram && (keys.length !== 1 || keys[0] !== diagram.imageSlot))
+      throw Error('Annotated photo diagram requires binding only ' + diagram.imageSlot)
     if (artwork && (preview || keys.length))
       throw Error('Artwork needs an unbound region without picture placeholders')
     if (artwork && slide.data.rows?.length > 4)
       throw Error('illustrated-table fits at most four rows including the header')
     if (
+      !photoDiagram &&
       keys.length &&
       (keys.length !== N ||
         !Array.from({ length: N }, (_, j) => 'photo.' + (j + 1)).every(
@@ -293,8 +297,11 @@ export function resolvePhoto(design, content) {
       try {
         const plan = compose(design, layoutId, regions, slide.data, i)
         if (diagram) {
+          const photoFit = photoDiagram
+            ? resolveDiagramPhotoFit(diagram, regions.image, slide, assets)
+            : null
           plan.components = [
-            planDiagram(diagram, regions.image),
+            planDiagram(diagram, regions.image, { photoFit }),
             ...plan.components.filter((c) => c.kind !== 'image'),
           ]
         } else if (artwork) {

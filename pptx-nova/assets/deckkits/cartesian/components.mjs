@@ -16,7 +16,7 @@ export function createCartesianDeck(design, content, options = {}) {
 // Keep the development exhibit on the same resolved stage. Its extra objects
 // must be included before finishDesign captures the plan and runs checks.
 export function composeCartesianDeck(design, content, options = {}) {
-  const resolved = resolveCartesianDeck(design, content),
+  const resolved = resolveCartesianDeck(design, content, options.assets),
     p = createOps({ textbox: design.textFrame }),
     b = design.cartesian
   const theme = designTheme(design)
@@ -245,19 +245,26 @@ export function composeCartesianDeck(design, content, options = {}) {
         })
       } else if (c.kind === 'nativeDiagram') {
         const { ink, accent, bg, bg2, card, line, specimenStone } = design.colors
-        renderDiagram(p, s, c, design.fonts, {
-          ink,
-          accent,
-          soft: card,
-          panel: bg2,
-          secondary: specimenStone,
-          surface: bg,
-          reverse: card,
-          rule: line,
-          outline: true,
-          corners: 'round',
-          branchConnector: 'elbow',
-        })
+        renderDiagram(
+          p,
+          s,
+          c,
+          design.fonts,
+          {
+            ink,
+            accent,
+            soft: card,
+            panel: bg2,
+            secondary: specimenStone,
+            surface: bg,
+            reverse: card,
+            rule: line,
+            outline: true,
+            corners: 'round',
+            branchConnector: 'elbow',
+          },
+          { assets: options.assets, slide },
+        )
       } else if (c.kind === 'exhibit') {
         renderCartesianExhibit({ p, s, c, design, text, named })
       } else throw Error(`Unregistered Cartesian component ${c.kind}`)

@@ -119,7 +119,7 @@ function checkCartesian(design, op, fail) {
     fail('Unregistered Cartesian chart')
   if (op.op === 'add-table' || op.op === 'add-freeform' || op.op === 'add-group')
     fail('Unregistered Cartesian object')
-  if (op.op === 'add-image' && !/^S\d+_ImageAsset$/.test(op.name ?? ''))
+  if (op.op === 'add-image' && !/^S\d+_(?:ImageAsset|DiagramPhoto)$/.test(op.name ?? ''))
     fail('Images require the editorial asset slot')
   if (op.op === 'set-chart') {
     if (op.view3D || op.roundedCorners) fail('Cartesian plots are flat and square')

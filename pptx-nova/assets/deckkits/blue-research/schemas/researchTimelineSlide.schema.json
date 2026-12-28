@@ -100,7 +100,7 @@
       "pattern": "\\S",
       "x-slotBudget": {
         "fontPt": 10.5,
-        "widthIn": 1.2,
+        "widthIn": 0.8074999999999998,
         "heightIn": 0.4,
         "lineHeight": 1.1,
         "maxLines": 1

@@ -54,27 +54,29 @@ outline, lock, review and delivery gates.
 
 ## Choose one relation per page
 
-| Kind          | Payload and meaning                                                                                                                             | Primary labels for emphasis |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| process       | 2–6 ordered `steps`, connected forward                                                                                                          | steps                       |
-| comparison    | two `columns`, 2–4 `rows` with a `label` and two ordered `values` each                                                                          | values                      |
-| matrix        | two `columns`, two `rows`, four `cells` in reading order across the top then bottom row                                                         | cells                       |
-| architecture  | 2–4 `layers`, each with a `label` and 1–4 `nodes`. Default top to bottom, optional `direction: "horizontal"` for columns. Shows membership only | nodes                       |
-| timeline      | 2–6 ordered `events`, each with `date` and `label`. Equal spacing regardless of elapsed time                                                    | event labels                |
-| cycle         | 3–6 ordered `steps`. Last returns to first                                                                                                      | steps                       |
-| hierarchy     | one `root` and 2–5 direct `children`                                                                                                            | root or children            |
-| funnel        | `unit` and 2–5 `stages` with `label` and positive, non-increasing numeric `value`. Common cohort                                                | stage labels                |
-| decomposition | `unit` and 2–5 additive `parts` with `label` and positive numeric `value`. Width is share of sum                                                | part labels                 |
-| spatial       | 2–9 `places` with `label` and distinct `position` from nw, n, ne, w, center, e, sw, s, se. Schematic only                                       | place labels                |
-| mechanism     | 1–3 `inputs` feed one `action` producing one `output`                                                                                           | inputs, action, output      |
-| annotated     | 2–4 stacked `parts` in physical order with `label` and `note` each. Native callouts                                                             | part labels                 |
+| Kind          | Payload and meaning                                                                                                                                                                     | Primary labels for emphasis |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| process       | 2–6 ordered `steps`, connected forward; optional 1–2 `branches` (`from`, 1–3 `steps`, optional forward `mergeTo`) routed with elbow connectors                                          | main steps or branch steps  |
+| comparison    | two `columns`, 2–4 `rows` with a `label` and two ordered `values` each                                                                                                                  | values                      |
+| matrix        | two `columns`, two `rows`, four `cells` in reading order across the top then bottom row                                                                                                 | cells                       |
+| architecture  | 2–4 `layers` (`label` + 1–4 `nodes`), optional `direction: "horizontal"`, and optional 1–8 cross-layer `links` (`from`, `to`) routed with elbow connectors                              | nodes                       |
+| timeline      | 2–6 ordered `events`, each with `date` and `label`. Equal spacing regardless of elapsed time                                                                                            | event labels                |
+| cycle         | 3–6 ordered `steps`. Last returns to first                                                                                                                                              | steps                       |
+| hierarchy     | one `root` and 2–5 `children`, each either a string or `{ label, children }` (1–3 third-level leaves per branch, max 8 leaves total)                                                    | root, branches, or leaves   |
+| funnel        | `unit` and 2–5 `stages` with `label` and positive, non-increasing numeric `value`. Common cohort                                                                                        | stage labels                |
+| decomposition | `unit` and 2–5 additive `parts` with `label` and positive numeric `value`. Width is share of sum                                                                                        | part labels                 |
+| spatial       | 2–9 `places` with `label` and distinct `position` from nw, n, ne, w, center, e, sw, s, se. Schematic only                                                                               | place labels                |
+| mechanism     | 1–3 `inputs` feed one `action` producing one `output`                                                                                                                                   | inputs, action, output      |
+| annotated     | 2–4 `parts` (`label`, `note`): stacked callouts by default, or an annotated photo when `imageSlot` is bound with normalized `[u, v]` `pin` coordinates (`editorial-photo`, `cartesian`) | part labels                 |
 
 All labels are short single-line strings. Optional `emphasis` takes 1–3 distinct exact primary
 labels, each matching once. Choose it for the claim's evidence. Omit it when ambiguous.
 Counts are upper bounds. Each host checks the actual frame, including CJK and wide letters.
 Shorten copy, choose a wider legal layout or split the argument when it cannot fit at 13 pt.
-Very small shares fail instead of inflating a bar. No coordinates, colors, raw patches or media
-belong in the diagram. Values drive editable shapes. Rebuild from the input after data changes.
+Very small shares fail instead of inflating a bar. No raw patches or absolute slide coordinates
+belong in the diagram; only photo-backed `annotated` diagrams take a bound `imageSlot` and
+normalized `[u, v]` pin anchors verified against the fitted photo crop. Values drive editable
+shapes. Rebuild from the input after data changes.
 
 ## Embed, revise and verify
 

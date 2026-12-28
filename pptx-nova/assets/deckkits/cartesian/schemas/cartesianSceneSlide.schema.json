@@ -869,6 +869,36 @@
               "minItems": 2,
               "maxItems": 6
             },
+            "branches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["from", "steps"],
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "steps": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "minItems": 1,
+                    "maxItems": 3
+                  },
+                  "mergeTo": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              "minItems": 1,
+              "maxItems": 2,
+              "x-slotProbeOmit": true
+            },
             "emphasis": {
               "type": "array",
               "items": {
@@ -882,7 +912,7 @@
               "description": "Exact, unambiguous primary labels to highlight."
             }
           },
-          "description": "Ordered handoffs"
+          "description": "Ordered handoffs with optional parallel or conditional branches"
         },
         {
           "type": "object",
@@ -1031,6 +1061,27 @@
               "type": "string",
               "enum": ["vertical", "horizontal"]
             },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["from", "to"],
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              "minItems": 1,
+              "maxItems": 8,
+              "x-slotProbeOmit": true
+            },
             "emphasis": {
               "type": "array",
               "items": {
@@ -1044,7 +1095,7 @@
               "description": "Exact, unambiguous primary labels to highlight."
             }
           },
-          "description": "Layer membership, top to bottom or left to right"
+          "description": "Layer membership with optional cross-layer directed links, top to bottom or left to right"
         },
         {
           "type": "object",
@@ -1139,8 +1190,32 @@
             "children": {
               "type": "array",
               "items": {
-                "type": "string",
-                "pattern": "\\S"
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "object",
+                    "required": ["label", "children"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      "children": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "minItems": 1,
+                        "maxItems": 3
+                      }
+                    }
+                  }
+                ]
               },
               "minItems": 2,
               "maxItems": 5
@@ -1158,7 +1233,7 @@
               "description": "Exact, unambiguous primary labels to highlight."
             }
           },
-          "description": "One parent and its direct children"
+          "description": "One parent with direct children and optional third-level branches"
         },
         {
           "type": "object",
@@ -1366,11 +1441,27 @@
                   "note": {
                     "type": "string",
                     "pattern": "\\S"
+                  },
+                  "pin": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "x-slotProbeOmit": true
                   }
                 }
               },
               "minItems": 2,
               "maxItems": 4
+            },
+            "imageSlot": {
+              "type": "string",
+              "pattern": "\\S",
+              "x-slotProbeOmit": true
             },
             "emphasis": {
               "type": "array",
@@ -1385,7 +1476,7 @@
               "description": "Exact, unambiguous primary labels to highlight."
             }
           },
-          "description": "Stacked parts with individual callouts, in physical order"
+          "description": "Stacked parts with callouts, or a bound photograph with anchored pins and callouts"
         }
       ]
     }

@@ -4,9 +4,10 @@ import { directedLink } from './directed-links.mjs'
 export const diagramName = (slide, key) => 'S' + slide + '_Diagram' + key
 
 const TEXT_ONLY_STYLES = new Set(['number', 'heading', 'caption', 'plain', 'note'])
-const BRANCH_RELATIONS = new Set(['hierarchy', 'mechanism', 'decomposition'])
+const BRANCH_RELATIONS = new Set(['hierarchy', 'mechanism', 'decomposition', 'architecture'])
 
 function nodeShapeKind(plan, n, paint) {
+  if (n.style === 'pin') return 'oval'
   if (!n.focus && TEXT_ONLY_STYLES.has(n.style)) return 'rectangle'
   // Contiguous stacked decomposition bars must remain sharp rectangles so segments abut cleanly.
   if (plan.relation === 'decomposition' && (n.style === 'bar' || n.style === 'stripe'))
@@ -16,6 +17,7 @@ function nodeShapeKind(plan, n, paint) {
 
 function nodeFill(plan, n, fill, paint) {
   if (!fill) return { type: 'none' }
+  if (n.style === 'pin') return { type: 'solid', color: fill }
   const grad = paint.gradient
   if (grad && typeof grad === 'object') {
     const key = n.focus
@@ -57,15 +59,31 @@ function nodeEffect(n, fill, paint) {
   return { inherit: false }
 }
 
-function connectorKind(plan, paint) {
+function connectorKind(plan, paint, edge) {
   if (paint.connectorKind) return paint.connectorKind
-  if (BRANCH_RELATIONS.has(plan.relation)) return paint.branchConnector ?? 'elbow'
+  // OOXML bentConnector3 routes horizontally first (H-V-H), so directed arrows
+  // entering or leaving top/bottom sites (0 or 2) point sideways instead of into
+  // the target face. Keep those arrows straight so arrowheads align with the path.
+  if (edge.arrow && (edge.begin === 0 || edge.begin === 2 || edge.end === 0 || edge.end === 2))
+    return 'straight'
+  if (BRANCH_RELATIONS.has(plan.relation) || plan.hasBranches || plan.photo)
+    return paint.branchConnector ?? 'elbow'
   return 'straight'
 }
 
-export function renderDiagram(p, slide, plan, fonts, paint) {
+export function renderDiagram(p, slide, plan, fonts, paint, options = {}) {
   const name = (key) => diagramName(slide, key)
   const { ink, accent, soft, panel, surface, reverse, rule } = paint
+  if (plan.photo) {
+    const asset = options.assets?.resolveImageSlot(options.slide, plan.photo.slotId)
+    if (!asset) throw Error('Annotated photo requires a bound asset for ' + plan.photo.slotId)
+    const { fit } = plan.photo
+    p.addImage(slide, name('Photo'), fit.x, fit.y, fit.w, fit.h, {
+      path: asset.path,
+      mimeType: asset.mime,
+    })
+    p.setImageCrop(slide, name('Photo'), fit.crop)
+  }
   const fills = {
     panel,
     soft,
@@ -73,29 +91,37 @@ export function renderDiagram(p, slide, plan, fonts, paint) {
     bar: accent,
     stripe: paint.secondary,
     dot: accent,
+    pin: accent,
     empty: soft,
   }
   for (const n of plan.nodes) {
     const id = name(n.key)
-    const open = paint.openSteps && plan.relation === 'process' && n.primary
+    const open = paint.openSteps && plan.relation === 'process' && !plan.hasBranches && n.primary
     const fill = n.focus ? accent : open ? undefined : fills[n.style]
-    const color = n.focus
-      ? reverse
-      : n.style === 'header'
-        ? surface
-        : ['heading', 'number', 'caption'].includes(n.style)
-          ? accent
-          : ink
+    const color =
+      n.focus || n.style === 'pin'
+        ? reverse
+        : n.style === 'header'
+          ? surface
+          : ['heading', 'number', 'caption'].includes(n.style)
+            ? accent
+            : ink
     const kind = nodeShapeKind(plan, n, paint)
     p.shape(slide, id, kind, ...n.frame)
     if (n.text) p.ops.at(-1).text = n.text
     const outlined = paint.outline && !n.focus && n.style === 'panel' && !open
+    const line =
+      n.style === 'pin'
+        ? { color: surface, width: '1pt' }
+        : outlined
+          ? { color: rule, width: '0.75pt' }
+          : { noLine: true }
     p.ops.push({
       op: 'set-shape',
       slide,
       shape: { name: id },
       fill: nodeFill(plan, n, fill, paint),
-      line: outlined ? { color: rule, width: '0.75pt' } : { noLine: true },
+      line,
       effect: nodeEffect(n, fill, paint),
     })
     if (!n.text) continue
@@ -106,7 +132,9 @@ export function renderDiagram(p, slide, plan, fonts, paint) {
       eastAsian: font.eastAsian,
       size: n.size + 'pt',
       color,
-      bold: !display && Boolean(n.focus || n.style === 'header' || n.style === 'caption'),
+      bold:
+        !display &&
+        Boolean(n.focus || n.style === 'header' || n.style === 'caption' || n.style === 'pin'),
     })
     const cardPad = kind === 'round-rect' && fill ? '0.06in' : '0in'
     p.ops.push(
@@ -136,7 +164,6 @@ export function renderDiagram(p, slide, plan, fonts, paint) {
       },
     )
   }
-  const kind = connectorKind(plan, paint)
   for (const edge of plan.links) {
     const op = directedLink(
       slide,
@@ -144,7 +171,7 @@ export function renderDiagram(p, slide, plan, fonts, paint) {
       name(edge.from),
       name(edge.to),
       accent,
-      { kind },
+      { kind: connectorKind(plan, paint, edge) },
     )
     op.begin.site = edge.begin
     op.end.site = edge.end
@@ -160,6 +187,7 @@ export function diagramTargets(plan, slide) {
   const name = (key) => diagramName(slide, key)
   return {
     kind: plan.relation,
+    ...(plan.photo ? { photo: name('Photo') } : {}),
     targets: plan.nodes.filter((n) => n.primary).map((n) => name(n.key)),
     labels: plan.nodes
       .filter((n) => n.text)

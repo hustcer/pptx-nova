@@ -450,3 +450,479 @@ for (const id of Object.keys(kits))
       rejectDrift(label.fontFacts[0], 'text', 'drift')
     },
   )
+
+test('cross-layer architecture, multi-level hierarchy and branching process compile cleanly across all hosts', () => {
+  const advanced = {
+    slides: [
+      {
+        pageId: 'arch-links',
+        label: 'Architecture',
+        title: '跨层调用关系清晰呈现',
+        body: '接入层直连服务层，排产服务同时写入主库与缓存。',
+        source: '系统架构规范',
+        diagram: {
+          kind: 'architecture',
+          direction: 'vertical',
+          layers: [
+            { label: '接入层', nodes: ['Web', 'API'] },
+            { label: '服务层', nodes: ['订单服务', '排产服务'] },
+            { label: '数据层', nodes: ['PostgreSQL', 'Redis'] },
+          ],
+          links: [
+            { from: 'Web', to: '订单服务' },
+            { from: 'API', to: '排产服务' },
+            { from: '排产服务', to: 'PostgreSQL' },
+            { from: '排产服务', to: 'Redis' },
+            { from: 'Web', to: 'Redis' },
+          ],
+          emphasis: ['排产服务'],
+        },
+      },
+      {
+        pageId: 'tree-3lvl',
+        label: 'Hierarchy',
+        title: '三级组织树按分支权重分配空间',
+        body: '生产主管下设三个核心组与六条产线。',
+        source: '组织架构表',
+        diagram: {
+          kind: 'hierarchy',
+          root: '生产主管',
+          children: [
+            { label: '印前组', children: ['制版', '调墨'] },
+            { label: '印刷组', children: ['胶印', '数码', '丝印'] },
+            '质检组',
+          ],
+          emphasis: ['数码'],
+        },
+      },
+      {
+        pageId: 'flow-branch',
+        label: 'Process',
+        title: '主流程支持并行特批与异常分支',
+        body: '初审后常规单直通签样，加急单走特批并汇入终审。',
+        source: '审批流程图',
+        diagram: {
+          kind: 'process',
+          steps: ['接单', '初审', '签样', '终审'],
+          branches: [
+            { from: '初审', steps: ['特批', '法务'], mergeTo: '终审' },
+            { from: '签样', steps: ['留档'] },
+          ],
+          emphasis: ['特批'],
+        },
+      },
+    ],
+  }
+
+  for (const [id, build] of Object.entries(kits)) {
+    const content = diagramContent(id, advanced)
+    const { patch, designCheck } = build(content)
+    assert.equal(designCheck.status, 'pass', id)
+    // Vertical cross-layer architecture keeps directed vertical arrows straight so arrowheads point into targets.
+    const archLinks = patch.ops.filter((o) => o.op === 'add-connector' && o.slide === 0)
+    assert.equal(archLinks.length, 5, id)
+    assert.ok(
+      archLinks.every((o) => o.kind === 'straight'),
+      id,
+    )
+    // 3-level hierarchy emits root + 3 children + 5 leaves = 9 nodes, 8 orthogonal elbow brackets.
+    const treeLinks = patch.ops.filter((o) => o.op === 'add-connector' && o.slide === 1)
+    assert.equal(treeLinks.length, 8, id)
+    assert.ok(
+      treeLinks.every((o) => o.kind === 'elbow'),
+      id,
+    )
+    // Branching process: 3 main + 3 branch0 (fork+step+merge) + 1 branch1 = 7.
+    // Fork/merge arrows on top/bottom sites stay straight so arrowheads align with target faces.
+    const flowLinks = patch.ops.filter((o) => o.op === 'add-connector' && o.slide === 2)
+    assert.equal(flowLinks.length, 7, id)
+    for (const op of flowLinks) {
+      const verticalArrow = [0, 2].includes(op.begin.site) || [0, 2].includes(op.end.site)
+      assert.equal(op.kind, verticalArrow ? 'straight' : 'elbow', id + ':' + op.name)
+    }
+  }
+
+  // Horizontal cross-layer architecture also routes right-to-left / left-to-right cleanly.
+  const horiz = plan({
+    kind: 'architecture',
+    direction: 'horizontal',
+    layers: [
+      { label: 'Client', nodes: ['App'] },
+      { label: 'Core', nodes: ['Engine'] },
+    ],
+    links: [
+      { from: 'App', to: 'Engine' },
+      { from: 'Engine', to: 'App' },
+    ],
+  })
+  assert.deepEqual(
+    horiz.links.map((l) => [l.begin, l.end]),
+    [
+      [3, 1],
+      [1, 3],
+    ],
+  )
+  // Horizontal cross-layer architecture renders with orthogonal elbow connectors.
+  const horizContent = diagramContent('cartesian', {
+    slides: [
+      {
+        ...sample.slides[3],
+        diagram: {
+          kind: 'architecture',
+          direction: 'horizontal',
+          layers: [
+            { label: 'Client', nodes: ['App'] },
+            { label: 'Core', nodes: ['Engine'] },
+          ],
+          links: [{ from: 'App', to: 'Engine' }],
+        },
+      },
+    ],
+  })
+  const horizConnectors = cartesian(horizContent).patch.ops.filter((o) => o.op === 'add-connector')
+  assert.equal(horizConnectors.length, 1)
+  assert.equal(horizConnectors[0].kind, 'elbow')
+
+  // Branching process caps single-step branch width to main step width and shifts right-edge branches inside frame.
+  const rightBranch = plan({
+    kind: 'process',
+    steps: ['Draft', 'Build', 'QA', 'Ship'],
+    branches: [
+      { from: 'Build', steps: ['Fix'], mergeTo: 'QA' },
+      { from: 'Ship', steps: ['Audit', 'Archive'] },
+    ],
+  })
+  const mainStepW = rightBranch.nodes.find((n) => n.key === 'Step0').frame[2]
+  const singleBranchW = rightBranch.nodes.find((n) => n.key === 'Branch0Step0').frame[2]
+  assert.ok(Math.abs(singleBranchW - mainStepW) < 1e-6)
+  const tailLeaf = rightBranch.nodes.find((n) => n.key === 'Branch1Step1').frame
+  assert.ok(tailLeaf[0] + tailLeaf[2] <= frame[0] + frame[2] + 1e-6)
+
+  // Fail-closed validation for invalid cross-layer, multi-level, and branching inputs.
+  for (const bad of [
+    // Same-layer link
+    {
+      kind: 'architecture',
+      layers: [
+        { label: 'L1', nodes: ['A', 'B'] },
+        { label: 'L2', nodes: ['C'] },
+      ],
+      links: [{ from: 'A', to: 'B' }],
+    },
+    // Self-loop
+    {
+      kind: 'architecture',
+      layers: [
+        { label: 'L1', nodes: ['A'] },
+        { label: 'L2', nodes: ['B'] },
+      ],
+      links: [{ from: 'A', to: 'A' }],
+    },
+    // Duplicate link
+    {
+      kind: 'architecture',
+      layers: [
+        { label: 'L1', nodes: ['A'] },
+        { label: 'L2', nodes: ['B'] },
+      ],
+      links: [
+        { from: 'A', to: 'B' },
+        { from: 'A', to: 'B' },
+      ],
+    },
+    // Unknown target node
+    {
+      kind: 'architecture',
+      layers: [
+        { label: 'L1', nodes: ['A'] },
+        { label: 'L2', nodes: ['B'] },
+      ],
+      links: [{ from: 'A', to: 'Missing' }],
+    },
+    // Too many third-level leaves (> 8)
+    {
+      kind: 'hierarchy',
+      root: 'Root',
+      children: [
+        { label: 'A', children: ['A1', 'A2', 'A3'] },
+        { label: 'B', children: ['B1', 'B2', 'B3'] },
+        { label: 'C', children: ['C1', 'C2', 'C3'] },
+      ],
+    },
+    // Branch mergeTo precedes from
+    {
+      kind: 'process',
+      steps: ['S1', 'S2', 'S3'],
+      branches: [{ from: 'S2', steps: ['B1'], mergeTo: 'S1' }],
+    },
+    // Branch from unknown step
+    {
+      kind: 'process',
+      steps: ['S1', 'S2'],
+      branches: [{ from: 'Missing', steps: ['B1'] }],
+    },
+  ]) {
+    assert.throws(() => plan(bad))
+  }
+})
+
+test('annotated photo validates pins, orders callouts top-to-bottom and binds real assets in editorial-photo and cartesian', async () => {
+  const { createAssetContext, readAssetManifest } =
+    await import('../../../pptx-nova/scripts/lib/assets/asset-manifest.mjs')
+  // Minimal valid 1x1 PNG (67 bytes) for deterministic local asset binding.
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aK1cAAAAASUVORK5CYII=',
+    'base64',
+  )
+  const dir = mkdtempSync(join(tmpdir(), 'nova-annotated-photo-'))
+  writeFileSync(join(dir, 'sample.png'), png)
+  const manifestPath = join(dir, 'assets_manifest.json')
+  writeJson(manifestPath, {
+    schemaVersion: 'pptx-nova-assets-manifest/v1',
+    assets: [
+      {
+        id: 'hero-photo',
+        kind: 'image',
+        path: 'sample.png',
+        mime: 'image/png',
+        pptxUse: { ratio: '16:9', fitPolicy: 'cover' },
+        source: { kind: 'user' },
+        licenseRisk: 'none',
+      },
+    ],
+  })
+  const assets = createAssetContext(readAssetManifest(manifestPath), manifestPath)
+
+  const annotatedInput = {
+    slides: [
+      {
+        pageId: 'photo-callout',
+        label: 'Exhibit',
+        title: '产品核心部件标注图',
+        body: '按从上到下的视觉顺序标注三个关键区域。',
+        source: '产品实拍 · 内部评测',
+        imageSlots: { 'photo.1': 'hero-photo' },
+        diagram: {
+          kind: 'annotated',
+          imageSlot: 'photo.1',
+          parts: [
+            { label: '底部接口', note: '支持双口快充与数据直连', pin: [0.52, 0.82] },
+            { label: '顶部镜头', note: '三摄模组与激光对焦', pin: [0.35, 0.2] },
+            { label: '中框按键', note: '钛金属一体成型侧键', pin: [0.76, 0.5] },
+          ],
+          emphasis: ['顶部镜头'],
+        },
+      },
+    ],
+  }
+
+  for (const [id, build] of [
+    ['editorial-photo', editorial],
+    ['cartesian', cartesian],
+  ]) {
+    const content = diagramContent(id, annotatedInput)
+    const { patch, designCheck, designPlan } = build(content, { assets })
+    assert.equal(designCheck.status, 'pass', id)
+    const imgOp = patch.ops.find((o) => o.op === 'add-image' && o.name === 'S0_DiagramPhoto')
+    assert.ok(imgOp, id + ' should emit S0_DiagramPhoto')
+    const pinOps = patch.ops.filter(
+      (o) => o.op === 'add-shape' && /^S0_DiagramPin\d+$/.test(o.name),
+    )
+    assert.equal(pinOps.length, 3, id)
+    assert.ok(
+      pinOps.every((o) => o.kind === 'oval'),
+      id,
+    )
+    // Callouts must be ordered top-to-bottom by pin Y (Part1 y=0.2 < Part2 y=0.5 < Part0 y=0.82).
+    const partY = (idx) =>
+      parseFloat(patch.ops.find((o) => o.op === 'add-shape' && o.name === 'S0_DiagramPart' + idx).y)
+    assert.ok(partY(1) < partY(2) && partY(2) < partY(0), id + ' callouts ordered by pin Y')
+    const links = patch.ops.filter((o) => o.op === 'add-connector')
+    assert.equal(links.length, 3, id)
+    assert.ok(
+      links.every((o) => o.kind === 'elbow'),
+      id,
+    )
+    const pages = diagramPages(designPlan.layouts, content.slides)
+    assert.equal(pages[0].photo, 'S0_DiagramPhoto')
+    // Missing assets manifest must fail closed.
+    assert.throws(() => build(content), /bound asset/i)
+  }
+
+  // Fail-closed validation for invalid annotated photo payloads.
+  for (const bad of [
+    // imageSlot without pins
+    {
+      kind: 'annotated',
+      imageSlot: 'photo.1',
+      parts: [
+        { label: 'A', note: 'N1' },
+        { label: 'B', note: 'N2' },
+      ],
+    },
+    // pins without imageSlot
+    {
+      kind: 'annotated',
+      parts: [
+        { label: 'A', note: 'N1', pin: [0.2, 0.2] },
+        { label: 'B', note: 'N2', pin: [0.8, 0.8] },
+      ],
+    },
+    // colliding pins
+    {
+      kind: 'annotated',
+      imageSlot: 'photo.1',
+      parts: [
+        { label: 'A', note: 'N1', pin: [0.5, 0.5] },
+        { label: 'B', note: 'N2', pin: [0.51, 0.51] },
+      ],
+    },
+  ]) {
+    assert.throws(() => plan(bad))
+  }
+  assert.throws(
+    () =>
+      diagramContent('cartesian', {
+        slides: [{ ...sample.slides[0], imageSlots: { 'photo.1': 'hero-photo' } }],
+      }),
+    /annotated photo/,
+  )
+  // Cartesian host also rejects stray or mismatched imageSlots directly.
+  const strayCart = diagramContent('cartesian', { slides: [sample.slides[0]] })
+  strayCart.slides[0].imageSlots = { 'photo.1': 'hero-photo' }
+  assert.throws(() => cartesian(strayCart, { assets }), /annotated photo/)
+  const mismatchCart = diagramContent('cartesian', annotatedInput)
+  mismatchCart.slides[0].imageSlots = { 'photo.2': 'hero-photo' }
+  assert.throws(() => cartesian(mismatchCart, { assets }), /binding only photo\.1/)
+})
+
+test(
+  'xdoc live readback verifies cross-layer architecture, 3-level hierarchy, branching process and annotated photo',
+  { skip: !process.env.XDOC_TEST_BIN },
+  async () => {
+    const { createAssetContext, readAssetManifest } =
+      await import('../../../pptx-nova/scripts/lib/assets/asset-manifest.mjs')
+    const dir = mkdtempSync(join(tmpdir(), 'nova-diagrams-v2-'))
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aK1cAAAAASUVORK5CYII=',
+      'base64',
+    )
+    writeFileSync(join(dir, 'sample.png'), png)
+    const manifestPath = join(dir, 'assets_manifest.json')
+    writeJson(manifestPath, {
+      schemaVersion: 'pptx-nova-assets-manifest/v1',
+      assets: [
+        {
+          id: 'hero-photo',
+          kind: 'image',
+          path: 'sample.png',
+          mime: 'image/png',
+          pptxUse: { ratio: '16:9', fitPolicy: 'cover' },
+          source: { kind: 'user' },
+          licenseRisk: 'none',
+        },
+      ],
+    })
+    const assets = createAssetContext(readAssetManifest(manifestPath), manifestPath)
+    const input = {
+      slides: [
+        {
+          pageId: 'arch',
+          label: '01 / Architecture',
+          title: '跨层调用关系',
+          body: '接入层调用服务层并写入存储层。',
+          source: '示例系统',
+          diagram: {
+            kind: 'architecture',
+            layers: [
+              { label: '接入层', nodes: ['Web', 'API'] },
+              { label: '服务层', nodes: ['订单', '排产'] },
+              { label: '数据层', nodes: ['PG', 'Redis'] },
+            ],
+            links: [
+              { from: 'Web', to: '订单' },
+              { from: 'API', to: '排产' },
+              { from: '排产', to: 'PG' },
+              { from: 'Web', to: 'Redis' },
+            ],
+            emphasis: ['排产'],
+          },
+        },
+        {
+          pageId: 'tree',
+          label: '02 / Hierarchy',
+          title: '三级组织树',
+          body: '主管统筹三个业务小组与五条产线。',
+          source: '示例组织',
+          diagram: {
+            kind: 'hierarchy',
+            root: '生产主管',
+            children: [
+              { label: '印前组', children: ['制版', '调墨'] },
+              { label: '印刷组', children: ['胶印', '数码'] },
+              '质检组',
+            ],
+            emphasis: ['数码'],
+          },
+        },
+        {
+          pageId: 'flow',
+          label: '03 / Process',
+          title: '分支审批流程',
+          body: '特批通道绕过常规签样直达终审。',
+          source: '示例流程',
+          diagram: {
+            kind: 'process',
+            steps: ['接单', '初审', '签样', '终审'],
+            branches: [{ from: '初审', steps: ['特批', '法务'], mergeTo: '终审' }],
+            emphasis: ['特批'],
+          },
+        },
+        {
+          pageId: 'photo',
+          label: '04 / Annotated Photo',
+          title: '实拍照片标注',
+          body: '将标注圆点锚定到照片对应区域。',
+          source: '示例照片',
+          imageSlots: { 'photo.1': 'hero-photo' },
+          diagram: {
+            kind: 'annotated',
+            imageSlot: 'photo.1',
+            parts: [
+              { label: '上部核心', note: '光学传感器阵列', pin: [0.35, 0.25] },
+              { label: '下部接口', note: '高速传输与供电口', pin: [0.68, 0.78] },
+            ],
+            emphasis: ['上部核心'],
+          },
+        },
+      ],
+    }
+    const content = diagramContent('cartesian', input)
+    const { patch, designPlan } = cartesian(content, { assets })
+    const patchPath = join(dir, 'patch.json')
+    const outPptx = join(dir, 'out.pptx')
+    writeJson(patchPath, patch)
+    const run = (...args) =>
+      execFileSync(process.env.XDOC_TEST_BIN, ['pptx', ...args, '--json'], {
+        maxBuffer: 8 * 1024 * 1024,
+      })
+    run('apply', '-p', patchPath, '-o', outPptx, '--asset-root', dir)
+    const inspect = JSON.parse(run('inspect', outPptx))
+    const pages = diagramReadback(content, designPlan, inspect, patch, outPptx)
+    assert.equal(pages.length, 4)
+    assert.equal(pages[0].links, 4)
+    assert.equal(pages[1].links, 7)
+    assert.equal(pages[2].links, 6)
+    assert.equal(pages[3].photo, true)
+    assert.equal(pages[3].links, 2)
+    // Drift on S3_DiagramPhoto crop must be rejected by diagramReadback.
+    const pic = inspect.slides[3].shapes.find((s) => s.name === 'S3_DiagramPhoto')
+    const origLeft = pic.image.crop.left
+    pic.image.crop.left = 0.25
+    assert.throws(
+      () => diagramReadback(content, designPlan, inspect, patch, outPptx),
+      /Diagram readback mismatch at S3_DiagramPhoto/,
+    )
+    pic.image.crop.left = origLeft
+  },
+)

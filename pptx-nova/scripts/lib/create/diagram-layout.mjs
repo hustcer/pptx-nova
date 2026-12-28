@@ -1,9 +1,40 @@
 // Resolve semantic input into a bounded, slide-independent scene. Hosts own the frame and paint.
 import { assertDesignValue, textUnits } from '../../../assets/deckkits/shared/design-contract.mjs'
+import { fitImageRect } from '../../../assets/deckkits/shared/core-primitives.kit.mjs'
+import { mapPoint } from '../images/geometry.mjs'
 import { diagramBranch } from './diagram-schema.mjs'
 
 function distinct(items, path) {
   if (new Set(items).size !== items.length) throw Error(path + ': duplicate entries')
+}
+
+export function annotatedPhotoFrame([x, y, w, h]) {
+  return [x, y, w * 0.56, h]
+}
+
+export function resolveDiagramPhotoFit(diagram, stageFrame, slide, assets) {
+  if (diagram?.kind !== 'annotated' || !diagram.imageSlot) return null
+  const asset = assets?.resolveImageSlot(slide, diagram.imageSlot)
+  if (!asset) throw Error('Annotated photo requires a bound asset for ' + diagram.imageSlot)
+  const photoFrame = annotatedPhotoFrame(stageFrame)
+  const fit = fitImageRect(...photoFrame, asset.ratio, asset.fitPolicy)
+  const use = asset.entry?.pptxUse
+  if (use?.resolvedCrop) {
+    const { left = 0, top = 0, right = 0, bottom = 0 } = use.resolvedCrop
+    const [rw, rh] = asset.ratio.split(':').map(Number)
+    if (
+      asset.fitPolicy !== 'cover' ||
+      ![left, right, top, bottom].every((v) => Number.isFinite(v) && v >= 0 && v < 1) ||
+      left + right >= 1 ||
+      top + bottom >= 1 ||
+      Math.abs(
+        (rw * (1 - left - right) * photoFrame[3]) / (rh * (1 - top - bottom) * photoFrame[2]) - 1,
+      ) > 0.001
+    )
+      throw Error('Invalid resolved crop for ' + diagram.imageSlot)
+    fit.crop = use.resolvedCrop
+  }
+  return fit
 }
 
 export function validateDiagram(data, path = 'data.diagram') {
@@ -22,6 +53,42 @@ export function validateDiagram(data, path = 'data.diagram') {
       data.layers.map((l) => l.label),
       path + '.layers',
     )
+  if (data.links) {
+    for (const [i, edge] of data.links.entries()) {
+      if (edge.from === edge.to) throw Error(path + '.links[' + i + ']: self-loop is not supported')
+    }
+    distinct(
+      data.links.map((e) => e.from + '\0' + e.to),
+      path + '.links',
+    )
+  }
+  if (data.kind === 'hierarchy') {
+    const leaves = data.children.reduce(
+      (sum, child) => sum + (typeof child === 'object' ? child.children.length : 0),
+      0,
+    )
+    if (leaves > 8)
+      throw Error(path + '.children: multi-level hierarchy supports at most 8 third-level leaves')
+  }
+  if (data.kind === 'annotated') {
+    const hasSlot = data.imageSlot !== undefined
+    const pins = data.parts.map((p) => p.pin)
+    const pinCount = pins.filter(Boolean).length
+    if (hasSlot && data.imageSlot.trim() !== data.imageSlot)
+      throw Error(path + '.imageSlot: remove surrounding whitespace')
+    if (hasSlot && pinCount !== data.parts.length)
+      throw Error(path + '.parts: annotated photo requires a normalized [u, v] pin on every part')
+    if (!hasSlot && pinCount > 0)
+      throw Error(path + '.imageSlot: pin coordinates require a bound imageSlot')
+    if (hasSlot) {
+      for (let i = 0; i < pins.length; i++) {
+        for (let j = i + 1; j < pins.length; j++) {
+          const dist = Math.hypot(pins[i][0] - pins[j][0], pins[i][1] - pins[j][1])
+          if (dist < 0.06) throw Error(path + '.parts: photo pins are too close and would overlap')
+        }
+      }
+    }
+  }
   if (data.places)
     distinct(
       data.places.map((p) => p.position),
@@ -47,10 +114,75 @@ const center = ([x, y, w, h], height, width = w) => [
   height,
 ]
 
+function uniqueStepIndex(steps, label, context) {
+  const hits = steps.reduce((acc, s, i) => (s === label ? [...acc, i] : acc), [])
+  if (hits.length !== 1)
+    throw Error('Diagram ' + context + ' needs one matching main step: ' + label)
+  return hits[0]
+}
+
 function pathDiagram(d, { frame, node, link }) {
-  const [, y, w, h] = frame
+  const [x, y, w, h] = frame
   const timeline = d.kind === 'timeline'
   const items = timeline ? d.events : d.steps
+  if (!timeline && d.branches?.length) {
+    const trackCount = 1 + d.branches.length
+    const vGap = Math.max(0.24, h * 0.1)
+    const trackH = (h - vGap * (trackCount - 1)) / trackCount
+    const columns = split(
+      [x, y, w, trackH],
+      items.length,
+      Math.min(0.56, (w / items.length) * 0.19),
+    )
+    const showIndex = d.branches.length === 1 && trackH >= 1.15
+    for (const [i, item] of items.entries()) {
+      const [left, , width] = columns[i]
+      const key = 'Step' + i
+      if (showIndex) {
+        node('Index' + i, String(i + 1).padStart(2, '0'), [left, y, width, trackH * 0.28], 'number')
+        node(key, item, [left, y + trackH * 0.32, width, trackH * 0.68], 'panel', true)
+      } else {
+        node(key, item, [left, y, width, trackH], 'panel', true)
+      }
+      if (i) link('Step' + (i - 1), key, 3, 1, true)
+    }
+    for (const [b, branch] of d.branches.entries()) {
+      const fromIdx = uniqueStepIndex(items, branch.from, `branches[${b}].from`)
+      const mergeIdx =
+        branch.mergeTo !== undefined
+          ? uniqueStepIndex(items, branch.mergeTo, `branches[${b}].mergeTo`)
+          : undefined
+      if (mergeIdx !== undefined && mergeIdx <= fromIdx)
+        throw Error(`Diagram branches[${b}].mergeTo must follow branches[${b}].from`)
+      const by = y + (b + 1) * (trackH + vGap)
+      const colW = columns[0][2]
+      const prefGap = Math.min(0.42, colW * 0.22)
+      const naturalW = branch.steps.length * colW + (branch.steps.length - 1) * prefGap
+      let bxLeft = columns[fromIdx][0]
+      let spanW
+      if (mergeIdx !== undefined) {
+        const maxRight = Math.min(
+          x + w,
+          Math.max(bxLeft + 1.0, columns[mergeIdx][0] + columns[mergeIdx][2] * 0.35),
+        )
+        spanW = Math.min(naturalW, maxRight - bxLeft)
+      } else {
+        bxLeft = Math.min(bxLeft, Math.max(x, x + w - naturalW))
+        spanW = Math.min(naturalW, x + w - bxLeft)
+      }
+      const bGap = Math.min(prefGap, (spanW / branch.steps.length) * 0.18)
+      const boxes = split([bxLeft, by, spanW, trackH], branch.steps.length, bGap)
+      branch.steps.forEach((step, j) => {
+        const key = 'Branch' + b + 'Step' + j
+        node(key, step, boxes[j], 'soft', true)
+        if (j === 0) link('Step' + fromIdx, key, 2, 0, true)
+        else link('Branch' + b + 'Step' + (j - 1), key, 3, 1, true)
+      })
+      if (mergeIdx !== undefined)
+        link('Branch' + b + 'Step' + (branch.steps.length - 1), 'Step' + mergeIdx, 3, 2, true)
+    }
+    return
+  }
   const columns = split(frame, items.length, Math.min(0.68, (w / items.length) * 0.21))
   for (const [i, item] of items.entries()) {
     const [left, , width] = columns[i]
@@ -99,9 +231,16 @@ function grid(d, { frame, node }) {
   )
 }
 
-function architecture(d, { frame, node }) {
+function architecture(d, { frame, node, link }) {
   const vertical = d.direction !== 'horizontal'
-  split(frame, d.layers.length, 0.08, vertical).forEach(([x, y, w, h], i) => {
+  const hasLinks = Boolean(d.links?.length)
+  const layerGap = hasLinks
+    ? vertical
+      ? Math.min(0.36, frame[3] * 0.11)
+      : Math.min(0.32, frame[2] * 0.05)
+    : 0.08
+  const byLabel = new Map()
+  split(frame, d.layers.length, layerGap, vertical).forEach(([x, y, w, h], i) => {
     const { label, nodes } = d.layers[i]
     const band = vertical ? w * 0.22 : h * 0.2
     node('Layer' + i, label, vertical ? [x, y, band, h] : [x, y, w, band], 'header')
@@ -109,9 +248,26 @@ function architecture(d, { frame, node }) {
       ? [x + band + 0.08, y, w - band - 0.08, h]
       : [x, y + band + 0.08, w, h - band - 0.08]
     split(body, nodes.length, 0.06, !vertical).forEach((box, j) => {
-      node('Layer' + i + 'Node' + j, nodes[j], box, i % 2 ? 'soft' : 'panel', true)
+      const key = 'Layer' + i + 'Node' + j
+      node(key, nodes[j], box, i % 2 ? 'soft' : 'panel', true)
+      const list = byLabel.get(nodes[j]) ?? []
+      list.push({ key, layer: i })
+      byLabel.set(nodes[j], list)
     })
   })
+  for (const [idx, edge] of (d.links ?? []).entries()) {
+    const fromHits = byLabel.get(edge.from) ?? []
+    const toHits = byLabel.get(edge.to) ?? []
+    if (fromHits.length !== 1)
+      throw Error(`Diagram architecture.links[${idx}].from needs one matching node: ${edge.from}`)
+    if (toHits.length !== 1)
+      throw Error(`Diagram architecture.links[${idx}].to needs one matching node: ${edge.to}`)
+    if (fromHits[0].layer === toHits[0].layer)
+      throw Error(`Diagram architecture.links[${idx}]: links must connect across different layers`)
+    const forward = fromHits[0].layer < toHits[0].layer
+    const [begin, end] = vertical ? (forward ? [2, 0] : [0, 2]) : forward ? [3, 1] : [1, 3]
+    link(fromHits[0].key, toHits[0].key, begin, end, true)
+  }
 }
 
 function cycle(d, { frame, node, link }) {
@@ -132,10 +288,37 @@ function cycle(d, { frame, node, link }) {
 function branch(d, { frame, node, link }) {
   const [x, y, w, h] = frame
   if (d.kind === 'hierarchy') {
-    node('Root', d.root, [x + w * 0.3, y, w * 0.4, h * 0.3], 'header', true)
-    split([x, y + h * 0.64, w, h * 0.36], d.children.length, 0.15).forEach((box, i) => {
-      node('Child' + i, d.children[i], box, 'panel', true)
-      link('Root', 'Child' + i, 2, 0, false)
+    const multiLevel = d.children.some((c) => typeof c === 'object')
+    if (!multiLevel) {
+      node('Root', d.root, [x + w * 0.3, y, w * 0.4, h * 0.3], 'header', true)
+      split([x, y + h * 0.64, w, h * 0.36], d.children.length, 0.15).forEach((box, i) => {
+        node('Child' + i, d.children[i], box, 'panel', true)
+        link('Root', 'Child' + i, 2, 0, false)
+      })
+      return
+    }
+    const entries = d.children.map((c) => (typeof c === 'string' ? { label: c, children: [] } : c))
+    const weights = entries.map((e) => Math.max(1, e.children.length))
+    const totalWeight = weights.reduce((a, v) => a + v, 0)
+    const branchGap = 0.14
+    const usableW = w - branchGap * (entries.length - 1)
+    node('Root', d.root, [x + w * 0.32, y, w * 0.36, h * 0.22], 'header', true)
+    let cursorX = x
+    entries.forEach((entry, i) => {
+      const colW = (usableW * weights[i]) / totalWeight
+      const childKey = 'Child' + i
+      node(childKey, entry.label, [cursorX, y + h * 0.37, colW, h * 0.24], 'panel', true)
+      link('Root', childKey, 2, 0, false)
+      if (entry.children.length) {
+        split([cursorX, y + h * 0.74, colW, h * 0.26], entry.children.length, 0.08).forEach(
+          (leafBox, j) => {
+            const leafKey = childKey + 'Leaf' + j
+            node(leafKey, entry.children[j], leafBox, 'soft', true)
+            link(childKey, leafKey, 2, 0, false)
+          },
+        )
+      }
+      cursorX += colW + branchGap
     })
   } else {
     const [inputs, action, output] = split(frame, 3, w * 0.095)
@@ -196,11 +379,51 @@ function spatial(d, { frame, node }) {
   }
 }
 
-function annotated(d, { frame, node, link }) {
-  rows(frame, d.parts.length, 0.07).forEach(([x, y, w, h], i) => {
-    node('Part' + i, d.parts[i].label, [x, y, w * 0.36, h], i % 2 ? 'panel' : 'header', true)
-    node('Note' + i, d.parts[i].note, [x + w * 0.48, y, w * 0.52, h], 'note')
-    link('Part' + i, 'Note' + i, 3, 1, false)
+function annotated(d, { frame, node, link, photoFit, setPhoto }) {
+  if (!d.imageSlot) {
+    rows(frame, d.parts.length, 0.07).forEach(([x, y, w, h], i) => {
+      node('Part' + i, d.parts[i].label, [x, y, w * 0.36, h], i % 2 ? 'panel' : 'header', true)
+      node('Note' + i, d.parts[i].note, [x + w * 0.48, y, w * 0.52, h], 'note')
+      link('Part' + i, 'Note' + i, 3, 1, false)
+    })
+    return
+  }
+  const [x, y, w, h] = frame
+  const photoFrame = annotatedPhotoFrame(frame)
+  const fit = photoFit ?? {
+    x: photoFrame[0],
+    y: photoFrame[1],
+    w: photoFrame[2],
+    h: photoFrame[3],
+    crop: {},
+  }
+  setPhoto({ slotId: d.imageSlot, frame: photoFrame, fit })
+  const calloutFrame = [x + w * 0.62, y, w * 0.38, h]
+  const slots = rows(calloutFrame, d.parts.length, 0.1)
+  // Order callouts top-to-bottom by pin Y so leader lines stay parallel and non-crossing.
+  const order = d.parts.map((p, i) => ({ i, y: p.pin[1] })).sort((a, b) => a.y - b.y || a.i - b.i)
+  const pinD = 0.26
+  const pinBoxes = []
+  order.forEach(({ i }, slotIndex) => {
+    const part = d.parts[i]
+    const [px, py] = mapPoint(part.pin, fit)
+    const pinX = Math.max(fit.x, Math.min(fit.x + fit.w - pinD, px - pinD / 2))
+    const pinY = Math.max(fit.y, Math.min(fit.y + fit.h - pinD, py - pinD / 2))
+    const pinBox = [pinX, pinY, pinD, pinD]
+    for (const prev of pinBoxes) {
+      if (
+        Math.min(pinBox[0] + pinBox[2], prev[0] + prev[2]) - Math.max(pinBox[0], prev[0]) > 1e-6 &&
+        Math.min(pinBox[1] + pinBox[3], prev[1] + prev[3]) - Math.max(pinBox[1], prev[1]) > 1e-6
+      )
+        throw Error('Diagram annotated: photo pin badges overlap on the rendered image')
+    }
+    pinBoxes.push(pinBox)
+    node('Pin' + i, String(slotIndex + 1), pinBox, 'pin', false)
+    const [cx, cy, cw, ch] = slots[slotIndex]
+    const headH = Math.min(ch * 0.44, 0.38)
+    node('Part' + i, part.label, [cx, cy, cw, headH], 'header', true)
+    node('Note' + i, part.note, [cx, cy + headH + 0.04, cw, ch - headH - 0.04], 'note')
+    link('Pin' + i, 'Part' + i, 3, 1, false)
   })
 }
 
@@ -219,10 +442,11 @@ const layouts = {
   annotated,
 }
 
-export function planDiagram(data, frame) {
+export function planDiagram(data, frame, options = {}) {
   validateDiagram(data)
   const nodes = [],
     links = []
+  let photo = null
   const [x, y, w, h] = frame
   function node(key, text, box, style, primary = false) {
     const [left, top, width, height] = box
@@ -240,28 +464,51 @@ export function planDiagram(data, frame) {
       throw Error(
         'Diagram ' + key + ': use a short, single-line label without surrounding whitespace',
       )
-    const preferred = { number: 30, heading: 21, caption: 15, note: 16, header: 17 }[style] ?? 18
-    const units = textUnits(text) + (text.match(/[MW@%]/g)?.length ?? 0) * 0.36
-    const size = text
-      ? Math.floor(
+    let size = 0
+    if (text) {
+      if (style === 'pin') {
+        size = 13
+      } else {
+        const preferred =
+          { number: 30, heading: 21, caption: 15, note: 16, header: 17 }[style] ?? 18
+        const units = textUnits(text) + (text.match(/[MW@%]/g)?.length ?? 0) * 0.36
+        size = Math.floor(
           Math.min(preferred, height * 44, ((width - (style === 'note' ? 0.2 : 0.1)) * 64) / units),
         )
-      : 0
-    if (text && size < 13)
-      throw Error(
-        'Diagram ' + key + ' exceeds label capacity. Shorten the label or split the diagram.',
-      )
+        if (size < 13)
+          throw Error(
+            'Diagram ' + key + ' exceeds label capacity. Shorten the label or split the diagram.',
+          )
+      }
+    }
     nodes.push({ key, text, frame: box, style, primary, size })
   }
   function link(from, to, begin = 3, end = 1, arrow = true) {
     links.push({ from, to, begin, end, arrow })
   }
-  layouts[data.kind](data, { frame, node, link })
+  layouts[data.kind](data, {
+    frame,
+    node,
+    link,
+    photoFit: options.photoFit ?? null,
+    setPhoto: (value) => {
+      photo = value
+    },
+  })
   for (const label of data.emphasis ?? []) {
     const hits = nodes.filter((n) => n.primary && n.text === label)
     if (hits.length !== 1)
       throw Error('Diagram emphasis needs one matching primary label: ' + label)
     hits[0].focus = true
   }
-  return { kind: 'nativeDiagram', name: 'Diagram', relation: data.kind, frame, nodes, links }
+  return {
+    kind: 'nativeDiagram',
+    name: 'Diagram',
+    relation: data.kind,
+    frame,
+    nodes,
+    links,
+    ...(data.kind === 'process' && data.branches?.length ? { hasBranches: true } : {}),
+    ...(photo ? { photo } : {}),
+  }
 }

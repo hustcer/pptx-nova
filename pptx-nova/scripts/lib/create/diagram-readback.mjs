@@ -15,6 +15,7 @@ export function diagramReadback(content, plan, inspect, patch, candidate) {
   const textColors = new Map()
   const lineColors = new Map()
   const connectorKinds = new Map()
+  const photos = new Map()
   for (const op of patch.ops) {
     const name = op.shape?.name ?? op.name
     if (!name?.startsWith(diagramName(op.slide, ''))) continue
@@ -25,6 +26,18 @@ export function diagramReadback(content, plan, inspect, patch, candidate) {
       lineColors.set(name, op.line?.color)
       connectorKinds.set(name, op.kind ?? 'straight')
     }
+    if (op.op === 'add-image') {
+      photos.set(name, {
+        x: parseFloat(op.x),
+        y: parseFloat(op.y),
+        w: parseFloat(op.w),
+        h: parseFloat(op.h),
+        crop: {},
+      })
+    }
+    if (op.op === 'set-image' && op.crop && photos.has(name)) {
+      photos.get(name).crop = op.crop
+    }
   }
   const pages = []
   for (const [i, slide] of content.slides.entries()) {
@@ -34,7 +47,8 @@ export function diagramReadback(content, plan, inspect, patch, candidate) {
     const layout = plan.layouts.find((l) => l.slideIndex === i)
     const stage = layout?.components.filter((c) => c.kind === 'nativeDiagram')
     if (stage?.length !== 1) throw Error('Missing unique diagram stage on page ' + (i + 1))
-    const { nodes, links } = planDiagram(data, stage[0].frame)
+    const photoFit = photos.get(diagramName(i, 'Photo')) ?? null
+    const { nodes, links, photo } = planDiagram(data, stage[0].frame, { photoFit })
     const shapes = inspect.slides.find((s) => s.index === i)?.shapes ?? []
     const objects = shapes.filter((s) => s.name?.startsWith(diagramName(i, '')))
     const byName = new Map(objects.map((s) => [s.name, s]))
@@ -42,8 +56,31 @@ export function diagramReadback(content, plan, inspect, patch, candidate) {
     const fail = (key) => {
       throw Error('Diagram readback mismatch at ' + diagramName(i, key))
     }
-    if (objects.length !== nodes.length + links.length || byName.size !== objects.length)
+    if (
+      objects.length !== nodes.length + links.length + (photo ? 1 : 0) ||
+      byName.size !== objects.length
+    )
       fail(' (object count)')
+    if (photo) {
+      if (!photoFit) fail('Photo')
+      const picture = get('Photo')
+      if (picture?.shapeType !== 'picture') fail('Photo')
+      const expectedBox = [photoFit.x, photoFit.y, photoFit.w, photoFit.h]
+      for (const [j, field] of ['xEmu', 'yEmu', 'wEmu', 'hEmu'].entries()) {
+        const value = Number(picture.bbox?.[field])
+        if (!Number.isFinite(value) || Math.abs(value - expectedBox[j] * 914400) > 2) fail('Photo')
+      }
+      const crop = photoFit.crop ?? {}
+      if (
+        !picture.image?.crop ||
+        ['left', 'right', 'top', 'bottom'].some(
+          (k) =>
+            !Number.isFinite(picture.image.crop[k]) ||
+            Math.abs(picture.image.crop[k] - (crop[k] ?? 0)) > 0.00001,
+        )
+      )
+        fail('Photo crop')
+    }
     for (const n of nodes) {
       const shape = get(n.key)
       if (shape?.shapeType !== 'autoShape') fail(n.key)
@@ -100,6 +137,7 @@ export function diagramReadback(content, plan, inspect, patch, candidate) {
       kind: data.kind,
       nodes: nodes.length,
       links: links.length,
+      ...(photo ? { photo: true } : {}),
     })
   }
   return pages

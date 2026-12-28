@@ -8,7 +8,7 @@ import {
 } from '../shared/design-contract.mjs'
 import { wrapCjkText } from '../shared/design-text.mjs'
 import { resolveCartesianSpecimen } from './exhibit.mjs'
-import { planDiagram } from '../../../scripts/lib/create/diagram-layout.mjs'
+import { planDiagram, resolveDiagramPhotoFit } from '../../../scripts/lib/create/diagram-layout.mjs'
 
 const schemas = new Map()
 function inputSchema(type) {
@@ -58,7 +58,15 @@ export function cartesianText(value, frame, style, path) {
   return { kind: 'text', text, frame, style, path, estimatedLines: lines, requiredHeight }
 }
 
-export function compileCartesianLayout(design, family, layoutId, variant, data, path = 'data') {
+export function compileCartesianLayout(
+  design,
+  family,
+  layoutId,
+  variant,
+  data,
+  path = 'data',
+  { slide = null, assets = null } = {},
+) {
   const b = design.cartesian,
     r = variant.regions,
     g = b.spacing
@@ -114,8 +122,22 @@ export function compileCartesianLayout(design, family, layoutId, variant, data, 
   }
   if (role === 'exhibit') {
     text('Source', r.source, data.source, 'source', 'source')
-    if (data.diagram) components.push(planDiagram(data.diagram, r.stage))
-    else
+    if (data.diagram) {
+      const slotKeys = Object.keys(slide?.imageSlots ?? {})
+      const photoDiagram = data.diagram.kind === 'annotated' && Boolean(data.diagram.imageSlot)
+      if (slide && !photoDiagram && slotKeys.length)
+        throw Error('Diagram slide does not accept imageSlots unless using an annotated photo')
+      if (
+        slide &&
+        photoDiagram &&
+        (slotKeys.length !== 1 || slotKeys[0] !== data.diagram.imageSlot)
+      )
+        throw Error('Annotated photo diagram requires binding only ' + data.diagram.imageSlot)
+      const photoFit = photoDiagram
+        ? resolveDiagramPhotoFit(data.diagram, r.stage, slide, assets)
+        : null
+      components.push(planDiagram(data.diagram, r.stage, { photoFit }))
+    } else
       components.push({
         kind: 'exhibit',
         name: 'Exhibit',
@@ -374,7 +396,7 @@ export function compileCartesianLayout(design, family, layoutId, variant, data, 
   }
   return components
 }
-export function resolveCartesianDeck(design, content) {
+export function resolveCartesianDeck(design, content, assets = null) {
   const preview = pictureMode(content)
   const b = design.cartesian,
     layouts = [],
@@ -404,6 +426,7 @@ export function resolveCartesianDeck(design, content) {
             variant,
             slide.data,
             `slides[${s}].data`,
+            { slide, assets },
           )
           if (preview) planPicture(components, design, `slides[${s}].data.imageLabel`)
           return [

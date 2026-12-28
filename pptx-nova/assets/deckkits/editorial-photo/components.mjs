@@ -195,22 +195,29 @@ export function render(design, content, layouts, assets) {
       const rect = { x: x + 'in', y: y + 'in', w: w + 'in', h: h + 'in', name }
       if (c.kind === 'text') tx(c.name, c.frame, c.value, c.key, c.color, c.align)
       else if (c.kind === 'nativeDiagram') {
-        renderDiagram(p, s, c, design.fonts, {
-          ink: C.ink,
-          accent: C.accent,
-          soft: C.mist,
-          panel: C.mint,
-          secondary: C.signal,
-          surface: C.paper,
-          reverse: C.white,
-          openSteps: true,
-          corners: 'round',
-          branchConnector: 'elbow',
-          gradient: {
-            header: [C.ink, C.sea],
-            bar: [C.accent, C.sea],
+        renderDiagram(
+          p,
+          s,
+          c,
+          design.fonts,
+          {
+            ink: C.ink,
+            accent: C.accent,
+            soft: C.mist,
+            panel: C.mint,
+            secondary: C.signal,
+            surface: C.paper,
+            reverse: C.white,
+            openSteps: true,
+            corners: 'round',
+            branchConnector: 'elbow',
+            gradient: {
+              header: [C.ink, C.sea],
+              bar: [C.accent, C.sea],
+            },
           },
-        })
+          { assets, slide },
+        )
       } else if (c.kind === 'contour') {
         op('add-freeform', { ...rect, path: c.pathData })
         op('set-shape', {

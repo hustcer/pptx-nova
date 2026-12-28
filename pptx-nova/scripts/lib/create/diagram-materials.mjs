@@ -75,7 +75,14 @@ export function diagramMaterials(tree) {
   return (inspected, op, kind) => {
     const { shape, id } = find(inspected.name)
     const props = one(shape.children.filter((c) => c.uri === shape.uri && c.local === 'spPr'))
-    const preset = kind === 'round-rect' ? 'roundRect' : kind === 'rectangle' ? 'rect' : null
+    const preset =
+      kind === 'round-rect'
+        ? 'roundRect'
+        : kind === 'rectangle'
+          ? 'rect'
+          : kind === 'oval' || kind === 'ellipse'
+            ? 'ellipse'
+            : null
     const geometry = one(
       props?.children.filter((n) => is(n, 'prstGeom') || is(n, 'custGeom')) ?? [],
     )

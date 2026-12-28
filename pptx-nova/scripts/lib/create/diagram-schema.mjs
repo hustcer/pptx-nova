@@ -6,17 +6,27 @@ const list = (items, minItems, maxItems = minItems) => ({
   minItems,
   maxItems,
 })
-const record = (properties) => ({
+const record = (properties, optional = {}) => ({
   type: 'object',
   required: Object.keys(properties),
   additionalProperties: false,
-  properties,
+  properties: { ...properties, ...optional },
 })
 const amounts = list(record({ label: text, value: { type: 'number', exclusiveMinimum: 0 } }), 2, 5)
 const pair = list(text, 2)
+const unit = { type: 'number', minimum: 0, maximum: 1 }
 const positions = ['nw', 'n', 'ne', 'w', 'center', 'e', 'sw', 's', 'se']
 const definitions = {
-  process: ['Ordered handoffs', { steps: list(text, 2, 6) }],
+  process: [
+    'Ordered handoffs with optional parallel or conditional branches',
+    { steps: list(text, 2, 6) },
+    {
+      branches: {
+        ...list(record({ from: text, steps: list(text, 1, 3) }, { mergeTo: text }), 1, 2),
+        'x-slotProbeOmit': true,
+      },
+    },
+  ],
   comparison: [
     'Compare two options by the same criteria',
     {
@@ -29,11 +39,17 @@ const definitions = {
     { columns: pair, rows: pair, cells: list(text, 4) },
   ],
   architecture: [
-    'Layer membership, top to bottom or left to right',
+    'Layer membership with optional cross-layer directed links, top to bottom or left to right',
     {
       layers: list(record({ label: text, nodes: list(text, 1, 4) }), 2, 4),
     },
-    { direction: { type: 'string', enum: ['vertical', 'horizontal'] } },
+    {
+      direction: { type: 'string', enum: ['vertical', 'horizontal'] },
+      links: {
+        ...list(record({ from: text, to: text }), 1, 8),
+        'x-slotProbeOmit': true,
+      },
+    },
   ],
   timeline: [
     'Ordered milestones at equal intervals',
@@ -42,7 +58,19 @@ const definitions = {
     },
   ],
   cycle: ['Feedback returning to the first step', { steps: list(text, 3, 6) }],
-  hierarchy: ['One parent and its direct children', { root: text, children: list(text, 2, 5) }],
+  hierarchy: [
+    'One parent with direct children and optional third-level branches',
+    {
+      root: text,
+      children: list(
+        {
+          oneOf: [text, record({ label: text, children: list(text, 1, 3) })],
+        },
+        2,
+        5,
+      ),
+    },
+  ],
   funnel: ['Non-increasing counts with a common unit', { unit: text, stages: amounts }],
   decomposition: ['Additive contributions in the same unit', { unit: text, parts: amounts }],
   spatial: [
@@ -72,9 +100,16 @@ const definitions = {
     },
   ],
   annotated: [
-    'Stacked parts with individual callouts, in physical order',
+    'Stacked parts with callouts, or a bound photograph with anchored pins and callouts',
     {
-      parts: list(record({ label: text, note: text }), 2, 4),
+      parts: list(
+        record({ label: text, note: text }, { pin: { ...list(unit, 2), 'x-slotProbeOmit': true } }),
+        2,
+        4,
+      ),
+    },
+    {
+      imageSlot: { ...text, 'x-slotProbeOmit': true },
     },
   ],
 }

@@ -29,7 +29,7 @@ export function diagramContent(deckkit, input) {
   const ids = new Set()
   const type = DIAGRAM_SLIDE_TYPES[deckkit]
   const slides = input.slides.map((page, i) => {
-    const { pageId, label, title, body, source, diagram, ...extra } = page ?? {}
+    const { pageId, label, title, body, source, diagram, imageSlots, ...extra } = page ?? {}
     const path = 'slides[' + i + ']'
     if (Object.keys(extra).length)
       throw Error(path + ': unexpected fields ' + Object.keys(extra).join(', '))
@@ -39,10 +39,14 @@ export function diagramContent(deckkit, input) {
       throw Error(path + ': invalid or duplicate pageId')
     ids.add(pageId)
     validateDiagram(diagram, path + '.diagram')
+    if (imageSlots !== undefined && !(diagram.kind === 'annotated' && diagram.imageSlot))
+      throw Error(path + '.imageSlots is only valid with an annotated photo diagram')
     const data = { label, title, body, diagram }
-    return deckkit === 'editorial-photo'
-      ? { pageId, type, data: { ...data, captions: [source] } }
-      : { pageId, type, data: { ...data, source } }
+    const base =
+      deckkit === 'editorial-photo'
+        ? { pageId, type, data: { ...data, captions: [source] } }
+        : { pageId, type, data: { ...data, source } }
+    return imageSlots !== undefined ? { ...base, imageSlots } : base
   })
   return { meta: { deckkit, designScope: 'excerpt' }, slides }
 }

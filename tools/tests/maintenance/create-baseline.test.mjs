@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -55,6 +55,28 @@ function session(id, end = 1000) {
   trial.finished = { outcome: 'delivered' }
   return trial
 }
+
+test('round-two reporting rejects inconsistent delivery flags before counting a success', () => {
+  const root = mkdtempSync(join(tmpdir(), 'create-report-'))
+  const folder = join(root, 'sales1')
+  const measure = join(folder, 'work', 'measure')
+  const run = join(measure, 'attempt-1')
+  mkdirSync(run, { recursive: true })
+  const state = session('stale')
+  state.attempts = [{ ...attempt, run, candidateHash: '0'.repeat(64) }]
+  writeJson(join(measure, 'session.json'), state)
+  writeJson(join(folder, 'launch.json'), {})
+  writeJson(join(run, 'create-run-summary.json'), {
+    status: 'delivered',
+    deliveryReady: false,
+    machineGatesPassed: true,
+    review: { completed: true },
+    runDir: run,
+    output: run + '.pptx',
+  })
+  const result = runNodeStatus(['tools/create-round2-report.mjs', root, 'sales1'], 1)
+  assert.match(result.stderr, /Delivery status or path drift/)
+})
 
 test('session clock includes failed attempts and retries without counting rendering twice', () => {
   const state = session('review')
@@ -197,6 +219,24 @@ test(
     assert.equal(JSON.parse(readFileSync(join(run, 'session.json'))).attempts.length, 2)
   },
 )
+
+test('observer refuses a different runtime even when the version text agrees', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'create-drift-'))
+  const file = (name) => join(dir, name)
+  const call = (action, ...args) => ['tools/create-baseline.mjs', action, file('run'), ...args]
+  const env = { ...process.env, XDOC_TEST_BIN: process.execPath }
+  writeJson(file('protocol.json'), { ...protocol, xdocSha256: '0'.repeat(64) })
+  const { lock, content } = dispatch('B')
+  writeJson(file('content.json'), content)
+  writeJson(file('lock.json'), lock)
+  runNode(call('start', file('protocol.json')), { env })
+  const failure = runNodeStatus(call('build', file('content.json'), file('lock.json')), 1, { env })
+  assert.match(failure.stderr, /Runtime drift/)
+  assert.equal(
+    JSON.parse(readFileSync(file('run/session.json'))).attempts[0].failedAt,
+    'observer-preflight',
+  )
+})
 
 test('replays retain observer failures and explicit interruption instead of dropping samples', () => {
   const root = mkdtempSync(join(tmpdir(), 'replay-check-'))

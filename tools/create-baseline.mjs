@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { isAbsolute, join, resolve } from 'node:path'
 import { cliPath } from '../pptx-nova/scripts/lib/runtime/skill-paths.mjs'
 import { parseArgs } from 'node:util'
 import { fileSha256 } from '../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
@@ -38,6 +38,11 @@ function prepareBuild(protocol, content, lock, values) {
   if (locked.outlinePath && !locked.outline)
     inputs.outline = fileSha256(resolve(lock, '..', locked.outlinePath))
   if (protocol.scope === 'replay') protocol.inputs = inputs
+  if (protocol.xdocSha256)
+    need(
+      isAbsolute(xdoc) && fileSha256(xdoc) === protocol.xdocSha256,
+      'Runtime drift: restore the pinned XDOC_TEST_BIN before building',
+    )
   const version = runtime()
   need(
     version === protocol.xdoc && process.version === protocol.node,
@@ -133,6 +138,11 @@ function main([action, dir, ...args]) {
       throw error
     }
     const { kit, inputs, extra } = prepared
+    const previous =
+      !replay &&
+      protocol.mode === 'express' &&
+      attempts.findLast((a) => a.run && existsSync(join(a.run, 'visual-evidence/manifest.json')))
+    if (previous) extra.push('--compare-run', previous.run)
     const start = Date.now()
     mark(state, start, 'build')
     save(state)
@@ -182,6 +192,10 @@ function main([action, dir, ...args]) {
       run,
       inputs,
       deckkit: kit,
+      runtime: { node: process.version, xdoc: protocol.xdoc },
+      ...(summary?.review?.changes ? { changes: summary.review.changes } : {}),
+      ...(summary?.revisionQueue ? { revisionQueue: summary.revisionQueue } : {}),
+      ...(summary?.review?.worksheet ? { worksheet: summary.review.worksheet } : {}),
       structures: summary?.composition?.structures,
       sequences: summary?.composition?.prompts
         .filter((p) => p.requiresSequenceReview)

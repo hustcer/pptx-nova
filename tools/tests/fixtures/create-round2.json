@@ -1,0 +1,123 @@
+{
+  "briefs": {
+    "photo": {
+      "pages": 15,
+      "brief": "介绍苏州园林，15 页，合适处使用动画与 Morph"
+    },
+    "ink": {
+      "pages": 12,
+      "brief": "用 pptx-nova 做一份 12 页的水墨风《苏州园林》。全用可编辑的 PowerPoint 原生形状绘制，不使用任何图片，保存为 garden.pptx。"
+    },
+    "rag": {
+      "pages": 12,
+      "brief": "做一份 12 页的中文 PPT，给非技术管理者讲清 RAG 如何回答员工的差旅报销问题，尤其是为什么有时应该拒答。用虚构制度举例，仅用原生可编辑对象。"
+    },
+    "sales": {
+      "pages": 15,
+      "brief": "根据 sales.csv 做 15 页中文季度经营复盘，供区域经理判断哪个区域最值得优先跟进，并能核对每月各区实际额与目标额。数据为虚构，单位万元，仅用原生可编辑对象。"
+    }
+  },
+  "csv": "月份,区域,实际额,目标额\n4,东,108,100\n4,南,95,100\n4,西,82,80\n4,北,90,90\n5,东,111,105\n5,南,87,105\n5,西,79,85\n5,北,103,95\n6,东,119,110\n6,南,78,110\n6,西,93,90\n6,北,105,100\n",
+  "photos": [
+    {
+      "path": "assets/138.jpg",
+      "usage": "池边小桥",
+      "source": {
+        "kind": "licensed",
+        "url": "https://commons.wikimedia.org/wiki/File:Master_of_the_Nets_Garden_%E7%BD%91%E5%B8%88%E5%9B%AD_Main_Pond_photo_by_Christian_G%C3%A4nshirt.JPG",
+        "licenseNote": "Christian Gänshirt CC BY-SA 4.0"
+      },
+      "sha256": "b3dd6048140484f44d3cddf445a40fbe7d25d3e54d1788fcc4e2a72a323ba4e3"
+    },
+    {
+      "path": "assets/162.jpg",
+      "usage": "临水亭阁",
+      "source": {
+        "kind": "licensed",
+        "url": "https://commons.wikimedia.org/wiki/File:Master_of_the_Nets_Garden.jpg",
+        "licenseNote": "Bobak Ha'Eri CC BY-SA 2.5"
+      },
+      "sha256": "c2dff802f782a781aa82c1cd6e2b63a0aea566c68f065caca9e0ea7b7bbbd2fa"
+    },
+    {
+      "path": "assets/164.jpg",
+      "usage": "彩霞池",
+      "source": {
+        "kind": "licensed",
+        "url": "https://commons.wikimedia.org/wiki/File:Masterofthenetsgardeninsummer.jpg",
+        "licenseNote": "Coolcaesar CC BY-SA 4.0"
+      },
+      "sha256": "45714a2d8e6ecdbae84c44615b6e612cab9c3d669f380337b1e63711e5ed1621"
+    },
+    {
+      "path": "assets/165.jpg",
+      "usage": "窗前望园",
+      "source": {
+        "kind": "licensed",
+        "url": "https://commons.wikimedia.org/wiki/File:Masterofnetsgarden_window.JPG",
+        "licenseNote": "Kramer1123 CC BY-SA 4.0"
+      },
+      "sha256": "4fb02d3b86d11a5a4e3e7a72b55201a12b6ff38f270758740816b86549576498"
+    },
+    {
+      "path": "assets/17.jpg",
+      "usage": "中部水院",
+      "source": {
+        "kind": "licensed",
+        "url": "https://commons.wikimedia.org/wiki/File:20240203_Lingering_Garden_09.jpg",
+        "licenseNote": "Windmemories CC BY-SA 4.0"
+      },
+      "sha256": "0238ecbd82d7adb205856134945dcb4cd80eff2d341db67f8d54a8e0f0916603"
+    },
+    {
+      "path": "assets/18.jpg",
+      "usage": "香洲",
+      "source": {
+        "kind": "licensed",
+        "url": "https://commons.wikimedia.org/wiki/File:Xiangzhou_of_Zhuozhengyuan_Suzhou_4th_Aug_2006.jpg",
+        "licenseNote": "外史公（Liu Runen） CC BY-SA 3.0"
+      },
+      "sha256": "e6e11c812d416c1499bdddd7b6de829110834abec406f06f67ba7371461ead77"
+    },
+    {
+      "path": "assets/27.jpg",
+      "usage": "见山楼",
+      "source": {
+        "kind": "licensed",
+        "url": "https://commons.wikimedia.org/wiki/File:%E6%8B%99%E6%94%BF%E5%9B%AD%E8%A7%81%E5%B1%B1%E6%A5%BC2024.11_%281%29.jpg",
+        "licenseNote": "ScareCriterion12 CC BY-SA 4.0"
+      },
+      "sha256": "097f3bdf63859333aec931d4d8d8993baa059c265faf1e16a07388ce634424e9"
+    },
+    {
+      "path": "assets/29.jpg",
+      "usage": "拙政园",
+      "source": {
+        "kind": "licensed",
+        "url": "https://commons.wikimedia.org/wiki/File:Suzhou_Zhuozheng_Yuan_2015.04.23_08-06-07.jpg",
+        "licenseNote": "Zhangzhugang CC BY-SA 4.0"
+      },
+      "sha256": "e5d6d8c2984e3ac4ce47f4171a3491145a85ea3e07c5727a16b09b2b1ff7efda"
+    },
+    {
+      "path": "assets/79.jpg",
+      "usage": "入口曲廊",
+      "source": {
+        "kind": "licensed",
+        "url": "https://commons.wikimedia.org/wiki/File:Lingering_garden_zigzag_hallway.jpg",
+        "licenseNote": "Lamassu Design Gurdjieff CC BY-SA 3.0"
+      },
+      "sha256": "4884ae32b95504de8bfeef9088db65356c0c7353d1fea3464c990e6b335db468"
+    },
+    {
+      "path": "assets/9.jpg",
+      "usage": "临水的廊墙",
+      "source": {
+        "kind": "licensed",
+        "url": "https://commons.wikimedia.org/wiki/File:Wave_garden_missing1.jpg",
+        "licenseNote": "Lamassu Design Gurdjieff CC BY-SA 3.0"
+      },
+      "sha256": "a69ef187b551ff5e55d286123aa77b077c307af1c73670f067fddff4d9d20883"
+    }
+  ]
+}

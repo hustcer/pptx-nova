@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { imageSlotConflicts, readAssetManifest } from '../../lib/assets/asset-manifest.mjs'
 import { prepareExpressInputs, resolveExpressTargets } from '../../lib/create/express-inputs.mjs'
+import { inspectExpressRhythm } from '../../lib/create/express-rhythm.mjs'
+import { scoutRelation } from '../../lib/create/express-scout.mjs'
 import {
   checkLockedPlan,
   SLIDE_RHYTHM_VALUES,
@@ -17,6 +19,8 @@ import { deliveryPlan } from '../../lib/create/delivery-proof.mjs'
 import {
   inspectTrialCopy,
   autoTrialPages,
+  inspectTrialGeometry,
+  untestedLayoutPeers,
   inspectTrialCrops,
   relatedNumericFields,
   renderExpressTrial,
@@ -25,7 +29,9 @@ import {
 import { finishExpress } from '../../lib/create/express-review.mjs'
 import { composeChoreography } from '../../lib/animation/animation-choreography.mjs'
 
-const usage = `express.mjs guide --deckkit ID [--types TYPE,TYPE]
+const usage = `express.mjs scout --brief TEXT [--trace "A→B→C"] [--branch "B→X→Y"]
+  [--title TEXT] [--deckkit ID] [--dir FRESH] [--xdoc-bin PATH]
+express.mjs guide --deckkit ID [--types TYPE,TYPE]
 express.mjs prepare (--draft FILE | --content FILE --lock FILE) --dir FRESH
   [--assets FILE] [--choreography FILE] [--pages auto|2,4] [--xdoc-bin PATH]
 express.mjs finish --dir RUN --review FILE --output FILE [--xdoc-bin PATH]
@@ -92,7 +98,9 @@ function guide(argv) {
     rhythm: SLIDE_RHYTHM_VALUES,
     visualDensity: [...VISUAL_DENSITIES],
     pages,
-    next: 'express.mjs prepare --draft draft.json --dir prep1 [--assets FILE] [--choreography FILE] [--pages 2,5]',
+    process:
+      'Keep a single overview. For three or more neighboring process pages, test a distinct example, comparison or input/action/output on one page before repeating arrows.',
+    next: 'express.mjs prepare --draft draft.json --dir prep1 --pages auto [--assets FILE] [--choreography FILE]. Continue to full Create only on prepared.',
   }
 }
 
@@ -204,6 +212,7 @@ function prepare(args) {
     content: contentPath,
     lock: lockPath,
     errors: [...new Set(errors)],
+    ...inspectExpressRhythm(content, errors, { deckkit: kit, assets }),
     reminders: result.reminders,
   }
   if (assets && build.status !== 0 && build.stderr.includes('registered for slot')) {
@@ -224,6 +233,9 @@ function prepare(args) {
     }
   }
   if (!errors.length) {
+    const geometry = inspectTrialGeometry(base)
+    if (geometry.rows.length) report.rowChecks = geometry.rows
+    if (geometry.dividers.length) report.dividerChecks = geometry.dividers
     report.copyChecks = inspectTrialCopy(base, content.slides)
     report.sequences = composition.prompts.filter((p) => p.requiresSequenceReview)
     report.inspect = composition.prompts
@@ -231,12 +243,22 @@ function prepare(args) {
       .map(({ id, slides }) => ({ id, slides }))
     if (pages !== undefined) {
       if (pages === 'auto')
-        report.sampledPages = autoTrialPages(base, content.slides.length, report.cropChecks ?? [])
+        report.sampledPages = autoTrialPages(
+          base,
+          content.slides.length,
+          report.cropChecks ?? [],
+          geometry,
+        )
       if (pages !== 'auto' || report.sampledPages.length) {
         const selection = report.sampledPages?.join(',') ?? pages
         report.preview = renderExpressTrial({ ...args, pages: selection }, base, content.slides)
         if (report.preview.decision !== 'proceed') {
           report.status = 'review-required'
+          const plan = join(dir, 'design-plan.json')
+          if (existsSync(plan)) {
+            const peers = untestedLayoutPeers(read(plan).layouts ?? [], report.preview)
+            if (peers.length) report.untestedLayoutPeers = peers
+          }
           report.revisionQueue = revisionQueue(
             { findings: report.preview.findings.map((f) => ({ ...f, slide: f.page })) },
             content.slides.length,
@@ -250,6 +272,9 @@ function prepare(args) {
       }
     }
   }
+  if (report.status !== 'prepared')
+    report.next =
+      'Stop before full Create. Revise the source draft and rerun prepare in a fresh directory.'
   write(join(dir, 'preflight.json'), report)
   if (report.status !== 'prepared') process.exitCode = 1
   return report
@@ -258,7 +283,12 @@ function prepare(args) {
 try {
   const [action, ...argv] = process.argv.slice(2)
   if (!action || action === '--help') console.log(usage)
-  else if (action === 'guide') console.log(JSON.stringify(guide(argv), null, 2))
+  else if (action === 'scout') {
+    const flags = ['brief', 'trace', 'branch', 'title', 'deckkit', 'dir', 'xdoc-bin']
+    const options = Object.fromEntries(flags.map((k) => [k, { type: 'string' }]))
+    const { values } = parseArgs({ args: argv, options })
+    console.log(JSON.stringify(scoutRelation({ ...values, xdocBin: values['xdoc-bin'] }), null, 2))
+  } else if (action === 'guide') console.log(JSON.stringify(guide(argv), null, 2))
   else {
     const flags =
       action === 'finish'

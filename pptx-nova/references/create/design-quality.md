@@ -103,6 +103,36 @@ in lock assumptions. Test that fallback against the original task. Preserve requ
 and revise the outline before rebuilding. A suggested fallback has no guarantee of fit.
 Earlier outlines without any `readerTask` remain valid. Once used, cover every page.
 
+### Choose a key page by what the reader misses
+
+At the most consequential handoff, compare the chosen form with a plausible alternative
+for that same job. Name the detail the other form would reveal or hide. A deck-wide
+alternative such as "more prose" gives no evidence that the agent considered a different
+route. Use the existing proofObject and review fields. A second full build is optional.
+
+Check the relationship even when the kit already has a suitable-looking page type:
+
+- For a physical connection, verify both parts and the contact point in the actual crop.
+  A detached part can explain its shape but cannot show where it touches the assembly.
+- For a two-way exchange, trace each direction separately. Numbered operating steps
+  can teach the controls while leaving the return path unclear.
+- For exceptions, name the trigger, what stops and who takes over. Check that the
+  disposition belongs to this exception before reusing another case's instructions.
+
+Look for a decision that is present in the prose but absent from the main object. Cover the
+caption and trace the route, locate the feature or name the quantity. If the normal path
+continues past a stop condition, try a branch at the actual decision. If the question asks
+which service reads which store, try one aligned route per row. Keep a sentence on its own
+when the reader only needs to consider a question.
+
+For a visual comparison, keep the text, assets, numbers, units and slide order fixed. Move
+existing words into a label or a metric instead of writing a stronger claim for the new version.
+Check the matched PNGs at the same size. A large number needs its own denominator or metric
+name and must agree with the chart. For a photograph, name the two details that must remain
+visible before changing the crop. Keep the simpler version if the new one obscures either.
+Record the tradeoff in the existing comparison, then check both neighbors. Repeated chart and
+lookup pairs can help when categories stay in the same order.
+
 ## Check the visual plan
 
 For new standard Express and Studio decks, do this in the existing outline pass. Dedicated

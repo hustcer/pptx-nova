@@ -428,7 +428,8 @@ function annotated(d, { frame, node, link, photoFit, setPhoto }) {
   const slots = rows(calloutFrame, d.parts.length, 0.1)
   // Order callouts top-to-bottom by pin Y so leader lines stay parallel and non-crossing.
   const order = d.parts.map((p, i) => ({ i, y: p.pin[1] })).sort((a, b) => a.y - b.y || a.i - b.i)
-  const pinD = 0.26
+  // The inscribed square must fit a 13 pt line (17.16 pt with leading).
+  const pinD = 0.36
   const pinBoxes = []
   order.forEach(({ i }, slotIndex) => {
     const part = d.parts[i]
@@ -449,7 +450,8 @@ function annotated(d, { frame, node, link, photoFit, setPhoto }) {
     const headH = Math.min(ch * 0.44, 0.38)
     node('Part' + i, part.label, [cx, cy, cw, headH], 'panel', true)
     node('Note' + i, part.note, [cx, cy + headH + 0.04, cw, ch - headH - 0.04], 'note')
-    link('Pin' + i, 'Part' + i, 3, 1, false)
+    // The oval's rightmost connection site is 6 (rectangles use 3).
+    link('Pin' + i, 'Part' + i, 6, 1, false)
   })
 }
 

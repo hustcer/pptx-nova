@@ -6,6 +6,24 @@ axis, editable workbook or a real table, choose a registered chart or table. For
 object, use [native visuals](native-visuals.md). Keep an explicit DeckKit choice. If the kit
 has no adapter, report the gap and use its supported evidence pages where appropriate.
 
+## Quick relationship check
+
+`node scripts/cli/create/express.mjs scout --brief "From intake via review to dispatch"`
+checks a single process in memory across eligible diagram hosts. It recognizes explicit
+arrow chains or a separate “from … via … to …” clause in English or Chinese. Other
+relationship cues can return `needs-labels`. Supply a trusted `--trace` in the same call
+when possible. A cue alone supplies no nodes. The author must check that the order,
+direction and condition are true. For two-way communication use chronological turns
+with named senders and recipients, or compare two labelled rows instead.
+
+Add `--dir FRESH` for at most one selection PNG and scout.json on a fit. The first
+fitting default host has preview priority. Use `--title` for the intended heading
+and `--xdoc-bin` to pin the renderer. Only the nodes, branch and optional heading
+are tested with real copy. The excerpt's surrounding text is for inspection only.
+The subprocess budget is eight seconds, shared across probe, apply and audit.
+Missing, timed out or flagged previews do not approve a layout. Always check the
+complete authored deck through Create. Use the full path below for other diagrams.
+
 ## Try real input
 
 From the skill root, use the [twelve examples](../../assets/examples/create/diagrams.json)
@@ -91,6 +109,17 @@ shapes. Rebuild from the input after data changes.
 | blue-research   | researchDiagramSlide | `source`, diagramWide or diagramRail                                                      |
 | mckinsey-blue   | mckDiagramSlide      | `source`, diagramWide or diagramRail                                                      |
 | consulting-dark | diagramSlide         | `source`, diagramWide or diagramRail                                                      |
+
+For an annotated photograph, bind the one image slot on both the slide and the diagram.
+Check the visible crop before placing pins. Leave room for the numbered badge and follow
+each elbow to its label. Check nearby faces, other numbers and the feature itself. A valid
+coordinate alone does not guarantee a readable annotation.
+
+For architecture, align dependent nodes in the same order across layers and specify
+`links` when the task is tracing. Try `direction: "horizontal"` for parallel routes.
+If a shortcut crosses an intermediate node, move it to a clearly identified note only
+when secondary. Preserve required paths in the graphic or split the view. For a process
+that stops early, branch from the decision with no `mergeTo` unless the paths really rejoin.
 
 Prefer auto layout. To revise the example, add a third client to the first layer, keep
 `pageId` and rerun fit. To compare styles, run content on the same task with another kit.

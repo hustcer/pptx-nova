@@ -12,6 +12,30 @@ lower quality.
 Use this path for a new standard Express DeckKit deck. Keep the standard runner for Studio,
 request-driven revisions, custom studies, Nova Images and manual extensions. Resolve scripts
 under the skill's `scripts/` directory. Pin one absolute Node and xdoc path across shells.
+
+Before guide, find the hardest relationship the reader would otherwise have to infer
+from prose. Prioritize a stop condition and new owner over a routine overview. For
+an exchange name the actor and message at each turn. For a transfer include the
+intermediate part that carries it. Skip scouting when a chart, table, photo or simple
+pair already shows the answer.
+
+For a hidden relationship, run once in the first pass, using real short labels:
+
+```bash
+node scripts/cli/create/express.mjs scout --brief "ORIGINAL REQUEST" --trace "A→B→C" --dir scout1
+```
+
+Use 3–6 steps. For an exception add `--branch "B→condition→action→owner"` starting
+at the exact decision label (1–3 new steps, no rejoin). Pin `--deckkit ID` if required.
+Inspect the one PNG if returned. Compare with the simpler alternative mentally. Reuse
+only `diagram` as `data.diagram` with the chosen fit's type and layoutId, your own
+label/title/body/source (editorial-photo uses captions instead of source). Keep the
+choice in proofObject. A successful trace answers one question. Before repeating
+it on adjacent pages, check whether the reader needs a close-up, a worked example
+or a comparison instead. In a summary, emphasize the part that carries the change.
+No separate A/B, choice file or repeat scout. If the trial fails or hides the answer,
+use the alternative. See [native diagrams](native-diagrams.md#quick-relationship-check).
+
 Use `node scripts/cli/create/express.mjs guide --deckkit ID [--types TYPE,TYPE]` to see
 registered types, data fields and selected examples. Before writing, check layoutRequirements
 for the page count and include all required groups. Compare the real sample separately.
@@ -22,6 +46,9 @@ for exact lookup. Prefer aligned rows over several crowded actual/target/ratio c
 Use small captions to interpret the change. Avoid repeating strings of dates, amounts
 and percentages there. Retain all required values and sources. Check the scope of
 each claim against the table, especially totals versus individual groups.
+After shortening a numeric caption or margin note, recompute any derived amount from
+the original inputs, including numbers written out in words. Recheck the revised note
+against the visible table. A correct workbook does not verify a separate text box.
 
 1. In one authoring pass, prepare `draft.json` with `{brief, outline, lock, content}`. Use
    [the visual plan](design-quality.md#check-the-visual-plan) and compare the selected sample.
@@ -41,7 +68,7 @@ each claim against the table, especially totals versus individual groups.
    Supply titles once in content.slides[].data.title. For a split titleA/titleB, keep the two
    fields and optionally give the outline a reading title. The helper derives the shared lock slides,
    delivery version, titles, IDs and outline hash. Explicit conflicts block preparation.
-2. Run `node scripts/cli/create/express.mjs prepare --draft draft.json --dir prep1`
+2. Run `node scripts/cli/create/express.mjs prepare --draft draft.json --dir prep1 --pages auto`
    with `--assets FILE` for photographs. This replaces separate content validation, base patch
    generation and preliminary lock checks. Local assets use pptx-nova-assets-manifest/v1
    and status available. For a new photo used in different positions, keep one asset
@@ -53,6 +80,7 @@ each claim against the table, especially totals versus individual groups.
    Choreography uses zero-based `op.slide` indices. Both `scope` and `--pages` count from 1.
    If names are unknown, inspect prep1/static.patch.json even on a target error, then
    supply the real bindings and choreography in a fresh preparation. Keep motion requirements.
+   Stop on a nonzero exit, including after a repair. Inspect the report before launching Create.
    Use prep1/content.json and prep1/deck_lock.json only after status prepared. If the three files
    already exist, replace --draft with --content FILE --lock FILE to check them in place.
    Keep asset paths relative to their manifest. Use a new directory for every attempt.
@@ -60,9 +88,22 @@ each claim against the table, especially totals versus individual groups.
    Chinese characters stranded on a final line and long identical text in two boxes
    on one page. Correct unintended repeats and awkward endings across affected fields
    in one edit. Keep intentional shared references and required attributions.
-   On the first photo or data-heavy Chinese draft add `--pages auto --xdoc-bin PATH`.
-   This samples up to four pages (at most half the deck) using small mixed numeric
-   labels and crops removing at least 40% of the source area in the actual patch.
+   On a cadence error, check `cadence.page` and `cadence.pages` (one-based). If
+   `tryAuto` is present, setting those layout IDs to auto together passed deck capacity.
+   Respect locked layouts. Recheck neighboring pages and motion after any change.
+   For three or more consecutive process diagrams, read `processRuns` even on a prepared
+   draft. Keep genuine step sequences. At the suggested focus, consider a concrete example
+   or a contrast that explains what changes and what stays put. An optional `alternative`
+   checks three existing labels as input, action and output against the whole deck.
+   Use it only for a real transformation. It is a separate option from `tryAuto`.
+   Neither changes the draft or checks the final image. Update the plan and reprepare.
+   Use `--xdoc-bin PATH` to pin the renderer. Auto samples up to four pages (at most
+   half the deck) using small numeric captions, percentages, tiny page counters, offset
+   text columns, rules crossing text frames and crops removing at least 40% of the source area.
+   Inspect `dividerChecks` on the PNG to see whether the line covers any actual letters.
+   Compare the lead and peer boxes in `rowChecks`. If the PNG shows an alignment problem,
+   try a different registered layout or regroup the details without dropping evidence.
+   Changing every affected page to the same layout can break cadence on the next pass.
    Review the returned PNGs even on `proceed`. Compare each `cropChecks` title, body
    and caption against the visible details in that placement. A roof visible in a
    wide view may disappear in a horizontal band. Change the framing or use a claim
@@ -70,9 +111,15 @@ each claim against the table, especially totals versus individual groups.
    Crop fractions do not detect occlusion or prove a claim. Check unsampled pictures
    during full review. Empty `sampledPages` means no trial ran. Explicit page
    lists still take precedence by using them instead of auto. A sample can miss issues.
+   When a critical relationship depends on a photo pin, a cross-layer link or an exception
+   branch, include that page in an explicit trial along with any auto-flagged pages. Crop and
+   numeric sampling cannot tell whether a leader crosses a face or a flow skips a stop.
+   Follow the line from its source to its endpoint at reading size. Change the placement or
+   direction before rebuilding. Pass the same asset manifest to preparation and full Create.
    For `review-required`, inspect each marked PNG. Use `possibleFields` as hints
    within the original slide data. Check `relatedNumericFields` for other instances
-   of the same text role, including untested pages. These are hints only.
+   of the same text role. Include `untestedLayoutPeers` in the next alignment check
+   when present. They share a resolved layout with a flagged page and remain unverified.
    Edit the actual content fields, including repeated subtitles and date labels.
    Keep the outline consistent and check all changes together. For a recurring
    failure, change the presentation of the evidence instead of adding more text

@@ -518,6 +518,7 @@ test('create runner propagates assets to build, lock check, dry-run, and apply',
   const applyCommand = phaseByName.get('apply').command
 
   assert.equal(summary.assetsManifest, manifestPath)
+  assert.ok(phaseByName.get('validate-content').command.includes(`--assets ${manifestPath}`))
   assert.ok(buildCommand.includes(`--assets ${manifestPath}`))
   assert.ok(lockCommand.includes(`--assets ${manifestPath}`))
   assert.ok(dryRunCommand.includes(`--asset-root ${runDir}`))

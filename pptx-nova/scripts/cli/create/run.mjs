@@ -708,6 +708,7 @@ function runValidation(summary, args, artifacts) {
     args: [
       VALIDATE_CONTENT_SCRIPT,
       args.content,
+      ...(args.assets ? ['--assets', args.assets] : []),
       '--deckkit',
       args.deckkit,
       '--mode',

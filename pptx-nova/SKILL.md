@@ -133,8 +133,10 @@ Use these only to choose the entry reference; the routing table owns details.
 - **Local CLI license / renewal / authorization failure**: `references/runtime/licensing.md`;
   choose the helper action by user intent. For file verification only, stop after `verify`.
 - **Create**: `references/create/create-runner.md`, `references/create/design-quality.md` and `references/create/presentation-expression.md`; the design floor and proactive icons/motion apply even to a one-sentence Express brief. Formal/high-risk work also follows the Studio/design-lock references.
-  For ordinary Express decks use [one preparation and review pass](references/create/create-express.md#express-commands).
-  Use `cli/create/express.mjs prepare` before full Create and `finish` after reviewing all canonical PNGs.
+  [Express](references/create/create-express.md#express-commands) checks handoffs, returns and exceptions before kit selection.
+  If the main visual misses one, run `express.mjs scout` once with real labels.
+  Run `cli/create/express.mjs prepare --pages auto`. Check processRuns and rowChecks.
+  Run Create only on `prepared`, then `finish` after reviewing all canonical PNGs.
   Check canonical evidence and `native-semantic-readback` for links and chart scales.
   After PNG review publish the bound candidate with `--finalize --visual-review`.
   Manual extensions require `visual-evidence-gate.mjs` with `deliveryAuthorized=true`.
@@ -291,10 +293,11 @@ If the user only wants HTML/URL/PDF converted to Markdown/text without a deck, f
 
 ## Feedback Mode
 
-If the user prompt contains explicit feedback intent such as `need feedback`, English feedback phrases, or equivalent Chinese phrases meaning "give feedback", "needs feedback", or "any usage feedback", read `references/review/feedback-mode.md`. Once Feedback Mode is triggered, first write `skill-feedback.md` in the current run directory. Create, Refurbish, and Translation feedback must include the workflow's exact seven-dimension 0-10 process scorecard and a correctly weighted overall score, printed in the final response as required by Completion Summary. Before the final response, run the feedback gate with `--workflow create|refurbish|translation|other`: if the original prompt is available, use
-`node <skill-root>/scripts/cli/review/feedback-gate.mjs --run-dir <run-dir> --prompt-file <prompt.txt> --workflow <workflow> --strict --overwrite --json > <run-dir>/feedback-gate.json`; if the prompt was not saved but the user feedback request is known, use `--require-feedback`. If the gate fails, add real feedback or correct the scorecard before sending the final response.
+For explicit feedback requests (e.g. `need feedback` or Chinese equivalents), read `references/review/feedback-mode.md` and first write `skill-feedback.md` in the run directory. For Create, Refurbish and Translation, include the exact seven-dimension 0-10 process scorecard and weighted overall score in both feedback and final response. Before replying run
+`node <skill-root>/scripts/cli/review/feedback-gate.mjs --run-dir <run-dir> --prompt-file <prompt.txt> --workflow <workflow> --strict --overwrite --json > <run-dir>/feedback-gate.json`.
+Choose create, refurbish, translation or other. For known requests without a saved prompt, replace `--prompt-file <prompt.txt>` with `--require-feedback`. Fix failures with real feedback or corrected scores.
 
-During xdoc PPTX creation or editing in Feedback Mode, investigate newly observed, unexpected rendering problems as possible product bugs. Compare with an existing PowerPoint-native screenshot when available; otherwise, if the optional prerequisites are available, try `<skill-root>/scripts/cli/office/powerpoint-snapshot.nu` on the affected slides and compare. Record the evidence and every confirmed new problem in `skill-feedback.md`, and report all of them in the final task summary even when there are more than three feedback items. If native verification is unavailable or inconclusive, label the observation unverified rather than claiming a confirmed product bug. Follow `references/review/feedback-mode.md` for the evidence and reporting details.
+Investigate unexpected xdoc rendering during creation or editing. Compare affected slides with PowerPoint-native screenshots or, if needed and available, capture them with `<skill-root>/scripts/cli/office/powerpoint-snapshot.nu`. Mark inconclusive or missing native checks unverified. Record evidence and every confirmed new bug in `skill-feedback.md`. Report all confirmed bugs in the final summary, even beyond three items.
 
 ## Common Creation Hard Rules
 

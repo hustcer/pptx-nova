@@ -63,8 +63,7 @@ function connectorKind(plan, paint, edge) {
   // OOXML bentConnector3 routes horizontally first (H-V-H), so any connector
   // entering or leaving top/bottom sites (0 or 2) scrapes along the shape edge
   // and points arrowheads sideways. Keep vertical-site connectors straight.
-  if (edge.begin === 0 || edge.begin === 2 || edge.end === 0 || edge.end === 2)
-    return 'straight'
+  if (edge.begin === 0 || edge.begin === 2 || edge.end === 0 || edge.end === 2) return 'straight'
   if (BRANCH_RELATIONS.has(plan.relation) || plan.hasBranches || plan.photo)
     return paint.branchConnector ?? 'elbow'
   return 'straight'

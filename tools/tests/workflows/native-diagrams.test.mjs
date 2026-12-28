@@ -438,8 +438,13 @@ for (const id of Object.keys(kits))
         object[field] = original
       }
       const focus = inspect.slides[0].shapes.find((s) => s.name === 'S0_DiagramStep3')
-      rejectDrift(focus, 'fillColor', 'FF00FF')
-      rejectDrift(focus.fontFacts[0].font, 'color', focus.fillColor)
+      const focusFill = patch.ops.find(
+        (op) => op.op === 'set-shape' && op.shape.name === focus.name,
+      ).fill
+      // Inspect exposes the gradient type, but only the PPTX contains its stops.
+      if (focusFill.type === 'gradient') rejectDrift(focusFill.stops[0], 'color', 'FF00FF')
+      else rejectDrift(focus, 'fillColor', 'FF00FF')
+      rejectDrift(focus.fontFacts[0].font, 'color', focusFill.stops?.[0].color ?? focus.fillColor)
       const bar = inspect.slides[7].shapes.find((s) => s.name === 'S7_DiagramBar1')
       rejectDrift(bar, 'fillType', 'none')
       const lines = inspect.slides[4].shapes.filter((s) => s.connector)
@@ -732,7 +737,9 @@ test('annotated photo validates pins, orders callouts top-to-bottom and binds re
     )
     assert.equal(pinOps.length, 3, id)
     assert.ok(
-      pinOps.every((o) => o.kind === 'oval'),
+      pinOps.every(
+        (o) => o.kind === 'oval' && (parseFloat(o.h) * 72) / Math.SQRT2 >= 13 * 1.1 * 1.2,
+      ),
       id,
     )
     // Callouts must be ordered top-to-bottom by pin Y (Part1 y=0.2 < Part2 y=0.5 < Part0 y=0.82).
@@ -742,7 +749,7 @@ test('annotated photo validates pins, orders callouts top-to-bottom and binds re
     const links = patch.ops.filter((o) => o.op === 'add-connector')
     assert.equal(links.length, 3, id)
     assert.ok(
-      links.every((o) => o.kind === 'elbow'),
+      links.every((o) => o.kind === 'elbow' && o.begin.site === 6 && o.end.site === 1),
       id,
     )
     const pages = diagramPages(designPlan.layouts, content.slides)

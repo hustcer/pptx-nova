@@ -879,7 +879,8 @@ test('panoramic-dark, chart KPI anchor and statement pillars compile cleanly acr
     assert.equal(designPlan.layouts[0].layoutId, 'panoramic-dark')
     assert.equal(designPlan.layouts[0].dark, true)
     // Two-branch process centers main track between upper branch 0 and lower branch 1.
-    const yOf = (name) => parseFloat(patch.ops.find((o) => o.op === 'add-shape' && o.name === name).y)
+    const yOf = (name) =>
+      parseFloat(patch.ops.find((o) => o.op === 'add-shape' && o.name === name).y)
     assert.ok(yOf('S0_DiagramBranch0Step0') < yOf('S0_DiagramStep0'))
     assert.ok(yOf('S0_DiagramStep0') < yOf('S0_DiagramBranch1Step0'))
     // Chart emits value data labels and KPI anchor.

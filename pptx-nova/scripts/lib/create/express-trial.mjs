@@ -14,6 +14,7 @@ const local = new Set([
   'set-shape',
   'add-text-box',
   'set-text-frame',
+  'add-run',
   'set-run',
   'set-paragraph',
   'add-freeform',
@@ -31,10 +32,20 @@ const local = new Set([
 function textFrames(patch) {
   const frames = new Map()
   for (const op of patch.ops) {
-    if (!['set-text-frame', 'set-run'].includes(op.op) || !op.shape?.name) continue
+    if (!['set-text-frame', 'set-run', 'add-run'].includes(op.op) || !op.shape?.name) continue
     const key = JSON.stringify([op.slide, op.shape.name])
     const frame = frames.get(key) ?? { page: op.slide + 1, name: op.shape.name, pt: Infinity }
-    if (typeof op.text === 'string') frame.text = op.text
+    if (op.op === 'add-run') {
+      const lines = (frame.text ?? '').split(/\r?\n/)
+      if (
+        typeof op.text === 'string' &&
+        Number.isInteger(op.paragraph) &&
+        lines[op.paragraph] !== undefined
+      ) {
+        lines[op.paragraph] += op.text
+        frame.text = lines.join('\n')
+      }
+    } else if (typeof op.text === 'string') frame.text = op.text
     const size = op.font?.size
     if (typeof size === 'string' && /^\d+(?:\.\d+)?pt$/.test(size))
       frame.pt = Math.min(frame.pt, parseFloat(size))
@@ -73,9 +84,71 @@ export function inspectTrialCrops(patch, slides) {
   return checks
 }
 
-export function autoTrialPages(patch, count, cropChecks = []) {
+// Geometry is a sampling hint. A rule inside a frame may still miss the ink.
+export function inspectTrialGeometry(patch) {
+  const frames = new Map()
+  const dividers = []
+  for (const op of patch.ops) {
+    const rule = op.op === 'add-shape' && op.kind === 'rectangle'
+    if (!rule && op.op !== 'add-text-box') continue
+    const [x, y, w, h] = [op.x, op.y, op.w, op.h].map((v) =>
+      typeof v === 'string' && v.endsWith('in') ? Number(v.slice(0, -2)) : NaN,
+    )
+    if (!Number.isFinite(x + y + w + h)) continue
+    const page = op.slide + 1
+    const boxes = frames.get(page) ?? []
+    if (rule) {
+      // Only a later shape can cover earlier text. Ignore frame edges.
+      if (h > 0 && h <= 0.09 && w >= 0.5) {
+        const overlap = boxes.find(
+          (b) =>
+            y > b.y + 0.06 &&
+            y + h < b.bottom - 0.06 &&
+            Math.min(b.right, x + w) - Math.max(b.x, x) >= 0.4,
+        )
+        if (overlap) dividers.push({ page, name: op.name, textBox: overlap.name })
+      }
+    } else {
+      boxes.push({ x, y, w, h, right: x + w, bottom: y + h, name: op.name })
+      frames.set(page, boxes)
+    }
+  }
+  const rows = []
+  for (const [page, all] of frames) {
+    // Three tall columns share a top edge but a fourth starts lower.
+    const boxes = all.filter((b) => b.w >= 1.3 && b.h >= 1.5)
+    boxes.sort((a, b) => a.x - b.x)
+    for (const box of boxes) {
+      const peers = boxes.filter(
+        (b) => Math.abs(box.bottom - b.bottom) < 0.06 && box.y - b.y >= 0.12 && box.y - b.y <= 0.3,
+      )
+      if (
+        peers.length < 3 ||
+        peers.some(
+          (b, i) =>
+            Math.abs(b.y - peers[0].y) > 0.04 ||
+            (i && peers[i - 1].right > b.x) ||
+            (box.x < b.right && box.right > b.x),
+        )
+      )
+        continue
+      rows.push({ page, name: box.name, peers: peers.map((b) => b.name) })
+      break
+    }
+  }
+  return { rows, dividers }
+}
+
+export function autoTrialPages(
+  patch,
+  count,
+  cropChecks = [],
+  geometry = inspectTrialGeometry(patch),
+) {
   const scores = new Map()
-  for (const { page, text, pt } of textFrames(patch)) {
+  let folio
+  for (const { page, text, pt, name } of textFrames(patch)) {
+    if (pt <= 10 && /_Page$/.test(name) && /^\d+\s*\/\s*\d+$/.test(text)) folio ??= page
     if (pt > 12 || !/\p{Script=Han}/u.test(text)) continue
     const numbers = text.match(/\d+(?:\.\d+)?/g) ?? []
     if (!numbers.length) continue
@@ -84,17 +157,22 @@ export function autoTrialPages(patch, count, cropChecks = []) {
     const list = numbers.length >= 3 && text.includes('、')
     const range = pt <= 11 && /\d+\s*(?:至|到|[–—~])\s*\d+\p{Script=Han}/u.test(text)
     const label = pt <= 11 && /^[^\d]+[:：]\s*[^\d]*\p{Script=Han}\d/u.test(text)
-    const caption = pt <= 11 && /\p{Script=Han}\d/u.test(text) && text.includes(' | ')
+    const caption = pt <= 11 && /\p{Script=Han}\s*\d.* \| .*\p{Script=Han}/u.test(text)
+    // Count prose percentages, not each identical legend pattern on a chart.
+    const percent = pt <= 11 && /\d\s*[%％]/.test(text) && !/\|\s*[\d.]+[%％]$/.test(text)
     // Repeated date ranges in page furniture must not displace dense evidence.
     // Use them only to fill remaining sample slots.
-    const score = dense || list || label ? 3 : caption ? 1 : 0
+    const score = dense || list || label ? 3 : caption ? 2 : percent ? 1 : 0
     if (score || range) scores.set(page, (scores.get(page) ?? 0) + score)
   }
+  if (folio && !scores.has(folio)) scores.set(folio, 0)
   for (const { page, visibleFraction } of cropChecks) {
     // Prefer the tightest crop on a page, without multiplying its weight for
     // a multi-photo layout. Keep dense numeric evidence ahead of isolated dates.
     scores.set(page, Math.max(scores.get(page) ?? 0, 3 + (1 - visibleFraction)))
   }
+  for (const { page } of geometry.rows) scores.set(page, Math.max(scores.get(page) ?? 0, 3))
+  for (const { page } of geometry.dividers) scores.set(page, Math.max(scores.get(page) ?? 0, 4))
   return [...scores.keys()]
     .sort((a, b) => scores.get(b) - scores.get(a) || a - b)
     .slice(0, Math.min(4, Math.floor(count / 2)))
@@ -184,6 +262,22 @@ export function relatedNumericFields(patch, slides, findings) {
     .map(([field, pages]) => ({ field, pages: [...pages].sort((a, b) => a - b) }))
 }
 
+// A sampled row can reveal the same alignment risk in an unrendered sibling.
+// Match resolved layouts only. Keep these pages out of the actual findings.
+export function untestedLayoutPeers(layouts, preview) {
+  const sampled = new Set(preview.pages.map((p) => p.page))
+  const flagged = new Set(
+    preview.findings.filter((f) => f.kind === 'arrangement-imbalance').map((f) => f.page),
+  )
+  const key = (l) => JSON.stringify([l.slideType, l.layoutId])
+  const known = new Set(
+    layouts.filter((l) => l.slideType && l.layoutId && flagged.has(l.slideIndex + 1)).map(key),
+  )
+  return layouts.flatMap((l) =>
+    known.has(key(l)) && !sampled.has(l.slideIndex + 1) ? [l.slideIndex + 1] : [],
+  )
+}
+
 export function projectPages(patch, count, selection) {
   const pages = selection.split(',').map((s) => (/^[1-9]\d*$/.test(s) ? Number(s) : NaN))
   if (
@@ -213,6 +307,21 @@ export function projectPages(patch, count, selection) {
 export function renderExpressTrial({ dir, pages: selection, assets, xdocBin }, base, slides) {
   const count = slides.length
   const { pages, patch } = projectPages(base, count, selection)
+  return renderSelection({ dir, assets, xdocBin }, base, slides, pages, patch)
+}
+
+// A scout is an isolated excerpt, never a full-draft selection or approval.
+export function renderDiagramTrial(args, { content, patch }) {
+  if (
+    content.meta.designScope !== 'excerpt' ||
+    content.slides.length !== 1 ||
+    !content.slides[0].data.diagram
+  )
+    throw Error('Expected one diagram excerpt')
+  return renderSelection(args, patch, content.slides, [1], patch)
+}
+
+function renderSelection({ dir, assets, xdocBin, deadline }, base, slides, pages, patch) {
   const file = join(dir, 'selection.patch.json')
   const output = join(dir, 'selection.pptx')
   const audit = join(dir, 'trial-audit')
@@ -220,26 +329,29 @@ export function renderExpressTrial({ dir, pages: selection, assets, xdocBin }, b
   const manifest = assets && resolve(assets)
   pictureInputs({ assets: manifest }, { patch: file })
   ensureRenderContext(dir)
-  const options = { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
-  execFileSync(
-    process.execPath,
-    [
-      cliPath('runtime/probe.mjs'),
-      '--xdoc-bin',
-      xdocBin,
-      '--output',
-      join(dir, 'xdoc-capabilities.json'),
-      '--require-command',
-      'pptx.visual-audit',
-      '--strict',
-    ],
-    options,
-  )
+  function run(bin, args) {
+    const options = { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
+    if (deadline !== undefined) {
+      options.timeout = Math.ceil(deadline - performance.now())
+      if (options.timeout <= 0) throw Error('Trial time budget exhausted')
+    }
+    return execFileSync(bin, args, options)
+  }
+  run(process.execPath, [
+    cliPath('runtime/probe.mjs'),
+    '--xdoc-bin',
+    xdocBin,
+    '--output',
+    join(dir, 'xdoc-capabilities.json'),
+    '--require-command',
+    'pptx.visual-audit',
+    '--strict',
+  ])
   const apply = ['pptx', 'apply', '-p', file, '-o', output, '--json']
   if (manifest) apply.push('--asset-root', dirname(manifest))
   for (const phase of ['dry-run', 'apply']) {
     const args = phase === 'dry-run' ? [...apply, '--dry-run', '--explain'] : apply
-    const text = execFileSync(xdocBin, args, options)
+    const text = run(xdocBin, args)
     writeFileSync(join(dir, phase + '.json'), text, { flag: 'wx' })
     const report = JSON.parse(text)
     if (
@@ -249,23 +361,19 @@ export function renderExpressTrial({ dir, pages: selection, assets, xdocBin }, b
     )
       throw Error('Inspect local ' + phase + '.json before retrying')
   }
-  execFileSync(
-    xdocBin,
-    [
-      'pptx',
-      'visual-audit',
-      '--candidate',
-      output,
-      '--visual-mode',
-      'create',
-      '--rendered-contrast',
-      'standard',
-      '--output-dir',
-      audit,
-      '--json',
-    ],
-    options,
-  )
+  run(xdocBin, [
+    'pptx',
+    'visual-audit',
+    '--candidate',
+    output,
+    '--visual-mode',
+    'create',
+    '--rendered-contrast',
+    'standard',
+    '--output-dir',
+    audit,
+    '--json',
+  ])
   const {
     manifest: report,
     binding,
@@ -286,14 +394,15 @@ export function renderExpressTrial({ dir, pages: selection, assets, xdocBin }, b
     findings: report.findings.map((f) => {
       const target = targets.get(f.id)
       const page = pages[f.slide - 1]
-      const frame = frames.find((p) => p.page === page && p.name === target?.source?.shapeName)
+      const source = target?.source ?? (f.candidates?.length === 1 ? f.candidates[0] : undefined)
+      const frame = frames.find((p) => p.page === page && p.name === source?.shapeName)
       return {
         page,
         ...(frame ? { possibleFields: fieldHints(slides[page - 1].data, frame.text) } : {}),
         kind: f.kind,
         message: f.message,
         region: target?.region ?? f.region,
-        source: target?.source,
+        source: source && { ...source, slide: page },
         suggestion: target?.suggestion,
       }
     }),
@@ -315,10 +424,14 @@ export function revisionQueue(manifest, count) {
   for (const page of pages)
     for (const n of [page - 1, page + 1])
       if (n > 0 && n <= count && !byPage.has(n)) neighbors.add(n)
-  const retryContrast = pages.some((p) => byPage.get(p).has('rendered-contrast-unverified'))
+  const retry = pages.some(
+    (p) =>
+      byPage.get(p).has('rendered-contrast-unverified') ||
+      byPage.get(p).has('arrangement-imbalance'),
+  )
   return {
     pages,
-    ...(retryContrast && pages.length < count ? { prepareArgs: ['--pages', pages.join(',')] } : {}),
+    ...(retry && pages.length < count ? { prepareArgs: ['--pages', pages.join(',')] } : {}),
     neighbors: [...neighbors].sort((a, b) => a - b),
     findings: pages.map((page) => ({ page, kinds: [...byPage.get(page)] })),
   }

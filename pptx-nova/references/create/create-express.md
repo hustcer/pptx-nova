@@ -44,6 +44,10 @@ Run `node scripts/cli/create/express.mjs guide --deckkit ID [--types TYPE,TYPE]`
 the selected host. Check its `sample` when available, `layoutRequirements` and required
 groups. Use each type's own `allowedLayoutIds`, preferring auto when available, and
 check `fieldDetails` for top-level array bounds and required keys one level down.
+Check the page's `proofObject` hint before promising a native chart. An editable
+waterfall drawn with shapes needs `kind: "editable-waterfall"` and a reason for that
+choice. If the brief requires a native chart, choose a compatible page and verify
+an actual `add-chart` operation. Keep the requirement intact.
 For deeper constraints, request the relevant types together with `--types` and
 inspect their examples and schema files. Revisit selection only for a real fit or design gap.
 

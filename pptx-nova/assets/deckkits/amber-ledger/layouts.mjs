@@ -1,4 +1,4 @@
-import { designHash, selectDesignLayout } from '../shared/design-contract.mjs'
+import { designHash, selectDesignLayout, textUnits } from '../shared/design-contract.mjs'
 import { fitTextPlan } from '../shared/text-layout.mjs'
 
 export const amberNumber = (n) => {
@@ -443,20 +443,23 @@ export function compileAmberLayout(design, family, layoutId, variant, d, path = 
     const lo = d.baseline,
       hi = Math.max(...values) + (Math.max(...values) - lo) * 0.08,
       span = hi - lo || 1
+    const ticks = [lo, (lo + hi) / 2, hi]
+    const labels = ticks.map((v) => Number(v.toFixed(1)).toString())
+    // Preserve the original gutter for short labels. A derived tick can be wider than baseline.
+    const tickUnits = Math.max(...labels.map(textUnits))
+    const tickWidth = Math.max(0.39, 0.04 + (tickUnits * b.styles.small.sizePt) / 72 + 0.02)
+    const gutter = tickWidth + 0.04
+    // Pay for wider ticks from the connectors before reducing the label slots.
+    const connector = Math.max(0.06, 0.18 - (tickWidth - 0.39) / (vs.length - 1))
     const [x, y, w, h] = r.bridge,
       plotH = h - 0.95,
       scale = (v) => y + 0.35 + plotH * (1 - (v - lo) / span),
-      slots = cells([x + 0.43, y, w - 0.43, h], vs.length, false, 0.18)
-    for (const [i, v] of [lo, (lo + hi) / 2, hi].entries()) {
-      rule('BridgeGrid' + i, x + 0.43, scale(v), w - 0.43)
-      tx(
-        'BridgeTick' + i,
-        [x, scale(v) - 0.1, 0.39, 0.25],
-        Number(v.toFixed(1)).toString(),
-        'small',
-        'baseline',
-        { alignment: 'right' },
-      )
+      slots = cells([x + gutter, y, w - gutter, h], vs.length, false, connector)
+    for (const [i, v] of ticks.entries()) {
+      rule('BridgeGrid' + i, x + gutter, scale(v), w - gutter)
+      tx('BridgeTick' + i, [x, scale(v) - 0.1, tickWidth, 0.25], labels[i], 'small', 'baseline', {
+        alignment: 'right',
+      })
     }
     vs.forEach((v, i) => {
       const [bx, , bw] = slots[i],
@@ -479,7 +482,7 @@ export function compileAmberLayout(design, family, layoutId, variant, d, path = 
       tx('BridgeLabel' + i, [bx, y + 0.35 + plotH + 0.12, bw, 0.48], v.label, 'small', v.paths[0], {
         alignment: 'center',
       })
-      if (i < vs.length - 1) rule('BridgeConnector' + i, bx + bw, scale(v.to), 0.18)
+      if (i < vs.length - 1) rule('BridgeConnector' + i, bx + bw, scale(v.to), connector)
     })
     tx('BridgeAnalysis', r.analysis, d.analysis, 'body', 'analysis')
     nativeTable('BenchmarkTable', r.table, d.tableColumns, d.tableRows, (i, j) =>

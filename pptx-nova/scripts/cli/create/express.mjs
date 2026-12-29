@@ -53,19 +53,26 @@ function fieldDetails(properties) {
   return Object.keys(details).length ? details : undefined
 }
 
+const kitRoot = join(SKILL_ROOT, 'assets/deckkits')
+const registeredKit = (id) =>
+  read(join(kitRoot, 'catalog.json')).entries.find((kit) => kit.id === id)
+
+function pageSchema(kit, type) {
+  if (!kit.supportedSlideTypes.includes(type)) throw Error('Unsupported slide type ' + type)
+  const path = join(kitRoot, kit.id, 'schemas', type + '.schema.json')
+  return { path, schema: read(path) }
+}
+
 function guide(argv) {
   const {
     values: { deckkit, types },
   } = parseArgs({ args: argv, options: { deckkit: { type: 'string' }, types: { type: 'string' } } })
-  const root = join(SKILL_ROOT, 'assets/deckkits')
-  const kit = read(join(root, 'catalog.json')).entries.find((entry) => entry.id === deckkit)
+  const kit = registeredKit(deckkit)
   if (!kit) throw Error('Choose a registered DeckKit')
-  const examples = read(join(root, deckkit, 'examples/content.json')).slides
+  const examples = read(join(kitRoot, deckkit, 'examples/content.json')).slides
   const gate = kit.diversityGate
   const pages = (types?.split(',') ?? kit.supportedSlideTypes).map((type) => {
-    if (!kit.supportedSlideTypes.includes(type)) throw Error('Unsupported slide type ' + type)
-    const path = join(root, deckkit, 'schemas', type + '.schema.json')
-    const schema = read(path)
+    const { path, schema } = pageSchema(kit, type)
     const example = examples.find((page) => page.type === type)
     return {
       type,
@@ -73,6 +80,7 @@ function guide(argv) {
       required: schema.required ?? [],
       fields: Object.keys(schema.properties ?? {}),
       fieldDetails: fieldDetails(schema.properties),
+      proofObject: schema['x-proofObject'],
       allowedLayoutIds: kit.layoutContract?.slideTypes?.[type]?.allowedLayoutIds,
       layoutId: example?.layoutId,
       ...(types ? { example, schema: path } : {}),
@@ -173,16 +181,19 @@ function prepare(args) {
     if (build.status === 0) {
       composition = read(join(dir, 'quality.json')).composition
       bindVisualDecisions(composition, planning?.decisions, base)
-      if (draft)
-        for (const choice of composition.decisions ?? [])
-          if (choice.evidenceCheck === 'missing')
-            errors.push(
-              'Slide ' +
-                choice.page +
-                ': missing ' +
-                choice.kind +
-                ' in patch. Reconcile the plan with the actual object.',
-            )
+      if (draft) {
+        let entry
+        for (const choice of composition.decisions ?? []) {
+          if (choice.evidenceCheck !== 'missing') continue
+          const type = content.slides[choice.page - 1].type
+          entry ??= registeredKit(kit)
+          const hint = pageSchema(entry, type).schema['x-proofObject']
+          const advice = hint
+            ? `${type}: consider proofObject.kind="${hint.kind}". ${hint.description}`
+            : 'Reconcile the plan with the actual object.'
+          errors.push(`Slide ${choice.page}: missing ${choice.kind} in patch. ${advice}`)
+        }
+      }
     }
     if (build.status === 0 && (delivery?.notes.length || args.choreography)) {
       const withNotes = read(patch)

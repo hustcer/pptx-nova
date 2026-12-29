@@ -1,5 +1,9 @@
 {
   "type": "object",
+  "x-proofObject": {
+    "kind": "editable-waterfall",
+    "description": "Editable shape bars and a native benchmark table. No native-chart. Explain the waterfall choice in proofObject.reason. If a native chart is required, use a chart layout such as amberTrendSlide for a time series."
+  },
   "properties": {
     "section": {
       "type": "string",

@@ -676,3 +676,38 @@ test(
     assert.equal(readFileSync(feedback, 'utf8'), 'Only a note, missing the scorecard.')
   },
 )
+
+test('Express distinguishes editable bridge shapes from a promised native chart', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'express-bridge-'))
+  const root = fileURLToPath(new URL('../../../pptx-nova/', import.meta.url))
+  const entry = join(root, 'scripts/cli/create/express.mjs')
+  const guide = JSON.parse(
+    execFileSync(process.execPath, [entry, 'guide', '--deckkit', 'amber-ledger']),
+  )
+  const page = guide.pages.find((p) => p.type === 'amberBridgeSlide')
+  assert.equal(page.proofObject.kind, 'editable-waterfall')
+  const example = JSON.parse(
+    readFileSync(join(root, 'assets/deckkits/amber-ledger/examples/content.json')),
+  )
+  const input = draft()
+  input.lock.deckkit.id = 'amber-ledger'
+  input.content = { meta: { designScope: 'excerpt' }, slides: [example.slides[4]] }
+  input.outline.slides = input.outline.slides.slice(0, 1)
+  const prepare = (dir) => {
+    writeFileSync(join(cwd, 'draft.json'), JSON.stringify(input))
+    const result = spawnSync(
+      process.execPath,
+      [entry, 'prepare', '--draft', 'draft.json', '--dir', dir],
+      { cwd, encoding: 'utf8' },
+    )
+    assert.ok(result.stdout, result.stderr)
+    return JSON.parse(result.stdout)
+  }
+  const mismatch = prepare('mismatch')
+  assert.equal(mismatch.status, 'revise')
+  assert.match(mismatch.errors.join(' '), /missing native-chart.*editable-waterfall.*reason/)
+  const proof = input.outline.slides[0].proofObject
+  proof.kind = page.proofObject.kind
+  proof.reason = 'Each step explains the change from the previous total.'
+  assert.deepEqual(prepare('corrected').errors, [])
+})

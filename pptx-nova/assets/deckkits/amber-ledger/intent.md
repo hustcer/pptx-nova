@@ -77,6 +77,13 @@ production 可参与自动交付选择。完整报告声明 `meta.designScope: "
 ZIP/XML、完整包语义及兼容检查通过，本机 PowerPoint clean-open 通过。
 本轮未新增交互编辑、跨平台或像素等价认证，readiness 为 production。
 
+## 差异桥刻度与编辑方式（0.4.0）
+
+沿用原有字段和条目数，无需迁移。两种差异桥按三个实际刻度中最宽的一项分配轴宽，
+保留原单位和原始数值。柱顶数值和类别仍须放入剩余绘图区。差异桥使用可编辑形状
+和原生基准表，Express 计划使用 `editable-waterfall` 并说明理由。需要原生图表时
+应另选能表达相应关系的图表页，不能把形状当作含工作簿的图表。
+
 ## Semantic concept icons (0.3.0)
 
 Optional bundled Tabler outline icons are supported in `amberProjectsSlide: data.projects[].icon`. Choose symbols for the actual concepts. The registered marker compiler uses the kit's existing palette and layout owners, with a 1.2 stroke. Omitted icons retain the previous output and capacity. An explicit icon replaces the peer marker where registered; edition numbers, metrics, dates, status and references remain separate. Inset headings are rechecked at their available width; split or choose a fitting layout instead of shrinking text. Review the actual PNGs, including alternative layouts and mixed-language content.

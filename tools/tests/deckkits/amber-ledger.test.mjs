@@ -301,3 +301,41 @@ test('amber-ledger round trend ticks retain raw signed, fractional and flat obse
     majorUnit: 20,
   })
 })
+
+test('Amber bridge measures all generated ticks and retains editable values in either layout', () => {
+  for (const layoutId of ['bridgeRail', 'bridgeBand']) {
+    for (const [scale, baseline] of [
+      [1, 75000],
+      [100, 750],
+      [1000, 70],
+      [1000, 73.7],
+    ]) {
+      const slide = fixture().slides[4]
+      slide.layoutId = layoutId
+      Object.assign(slide.data, {
+        start: 101000 / scale,
+        startLabel: 'abcdefghijklmn',
+        end: 85000 / scale,
+        baseline,
+        steps: [700, -2700, -14400, 400].map((value, i) => ({
+          label: 'Item ' + i,
+          value: value / scale,
+          focus: i === 2,
+        })),
+      })
+      const { designPlan, patch } = createDeck(excerpt([slide]))
+      const parts = designPlan.layouts[0].components
+      const ticks = parts.filter((c) => c.name.startsWith('BridgeTick'))
+      assert.equal(ticks.length, 3)
+      assert.equal(ticks[0].text, String(baseline))
+      const bars = parts.filter((c) => c.name.startsWith('BridgeBar'))
+      assert.equal(bars.length, 6)
+      const line = parts.find((c) => c.name === 'BridgeConnector0').frame
+      assert.ok(Math.abs(line[0] + line[2] - bars[1].frame[0]) < 1e-9)
+      assert.ok(ticks.every((t) => t.frame[0] + t.frame[2] < bars[0].frame[0]))
+      assert.equal(parts.find((c) => c.name === 'BridgeValue3').text, String(-14400 / scale))
+      assert.ok(patch.ops.some((o) => o.op === 'add-table'))
+      assert.ok(!patch.ops.some((o) => o.op === 'add-chart'))
+    }
+  }
+})

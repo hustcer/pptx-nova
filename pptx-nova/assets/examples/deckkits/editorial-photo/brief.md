@@ -4,7 +4,7 @@ DeckKit: `editorial-photo`
 Showcase case: `editorial-photo.golden-placeholder`
 Readiness: `production`
 Slides: 15
-Patch ops: 696
+Patch ops: 699
 Title: The first proof
 
 ## Best For

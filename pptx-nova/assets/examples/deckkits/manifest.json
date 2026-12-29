@@ -1127,7 +1127,7 @@
       "caseId": "amber-ledger.golden-operations",
       "kind": "golden",
       "readiness": "production",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "title": "Annual operations report",
       "bestFor": [
         "annual report",
@@ -1945,20 +1945,20 @@
       "caseId": "editorial-photo.golden-placeholder",
       "kind": "golden",
       "readiness": "production",
-      "version": "2.4.1",
+      "version": "2.4.2",
       "title": "The first proof",
       "bestFor": ["photo essay", "field report", "illustrated feature", "visual case study"],
       "defaultFor": [],
       "files": {
         "deck": {
           "path": "editorial-photo/deck.pptx",
-          "bytes": 46414,
-          "sha256": "ea00850debed67955659921a454888cbce4857a9be391eebf69c8a60d152aa5f"
+          "bytes": 46574,
+          "sha256": "b87a30965bca31227bc6fabfb01f7d9b6970cef12d3e98d86a9cc6a1b985c37e"
         },
         "contactSheet": {
           "path": "editorial-photo/contact-sheet.webp",
-          "bytes": 125020,
-          "sha256": "955801805d6530e01ee2c773439581707c23f6251fb8ae596bfb98d8558b37a3",
+          "bytes": 125460,
+          "sha256": "3a377e3f15e64e5d91c9402ca999690c0fd62fa0eb9e7cb2e94287b8e8eb2a0c",
           "quality": 85
         },
         "content": {
@@ -1969,12 +1969,12 @@
         "brief": {
           "path": "editorial-photo/brief.md",
           "bytes": 691,
-          "sha256": "50da269e69c76d8e3168b70b23c1cc08866eef19a98f1153132ec55b7b3741f2"
+          "sha256": "b783c242205d7cde3628f9a51d8b3c0362752437df61c865b5d6038117bcc54d"
         },
         "summary": {
           "path": "editorial-photo/summary.json",
           "bytes": 3000,
-          "sha256": "848936c0ab82ac157ae54354091487bd9fde34817127f3cfbe3e420e8bfc72b3"
+          "sha256": "9e4f1b2001859ed65e90bf05085fc18b2a3479ad58328a6f02f858dc8063a9b7"
         }
       },
       "validation": {
@@ -1986,7 +1986,7 @@
       },
       "patch": {
         "schemaVersion": "pptx-patch/v1",
-        "ops": 696
+        "ops": 699
       },
       "vision": {
         "status": "success",

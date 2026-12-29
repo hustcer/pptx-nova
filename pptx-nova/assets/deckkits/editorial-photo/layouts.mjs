@@ -177,6 +177,11 @@ function groupCopy(design, layers, id) {
   title.frame = [x, top, w, title.requiredHeight + 0.06]
   const [bx, , bw, bh] = body.frame
   body.frame = [id === 'statement' ? x : bx, top + title.requiredHeight + gap, bw, bh]
+  if (id === 'statement') {
+    const divider = layers.find((c) => c.name === 'Divider')
+    const titleBottom = top + title.frame[3]
+    divider.frame[1] = (titleBottom + body.frame[1] - divider.frame[3]) / 2
+  }
 }
 
 // Without a requested photo set, present captions as pull quotes on the reading spread.

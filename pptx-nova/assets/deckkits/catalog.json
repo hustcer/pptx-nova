@@ -8912,7 +8912,7 @@
     },
     {
       "id": "editorial-photo",
-      "version": "2.4.1",
+      "version": "2.4.2",
       "path": "editorial-photo/editorial-photo.kit.mjs",
       "designContract": "editorial-photo/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
@@ -9041,6 +9041,7 @@
               "editorial-right",
               "vertical-rail",
               "panoramic-band",
+              "panoramic-dark",
               "portrait-left",
               "feature-left",
               "feature-right",

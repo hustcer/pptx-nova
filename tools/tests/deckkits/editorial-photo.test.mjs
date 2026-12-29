@@ -528,6 +528,17 @@ const template = json(
   skillPath('assets/deckkits/editorial-photo/examples/placeholder-content.json'),
 )
 
+test('the statement divider stays between the title and body after copy grouping', () => {
+  for (const content of [sample, template]) {
+    const statement = resolvePhoto(DESIGN, content).layouts.find((l) => l.layoutId === 'statement')
+    const frame = (name) => statement.components.find((c) => c.name === name).frame
+    const title = frame('Title')
+    const divider = frame('Divider')
+    assert.ok(title[1] + title[3] < divider[1])
+    assert.ok(divider[1] + divider[3] < frame('Body')[1])
+  }
+})
+
 test('picture templates are opt-in and never mask image bindings', () => {
   assert.deepEqual(template.slides, sample.slides)
   const content = structuredClone(sample)

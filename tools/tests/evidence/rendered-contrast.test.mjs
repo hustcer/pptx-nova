@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { runNodeStatus, skillPath, writeJson } from '../helpers/common.mjs'
 import { png } from '../helpers/image-inputs.mjs'
+import { drawingFixture } from '../helpers/pptx-package.mjs'
 import { attachTextFreeContrast } from '../helpers/text-free-contrast.mjs'
 import { imagePolicy } from '../../../pptx-nova/scripts/lib/images/binding.mjs'
 import {
@@ -32,7 +33,7 @@ function fixture(risk = 'none', create = false) {
   const candidate = join(dir, 'deck.pptx')
   const manifest = join(dir, 'manifest.json')
   const slide = create ? 1 : 7
-  const bytes = Buffer.from('fixture')
+  const bytes = drawingFixture()
   writeFileSync(candidate, bytes)
   const unknown = risk === 'unknown'
   const weak = risk !== 'none' && !unknown

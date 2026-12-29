@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { verifyExpansion, verifyRenderedAnchors } from '../../lib/create/pilot-review.mjs'
+import { verifyDrawingGeometry } from '../../lib/pptx/pptx-package.mjs'
 import {
   bindDecision,
   decisionPrompts,
@@ -1144,6 +1145,7 @@ function publishCandidate(summary, args, artifacts) {
   const start = performance.now()
   try {
     copyFileSync(artifacts.candidate, tempOutput)
+    verifyDrawingGeometry(tempOutput)
     if (args.requestSource) {
       verifyCreateInputs(args, artifacts)
       if (fileSha256(tempOutput) !== fileSha256(artifacts.candidate))

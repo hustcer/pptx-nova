@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { verifyDrawingGeometry } from '../pptx/pptx-package.mjs'
 import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, resolve, relative, isAbsolute } from 'node:path'
 import { validateDesignReview, verifyComparison } from './design-quality.mjs'
@@ -284,6 +285,7 @@ function bindArtifacts(manifestPath, candidatePath, manifest, manifestSha256) {
   ) {
     throw new Error('delivery review requires complete candidate slide coverage')
   }
+  if (create) verifyDrawingGeometry(candidateBytes)
   const reference = manifest.subjects.find((s) => s.id === 'reference')
   if (
     !create &&

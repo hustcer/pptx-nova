@@ -425,18 +425,11 @@ For client-facing, investor-facing, or formal-report decks, all visible text suc
 - When running `xdoc` in Free mode, generated PPTX files and converted PNG/PDF previews may carry a Free-mode runtime watermark (typically in the top-right corner). Never ignore or conceal a runtime watermark from the user: explicitly disclose its presence and Free-mode cause in the delivery summary, and treat it as a blocker whenever unwatermarked output or `--require-unwatermarked` is required. During layout triage, attribute it to runtime authorization mode rather than misdiagnosing it as a DeckKit composition or template defect.
 - Bundled `.nu` PowerPoint helpers are optional, capability-gated evidence integrations, never baseline dependencies. Missing prerequisites remain explicitly unverified and do not block the baseline unless PowerPoint-native proof was explicitly required; never claim missing evidence. Read the routed animation/chart reference for exact use.
 
-PNG/contact-sheet review should be done with a problem-finding mindset, not as a confirmation ritual.
-Machine gates cannot see every pixel-level defect. In particular, check:
+Apply the final slide checklist in `references/review/export-and-check.md` to every rendered page.
 
-- For refurbished decks, ask a more direct question first: if the filename is hidden, is this output clearly a redesigned version? If it only adds lines, page numbers, light backgrounds, or local accents to the original, do not deliver it as "refurbished/polished".
-- Whether wrapped titles collide with decoration, separators, headers, or logos.
-- Whether body text, sources, footnotes, legends, and table cells are truncated, overlapping, or hugging edges.
-- Whether adjacent cards, columns, icon circles, numbered circles, arrows, and connectors are aligned, and whether spacing varies wildly.
-- Whether text, icons, borders, and gridlines have enough contrast on light/dark backgrounds.
-- Whether template pages retain placeholders, old footers, old dates, old page numbers, empty image frames, or invisible-but-editable empty objects.
-- Whether multi-page contact sheets show repetitive layout rhythm, meaningless decorative containers, topic-only titles, or awkward blank space.
-- Whether chart/table pages pass specialized semantic checks: data dimensions, series/categories, legend/labels, table rows/columns, and binding sources must match the content before checking the PNG for occlusion.
-- For deliverable PPTX files, especially formal/enterprise or high-risk chart/table/OOXML changes, run the clean-open smoke gate when macOS + PowerPoint are available. Follow `references/review/export-and-check.md` for the command, prerequisites, delayed Repair-dialog checks, and skipped-evidence disclosure.
+- For custom drawing groups, resolve members by stable object identity before computing bounds. Reject empty selections and non-finite coordinates before writing XML. Validate the grouped input before attaching animations.
+- For grouped drawings, animations, Morph or manually assembled PPTX files, run `scripts/cli/review/structure-check.mjs --pptx <candidate> --output <run-dir>/structure-check.json --json` with Node on the final bytes, including custom workflows. A failed check blocks delivery. Fix the generator and rebuild.
+- For deliverable PPTX files run the clean-open smoke gate when macOS + PowerPoint are available. Follow `references/review/export-and-check.md` for the command, prerequisites, delayed Repair-dialog checks, and skipped-evidence disclosure. A repair prompt blocks delivery. Repeat the gates after any change and verify the delivered file matches the checked SHA-256.
 
 ## Required Validation
 
@@ -453,21 +446,7 @@ Morph authoring requires the exact adjacent-pair `morph-check`. The Node playbac
 without it the baseline continues but PowerPoint playback stays unverified. An explicit native-proof
 requirement blocks that proof gate. Static PNG/PDF or viewer fallback does not prove interpolation.
 
-When the user, template, publishing channel, or deployment policy names a target Office release, run
-`xdoc check <candidate> --checks compat --target-office <release> -o <run-dir>/office-compat.json --overwrite`.
-The candidate is compatible only when `checks.compat.details.agentGate.passed=true`; a top-level
-`warning`, `mc:Ignorable`, an `extLst/ext` extension container, or `AlternateContent` fallback does not prove full-fidelity compatibility.
-Read `minimumOfficeVersion`, `unprotectedIssueCount`, `gracefulDegradationIssueCount`, stable `ruleId`,
-and `sampleParts` to decide whether to remove the feature, add a fallback, or explicitly change the
-target policy. Retain `office-compat.json` as delivery evidence. If no target is specified, do not
-invent an older corporate baseline; the xdoc default is Microsoft 365 and still reports the deck's
-derived `minimumOfficeVersion`.
-
-If any gate finds PowerPoint Repair, incorrect OOXML child element order, missing relationship targets,
-embedded workbook/chart cache mismatch, damaged animation timing tree, or an op that generates
-corrupted content for an input combination, stop delivery. First fix the xdoc/pptx-gen source and add a
-regression test covering the scenario that previously generated a bad file, asserting that, after the
-fix, it either generates a structurally valid file or returns a clear op-level error.
+For named Office targets require `checks.compat.details.agentGate.passed=true` per `references/review/export-and-check.md`. Repair or corruption blocks delivery. Trace the first invalid input or output, fix its producer, add a regression test and rebuild.
 
 When only exporting or checking files, follow `references/review/export-and-check.md`.
 

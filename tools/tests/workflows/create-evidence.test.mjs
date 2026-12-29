@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 import { designReviewFixture } from '../helpers/design-review-fixtures.mjs'
+import { drawingFixture } from '../helpers/pptx-package.mjs'
 import {
   recordCreateInputs,
   verifyCreateInputs,
@@ -18,11 +19,18 @@ import {
   REVIEW_CHECKS,
 } from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
 
-function fixture() {
+test('canonical Create refuses a matching manifest for a broken drawing group', () => {
+  const f = fixture('<p:grpSp><p:grpSpPr/></p:grpSp>')
+  const report = evaluateVisualEvidence(f.manifestPath, { candidate: f.candidate })
+  assert.equal(report.deliveryAuthorized, false)
+  assert.match(report.errors.join(' '), /Empty drawing group/)
+})
+
+function fixture(shapes = '') {
   const root = mkdtempSync(join(tmpdir(), 'create-canonical-'))
   const candidate = join(root, 'candidate.pptx')
   const manifestPath = join(root, 'manifest.json')
-  writeFileSync(candidate, 'synthetic test candidate')
+  writeFileSync(candidate, drawingFixture(shapes))
   writeFileSync(
     join(root, 'slide.png'),
     Buffer.from(

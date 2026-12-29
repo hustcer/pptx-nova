@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process'
+import { verifyDrawingGeometry } from '../../lib/pptx/pptx-package.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { semanticValidationEvidence } from '../../lib/review/semantic-evidence.mjs'
@@ -443,6 +444,16 @@ function validateInspect(args, report) {
     args.candidate = candidates.find((path) => existsSync(path)) ?? candidates[0]
   }
   report.artifacts.candidate = args.candidate || null
+  if (args.candidate && existsSync(args.candidate)) {
+    try {
+      verifyDrawingGeometry(args.candidate)
+      check(report, 'drawing-geometry', 'passed')
+    } catch (error) {
+      issue(report, 'error', 'invalid-drawing-geometry', error.message)
+      check(report, 'drawing-geometry', 'failed')
+      return null
+    }
+  }
   return failed ? null : inspect
 }
 

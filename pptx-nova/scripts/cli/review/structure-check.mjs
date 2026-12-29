@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { writeJsonOutput } from '../../lib/runtime/output-files.mjs'
+import { verifyDrawingGeometry } from '../../lib/pptx/pptx-package.mjs'
 
 const SCHEMA_VERSION = 'pptx-nova-structure-check/v1'
 
@@ -24,7 +25,7 @@ const usage =
   '  --help                  Show this help.\n\n' +
   'This helper performs lightweight OOXML structure checks for generated PPTX files.\n' +
   'It scans XML inside the PPTX ZIP for font declarations, sRGB/theme color use,\n' +
-  'and empty placeholder residue. It is not a full OOXML validator.\n'
+  'drawing transforms, empty groups and placeholder residue. It is not a full OOXML validator.\n'
 
 function parseArgs(argv) {
   const args = {
@@ -349,6 +350,14 @@ function makeReport(args) {
 
   if (xmlFiles.length === 0) {
     issue(report, 'error', 'pptx-xml-missing', 'PPTX has no XML entries to inspect')
+  }
+
+  try {
+    verifyDrawingGeometry(inputBytes)
+    addCheck(report, 'drawing-geometry', 'pass')
+  } catch (error) {
+    issue(report, 'error', 'invalid-drawing-geometry', error.message)
+    addCheck(report, 'drawing-geometry', 'fail')
   }
 
   const missingFonts = expectedFonts.filter((font) => !fonts.includes(font))

@@ -61,6 +61,23 @@ export function contentTypes(entries = []) {
   )
 }
 
+export function drawingFixture(shapes = '') {
+  const slide = `<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+    <p:cSld><p:spTree>${shapes}</p:spTree></p:cSld></p:sld>`
+  return slidePackage('ppt/slides/slide1.xml', slide)
+}
+
+export function slidePackage(part, slide) {
+  const type = 'application/vnd.openxmlformats-officedocument.presentationml.slide+xml'
+  return storedZip(
+    [
+      ['[Content_Types].xml', contentTypes([[part, type]])],
+      [part, slide],
+    ],
+    { checksums: true },
+  )
+}
+
 export const translationSource = storedZip([
   [
     '[Content_Types].xml',

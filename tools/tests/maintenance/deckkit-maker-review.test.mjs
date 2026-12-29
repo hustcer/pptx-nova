@@ -8,6 +8,7 @@ import { checkReuse } from '../../../deckkit-maker/scripts/check-reuse.mjs'
 import { createDeck } from '../../../pptx-nova/assets/deckkits/editorial-photo/editorial-photo.kit.mjs'
 import { fileSha256 } from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
 import { skillPath } from '../helpers/common.mjs'
+import { drawingFixture } from '../helpers/pptx-package.mjs'
 
 const content = () =>
   JSON.parse(readFileSync(skillPath('assets/deckkits/editorial-photo/examples/content.json')))
@@ -60,13 +61,14 @@ function fixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const write = (file, bytes) => writeFileSync(join(root, file), bytes)
   function artifact(path, mimeType, slide) {
-    write(path, path)
+    const content = path.endsWith('.pptx') ? drawingFixture() : path
+    write(path, content)
     return {
       path,
       mimeType,
       slide,
       subjectId: 'candidate',
-      byteLength: path.length,
+      byteLength: content.length,
       sha256: fileSha256(join(root, path)),
     }
   }

@@ -219,6 +219,64 @@ function attr(node, local, namespaces = new Set([''])) {
   return matches[0]?.value
 }
 
+const drawingNamespaces = new Set([
+  'http://schemas.openxmlformats.org/drawingml/2006/main',
+  'http://purl.oclc.org/ooxml/drawingml/main',
+])
+const drawingMembers = new Set(['sp', 'grpSp', 'cxnSp', 'pic', 'graphicFrame', 'contentPart'])
+
+function checkDrawingNode(node) {
+  if (P.has(node.uri) && node.local === 'grpSp') {
+    const populated = node.children.some(
+      (child) =>
+        (P.has(child.uri) && drawingMembers.has(child.local)) ||
+        (child.uri === 'http://schemas.openxmlformats.org/markup-compatibility/2006' &&
+          child.local === 'AlternateContent'),
+    )
+    if (!populated) {
+      const nv = node.children.find((child) => child.local === 'nvGrpSpPr')
+      const props = nv?.children.find((child) => child.local === 'cNvPr')
+      throw new Error('Empty drawing group: ' + ((props && attr(props, 'name')) || 'unnamed'))
+    }
+  }
+  if (node.local === 'xfrm' && (drawingNamespaces.has(node.uri) || P.has(node.uri))) {
+    for (const child of node.children) {
+      if (!drawingNamespaces.has(child.uri)) continue
+      const offset = child.local === 'off' || child.local === 'chOff'
+      if (!offset && child.local !== 'ext' && child.local !== 'chExt') continue
+      for (const key of offset ? ['x', 'y'] : ['cx', 'cy']) {
+        const value = attr(child, key)?.trim() ?? ''
+        // Offsets also admit explicit universal measures. Extents may be zero for lines.
+        if (offset && /^-?\d+(?:\.\d+)?(?:mm|cm|in|pt|pc|pi)$/.test(value)) continue
+        const number = Number(value)
+        if (!/^[+-]?\d+$/.test(value) || !Number.isSafeInteger(number) || (!offset && number < 0))
+          throw new Error(`Invalid drawing transform ${child.qname}@${key}=${value}`)
+      }
+    }
+  }
+  for (const child of node.children) checkDrawingNode(child)
+}
+
+// Check the actual package after grouping and motion edits, independently of renderers.
+export function verifyDrawingGeometry(input) {
+  const pkg = readPptxPackage(input)
+  const drawingTypes = new Set([
+    MIME + 'slide+xml',
+    MIME + 'slideLayout+xml',
+    MIME + 'slideMaster+xml',
+  ])
+  for (const part of pkg.partNames()) {
+    const standardPath = /^ppt\/(slides|slideLayouts|slideMasters)\/[^/]+\.xml$/.test(part)
+    if (!standardPath && !drawingTypes.has(pkg.contentType(part))) continue
+    try {
+      // Avoid retaining every slide tree in the package cache during a full scan.
+      checkDrawingNode(xmlTree(pkg.partBytes(part)))
+    } catch (error) {
+      throw new Error(`${part}: ${error.message}`, { cause: error })
+    }
+  }
+}
+
 function targetPart(owner, target) {
   if (
     !target ||
@@ -411,6 +469,7 @@ export function readPptxPackage(path) {
     return part
   }
   return {
+    contentType,
     sharedParts,
     slides,
     chartExScope,

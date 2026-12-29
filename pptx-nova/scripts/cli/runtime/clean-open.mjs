@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process'
+import { verifyDrawingGeometry } from '../../lib/pptx/pptx-package.mjs'
 import { createHash } from 'node:crypto'
 import {
   copyFileSync,
@@ -680,6 +681,12 @@ function runLive(args) {
   if (extname(args.pptx).toLowerCase() !== '.pptx') {
     report.error = { message: '--pptx must point to a .pptx file' }
     return reportStatus(report, 'error', 'input-not-pptx')
+  }
+  try {
+    verifyDrawingGeometry(args.pptx)
+  } catch (error) {
+    report.error = { message: error.message }
+    return reportStatus(report, 'fail', 'invalid-drawing-geometry')
   }
   if (platform() !== 'darwin') {
     return unavailable(report, args, 'not-macos', {

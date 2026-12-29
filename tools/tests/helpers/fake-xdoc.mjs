@@ -1,4 +1,5 @@
 import { chmodSync, writeFileSync } from 'node:fs'
+import { drawingFixture } from './pptx-package.mjs'
 import { join } from 'node:path'
 
 export function writeFakeXdoc(root, source) {
@@ -104,6 +105,7 @@ process.stdout.write(JSON.stringify({
 }
 
 export function successfulFakeXdocSource() {
+  const candidate = drawingFixture()
   return `#!/usr/bin/env node
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -127,7 +129,7 @@ if (args[0] === 'schema') {
   if (args.includes('--dry-run')) {
     print({ schemaVersion: 'pptx-dry-run/v1', status: 'success', warnings: [], changedParts: [], opResults: [], visualRisks: [], semanticIssues: [], wouldWrite: true, output })
   } else {
-    writeFileSync(output, 'candidate pptx')
+    writeFileSync(output, Buffer.from('${candidate.toString('base64')}', 'base64'))
     print({ schemaVersion: 'pptx-apply/v1', status: 'success', warnings: [], changedParts: ['ppt/presentation.xml'], opResults: [], visualRisks: [], semanticIssues: [], output })
   }
 } else if (args[0] === 'pptx' && args[1] === 'inspect') {

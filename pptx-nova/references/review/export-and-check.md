@@ -844,6 +844,33 @@ If conversion/check reveals a problem and the user asks you to fix it, switch to
 `../edit/edit-mode.md` plus the relevant domain reference (`../content/styles-and-themes.md`,
 `../content/charts.md`, `../content/tables.md`, or `../edit/patch-ops-cheatsheet.md`).
 
+## Final slide checklist
+
+PNG/contact-sheet review should be done with a problem-finding mindset, not as a confirmation ritual.
+Machine gates cannot see every pixel-level defect. In particular, check:
+
+- For refurbished decks, ask a more direct question first: if the filename is hidden, is this output clearly a redesigned version? If it only adds lines, page numbers, light backgrounds, or local accents to the original, do not deliver it as "refurbished/polished".
+- Whether wrapped titles collide with decoration, separators, headers, or logos.
+- Whether body text, sources, footnotes, legends, and table cells are truncated, overlapping, or hugging edges.
+- Whether adjacent cards, columns, icon circles, numbered circles, arrows, and connectors are aligned, and whether spacing varies wildly.
+- Whether text, icons, borders, and gridlines have enough contrast on light/dark backgrounds.
+- Whether template pages retain placeholders, old footers, old dates, old page numbers, empty image frames, or invisible-but-editable empty objects.
+- Whether multi-page contact sheets show repetitive layout rhythm, meaningless decorative containers, topic-only titles, or awkward blank space.
+- Whether chart/table pages pass specialized semantic checks: data dimensions, series/categories, legend/labels, table rows/columns, and binding sources must match the content before checking the PNG for occlusion.
+  When the user, template, publishing channel, or deployment policy names a target Office release, run
+  `xdoc check <candidate> --checks compat --target-office <release> -o <run-dir>/office-compat.json --overwrite`.
+  The candidate is compatible only when `checks.compat.details.agentGate.passed=true`; a top-level
+  `warning`, `mc:Ignorable`, an `extLst/ext` extension container, or `AlternateContent` fallback does not prove full-fidelity compatibility.
+  Read `minimumOfficeVersion`, `unprotectedIssueCount`, `gracefulDegradationIssueCount`, stable `ruleId`,
+  and `sampleParts` to decide whether to remove the feature, add a fallback, or explicitly change the
+  target policy. Retain `office-compat.json` as delivery evidence. If no target is specified, do not
+  invent an older corporate baseline; the xdoc default is Microsoft 365 and still reports the deck's
+  derived `minimumOfficeVersion`.
+
+If any gate finds PowerPoint Repair, incorrect OOXML child element order, missing relationship targets,
+embedded workbook/chart cache mismatch, damaged animation timing tree, or an op that generates
+corrupted content for an input combination, stop delivery. Compare the grouped input and final package. Fix the first producer of invalid markup and add a regression test. Check custom assembly before attributing a defect to xdoc. Validate the rebuilt candidate and rerun clean-open on the same bytes.
+
 ## PowerPoint clean-open gate
 
 - For deliverable PPTX files, especially for formal/enterprise users or high-risk chart/table/OOXML changes, if the current environment is macOS and Microsoft PowerPoint for Mac is installed, run the clean-open smoke gate:

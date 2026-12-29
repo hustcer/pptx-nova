@@ -87,6 +87,7 @@ component API and integration boundary; it does not apply a patch or bypass the 
 - `cli/create/decision.mjs` — plan, check and repair exact comparisons and verify local
   changes. See [decision review and optional layout trials](../references/create/decision-proof.md).
 - `cli/create/express.mjs` - [scout one relationship](../references/create/native-diagrams.md#quick-relationship-check) before selection, then [guide, prepare and finish](../references/create/create-express.md#express-commands) a standard Express deck.
+- `cli/create/pilot.mjs` — render original native studies and [compare three-page directions](../references/create/visual-pilot.md) before expansion.
 - `cli/create/diagram.mjs` - discover, fit and adapt [native diagrams](../references/create/native-diagrams.md) to registered Create pages.
 - `cli/create/run.mjs` - execute the standard DeckKit-first create
   pipeline from existing `content.json` and `deck_lock.json`, with optional

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { verifyExpansion, verifyRenderedAnchors } from '../../lib/create/pilot-review.mjs'
 import {
   bindDecision,
   decisionPrompts,
@@ -1173,6 +1174,9 @@ function runCreate(inputArgs) {
   const story = storyDelivery(args, contentJson, artifacts)
   validatePaths(args, artifacts)
   const lock = readJson(args.lock)
+  const pilotRequest = lock.artDirection?.pilot
+  const pilot =
+    pilotRequest === undefined ? undefined : verifyExpansion(pilotRequest, contentJson, 'deckkit')
   if (
     args.compareRun &&
     (args.finalize || args.compareRun === args.runDir || lock.mode !== 'express')
@@ -1186,6 +1190,7 @@ function runCreate(inputArgs) {
     verifyRequestSource(args, artifacts)
     const summary = readJson(artifacts.summary)
     validateCreateDelivery(summary, args, artifacts)
+    if (summary.pilot !== pilot?.digest) throw Error('Pilot decision changed since build')
     checkLockedPlan(lock, args.lock, contentJson)
     story.checkAssets()
     const imageReport = verifyPictures(args, artifacts)
@@ -1230,6 +1235,7 @@ function runCreate(inputArgs) {
       'This run already contains canonical evidence; use --finalize or a fresh run directory',
     )
   const summary = initialSummary(args, contentJson, artifacts)
+  if (pilot) summary.pilot = pilot.digest
   if (revision) {
     const changedObjects = revision.changed
     summary.changedObjects = changedObjects
@@ -1269,6 +1275,8 @@ function runCreate(inputArgs) {
         'Use design-context.json and actual rendered pages to judge hierarchy, proof scale and rhythm.',
     })
     runCapabilityProbe(summary, args, artifacts, binding?.policy?.renderedContrast, story)
+    if (pilot && (args.trial || !summary.canonicalCreateAvailable))
+      throw Error('Pilot expansion requires canonical Create')
     if (revision && !summary.canonicalCreateAvailable)
       throw Error('Request revisions require canonical Create support for page comparison')
     if (
@@ -1311,6 +1319,7 @@ function runCreate(inputArgs) {
           sha256: imageReport.binding,
         }
       canonicalCreatePreview(summary, args, artifacts, runJsonPhase, revision, pictures)
+      if (pilot) verifyRenderedAnchors(pilot, args.runDir, 'deckkit')
       verifyRequestSource(args, artifacts)
       if (
         lock.mode === 'express' &&

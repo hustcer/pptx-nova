@@ -18,6 +18,7 @@ New-deck preparation, DeckKit selection, narrative and design authoring:
 - [Decision review](create/decision-proof.md) — Opening and proof questions, exact two-option comparisons, local text repair and optional layout trials
 - [Express preparation](create/create-express.md) — Quick deck generation from a simple prompt
 - [Design quality](create/design-quality.md) — Audience modes, art direction, rendered kit selection, craft floor and candidate-bound design review for every Create
+- [Visual pilots](create/visual-pilot.md) — Subject references, native drawing and typography, competing three-page studies and expansion checks
 - [Presentation expression](create/presentation-expression.md) — Default semantic icons, native builds/transitions, content-led focal moments and Morph for every Create, including one-sentence Express
 - [Express golden path](create/express-mode.md) — Full golden path for Express mode
 - [Studio preparation](create/create-studio.md) — Confirmation, design lock, and split for high-risk/formal/precision decks

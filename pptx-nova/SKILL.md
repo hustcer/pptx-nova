@@ -308,6 +308,14 @@ Investigate unexpected xdoc rendering during creation or editing. Compare affect
 These rules apply to all new decks, including Express and Studio:
 
 - Before selection follow [design quality](references/create/design-quality.md#design-the-story-before-selecting-layouts).
+  When the user rejects the overall look and requests a redesign, [test a new visual direction](references/create/design-quality.md#when-the-overall-look-has-failed)
+  on the opening, hardest explanation and a contrasting page before expanding the deck.
+  Both alternatives can fail. A process score cannot establish visual acceptance.
+  For an authorized whole-deck redesign after visual rejection, a professional visual benchmark,
+  or unfamiliar illustration-led work without a proven sample, use the [three-page pilot](references/create/visual-pilot.md).
+  Inspect two same-subject works. Carry a recognizable subject through the change of view,
+  position labels beside evidence and set type by reading role. Compare both actual sequences
+  before expansion. Use `cli/create/pilot.mjs` and retain the selected decision in the full build.
   Standard Express and Studio must check the visual plan against the brief using
   `cli/design/context.mjs --outline`, test combined fit and inspect samples.
   Choose by `proofObject.readerTask`. Review runs of 3+ similar pages together.

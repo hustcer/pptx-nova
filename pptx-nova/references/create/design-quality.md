@@ -74,6 +74,50 @@ listed slides. Use exactly the current IDs, or an empty object for no prompts. R
 angle-bracket placeholders with observations. The standard runner verifies coverage on
 finalize. This checks the record only. It cannot decide whether the design succeeds.
 
+## When the overall look has failed
+
+Run the [three-page visual pilot](visual-pilot.md) before expanding the replacement. Use
+the same-subject reference tests there to diagnose the failed page. If a kit cannot show
+the mechanism, prototype it with editable paths and type before choosing a production route.
+
+For a requested whole-deck redesign, keep the facts, user edits, native object requirements
+and explicit brand or template constraints. Identify the visible decisions the user rejected.
+Do not quietly inherit them from the previous kit. A request for a local correction still
+protects the surrounding design. A critique alone does not authorize rewriting a file.
+
+1. **Find a visual source outside the slide catalog.** Start with something the audience
+   recognizes in this subject, such as a botanical plate, a field microscope view, a financial
+   newspaper spread or a store ledger. Inspect actual examples when available. Identify a
+   structural choice worth borrowing and a familiar cliché to leave out. Do not claim to have
+   inspected an unavailable reference or assume permission to reuse its assets.
+2. **Make two competing proposals.** Change the point of view, dominant evidence or reading
+   order. A new palette on the same skeleton counts as one proposal. For each, describe the
+   first sight, what the viewer follows and the moment they can recall afterwards. Give one
+   element visual priority and quiet its competitors. Check that the proposed kit can draw it.
+   If the brief pins one direction, vary composition within it.
+3. **Render a short sequence with real content.** Compare the opening, hardest explanation
+   and a quieter page in each proposal. Use separate pilot directories. Look at the native
+   renders beside the strongest relevant reference at the same size. Preserve the existing
+   workflow for final construction and review. A concept image is never delivery evidence.
+4. **Allow both to lose.** At thumbnail size identify the first focal point. At presentation
+   size trace the evidence without a spoken explanation. Hide topic names and ask which
+   drawing, number relationship or typographic gesture could only belong to this story.
+   Look for the weakest page that breaks the sequence. If both proposals still feel generic,
+   change the composition before expanding. For an exhausted trial budget, record the gap
+   and label the best available work as a study. Do not infer audience approval.
+
+For example, follow one branch from a whole tree into a leaf cross-section. Keep its fork
+recognizable across the change of scale. Show the boundary between liquid water and vapor.
+For a regional sales review, let the opposing contributions of existing and new stores
+organize the page. Give the current period the strongest readable encoding and make series
+identity available close to the data. Verify the native chart, label visibility and update
+behavior. Avoid arbitrary series reordering to make a default style highlight the right year.
+
+Use the existing art direction and comparison fields to record rival ideas, the reason for
+selection, the strongest remaining objection and its page. Distinguish author judgment,
+reader preference and technical checks. Assess each deck independently from its renders.
+Never populate a batch of scorecards from a fixed score vector.
+
 ## Choose the evidence for the reader task
 
 On new Express and Studio outlines, write the question or action in `purpose`, name the evidence

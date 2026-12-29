@@ -15,6 +15,12 @@
 Prepare the outline or patch through the selected workflow, validate with the current xdoc schema,
 and run the required dry-run and visual checks.
 
+## Illustration and typography
+
+Use [the lighthouse study](lighthouse.mjs) to compare an exterior, a cutaway and a recall question
+against a flat alternative. Follow the [visual pilot workflow](../../../references/create/visual-pilot.md)
+for the render commands, reference images and review.
+
 ## Long-form review
 
 Run this fictional [review brief](review-brief.mjs) from the skill root with a fresh

@@ -23,6 +23,7 @@ export function auditExamplesLayout(skillRoot) {
       'diagrams.json',
       'directed-path.json',
       'ordered-comparison.json',
+      'lighthouse.mjs',
       'review-brief.mjs',
       'qbr-outline.json',
       'quarterly-report.patch.json',

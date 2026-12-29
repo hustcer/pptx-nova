@@ -63,7 +63,12 @@ node <skill-root>/scripts/cli/assets/native-artwork.mjs \
 This works without selecting a kit. Add an optional `groupName` to select the generated motif as
 one object. For a subject already drawn with named native parts, use a separate spec with the
 same CLI, for example `{"slide":0,"groupName":"Boat","members":["Hull","Mast","Sail"]}`.
-Check that the runtime discloses `add-group.shapes`. Use zero-based slide indexes. Compose the
+For existing members, pass `--source <current.pptx>` to the CLI. This is required even for older
+specs. It checks unique adjacent top-level names in paint order and restores the group before
+the next foreground object. If the members already end the stack, no reorder is needed.
+Regenerate the patch after source changes. Check runtime support for `add-group.shapes` and,
+when emitted, `reorder-shape`. Compare the grouped page before moving anything.
+Use zero-based slide indexes. Compose the
 group operation after drawing and styling adjacent parts in paint order. Keep foreground masks,
 captions, reflections and independently animated parts separate. Group meaningful movable subjects
 where useful. Texture strokes can remain independent. Avoid grouping an entire illustration just

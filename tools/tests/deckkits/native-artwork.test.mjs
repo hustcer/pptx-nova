@@ -106,12 +106,15 @@ test('native artwork CLI can group one generated motif or explicit existing memb
   const root = mkdtempSync(join(tmpdir(), 'native-group-'))
   const spec = join(root, 'spec.json')
   const output = join(root, 'patch.json')
-  function run(value, expectedStatus = 0) {
+  function run(value, expectedStatus = 0, withSource = true) {
     writeFileSync(spec, JSON.stringify(value))
     const result = spawnSync(
       process.execPath,
       [
         'pptx-nova/scripts/cli/assets/native-artwork.mjs',
+        ...(withSource
+          ? ['--source', 'pptx-nova/assets/examples/deckkits/editorial-photo/deck.pptx']
+          : []),
         '--spec',
         spec,
         '--output',
@@ -141,17 +144,34 @@ test('native artwork CLI can group one generated motif or explicit existing memb
       shapes: createNativeArtwork({ frame, kind }).map(({ name }) => ({ name: 'Detail_' + name })),
     })
   }
-  const existing = run({ ...subject, members: ['Hull', 'Sail'] })
+  const members = ['S2_Picture1Mat', 'S2_Picture1Sun']
+  const existing = run({ ...subject, members })
   assert.deepEqual(existing.ops, [
     {
       op: 'add-group',
       slide: 2,
       name: 'Boat',
-      shapes: [{ name: 'Hull' }, { name: 'Sail' }],
+      shapes: members.map((name) => ({ name })),
+    },
+    {
+      op: 'reorder-shape',
+      slide: 2,
+      shape: { name: 'Boat' },
+      anchor: { name: 'S2_Picture1Fold' },
+      placement: 'before',
     },
   ])
+  run({ ...subject, members }, 1, false)
+  run({ ...subject, groupName: 'S2_Title', members }, 1)
+  run({ ...subject, members: members.toReversed() }, 1)
+  run({ ...subject, members: [members[0], 'S2_Picture1Fold'] }, 1)
   for (const invalid of [['Hull'], ['Hull', 'Hull'], ['Hull', 'Boat'], ['Hull', ' '], null])
     assert.deepEqual(run({ ...subject, members: invalid }, 1), existing)
+  const front = run({ ...subject, members: ['S2_Body', 'S2_Caption1'] })
+  assert.deepEqual(
+    front.ops.map((op) => op.op),
+    ['add-group'],
+  )
 })
 
 test('shared artwork CLI refuses an output symlink that aliases its input', (t) => {

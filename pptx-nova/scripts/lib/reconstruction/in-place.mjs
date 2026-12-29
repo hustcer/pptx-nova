@@ -612,7 +612,7 @@ export function buildInPlace({ runDir, planPath, executable }) {
       ['vision-check', 'vision.json'],
     ].flatMap(([kind, name]) => ['--evidence', `${kind}=${path(name)}`]),
   ])
-  gateContract(out, candidate)
+  gateContract(out, candidate, { executable })
   boundSource(runDir, executable)
   const report = {
     schemaVersion: 'reconstruction-in-place-build/v1',
@@ -755,7 +755,7 @@ export function finalizeInPlace({ runDir, planPath, buildPath, reviewPath, outpu
   )
     throw new Error('Candidate relocated objects changed since review')
   const gateName = `edit-contract-final-${process.pid}-${Date.now()}.json`
-  gateContract(out, candidate.path, gateName)
+  gateContract(out, candidate.path, { name: gateName, executable })
   const before = slidePreview(bound, bound.source.path, join(replay, 'source'), report.fieldDate)
   const after = slidePreview(bound, candidate.path, join(replay, 'candidate'), report.fieldDate)
   if (

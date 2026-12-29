@@ -28,9 +28,10 @@ export function runtimeReport(xdoc, args, schema, { allowIssues = false } = {}) 
   return value
 }
 
-export function nodeCli(action, args) {
+export function nodeCli(action, args, env = process.env) {
   return JSON.parse(
     execFileSync(process.execPath, [cliPath(action), ...args, '--json'], {
+      env,
       encoding: 'utf8',
       timeout: limits.timeoutMs,
       maxBuffer: limits.jsonBytes,
@@ -38,15 +39,23 @@ export function nodeCli(action, args) {
   )
 }
 
-export function gateContract(out, candidate, name = 'edit-contract-gate.json') {
-  const report = nodeCli('edit/contract-gate.mjs', [
-    '--contract',
-    join(out, 'edit-contract.json'),
-    '--candidate',
-    candidate,
-    '--output',
-    join(out, name),
-  ])
+export function gateContract(
+  out,
+  candidate,
+  { name = 'edit-contract-gate.json', executable = 'xdoc' } = {},
+) {
+  const report = nodeCli(
+    'edit/contract-gate.mjs',
+    [
+      '--contract',
+      join(out, 'edit-contract.json'),
+      '--candidate',
+      candidate,
+      '--output',
+      join(out, name),
+    ],
+    { ...process.env, XDOC_BIN: executable },
+  )
   if (!report.agentGate?.passed)
     throw new Error(
       `Edit Contract did not pass: ${report.blockers.map(({ code }) => code).join(', ')} (${join(out, name)})`,

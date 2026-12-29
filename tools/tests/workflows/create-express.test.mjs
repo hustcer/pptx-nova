@@ -507,7 +507,7 @@ test('Static selections retain original object identities and reject cross-slide
   assert.equal(shape.slide, 2)
   for (const selection of ['0', '1,1', '4', '1,2,3', '1,'])
     assert.throws(() => projectPages(patch, 3, selection))
-  patch.ops.push({ op: 'set-transition', slide: 1 })
+  patch.ops.push({ op: 'set-slide-transition', slide: 1, kind: 'morph' })
   assert.throws(() => projectPages(patch, 3, '1'), /unsupported/)
   const failed = {
     findings: [2, 1, 2].map((slide) => ({ slide, kind: 'rendered-contrast-unverified' })),

@@ -456,6 +456,20 @@ node <skill-root>/scripts/cli/edit/contract-gate.mjs \
   --overwrite --strict --json
 ```
 
+The gate reads the current source and candidate with xdoc (`XDOC_BIN` or PATH) for linked
+objects. Inspect the one-based slide and shape in any blocker before regenerating evidence.
+
+- Keep numbered `DiagramIndexN` labels aligned with the corresponding `DiagramStepN`.
+  The horizontal center offset and vertical gap may drift by at most 0.5 pt.
+- For single-series charts, a source text box listing every category and percentage in
+  order binds those readouts to the chart. Update the worksheet, cache and text together.
+  The workbook check covers previously verified standard category workbooks for these
+  charts and single-series objects named with the generated `S<number>_` prefix.
+  Review other prose, cropped text previews and nonstandard workbooks separately.
+- After a slide ID sequence change involving Morph, keep the predecessor and destination
+  together. The gate reruns `pptx morph-check` and checks original predecessor IDs and
+  explicit `!!` names for surviving destinations. Review playback in the target host.
+
 Omit optional evidence flags only when that evidence is not listed in
 `requiredEvidence`. Defaults are resolved beside the contract.
 

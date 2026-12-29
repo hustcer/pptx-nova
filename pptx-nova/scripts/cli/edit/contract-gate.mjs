@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { checkLinkedObjects } from '../../lib/edit/linked-objects.mjs'
 import {
   displayUnitDiff,
   normalizeNativeChange,
@@ -2013,6 +2014,16 @@ function buildReport(args) {
       expectedSha256: contract.source?.sha256 ?? null,
       actualSha256: currentHash,
     })
+    if (fresh) {
+      try {
+        const findings = checkLinkedObjects(sourcePath, args.candidate)
+        report.blockers.push(...findings)
+        addCheck(report, 'linked-objects', findings.length ? 'fail' : 'pass')
+      } catch (error) {
+        addIssue(report, 'blockers', 'linked-object-inspection-failed', error.message)
+        addCheck(report, 'linked-objects', 'fail')
+      }
+    }
     if (!fresh) {
       addIssue(
         report,

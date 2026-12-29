@@ -3,12 +3,23 @@ import { targetIdentity } from '../animation/animation-choreography.mjs'
 
 // The kit owns the frame and schema. Each closed contour uses its own tight
 // PowerPoint bounds so selecting a small subject never selects the whole scene.
-function bounds(points) {
+export function checkedArtworkBounds(points, w, height, id) {
   const xs = points.map(([x]) => x)
   const ys = points.map(([, y]) => y)
   const left = Math.min(...xs)
   const top = Math.min(...ys)
-  return [left, top, Math.max(...xs) - left, Math.max(...ys) - top]
+  const width = Math.max(...xs) - left
+  const depth = Math.max(...ys) - top
+  let area = 0
+  for (const [i, [u, v]] of points.entries()) {
+    const [a, b] = points[(i + 1) % points.length]
+    if (!Number.isInteger(u) || !Number.isInteger(v) || (a === u && b === v))
+      throw Error('Use distinct successive integer vertices for ' + id)
+    area += u * b - v * a
+  }
+  if (!area || w * width < 10 || height * depth < 10)
+    throw Error('Degenerate artwork contour ' + id)
+  return [left, top, width, depth]
 }
 
 // A split base can have multiple feet with empty space between them.
@@ -31,9 +42,16 @@ function checkContact(subject, support) {
     throw Error(`${subject.id} must touch the upper edge of ${subject.restsOn}`)
 }
 
+export function drawingHeight(height, labels) {
+  return labels ? height - 0.4 : height
+}
+
 export function regionArtwork(objects, region) {
   const [x, y, w, h] = region
-  const height = objects.some((o) => o.label) ? h - 0.4 : h
+  const height = drawingHeight(
+    h,
+    objects.some((o) => o.label),
+  )
   const layers = []
   const labels = []
   const seen = new Map()
@@ -42,17 +60,12 @@ export function regionArtwork(objects, region) {
     if (seen.has(id)) throw Error('Duplicate artwork id ' + id)
     if (restsOn) checkContact(object, seen.get(restsOn))
     seen.set(id, object)
-    const [left, top, width, depth] = bounds(points)
-    let area = 0
-    const commands = points.map(([u, v], i) => {
-      const [a, b] = points[(i + 1) % points.length]
-      if (!Number.isInteger(u) || !Number.isInteger(v) || (a === u && b === v))
-        throw Error('Use distinct successive integer vertices for ' + id)
-      area += u * b - v * a
-      return { type: i ? 'line' : 'move', x: u - left, y: v - top }
-    })
-    if (!area || w * width < 10 || height * depth < 10)
-      throw Error('Degenerate artwork contour ' + id)
+    const [left, top, width, depth] = checkedArtworkBounds(points, w, height, id)
+    const commands = points.map(([u, v], i) => ({
+      type: i ? 'line' : 'move',
+      x: u - left,
+      y: v - top,
+    }))
     commands.push({ type: 'close' })
     const frame = [
       x + (w * left) / 1000,

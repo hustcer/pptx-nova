@@ -311,6 +311,11 @@ These rules apply to all new decks, including Express and Studio:
   Standard Express and Studio must check the visual plan against the brief using
   `cli/design/context.mjs --outline`, test combined fit and inspect samples.
   Choose by `proofObject.readerTask`. Review runs of 3+ similar pages together.
+  At a key transition, [compare compositions](references/create/design-quality.md#choose-a-key-page-by-what-the-reader-misses)
+  by asking what the reader can now locate, trace or compare in the rendered page.
+  Check shared route ends for conflicting arrows. For circles and bends in Editorial Photo,
+  use [radialPoints](references/create/native-visuals.md#keep-circles-round-in-editorial-photo)
+  to account for frame proportions and the shared label strip.
   Copy `planning.planSha256` to `deck_lock.visualPlanSha256`.
   Bind requirements by page ID.
   Keep the named kit's identity unless the brief warrants a change.

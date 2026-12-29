@@ -133,6 +133,41 @@ visible before changing the crop. Keep the simpler version if the new one obscur
 Record the tradeoff in the existing comparison, then check both neighbors. Repeated chart and
 lookup pairs can help when categories stay in the same order.
 
+### Try a mixed composition inside the registered region
+
+Start with the ordinary layout. Ask one concrete question such as “Which layer still
+spans the gap?” Identify the feature that answers it and the reference that must stay
+visible. If the answer is already easy to see, the ordinary layout can carry the whole
+deck. Otherwise try the smallest change that exposes the relationship. Keep the kit's
+type, color roles, contrast and page furniture. Use only supported slots and layers.
+
+When the argument depends on a physical radius, check the **rendered** width and
+height. The same local polygon stretches in a wide band. For Editorial Photo, generate
+[round contours](native-visuals.md#keep-circles-round-in-editorial-photo) for the
+chosen frame. Keep direction arrows clear of the inner edge. At a crossing, follow
+each strand across the overlap and verify which one continues on top.
+On a round trip, inspect both ends as well as the branches. Put direction markers
+on the separate branches when the two routes share a stem. Paint the inactive
+route first so it cannot cover the active path or its arrows. When reusing an
+object name across pages, target the page and the object together.
+
+| Reader's job                                | Composition to try                                                                                                                                                                 | What to check on the PNG                                                                                                                                                   |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Locate a feature in a photograph            | Leave quiet space for labels. Point to the feature with a short native leader. If the audience must count or compare outlines, follow the photograph with a simplified silhouette. | Trace the leader from label to feature. Check both ends of the outline and its base. Restore the wider view if the crop or foreground panel removes a point of comparison. |
+| Recognize the same subject in the next step | Carry a distinctive detail into the result, such as the same roof and doorway on a print proof. Reduce flanking shapes to make room.                                               | Check the smallest and most off-center views first. Pull the foreground away from the doorway. Keep the process arrowhead visible around the insert.                       |
+| Follow a change of direction or source      | Keep a recognizable subject in view. Show where each beam or route starts, then change its direction at the turning point.                                                         | Cover the caption. Can the reader tell whether light enters from above or comes from the vehicle? Drop scenery that competes with the origin.                              |
+| Compare successive material states          | Fix the baseline, scale, opening and material colors. Try a flat section and an oblique view when depth matters.                                                                   | Follow the thinnest layer across the gap before and after the change. Choose the flat view if a side face looks like another layer or hides the cut.                       |
+| Compare shares of different totals          | Name each whole beside its graphic. Signal the change of denominator before repeating equal divisions. Place the exact lookup table after the comparison.                          | Read the amount, unit and denominator together. Keep bounds explicit in text. A pointer past a threshold cannot supply an exact value.                                     |
+
+Review the key page between its neighbors at presentation size. For a prediction, try
+showing the question before the reveal. For lookup, try putting the reference table
+first. If you change the order or rewrite the claim, evaluate that separately from the
+layout change and recheck notes, cross-references and animation targets.
+
+In the existing review, name the visible gain and what was lost. For example, “The wide
+crop shows all three roofs but cuts off the steps needed to compare the two arcs. Keep
+the full photograph.” Only describe alternatives as rendered when you inspected them.
+
 ## Check the visual plan
 
 For new standard Express and Studio decks, do this in the existing outline pass. Dedicated

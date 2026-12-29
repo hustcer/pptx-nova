@@ -109,6 +109,44 @@ Shared generation is available to every kit; existing content schemas do not aut
 new fields. Keep the drawing engine shared and add only a thin region/slot adapter when a kit needs
 one. Teal Journal is an initial adapter and validation example, not the owner of this capability.
 
+## Keep circles round in Editorial Photo
+
+For [editable artwork](../../assets/deckkits/editorial-photo/intent.md#editable-artwork),
+use the bundled [radialPoints helper](../../scripts/lib/create/radial-artwork.mjs) in
+your draft generator. It returns ordinary integer vertices for one filled freeform.
+Run this example from the skill root or resolve the import relative to your generator.
+
+```js
+import { radialPoints } from './scripts/lib/create/radial-artwork.mjs'
+
+const frame = { layout: 'panoramic-band', center: [500, 500], labels: false }
+const disk = radialPoints({ ...frame, radius: 270 })
+const band = { ...frame, radius: 440, thickness: 80 }
+const artwork = [
+  { id: 'island', tone: 'mint', points: disk },
+  { id: 'north', tone: 'ink', points: radialPoints({ ...band, start: 180, sweep: 180 }) },
+  { id: 'south', tone: 'accent', points: radialPoints({ ...band, start: 0, sweep: 180 }) },
+]
+```
+
+Put the result in `data.artwork`. Choose `hero-split`, `panoramic-band` or
+`illustrated-table`. The center uses local 0–1000 coordinates. Outer radius and
+thickness are thousandths of the **shorter physical side**. If any artwork object
+has a label, set `labels: true` for every contour on that page. Slide captions
+do not count. Regenerate points after changing layout or label presence.
+
+Zero degrees points right. Positive angles turn clockwise. Omit thickness for a
+disk. Use a signed sweep shorter than one turn for a band and two bands for a ring.
+Split an over-budget arc or enlarge a collapsed shape. These are sampled polygons,
+so inspect the final PNG, especially thin gaps and arrow tips. A round subject
+may leave substantial space in a wide frame. Use that space for comparison or
+choose the split cover instead of stretching the subject.
+
+For a dial, check every numeral at its final position before judging the arc.
+For small disks, compare the rendered edges at the same zoom. Integer rounding
+can flatten a side even with many vertices. Inspect the actual path before
+attributing an improvement to a higher point count.
+
 ## Add artwork to an existing deck
 
 Use the existing deck's actual region, palette and inspect-proven identities; do not select a new kit

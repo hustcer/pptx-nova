@@ -1,3 +1,4 @@
+import { legacyXdoc } from '../helpers/fake-xdoc.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
@@ -380,6 +381,8 @@ test('publication recomputes current proof geometry and paint instead of trustin
         delivery,
         '--final-pptx-source',
         candidate,
+        '--xdoc-bin',
+        legacyXdoc,
         '--kind',
         'refurbish',
         '--publish',

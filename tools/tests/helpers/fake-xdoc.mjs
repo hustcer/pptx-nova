@@ -1,6 +1,9 @@
+import { fileURLToPath } from 'node:url'
 import { chmodSync, writeFileSync } from 'node:fs'
 import { deliveryDeck } from './pptx-package.mjs'
 import { join } from 'node:path'
+
+export const legacyXdoc = fileURLToPath(new URL('../fixtures/legacy-xdoc.mjs', import.meta.url))
 
 export function writeFakeXdoc(root, source) {
   const scriptPath = join(root, 'fake-xdoc.mjs')

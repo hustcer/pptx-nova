@@ -1,3 +1,4 @@
+import { commandInvocation } from '../runtime/runner-runtime.mjs'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -7,7 +8,8 @@ import { readPptxPackage, verifyDrawingGeometry, verifyZipArchive } from '../ppt
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
 export function runJson(bin, args, { inspectFailure = false } = {}) {
-  const result = spawnSync(bin, args, {
+  const command = commandInvocation(bin, args)
+  const result = spawnSync(command.bin, command.args, {
     encoding: 'utf8',
     timeout: 120000,
     maxBuffer: 32 * 1024 * 1024,

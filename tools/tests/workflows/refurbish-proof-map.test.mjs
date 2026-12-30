@@ -59,6 +59,8 @@ test('refurbishment delivery requires the reviewed previews and replays the comp
     skillPath('scripts/cli/review/deliver.mjs'),
     '--workflow',
     'refurbish',
+    '--xdoc-bin',
+    f.fake,
     '--run-dir',
     f.runDir,
     '--review',
@@ -177,7 +179,7 @@ if (args[0] === 'schema') {
     'off',
     '--json',
   ]
-  return { root, source, candidate, output, runDir, proofMapPath, proofMap, args }
+  return { root, fake, source, candidate, output, runDir, proofMapPath, proofMap, args }
 }
 
 for (const route of ['native', 'fallback']) {

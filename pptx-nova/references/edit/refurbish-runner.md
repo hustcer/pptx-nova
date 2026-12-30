@@ -1,7 +1,6 @@
 # Refurbish Runner
 
-Use this compact route to restyle an existing PPTX while preserving its content. The standard runner is
-the execution boundary: it chooses a route, validates fidelity, binds publication, and leaves visual judgment explicit.
+Use the standard runner for route selection, fidelity checks and publication binding. Review visuals yourself.
 
 ## Non-skippable contract
 
@@ -11,8 +10,7 @@ the execution boundary: it chooses a route, validates fidelity, binds publicatio
 - Never preserve content by inserting source-slide screenshots or opaque page overlays.
 - Preserve visible proof objects under [shared object integrity](../review/object-integrity.md);
   unchanged object counts or labels cannot excuse disappearing silhouettes.
-- Use a separate review copy. The machine run cannot overwrite the source, even with
-  `--overwrite`. Publish through the reviewed delivery command below.
+- Use a separate review copy even with `--overwrite`. Publish through the reviewed delivery command below.
 
 ## Target design before execution
 
@@ -25,12 +23,9 @@ for source/design mapping, representative-page review and independent content eq
 Check that the requested final path does not already exist, then run:
 
 ```bash
-node <skill-root>/scripts/cli/refurbish/run.mjs \
-  --deckkit <id> \
-  --source source.pptx \
+node <skill-root>/scripts/cli/refurbish/run.mjs --deckkit <id> --source source.pptx \
   --output review-bundle.pptx \
-  --prompt-text "<original user request>" \
-  --json
+  --prompt-text "<original user request>" --json
 ```
 
 Add `--explicit` only for a user-selected non-production/non-default DeckKit, and `--review-policy` only
@@ -42,8 +37,7 @@ normally tries declared native support first; `native` never recovers through fa
 For source-bound `--authoring-patch` (plus `--assets`) and unchanged-evidence `--multi-column-review`, follow the [design-led handoff](refurbish-design-led.md#5-return-authored-composition-to-the-runner). Keep all gates.
 For protected proof shapes/tables, pass `--proof-map <path>` from outside the fresh run directory; see the [source-bound proof guard](../review/object-integrity.md#source-bound-proof-guard) for archival and publication checks.
 
-Do not add `--contact-diff` for ordinary full-deck review. The mandatory compare is complete; the
-compatibility alias is materialized from the same final evidence without another render.
+Do not add `--contact-diff` for ordinary full-deck review. The alias reuses mandatory comparison evidence.
 
 ## Agent-facing output
 
@@ -59,9 +53,7 @@ compatibility alias is materialized from the same final evidence without another
 
 Compact artifact paths are relative to `runDir`; published files remain absolute. `--json-full` retains full fields/paths.
 
-After path preflight, the full report is saved as `<run-dir>/refurbish-run-summary.json`; an earlier error
-cannot create it. Read it only for warnings, failures, unsupported regions, or diagnosis. Use
-`--json-full` only when a consumer explicitly needs complete phase history.
+After preflight, consult `<run-dir>/refurbish-run-summary.json` only for warnings, failures, unsupported regions or diagnosis. Reserve `--json-full` for complete phase history.
 
 Progress defaults to `<run-dir>/progress.jsonl`; `--progress-file` overrides it, `none` disables it. Stderr carries phase summaries.
 
@@ -75,8 +67,7 @@ Follow `refurbish-plan.json.requiredReferences[]` for route-specific reading bey
 - Load `inspect-and-edit.md` only for a page-local repair with ambiguous selectors.
 - Load `../review/export-and-check.md` only for a nonstandard export or compatibility investigation.
 
-Do not preload broad references for a standard run; the runner already enforces isolation, collision
-safety, capability probing, audit gates, comparison coverage, and publication binding.
+Do not preload broad references. The runner enforces isolation, collision safety, capability probing, audits, comparison coverage and publication binding.
 
 `auto` retains the failed native report and recovers only for `UnsupportedComplexity`, or a valid failed
 native report with passed audit/remap, no new high or worsened blocker, and only consistently counted new
@@ -99,8 +90,7 @@ use it to weaken fidelity, comparison, publication, or human-review requirements
 
 ## Review and delivery
 
-A successful machine run returns `needs-human-review`. Scale the visual review to the deck size
-instead of always opening every published byte:
+A successful machine run returns `needs-human-review`. Scale review to deck size:
 
 - Always open the candidate contact sheet end to end; it is the candidate-only full-coverage overview.
 - Open every Agent review part for the full overview; published high-DPI parts remain delivery evidence.
@@ -120,7 +110,7 @@ instead of always opening every published byte:
   Run it from the run directory or use `focusedReviewCommand`; it reuses cached pages and does not
   replace published comparison evidence.
 
-Confirm:
+### Visual checks
 
 - the target DeckKit is visually apparent across the deck;
 - inspect inherited layout/master artwork and native table-cell styles when old chrome survives;

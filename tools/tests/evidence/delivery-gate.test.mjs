@@ -17,7 +17,7 @@ function fixture(t) {
   const candidate = join(dir, 'candidate.pptx')
   writeFileSync(candidate, deliveryDeck())
   const expectedSha256 = fileSha256(candidate)
-  const xdocBin = join(dir, 'validator')
+  const xdocBin = join(dir, 'validator.mjs')
   const options = { candidate, expectedSha256, expectedSlides: 1, workflow: 'custom', xdocBin }
   const valid = {
     schemaVersion: 'pptx-validation/v1',

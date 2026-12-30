@@ -46,13 +46,11 @@ test('missing optional PowerPoint evidence prerequisites do not block the baseli
 
   assert.match(
     skill,
-    /optional, capability-gated evidence integrations, never baseline dependencies/,
+    /Missing prerequisites remain explicitly unverified and do not block the baseline/,
   )
-  assert.match(workflow, /baseline route remains usable/)
+  assert.match(workflow, /optional, capability-gated evidence route/)
   assert.match(animations, /缺少 macOS、PowerPoint 或自动化权限不阻断基线 Morph 流程/)
   assert.match(animations, /node <skill-root>\/scripts\/cli\/office\/morph-playback\.mjs/)
-  assert.match(evidence, /spawnSync\('nu', \['--version'\]/)
-  assert.match(evidence, /spawnSync\('xdoc', \['pdf', 'render', '--help'\]/)
-  assert.match(evidence, /optional-nushell-helper-unavailable/)
+  assert.doesNotMatch(evidence, /node:child_process/)
   assert.match(evidence, /native-render-helper-unavailable-unverified/)
 })

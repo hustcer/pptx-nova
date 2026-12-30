@@ -21,7 +21,7 @@ import {
   writeJson,
   fileIdentity,
 } from '../helpers/common.mjs'
-import { writeMultipartContactDiffXdoc } from '../helpers/fake-xdoc.mjs'
+import { legacyXdoc, writeMultipartContactDiffXdoc } from '../helpers/fake-xdoc.mjs'
 import {
   writeCompareGateFixture,
   runCompareGateFixture,
@@ -206,6 +206,8 @@ test('compare gate publishes every multipart sibling and rejects duplicate cover
     finalPptx,
     '--final-pptx-source',
     candidate,
+    '--xdoc-bin',
+    legacyXdoc,
     '--kind',
     'refurbish',
     '--publish',
@@ -284,6 +286,8 @@ test('compare gate publishes the exact single-file candidate bytes and records a
     finalPptx,
     '--final-pptx-source',
     candidate,
+    '--xdoc-bin',
+    legacyXdoc,
     '--kind',
     'compare',
     '--publish',
@@ -364,6 +368,8 @@ test('compare gate check-only mode binds an existing final without a staged sour
     finalPptx,
     '--final-pptx-source',
     candidate,
+    '--xdoc-bin',
+    legacyXdoc,
     '--kind',
     'compare',
     '--publish',
@@ -380,6 +386,8 @@ test('compare gate check-only mode binds an existing final without a staged sour
       runDir,
       '--final-pptx',
       finalPptx,
+      '--xdoc-bin',
+      legacyXdoc,
       '--kind',
       'compare',
       '--overwrite',

@@ -68,7 +68,7 @@ CLI 是公开分发与集成界面，execution layer 是它在 Agent 与文档�
 都应以所选 release 的实际信息为准。当前公开原生目标覆盖受支持的 Linux、macOS 和 Windows
 构建。最终渲染仍取决于所需后端和字体，少见或尚未支持的 PPTX 特性仍需要明确复核。
 
-已核对的发布版为 `0.50.0 (81bec861)`。Free 支持单用户本地任务，每任务最多 10 页、
+已核对的发布版为 `0.50.0 (826f2aa8)`。Free 支持单用户本地任务，每任务最多 10 页、
 压缩 PPTX 输入合计不超过 5 MiB；PPTX、PDF、PNG 等视觉输出带 `structurify.io` 水印。
 Personal 与 Enterprise 可移除套餐级页数、大小限制及新增套餐水印，已有签名水印规则仍适用。
 Launch plans 支持本地脚本和每用户 daemon，不包含 CI、共享服务器或 Service/API 部署；

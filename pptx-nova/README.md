@@ -81,7 +81,7 @@ release. The current public native targets cover supported Linux, macOS, and Win
 still depends on the required backend and fonts, and unusual or unsupported PPTX features still need
 explicit review.
 
-The runtime contract was verified with `0.50.0 (81bec861)`. Install with
+The runtime contract was verified with `0.50.0 (826f2aa8)`. Install with
 `npm i -g @s8fy/xdoc@0.50.0` using Node.js 22+, or use a standalone native
 archive (see the [installation guide](https://github.com/hustcer/pptx-nova/blob/main/docs/xdoc-installation.md)). Free mode
 supports single-user local tasks up to 10 slides and 5 MiB of compressed PPTX

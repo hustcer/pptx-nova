@@ -360,7 +360,7 @@ xdoc is an agent-native document execution runtime for native, editable PPTX wor
 
 > **xdoc is a high-performance, agent-first, headless PPTX runtime built for high-fidelity creation and editing.**
 
-The verified release is `0.50.0 (81bec861)`. It exposes runtime discovery,
+The verified release is `0.50.0 (826f2aa8)`. It exposes runtime discovery,
 native editable creation and modification, dry-runs, preservation diagnostics,
 rendering, validation, and auditable evidence. Support is specific to each
 object and operation; it does not imply complete PowerPoint feature parity.

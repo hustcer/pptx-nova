@@ -20,7 +20,7 @@
 
 ### 哪些证据可以复查
 
-[本轮记录](../tools/tests/fixtures/design-roadmap/design-observations.json)保留两次选择的理由、修订前后的观察、输入和文件摘要、逐页 PNG 摘要、字体及耗时。Node 24.23.0，xdoc 0.50.0 (62108557)，字段日期 2026-12-26。回放用冻结输入，模型调用为零。实际渲染中 Arial Unicode MS 声明 700、解析到 400，运营稿部分 Inter 字符回退至 Arial Unicode MS。检查标题层级时以原图为准。
+[本轮记录](../tools/tests/fixtures/design-roadmap/design-observations.json)保留两次选择的理由、修订前后的观察、输入和文件摘要、逐页 PNG 摘要、字体及耗时。Node 24.23.0，xdoc 0.50.0 (826f2aa8)，字段日期 2026-12-26。回放用冻结输入，模型调用为零。实际渲染中 Arial Unicode MS 声明 700、解析到 400，运营稿部分 Inter 字符回退至 Arial Unicode MS。检查标题层级时以原图为准。
 
 每份修订仅目标页的 PNG 变化。新目录重建的内容、patch、PPTX 和逐页图像均与所选版本一致。两份旧审查移用到新目录均被拦截。重新查看 9 页并分别完成标准 Create 审查后，两份输出均为 `delivered`。本轮覆盖静态阅读稿，未验证 PowerPoint 宿主，也没有独立读者票。
 
@@ -167,7 +167,7 @@ node tools/design-blind.mjs score "$work/readers-six" "$work"/responses-six/*.js
 
 ### 正式轮发放记录
 
-运行 `m34-full-Z1kkeR` 以 Node 24.23.0、xdoc 0.50.0 (62108557)、字段日期 2026-12-26 冻结方法。[正式轮摘要](../tools/tests/fixtures/design-roadmap/formal-observations.json)记录方法、批次、来源、A/B 共同文案和各版 PPTX 的摘要。首轮 `formal-01` 在订单题中止，`check2-bookings`、`check3-bookings` 保留两次后续预检。仅使用 `formal-02` 整批重建结果打包。
+运行 `m34-full-Z1kkeR` 以 Node 24.23.0、xdoc 0.50.0 (826f2aa8)、字段日期 2026-12-26 冻结方法。[正式轮摘要](../tools/tests/fixtures/design-roadmap/formal-observations.json)记录方法、批次、来源、A/B 共同文案和各版 PPTX 的摘要。首轮 `formal-01` 在订单题中止，`check2-bookings`、`check3-bookings` 保留两次后续预检。仅使用 `formal-02` 整批重建结果打包。
 
 - 36 份候选均通过 Create 机器检查，108 页 PNG 与先前逐题复核版本一致。运营和订单有 Inter 字符回退，台灯、镜头和纪要有 Playfair Display 字符回退。评审使用本轮固定 PNG，没有验证其他设备上的 PowerPoint 字体表现。候选仍需另行完成交付审查。
 - 六份 HTML 的题序、选项、图像摘要和左右位置均与主持人记录一致。使用 Chrome 模拟走完一份 36 轮页面，验证图片放大、漏填拦截和答卷生成。独立目录中的模拟答卷用于检查计分、缺票与重复令牌拒收，未进入正式收卷目录。

@@ -2,7 +2,7 @@
 
 ## 0.2.1 visual refresh
 
-Reviewed with xdoc 0.50.0 (81bec861), field date 2026-10-22. All 12 canonical pages
+Reviewed with xdoc 0.50.0 (826f2aa8), field date 2026-10-22. All 12 canonical pages
 passed Create with 310 contrast measurements and no findings or gaps. The showcase and
 reviewed PPTX matched byte for byte. Native readback covered seven charts and four tables.
 At 1920 × 1080, each of the six segments on slide 5 spans 82 pixels vertically.

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { assertDesignValue } from '../shared/design-contract.mjs'
 import { compileJournalLayout, resolveJournalDeck } from './layouts.mjs'
 import { ARTWORK_PATH_NAMES } from '../shared/native-artwork.mjs'
-import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
+import { schematicDiagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 export const JOURNAL_LAYOUTS = {
   diagram: { diagramWide: ['stage', 'body'], diagramRail: ['stage', 'body'] },
   cover: {
@@ -207,7 +207,7 @@ export const JOURNAL_FAMILY = {
   },
   projectedBudgets: budgets,
   projectedProperties(design, family) {
-    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+    return family.role === 'diagram' ? { diagram: schematicDiagramSchema } : {}
   },
   projectedCapacities(d, f) {
     const c = d.journal.capacity

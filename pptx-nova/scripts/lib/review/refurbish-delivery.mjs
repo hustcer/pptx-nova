@@ -1,12 +1,19 @@
 import { readFileSync, readdirSync, realpathSync } from 'node:fs'
+import { isDeepStrictEqual } from 'node:util'
 import { join } from 'node:path'
 import { fileSha256, verifyVisualReview } from './canonical-visual-evidence.mjs'
 
 const read = (path) => JSON.parse(readFileSync(path))
 
-// The runner produces a review bundle. Freeze the exact comparison, candidate
-// and page renders when the reviewer records a decision, then replay before
-// publishing the final bundle under the requested destination.
+export function previewBinding(dir, candidateSha256) {
+  const pages = readdirSync(dir)
+    .filter((name) => /\.png$/i.test(name) && name !== 'contact-sheet.png')
+    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+    .map((name, index) => ({ slide: index + 1, name, sha256: fileSha256(join(dir, name)) }))
+  return { candidateSha256, sheetSha256: fileSha256(join(dir, 'contact-sheet.png')), pages }
+}
+
+// Compare with the runner's original preview hashes both at review and publication.
 export function refurbishBinding(runDir, previews, contactSheet) {
   const root = realpathSync(runDir)
   const summary = join(root, 'refurbish-run-summary.json')
@@ -36,19 +43,19 @@ export function refurbishBinding(runDir, previews, contactSheet) {
     (contactSheet && realpathSync(contactSheet) !== realpathSync(sheet))
   )
     throw Error('Review does not cover the current refurbishment previews')
-  const pages = readdirSync(dir)
-    .filter((n) => /\.png$/i.test(n) && n !== 'contact-sheet.png')
-    .sort()
-  if (pages.length !== checked.integrity.slideCount || pages.length === 0)
+  const previewsNow = previewBinding(dir, sha)
+  if (!isDeepStrictEqual(run.previewBinding, previewsNow))
+    throw Error(
+      'Refurbishment visual review is stale or preview evidence has changed. Render and review a fresh candidate.',
+    )
+  if (previewsNow.pages.length !== checked.integrity.slideCount || !previewsNow.pages.length)
     throw Error('Incomplete refurbishment preview coverage')
   return {
-    candidateSha256: sha,
-    slideCount: pages.length,
+    ...previewsNow,
+    slideCount: previewsNow.pages.length,
     summarySha256: fileSha256(summary),
     gateSha256: fileSha256(gate),
     compareSha256: fileSha256(compare),
-    sheetSha256: fileSha256(sheet),
-    pages: pages.map((name) => ({ name, sha256: fileSha256(join(dir, name)) })),
   }
 }
 

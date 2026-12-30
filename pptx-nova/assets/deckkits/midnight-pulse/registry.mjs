@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
+import { schematicDiagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 import { assertDesignValue } from '../shared/design-contract.mjs'
 import { compilePulseLayout, resolvePulseDeck } from './layouts.mjs'
 
@@ -226,7 +226,7 @@ export const PULSE_FAMILY = {
   },
   projectedBudgets,
   projectedProperties(design, family) {
-    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+    return family.role === 'diagram' ? { diagram: schematicDiagramSchema } : {}
   },
   projectedCapacities(d, f) {
     const c = d.pulse.capacity

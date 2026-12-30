@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { compileMckLayout, resolveMckDeck } from './layouts.mjs'
-import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
+import { schematicDiagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 
 export const MCK_LAYOUTS = {
   diagram: { diagramWide: ['stage', 'body'], diagramRail: ['stage', 'body'] },
@@ -213,7 +213,7 @@ export const MCK_FAMILY = {
   },
   projectedBudgets: mckProjectedBudgets,
   projectedProperties(design, family) {
-    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+    return family.role === 'diagram' ? { diagram: schematicDiagramSchema } : {}
   },
   projectedCapacities(design, family) {
     const c = design.mck.capacity

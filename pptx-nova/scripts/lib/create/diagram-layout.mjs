@@ -416,13 +416,8 @@ function annotated(d, { frame, node, link, photoFit, setPhoto }) {
   }
   const [x, y, w, h] = frame
   const photoFrame = annotatedPhotoFrame(frame)
-  const fit = photoFit ?? {
-    x: photoFrame[0],
-    y: photoFrame[1],
-    w: photoFrame[2],
-    h: photoFrame[3],
-    crop: {},
-  }
+  if (!photoFit) throw Error('Annotated photo requires a bound asset for ' + d.imageSlot)
+  const fit = photoFit
   setPhoto({ slotId: d.imageSlot, frame: photoFrame, fit })
   const calloutFrame = [x + w * 0.62, y, w * 0.38, h]
   const slots = rows(calloutFrame, d.parts.length, 0.1)

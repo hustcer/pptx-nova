@@ -234,7 +234,9 @@ test(
       assert.equal(existsSync(output), false)
       writeJson(path, original)
     }
-    runNode([...finalize, '--report', f.file('delivery.json')])
+    runNode([...finalize, '--xdoc-bin', 'xdoc', '--report', f.file('delivery.json')], {
+      env: { ...process.env, XDOC_BIN: f.file('missing-xdoc') },
+    })
     assert.equal(fileSha256(output), fileSha256(result.candidate))
   },
 )

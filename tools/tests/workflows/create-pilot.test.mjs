@@ -8,11 +8,34 @@ import assert from 'node:assert/strict'
 import { lighthouse } from '../../../pptx-nova/assets/examples/create/lighthouse.mjs'
 import { scenePatch } from '../../../pptx-nova/scripts/lib/create/pilot-scene.mjs'
 import {
+  anchorGeometry,
+  verifyRenderedAnchors,
   checkAnchors,
   decide,
   geometry,
 } from '../../../pptx-nova/scripts/lib/create/pilot-review.mjs'
 import { canonicalSha256V1 as hash } from '../../../pptx-nova/scripts/lib/runtime/canonical-json.mjs'
+
+test('expansion accepts page renumbering but rejects sub-grid movement and swapped shape identities', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pilot-anchor-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const shape = (name, xEmu) => ({
+    name,
+    shapeType: 'rect',
+    bbox: { xEmu, yEmu: 0, wEmu: 100000, hEmu: 100000 },
+  })
+  const original = { shapes: [shape('S0_A', 810000), shape('S0_B', 1500000)] }
+  const renumbered = { shapes: [shape('S1_A', 810000), shape('S1_B', 1500000)] }
+  assert.notEqual(anchorGeometry(original), anchorGeometry(renumbered))
+  const pilot = { anchors: [{ page: 2, geometry: anchorGeometry(original, 0) }] }
+  const verify = (shapes) => {
+    writeFileSync(join(dir, 'design-inspect.json'), JSON.stringify({ slides: [{}, { shapes }] }))
+    verifyRenderedAnchors(pilot, dir, 'deckkit')
+  }
+  verify([shape('S1_A', 810000), shape('S1_B', 1500000)])
+  assert.throws(() => verify([shape('S1_A', 1020000), shape('S1_B', 1500000)]), /geometry changed/)
+  assert.throws(() => verify([shape('S1_B', 810000), shape('S1_A', 1500000)]), /geometry changed/)
+})
 
 test('an editable subject recurs across the establishing view, section and question', () => {
   const { ops } = scenePatch(lighthouse())
@@ -192,6 +215,8 @@ test(
     put('review.json', w)
     invoke(1, 'decide', 'review.json', 'relabelled.json')
     const repaired = lighthouse()
+    // A hand-authored scene name can resemble a generated slide prefix.
+    repaired.slides[2].objects[0].name = 'S2_Hero'
     repaired.slides[2].objects.find((x) => x.name === 'question').text = '遮住灯顶，'
     put('repair.json', repaired)
     invoke(0, 'render', 'repair.json', 'repaired')

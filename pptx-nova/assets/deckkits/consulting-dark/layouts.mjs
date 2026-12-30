@@ -637,6 +637,8 @@ export function resolveConsultingDeck(design, content) {
     const family = design.consulting.families[slide.type]
     if (!family) throw Error(`slides[${s}]: unregistered Consulting role ${slide.type}`)
     if (slide.customOps) throw Error(`slides[${s}]: customOps are not supported`)
+    if (slide.imageSlots !== undefined)
+      throw Error(`slides[${s}]: consulting-dark does not accept imageSlots`)
     const schema = JSON.parse(
       readFileSync(new URL(`./schemas/${slide.type}.schema.json`, import.meta.url)),
     )

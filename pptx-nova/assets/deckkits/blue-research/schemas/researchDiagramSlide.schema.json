@@ -641,29 +641,11 @@
                   "note": {
                     "type": "string",
                     "pattern": "\\S"
-                  },
-                  "pin": {
-                    "type": "array",
-                    "items": {
-                      "type": "number",
-                      "minimum": 0,
-                      "maximum": 1
-                    },
-                    "minItems": 2,
-                    "maxItems": 2,
-                    "x-slotRole": "control",
-                    "x-slotProbeOmit": true
                   }
                 }
               },
               "minItems": 2,
               "maxItems": 4
-            },
-            "imageSlot": {
-              "type": "string",
-              "pattern": "\\S",
-              "x-slotRole": "control",
-              "x-slotProbeOmit": true
             },
             "emphasis": {
               "type": "array",
@@ -678,7 +660,7 @@
               "description": "Exact, unambiguous primary labels to highlight."
             }
           },
-          "description": "Stacked parts with callouts, or a bound photograph with anchored pins and callouts"
+          "description": "Stacked parts with callouts"
         }
       ]
     }

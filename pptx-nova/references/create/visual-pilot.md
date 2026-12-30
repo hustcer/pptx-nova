@@ -144,7 +144,8 @@ identity, or still look like the rejected deck. A geometry change alone proves n
 For a DeckKit winner put `{"decision":"/absolute/path/to/decision.json","pages":[1,6,9]}`
 in `lock.artDirection.pilot` before the full build. Use actual ordered 1-based page positions.
 The runner rechecks the review, kit and selected content (except page ids), then compares
-rendered object geometry. Preserve the field at finalize. Review renumbering, images, theme,
+native object names, order and exact frames, allowing generated slide prefixes to renumber.
+Preserve the field at finalize. Review renumbering, images, theme,
 notes and animation against the complete sequence; geometry does not verify these.
 
 For a scene winner put that same object in a separate `approval.json` and pass it as the

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { previewBinding } from '../../lib/review/refurbish-delivery.mjs'
 import { prepareCandidate } from '../../lib/review/prepare-candidate.mjs'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { ensureRenderContext, verifyRenderContext } from '../../lib/review/render-context.mjs'
@@ -1906,6 +1907,7 @@ function expectedSlideCount(inspect) {
 }
 
 function runPreviews(summary, args, artifacts, inspect) {
+  const candidateSha256 = sha256(artifacts.candidate)
   let mode = 'pptx-preview'
   let previewReport = null
   const expectedCount = expectedSlideCount(inspect)
@@ -2017,6 +2019,9 @@ function runPreviews(summary, args, artifacts, inspect) {
         'PNG preview count must match source slides and all preview/contact artifacts must be non-empty',
     },
   )
+  if (sha256(artifacts.candidate) !== candidateSha256)
+    throw Error('Refurbishment candidate changed during preview')
+  summary.previewBinding = previewBinding(artifacts.previews, candidateSha256)
 }
 
 function materializeContactDiff(summary, args, artifacts, compareReport) {

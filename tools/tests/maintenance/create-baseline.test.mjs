@@ -11,7 +11,7 @@ import {
   validateProtocol,
 } from '../../lib/create-baseline.mjs'
 import { dispatch, brief } from '../fixtures/create-decisions.mjs'
-import { runNode, runNodeStatus, writeJson } from '../helpers/common.mjs'
+import { runNode, runNodeStatus, skillPath, writeJson } from '../helpers/common.mjs'
 
 const protocol = {
   brief,
@@ -78,7 +78,7 @@ test('round-two reporting rejects inconsistent delivery flags before counting a 
   assert.match(result.stderr, /Delivery status or path drift/)
 })
 
-test('round-two reporting separates empty auto samples from missing trial evidence', () => {
+function reportFixture() {
   const root = mkdtempSync(join(tmpdir(), 'create-auto-report-'))
   const folder = join(root, 'sales1')
   const measure = join(folder, 'work', 'measure')
@@ -94,6 +94,11 @@ test('round-two reporting separates empty auto samples from missing trial eviden
   writeFileSync(join(folder, 'events.jsonl'), JSON.stringify({ at: 0, line: '{}' }) + '\n')
   writeJson(join(folder, 'exit.json'), { started: 0, ended: 1000, code: 1 })
   const args = ['tools/create-round2-report.mjs', root, 'sales1']
+  return { prep, args, work: join(folder, 'work') }
+}
+
+test('round-two reporting separates empty auto samples from missing trial evidence', () => {
+  const { prep, args } = reportFixture()
   const path = join(prep, 'preflight.json')
   const hint = { page: 3, kind: 'short-last-line' }
   writeJson(path, { status: 'prepared', sampledPages: [], copyChecks: [{ ...hint, name: 'Body' }] })
@@ -112,6 +117,60 @@ test('round-two reporting separates empty auto samples from missing trial eviden
   renameSync(path, join(prep, 'saved-preflight.json'))
   assert.match(runNodeStatus(args, 1).stderr, /Missing local trial preflight/)
 })
+
+test('round-two reporting separates a failed scout from full builds and preflights', () => {
+  const { args, work } = reportFixture()
+  const scout = join(work, 'scout1')
+  mkdirSync(scout)
+  writeJson(join(scout, 'trial.json'), { purpose: 'scout', deliveryReady: false })
+  const report = {
+    status: 'preview-unavailable',
+    previewKit: 'cartesian',
+    rendered: false,
+    deliveryReady: false,
+  }
+  writeJson(join(scout, 'scout.json'), report)
+  const [row] = JSON.parse(runNode(args).stdout).rows
+  assert.equal(row.renders, 0)
+  assert.deepEqual(row.preparations, [])
+  assert.equal(row.scouts[0].status, report.status)
+  writeJson(join(scout, 'scout.json'), { ...report, rendered: true })
+  assert.match(runNodeStatus(args, 1).stderr, /manifest.json/)
+})
+
+test(
+  'round-two reporting verifies a real scout PNG independently of preflight',
+  { skip: !process.env.XDOC_TEST_BIN },
+  () => {
+    const { args, work } = reportFixture()
+    const scout = join(work, 'scout1')
+    const result = runNode(
+      [
+        skillPath('scripts/cli/create/express.mjs'),
+        'scout',
+        '--brief',
+        '交接时，收件地址不符怎么办？',
+        '--trace',
+        '抵达→核对→相符交付',
+        '--branch',
+        '核对→地址不符→暂留→通知发件人',
+        '--dir',
+        scout,
+        '--xdoc-bin',
+        process.env.XDOC_TEST_BIN,
+      ],
+      { env: { ...process.env, XDOC_FIELD_DATE: protocol.fieldDate } },
+    )
+    const report = JSON.parse(result.stdout)
+    assert.equal(report.rendered, true, result.stdout)
+    const [row] = JSON.parse(runNode(args).stdout).rows
+    assert.equal(row.scouts[0].decision, report.decision)
+    assert.equal(row.renders, 0)
+    assert.deepEqual(row.preparations, [])
+    writeFileSync(report.png, 'stale')
+    runNodeStatus(args, 1)
+  },
+)
 
 test('session clock includes failed attempts and retries without counting rendering twice', () => {
   const state = session('review')

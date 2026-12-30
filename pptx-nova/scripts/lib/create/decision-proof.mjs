@@ -153,6 +153,21 @@ export function decisionChanges(source, lock, content) {
   return { plan, changes, inputs: hash({ lock, content }) }
 }
 
+export function protectDecisionCopy({ page, field, lockFields }, ...records) {
+  const names = new Set([field])
+  for (const group of aliases) {
+    if (group.includes(field) || group.some((k) => lockFields.includes(k)))
+      for (const key of group) names.add(key)
+  }
+  for (const name of names) {
+    const flags = records.flatMap((record) => [record[name + 'Source'], record.sources?.[name]])
+    need(
+      !flags.some((flag) => String(flag).trim().toLowerCase() === 'user'),
+      'preserve user copy on page ' + page,
+    )
+  }
+}
+
 // Explicit opt-in for generated slots only. Never rewrite a published PPTX or
 // assume a different string is an improvement in natural-language meaning.
 export function repairDecision(source, lock, content, approved) {
@@ -161,28 +176,11 @@ export function repairDecision(source, lock, content, approved) {
   need(hash(approved) === hash(current), 'stale or incomplete change approval')
   const next = structuredClone(content),
     updated = structuredClone(lock)
-  for (const { page, field, before, after, lockFields } of changes) {
+  for (const change of changes) {
+    const { page, field, before, after, lockFields } = change
     const intent = lock.slides[page - 1]
     const slide = next.slides[page - 1]
-    const names = new Set([field])
-    for (const group of aliases) {
-      if (group.includes(field) || group.some((k) => lockFields.includes(k)))
-        for (const key of group) names.add(key)
-    }
-    for (const name of names) {
-      const flags = [
-        intent[name + 'Source'],
-        intent.sources?.[name],
-        slide[name + 'Source'],
-        slide.sources?.[name],
-        slide.data.sources?.[name],
-        slide.data[name + 'Source'],
-      ]
-      need(
-        !flags.some((f) => String(f).trim().toLowerCase() === 'user'),
-        'preserve user copy on page ' + page,
-      )
-    }
+    protectDecisionCopy(change, intent, slide, slide.data)
     slide.data[field] = after
     for (const key of lockFields) {
       need(updated.slides[page - 1][key] === before, 'ambiguous lock text on page ' + page)

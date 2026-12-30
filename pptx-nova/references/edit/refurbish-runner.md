@@ -90,7 +90,7 @@ use it to weaken fidelity, comparison, publication, or human-review requirements
 
 ## Review and delivery
 
-A successful machine run returns `needs-human-review`. Scale review to deck size:
+At `needs-human-review`, rerun in a fresh directory if `previewBinding` is missing or stale.
 
 - Always open the candidate contact sheet end to end; it is the candidate-only full-coverage overview.
 - Open every Agent review part for the full overview; published high-DPI parts remain delivery evidence.

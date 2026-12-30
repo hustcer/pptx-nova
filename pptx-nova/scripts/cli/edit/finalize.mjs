@@ -54,6 +54,7 @@ try {
     dirname(args.contract),
     `edit-contract-final-${Date.now()}-${process.pid}.json`,
   )
+  const xdocBin = args['xdoc-bin'] || process.env.XDOC_BIN || 'xdoc'
   const result = spawnSync(
     process.execPath,
     [
@@ -67,7 +68,12 @@ try {
       '--strict',
       '--json',
     ],
-    { encoding: 'utf8', timeout: 60000, maxBuffer: 8 * 1024 * 1024 },
+    {
+      env: { ...process.env, XDOC_BIN: xdocBin },
+      encoding: 'utf8',
+      timeout: 60000,
+      maxBuffer: 8 * 1024 * 1024,
+    },
   )
   if (result.status !== 0)
     throw new Error(`Edit Contract replay failed: ${result.stderr || result.stdout}`)
@@ -77,7 +83,7 @@ try {
     workflow: 'edit',
     candidate: args.candidate,
     expectedSha256: acceptance.acceptance.candidateSha256,
-    xdocBin: args['xdoc-bin'],
+    xdocBin,
   })
   if (identities.some(([path, sha]) => fileSha256(path) !== sha))
     throw new Error('Edit inputs changed during finalization')

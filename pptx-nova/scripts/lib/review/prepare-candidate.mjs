@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { checkDelivery, runJson } from './delivery-gate.mjs'
+import { checkDelivery, completeDeliveryReport, runJson } from './delivery-gate.mjs'
 import { openProof } from './clean-open-proof.mjs'
 import { semanticValidationEvidence } from './semantic-evidence.mjs'
 
@@ -71,20 +71,7 @@ export function prepareCandidate({ candidate, xdocBin = 'xdoc', workflow, native
     { inspectFailure: true },
   )
   if (
-    before?.schemaVersion !== 'pptx-validation/v1' ||
-    before.profile !== 'delivery' ||
-    before.inputSha256 !== sha256 ||
-    !Array.isArray(before.issues) ||
-    !Number.isSafeInteger(before.slideCount) ||
-    before.slideCount < 1 ||
-    before.issues.some(
-      (i) =>
-        !i?.code ||
-        !i.message ||
-        !['error', 'warning'].includes(i.severity) ||
-        i.code === 'issue-limit',
-    ) ||
-    before.status !== (before.issues.some((i) => i.severity === 'error') ? 'failed' : 'passed') ||
+    !completeDeliveryReport(before, sha256) ||
     pending.some((issues) => !coveredIssues(issues, before.issues))
   )
     throw Error('Incomplete or inconsistent pre-review validation')

@@ -331,6 +331,15 @@ node <skill-root>/scripts/cli/assets/icons.mjs get chart-line users presentation
 | 新增页型或可选字段；放宽验证（接受更多输入）                  | minor |
 | 删除/重命名字段；收紧验证（拒绝原来合法的输入）；改变布局容量 | major |
 
+### 原生图解图片槽迁移
+
+midnight-pulse、sky-compass 升至 1.0.0，teal-journal、paper-scholar、blue-research 升至
+2.0.0，mckinsey-blue、consulting-dark 升至 3.0.0。这七套的图解页仅支持示意图。
+普通标注保留 `parts[].label` 和 `note`，移除 `imageSlot`、`pin` 和页级 `imageSlots`。
+如需在照片上定位标注，使用 cartesian 或 editorial-photo 并绑定实际素材。
+mckinsey-blue 和 consulting-dark 的其他页型也不支持页级 `imageSlots`，请移除未使用的绑定。
+citron-press 0.1.1 修正页签文字底色，现有内容可直接复用。
+
 ## 冻结准入
 
 1. `validate-content` 通过，只有可解释的非阻塞 warning

@@ -34,7 +34,7 @@ const usage = `express.mjs scout --brief TEXT [--trace "A→B→C"] [--branch "B
   [--title TEXT] [--deckkit ID] [--dir FRESH] [--xdoc-bin PATH]
 express.mjs guide --deckkit ID [--types TYPE,TYPE]
 express.mjs prepare (--draft FILE | --content FILE --lock FILE) --dir FRESH
-  [--assets FILE] [--choreography FILE] [--pages auto|2,4] [--xdoc-bin PATH]
+  [--assets FILE] [--proof-source FILE] [--choreography FILE] [--pages auto|2,4] [--xdoc-bin PATH]
 express.mjs finish --dir RUN --review FILE --output FILE [--xdoc-bin PATH]
 See references/create/create-express.md for input and review fields.`
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
@@ -125,7 +125,7 @@ function guide(argv) {
     pages,
     process:
       'Keep a single overview. For three or more neighboring process pages, test a distinct example, comparison or input/action/output on one page before repeating arrows.',
-    next: 'express.mjs prepare --draft draft.json --dir prep1 --pages auto [--assets FILE] [--choreography FILE]. Continue to full Create only on prepared.',
+    next: 'express.mjs prepare --draft draft.json --dir prep1 --pages auto [--assets FILE] [--proof-source FILE] [--choreography FILE]. Continue to full Create only on prepared.',
   }
 }
 
@@ -225,6 +225,7 @@ function prepare(args) {
     '--content',
     contentPath,
     ...assetArgs,
+    ...(args['proof-source'] ? ['--proof-source', resolve(args['proof-source'])] : []),
     ...(build.status === 0 ? ['--patch', checkPatch] : []),
     '--json',
   ])
@@ -323,7 +324,7 @@ try {
     const flags =
       action === 'finish'
         ? ['review', 'output']
-        : ['draft', 'content', 'lock', 'assets', 'pages', 'choreography']
+        : ['draft', 'content', 'lock', 'assets', 'proof-source', 'pages', 'choreography']
     const options = Object.fromEntries(
       [...flags, 'dir', 'xdoc-bin'].map((k) => [k, { type: 'string' }]),
     )

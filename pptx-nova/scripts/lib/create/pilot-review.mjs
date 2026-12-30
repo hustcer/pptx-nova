@@ -271,15 +271,38 @@ export function checkAnchors(selected, input, kind, pages) {
   )
 }
 
+// Keep native order and exact EMUs. Only the generated slide prefix can change
+// when a selected page is inserted into the longer deck.
+export function anchorGeometry({ shapes }, index) {
+  const prefix = index === undefined ? null : 'S' + index + '_'
+  return hash(
+    shapes.map(({ name, shapeType, bbox, freeform }) => [
+      prefix && name?.startsWith(prefix) ? ['slide', name.slice(prefix.length)] : (name ?? null),
+      shapeType,
+      bbox,
+      freeform?.path ?? null,
+    ]),
+  )
+}
+
 export function verifyExpansion(request, input, kind) {
   const saved = read(request.decision)
   const current = checkPilot(saved.review, dirname(request.decision))
   need(current.status === 'expand' && hash(saved) === hash(current), 'decision rejected or stale')
-  const selected = read(current.review).evidence[current.choice]
+  const worksheet = read(current.review)
+  const selected = worksheet.evidence[current.choice]
+  const brief = read(worksheet.brief)
+  const dir = resolve(dirname(worksheet.brief), brief[current.choice])
+  const inspect = read(join(dir, 'design-inspect.json'))
+  need(hash(inspect) === selected.inspect, 'selected inspect changed')
   checkAnchors(selected, input, kind, request.pages)
   return {
     digest: hash({ current, pages: request.pages }),
-    anchors: request.pages.map((page, i) => ({ page, ...selected.pages[i] })),
+    anchors: request.pages.map((page, i) => ({
+      page,
+      png: selected.pages[i].png,
+      geometry: anchorGeometry(inspect.slides[i], kind === 'deckkit' ? i : undefined),
+    })),
   }
 }
 
@@ -288,7 +311,8 @@ export function verifyRenderedAnchors(pilot, dir, kind) {
   const inspect = read(join(dir, 'design-inspect.json'))
   for (const { page, png, geometry: expected } of pilot.anchors) {
     need(
-      geometry(inspect.slides[page - 1].shapes) === expected,
+      anchorGeometry(inspect.slides[page - 1], kind === 'deckkit' ? page - 1 : undefined) ===
+        expected,
       'expanded geometry changed at page ' + page,
     )
     if (kind === 'scene')

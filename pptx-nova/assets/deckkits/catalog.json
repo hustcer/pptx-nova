@@ -3,7 +3,7 @@
   "entries": [
     {
       "id": "consulting-dark",
-      "version": "2.4.0",
+      "version": "3.0.0",
       "path": "consulting-dark/consulting-dark.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",
@@ -654,7 +654,7 @@
     },
     {
       "id": "mckinsey-blue",
-      "version": "2.2.0",
+      "version": "3.0.0",
       "path": "mckinsey-blue/mckinsey-blue.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",
@@ -5906,7 +5906,7 @@
     },
     {
       "id": "midnight-pulse",
-      "version": "0.4.1",
+      "version": "1.0.0",
       "path": "midnight-pulse/midnight-pulse.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",
@@ -6320,7 +6320,7 @@
     },
     {
       "id": "sky-compass",
-      "version": "0.4.0",
+      "version": "1.0.0",
       "path": "sky-compass/sky-compass.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "default",
@@ -6823,7 +6823,7 @@
     },
     {
       "id": "teal-journal",
-      "version": "1.5.0",
+      "version": "2.0.0",
       "path": "teal-journal/teal-journal.kit.mjs",
       "designContract": "teal-journal/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
@@ -7280,7 +7280,7 @@
     },
     {
       "id": "blue-research",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "path": "blue-research/blue-research.kit.mjs",
       "designContract": "blue-research/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
@@ -8127,7 +8127,7 @@
     },
     {
       "id": "paper-scholar",
-      "version": "1.3.0",
+      "version": "2.0.0",
       "path": "paper-scholar/paper-scholar.kit.mjs",
       "designContract": "paper-scholar/design.json",
       "primitiveDependency": "core-primitives@0.1.0",
@@ -10461,7 +10461,7 @@
     },
     {
       "id": "citron-press",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "path": "citron-press/citron-press.kit.mjs",
       "primitiveDependency": "core-primitives@0.1.0",
       "readiness": "production",

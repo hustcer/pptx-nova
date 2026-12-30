@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { assertDesignValue } from '../shared/design-contract.mjs'
 import { compileScholarLayout, resolveScholarDeck } from './layouts.mjs'
-import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
+import { schematicDiagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 export const SCHOLAR_LAYOUTS = {
   diagram: { diagramWide: ['stage', 'body'], diagramRail: ['stage', 'body'] },
   cover: {
@@ -216,7 +216,7 @@ export const SCHOLAR_FAMILY = {
   },
   projectedBudgets: budgets,
   projectedProperties(design, family) {
-    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+    return family.role === 'diagram' ? { diagram: schematicDiagramSchema } : {}
   },
   projectedCapacities(d, f) {
     const c = d.scholar.capacity

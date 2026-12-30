@@ -1,3 +1,7 @@
+import {
+  assessVisualPlan,
+  checkLockedPlan,
+} from '../../../pptx-nova/scripts/lib/create/visual-plan.mjs'
 import { designReviewFixture } from '../helpers/design-review-fixtures.mjs'
 import { captureVisualBinding } from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
 import { test } from 'node:test'
@@ -209,6 +213,86 @@ test('repair only touches approved slots and rejects stale, protected or conflic
   )
   assert.throws(() => bindDecision(source, lock, bad, createDeck(bad).patch), /evidence differs/)
 })
+test('approved decision repair retains the locked outline and passes Express preflight with the same facts', () => {
+  const { lock, content, source, copy } = example()
+  const dir = mkdtempSync(join(tmpdir(), 'decision-plan-'))
+  const facts = join(dir, 'facts.json'),
+    contract = join(dir, 'deck_lock.json')
+  const input = join(dir, 'content.json'),
+    approved = join(dir, 'checked.json')
+  const revised = join(dir, 'revised')
+  content.slides[2].data.quote = lock.slides[2].purpose = '西线 26分钟'
+  content.slides[2].data.attribution = lock.slides[2].title = '旧结论'
+  for (const [i, slide] of lock.slides.entries())
+    slide.pageId = content.slides[i].pageId = 'day-' + i
+  lock.delivery = {
+    schemaVersion: 'pptx-nova-delivery/v1',
+    notes: [{ pageId: 'day-2', title: '旧结论', text: '核对周一的原始记录。' }],
+  }
+  Object.assign(lock.artDirection, { visualAnchor: '平均用时', intentionalRestraint: '仅比较周一' })
+  for (const slide of lock.slides)
+    Object.assign(slide, {
+      layoutIntent: '先读结论再核对时间',
+      visualDensity: 'medium',
+      proofObject: { kind: 'statement', proves: '比较同日两条线路' },
+    })
+  const outline = {
+    visualPlan: {
+      schemaVersion: 'pptx-nova-visual-plan/v1',
+      audience: '车队主管',
+      setting: '周报',
+      question: source.question,
+      answer: copy.claim,
+      requirements: [],
+    },
+    slides: structuredClone(lock.slides),
+    notes: ['Keep these notes'],
+  }
+  lock.visualPlanSha256 = assessVisualPlan(outline).planSha256
+  assert.ok(lock.visualPlanSha256)
+  writeJson(facts, source)
+  writeJson(input, content)
+  writeJson(contract, lock)
+  writeJson(approved, decisionChanges(source, lock, content))
+  const repair = [cli, 'repair', facts, contract, input, approved, revised]
+  writeJson(join(dir, 'outline.json'), { ...outline, notes: [] })
+  assert.match(runNodeStatus(repair, 1).stderr, /Outline changed/)
+  assert.equal(existsSync(revised), false)
+  const protectedOutline = structuredClone(outline)
+  protectedOutline.slides[2].displayTitleSource = 'user'
+  const protectedLock = { ...lock, visualPlanSha256: assessVisualPlan(protectedOutline).planSha256 }
+  writeJson(contract, protectedLock)
+  writeJson(approved, decisionChanges(source, protectedLock, content))
+  writeJson(join(dir, 'outline.json'), protectedOutline)
+  assert.match(runNodeStatus(repair, 1).stderr, /preserve user copy/)
+  assert.equal(existsSync(revised), false)
+  writeJson(contract, lock)
+  writeJson(approved, decisionChanges(source, lock, content))
+  writeJson(join(dir, 'outline.json'), outline)
+  runNode(repair)
+  const nextLock = join(revised, 'deck_lock.json'),
+    nextContent = join(revised, 'content.json')
+  const next = read(nextLock)
+  assert.notEqual(next.visualPlanSha256, lock.visualPlanSha256)
+  checkLockedPlan(next, nextLock, read(nextContent))
+  outline.slides[2].purpose = copy.evidence
+  outline.slides[2].title = copy.claim
+  assert.deepEqual(next.delivery.notes[0], { ...lock.delivery.notes[0], title: copy.claim })
+  assert.deepEqual(read(join(revised, 'outline.json')), outline)
+  const prepare = [
+    skillPath('scripts/cli/create/express.mjs'),
+    'prepare',
+    '--lock',
+    nextLock,
+    '--content',
+    nextContent,
+  ]
+  const missing = runNodeStatus([...prepare, '--dir', join(dir, 'missing')], 1)
+  assert.match(missing.stdout, /decisionProof needs --proof-source/)
+  const report = runNode([...prepare, '--proof-source', facts, '--dir', join(dir, 'prepared')])
+  assert.equal(JSON.parse(report.stdout).status, 'prepared')
+})
+
 test('source text must survive patch generation and native readback as a unique editable object', () => {
   const { source, lock, content } = example()
   const { patch } = createDeck(content)

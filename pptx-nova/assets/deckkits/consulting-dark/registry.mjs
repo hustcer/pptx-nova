@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { compileConsultingLayout, resolveConsultingDeck } from './layouts.mjs'
-import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
+import { schematicDiagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 
 export const CONSULTING_LAYOUTS = {
   diagram: { diagramWide: ['stage', 'body'], diagramRail: ['stage', 'body'] },
@@ -186,7 +186,7 @@ export const CONSULTING_FAMILY = {
   },
   projectedBudgets: consultingProjectedBudgets,
   projectedProperties(design, family) {
-    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+    return family.role === 'diagram' ? { diagram: schematicDiagramSchema } : {}
   },
   projectedCapacities(design, family) {
     const c = design.consulting.capacity

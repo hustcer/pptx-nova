@@ -87,7 +87,8 @@ against the visible table. A correct workbook does not verify a separate text bo
    `imageSlots`, for example `{"photo.1":"pond"}` on a single image page and
    `{"photo.1":"gate","photo.2":"pond"}` on a pair. On conflict, check all pages
    in `slotConflicts`. Preserve required restrictions and correct the placement.
-   Pass the same `--choreography FILE` as full Create for motion.
+   Pass the same `--choreography FILE` as full Create for motion. With `decisionProof`,
+   pass the same `--proof-source FILE` to prepare and full Create.
    Choreography uses zero-based `op.slide` indices. Both `scope` and `--pages` count from 1.
    If names are unknown, inspect prep1/static.patch.json even on a target error, then
    supply the real bindings and choreography in a fresh preparation. Keep motion requirements.

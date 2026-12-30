@@ -1220,6 +1220,7 @@ function runCreate(inputArgs) {
     const summary = readJson(artifacts.summary)
     validateCreateDelivery(summary, args, artifacts)
     if (summary.pilot !== pilot?.digest) throw Error('Pilot decision changed since build')
+    if (pilot) verifyRenderedAnchors(pilot, args.runDir, 'deckkit')
     checkLockedPlan(lock, args.lock, contentJson)
     story.checkAssets()
     const imageReport = verifyPictures(args, artifacts)

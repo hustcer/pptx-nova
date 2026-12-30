@@ -39,6 +39,25 @@ export function runJson(bin, args, { inspectFailure = false } = {}) {
   return data
 }
 
+export function completeDeliveryReport(report, sha256) {
+  return (
+    report?.schemaVersion === 'pptx-validation/v1' &&
+    report.profile === 'delivery' &&
+    report.inputSha256 === sha256 &&
+    Number.isSafeInteger(report.slideCount) &&
+    report.slideCount > 0 &&
+    Array.isArray(report.issues) &&
+    report.issues.every(
+      (issue) =>
+        issue?.code &&
+        issue.code !== 'issue-limit' &&
+        issue.message &&
+        ['error', 'warning'].includes(issue.severity),
+    ) &&
+    report.status === (report.issues.some((i) => i.severity === 'error') ? 'failed' : 'passed')
+  )
+}
+
 // Called only after the workflow has authorized these exact bytes. This receipt
 // attests package integrity; it cannot authorize a workflow or replace review.
 export function checkDelivery({
@@ -72,19 +91,9 @@ export function checkDelivery({
       { inspectFailure: !!proof },
     )
     if (
-      report?.schemaVersion !== 'pptx-validation/v1' ||
-      report.profile !== 'delivery' ||
-      !(report.status === 'passed' || (proof && report.status === 'failed')) ||
-      report.inputSha256 !== sha256 ||
-      !Array.isArray(report.issues) ||
+      !completeDeliveryReport(report, sha256) ||
       report.issues.some(
-        (issue) =>
-          !issue?.code ||
-          !issue.message ||
-          !(
-            issue.severity === 'warning' ||
-            (report.status === 'failed' && issue.severity === 'error' && reviewableFinding(issue))
-          ),
+        (issue) => issue.severity === 'error' && !(proof && reviewableFinding(issue)),
       )
     )
       throw Error('Invalid, blocked or stale xdoc delivery validation')

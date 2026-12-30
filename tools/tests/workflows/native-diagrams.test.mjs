@@ -11,6 +11,7 @@ import {
   diagramContent,
   diagramPages,
 } from '../../../pptx-nova/scripts/lib/create/diagram-input.mjs'
+import { validateDeckkitContent } from '../../../pptx-nova/assets/deckkits/shared/validate-deckkit.mjs'
 import { diagramSchema } from '../../../pptx-nova/scripts/lib/create/diagram-schema.mjs'
 import { planDiagram } from '../../../pptx-nova/scripts/lib/create/diagram-layout.mjs'
 import { diagramReadback } from '../../../pptx-nova/scripts/lib/create/diagram-readback.mjs'
@@ -672,6 +673,40 @@ test('cross-layer architecture, multi-level hierarchy and branching process comp
     },
   ]) {
     assert.throws(() => plan(bad))
+  }
+})
+
+test('hosts without image placement reject unused page bindings even on the cover', () => {
+  for (const id of ['consulting-dark', 'mckinsey-blue']) {
+    const content = read(skillPath(`assets/deckkits/${id}/examples/content.json`))
+    content.slides[0].imageSlots = { 'photo.1': 'unused' }
+    assert.equal(validateDeckkitContent(content, { mode: 'delivery' }).valid, false, id)
+    assert.throws(() => kits[id](content), /imageSlots/)
+  }
+})
+
+test('standard content validation and rendering reject unconsumed diagram assets and unsupported photos', () => {
+  for (const [id, build] of Object.entries(kits)) {
+    const content = diagramContent(id, fixture({ kind: 'process', steps: ['A', 'B'] }))
+    const slide = content.slides[0]
+    const validate = () => validateDeckkitContent(content, { mode: 'delivery' }).valid
+    assert.equal(validate(), true, id)
+    slide.imageSlots = { 'photo.1': 'image' }
+    assert.equal(validate(), false, id)
+    assert.throws(() => build(content), id)
+    if (id === 'cartesian' || id === 'editorial-photo') continue
+    slide.data.diagram = {
+      kind: 'annotated',
+      imageSlot: 'photo.1',
+      parts: [
+        { label: 'A', note: 'a', pin: [0.2, 0.2] },
+        { label: 'B', note: 'b', pin: [0.8, 0.8] },
+      ],
+    }
+    delete slide.imageSlots
+    assert.equal(validate(), false, id)
+    assert.throws(() => build(content), id)
+    assert.throws(() => plan(slide.data.diagram), /bound asset/)
   }
 })
 

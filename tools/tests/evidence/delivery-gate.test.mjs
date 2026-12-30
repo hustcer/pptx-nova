@@ -54,6 +54,7 @@ test('native validation blocks failed, stale, incomplete and contradictory repor
   for (const change of [
     { status: 'unknown' },
     { issues: null },
+    { issues: [{ severity: 'warning', code: 'issue-limit', message: 'Findings truncated' }] },
     { slideCount: 2 },
     { inputSha256: '0'.repeat(64) },
     { issues: [{ severity: 'error', code: 'broken', message: 'Broken relationship' }] },

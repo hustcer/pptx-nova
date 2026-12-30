@@ -1038,6 +1038,8 @@ export function resolveMckDeck(design, content) {
   for (const [s, slide] of content.slides.entries()) {
     const f = design.mck.families[slide.type]
     if (!f) throw Error(`slides[${s}]: unregistered McKinsey role ${slide.type}`)
+    if (slide.imageSlots !== undefined)
+      throw Error(`slides[${s}]: mckinsey-blue does not accept imageSlots`)
     const schema = JSON.parse(
       readFileSync(new URL(`./schemas/${slide.type}.schema.json`, import.meta.url)),
     )

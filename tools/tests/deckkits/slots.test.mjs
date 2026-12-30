@@ -3,6 +3,28 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runNode, skillPath } from '../helpers/common.mjs'
 
+test('only diagram hosts with photo placement expose imageSlot and pin in their schemas', () => {
+  const hosts = {
+    cartesian: 'cartesianSceneSlide',
+    'editorial-photo': 'photoStorySlide',
+    'midnight-pulse': 'pulseDiagramSlide',
+    'sky-compass': 'skyDiagramSlide',
+    'teal-journal': 'journalDiagramSlide',
+    'paper-scholar': 'scholarDiagramSlide',
+    'blue-research': 'researchDiagramSlide',
+    'mckinsey-blue': 'mckDiagramSlide',
+    'consulting-dark': 'diagramSlide',
+  }
+  for (const [id, type] of Object.entries(hosts)) {
+    const path = skillPath(`assets/deckkits/${id}/schemas/${type}.schema.json`)
+    const { oneOf } = JSON.parse(readFileSync(path)).properties.diagram
+    const { properties } = oneOf.find((branch) => branch.properties.kind.const === 'annotated')
+    const photo = id === 'cartesian' || id === 'editorial-photo'
+    assert.equal(Object.hasOwn(properties, 'imageSlot'), photo, id)
+    assert.equal(Object.hasOwn(properties.parts.items.properties, 'pin'), photo, id)
+  }
+})
+
 test('DeckKit slot reference preserves schema enums for authoring controls', () => {
   const result = runNode([
     skillPath('scripts/cli/deckkits/slots.mjs'),

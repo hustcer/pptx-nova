@@ -125,8 +125,9 @@ Inspect `lockFields` for each change. The repair updates those matching lock str
 with the mapped content field. If any match is incidental, revise manually.
 An empty diff writes nothing. A stale check, an edited list or a protected user field stops
 repair. Preserve all user wording even when the source flag is absent. The command writes
-fresh inputs from the lock slides and records the changes. Keep independent outline notes
-and asset dependencies separately. Run normal Create on the revised inputs in a fresh run.
+fresh inputs and records the changes. With a locked visual plan it retains the external
+outline, updates matching approved fields and verifies the new digest. Reconcile stale or
+conflicting plans before retrying. Keep external asset dependencies separately. Run normal Create on the revised inputs in a fresh run.
 For an existing PPTX with manual edits use Edit and its preservation contract.
 
 If a previous full Create draft exists, verify the local change before reviewing the result.

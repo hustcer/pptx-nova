@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { diagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
+import { schematicDiagramSchema } from '../../../scripts/lib/create/diagram-schema.mjs'
 import { assertDesignValue } from '../shared/design-contract.mjs'
 import { compileSkyLayout, resolveSkyDeck } from './layouts.mjs'
 export const SKY_LAYOUTS = {
@@ -203,7 +203,7 @@ export const SKY_FAMILY = {
   },
   projectedBudgets: budgets,
   projectedProperties(design, family) {
-    return family.role === 'diagram' ? { diagram: diagramSchema } : {}
+    return family.role === 'diagram' ? { diagram: schematicDiagramSchema } : {}
   },
   projectedCapacities(d, f) {
     const c = d.sky.capacity

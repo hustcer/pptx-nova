@@ -34,27 +34,35 @@ test('refurbishment delivery requires the reviewed previews and replays the comp
   assert.match(rejected.stdout, /completed visual review/)
   assert.equal(existsSync(unreviewed), false)
   const review = join(f.runDir, 'visual_review.json')
-  runNodeStatus(
-    [
-      skillPath('scripts/cli/review/visual-review.mjs'),
-      '--run-dir',
-      f.runDir,
-      '--mode',
-      'refurbish',
-      '--reviewer',
-      'reviewer',
-      '--slides-reviewed',
-      '1',
-      '--contact-sheet',
-      summary.artifacts.contactSheet,
-      '--previews',
-      summary.artifacts.previews,
-      ...[...REVIEW_CHECKS, 'targetDeckkitApplied'].flatMap((name) => ['--check', name + '=pass']),
-      '--output',
-      review,
-    ],
-    0,
-  )
+  const recordReview = [
+    skillPath('scripts/cli/review/visual-review.mjs'),
+    '--run-dir',
+    f.runDir,
+    '--mode',
+    'refurbish',
+    '--reviewer',
+    'reviewer',
+    '--slides-reviewed',
+    '1',
+    '--contact-sheet',
+    summary.artifacts.contactSheet,
+    '--previews',
+    summary.artifacts.previews,
+    ...[...REVIEW_CHECKS, 'targetDeckkitApplied'].flatMap((name) => ['--check', name + '=pass']),
+    '--output',
+    review,
+  ]
+  for (const path of [
+    join(summary.artifacts.previews, 'slide-001.png'),
+    summary.artifacts.contactSheet,
+  ]) {
+    const original = readFileSync(path)
+    writeFileSync(path, Buffer.alloc(original.length, 1))
+    assert.match(runNodeStatus(recordReview, 1).stderr, /preview evidence has changed/)
+    assert.equal(existsSync(review), false)
+    writeFileSync(path, original)
+  }
+  runNodeStatus(recordReview, 0)
   const deliver = (name) => [
     skillPath('scripts/cli/review/deliver.mjs'),
     '--workflow',

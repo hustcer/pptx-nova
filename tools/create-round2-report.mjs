@@ -180,16 +180,61 @@ function evidence(attempt, untilNextBuildMs, protocol) {
   }
 }
 
+function trialEvidence(folder, protocol) {
+  const audit = join(folder, 'trial-audit')
+  const { manifest, binding } = readBoundVisualEvidence(
+    join(audit, 'manifest.json'),
+    join(folder, 'selection.pptx'),
+    'standard',
+  )
+  verifyRenderContext(manifest, protocol)
+  const images = binding.artifacts
+    .filter((a) => a.subjectId === 'candidate' && a.mimeType === 'image/png')
+    .sort((a, b) => a.slide - b.slide)
+  need(manifest.policyId === 'pptx-visual-oracle-create/v1', 'Unexpected trial policy')
+  return { manifest, binding, images }
+}
+
+function scoutEvidence(folder, protocol) {
+  const report = read(join(folder, 'scout.json'))
+  const { status, previewKit, rendered, decision } = report
+  need(
+    report.deliveryReady === false && previewKit && typeof rendered === 'boolean',
+    'Invalid scout report',
+  )
+  if (rendered) {
+    const { manifest, binding, images } = trialEvidence(folder, protocol)
+    need(
+      binding.slideCount === 1 &&
+        images.length === 1 &&
+        realpathSync(report.png) === realpathSync(join(folder, 'trial-audit', images[0].path)) &&
+        decision === manifest.decision.action &&
+        status === (decision === 'proceed' ? 'preview' : 'review-required'),
+      'Scout evidence drift',
+    )
+  } else {
+    need(status === 'preview-unavailable' && !report.png && !decision, 'Invalid failed scout')
+  }
+  return { status, previewKit, rendered, decision }
+}
+
 // Count saved preflight reports separately. A failed input can cost time without
 // producing a Create attempt. Local renders never belong to the full-deck counts.
-function preparations(dir, protocol) {
+function localTrials(dir, protocol) {
   const work = join(dir, 'work')
-  return readdirSync(work, { withFileTypes: true }).flatMap((entry) => {
+  const scouts = []
+  const preparations = readdirSync(work, { withFileTypes: true }).flatMap((entry) => {
     if (!entry.isDirectory()) return []
     const folder = join(work, entry.name)
     const path = join(folder, 'preflight.json')
     const audit = join(folder, 'trial-audit')
     const manifestPath = join(audit, 'manifest.json')
+    const marker = join(folder, 'trial.json')
+    if (existsSync(marker) && read(marker).purpose === 'scout') {
+      need(!existsSync(path), 'Conflicting scout and preparation reports')
+      scouts.push({ name: entry.name, ...scoutEvidence(folder, protocol) })
+      return []
+    }
     if (!existsSync(path)) {
       need(!existsSync(manifestPath), 'Missing local trial preflight in ' + folder)
       return []
@@ -204,18 +249,9 @@ function preparations(dir, protocol) {
     if (sampledPages !== undefined)
       need(isDeepStrictEqual(sampledPages, localPages ?? []), 'Auto trial selection drift')
     if (preview) {
-      const { manifest, binding } = readBoundVisualEvidence(
-        manifestPath,
-        join(folder, 'selection.pptx'),
-        'standard',
-      )
-      verifyRenderContext(manifest, protocol)
-      const images = binding.artifacts
-        .filter((a) => a.subjectId === 'candidate' && a.mimeType === 'image/png')
-        .sort((a, b) => a.slide - b.slide)
+      const { manifest, binding, images } = trialEvidence(folder, protocol)
       need(
-        manifest.policyId === 'pptx-visual-oracle-create/v1' &&
-          binding.slideCount === localPages.length &&
+        binding.slideCount === localPages.length &&
           images.length === localPages.length &&
           images.every(
             (image, i) =>
@@ -256,6 +292,7 @@ function preparations(dir, protocol) {
       },
     ]
   })
+  return { preparations, scouts }
 }
 
 function row(state) {
@@ -288,7 +325,7 @@ function row(state) {
   return {
     name,
     workflow,
-    preparations: preparations(dir, state.protocol),
+    ...localTrials(dir, state.protocol),
     beforeFirstBuildMs: starts.length ? starts[0].at - state.events[0].at : null,
     commit,
     cli,

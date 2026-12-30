@@ -134,6 +134,23 @@ export const diagramSchema = {
   }),
 }
 
+// Hosts without photo placement expose only the schematic form of annotated diagrams.
+export const schematicDiagramSchema = {
+  type: 'object',
+  oneOf: diagramSchema.oneOf.map((branch) => {
+    if (branch.properties.kind.const !== 'annotated') return branch
+    return {
+      ...branch,
+      description: 'Stacked parts with callouts',
+      properties: {
+        kind: branch.properties.kind,
+        parts: list(record({ label: text, note: text }), 2, 4),
+        emphasis: branch.properties.emphasis,
+      },
+    }
+  }),
+}
+
 export function diagramBranch(kind) {
   const branch = diagramSchema.oneOf.find((b) => b.properties.kind.const === kind)
   if (!branch) throw Error('Unknown diagram kind. Choose ' + Object.keys(definitions).join(', '))

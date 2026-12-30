@@ -425,6 +425,8 @@ shape 在 PowerPoint Selection Pane 里能看到 name；设计师常给关键 sh
 `type` 取值：`title / ctrTitle / body / subTitle / dt / sldNum / ftr / hdr /
 obj / chart / tbl / clipArt / dgm / media / sldImg / pic`。
 `idx` 是 OOXML placeholder 的身份属性，不是数组下标；它只能与同层 `placeholder` 一起提供。
+复制整页后，重新 inspect 并填充新页已有的占位符。同页 `duplicate-shape` 即使分配了新 shape ID，
+仍可能因占位符身份重复而被拒绝，复制含占位符的组也一样。额外内容可用普通形状承载。
 诊断继承时，slide 上显式 `p:ph/@idx` 必须精确匹配 layout；匹配失败不借用同类型的另一
 placeholder，也不绕过 layout 去借 master shape 的几何。省略 idx 与 Office 的 master-only
 sentinel `4294967295` 有不同继承规则；全局文本默认值仍可能适用。保留显式零宽/零高，

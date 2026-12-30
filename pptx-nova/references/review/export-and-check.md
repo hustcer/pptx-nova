@@ -268,6 +268,14 @@ for triage or `--detail issues` for findings when available. These return
 For every mode, use the complete `pptx-visual-evidence/v1` at the expected
 `manifestPath` inside this run for the gate. A compact receipt alone cannot pass it.
 
+For quick triage, compare `fontDiagnostics[]` by subject for substitutions, glyph fallback,
+missing glyphs and synthetic bold. Check `truncated` before relying on sampled examples.
+`pixelDifferences[]` lists all compared slides. For matching dimensions, `diffRatio > 0`
+indicates pixels above the channel threshold. Locate the page by `slide` and follow
+`evidenceId` to the evidence. If dimensions differ or the ratio is null or absent,
+check the manifest for the comparison outcome. After a renderer upgrade, render both decks again
+with the same runtime and field date.
+
 Interpret the result in this order:
 
 If the command fails with `--json`, retain its stdout error report even when
@@ -584,6 +592,13 @@ Omit `--map` for same-number pairing. The direct command defaults to 72 DPI. Wor
 continues to use the comparison evidence and DPI policy of its runner.
 
 ## Preflight Checks
+
+For a read-only whole-deck integrity check, when the action is available, run
+`xdoc pptx validate deck.pptx --profile delivery --json`. Reuse a native report from
+the same run for identical bytes. Require exit 0, `pptx-validation/v1`, profile `delivery`,
+status `passed` and a matching `inputSha256` to report a native pass. On exit 3 inspect
+`issues[]` by part and rule if a report exists. Missing reports and `issue-limit`
+leave validation incomplete. Static validation cannot establish visual quality or playback.
 
 For fonts, links, and compatibility:
 

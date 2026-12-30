@@ -920,8 +920,12 @@ fallback。
 `bind-data.bindings[]` 中的 chart binding 使用相同策略。组合布局不兼容、未知标记或
 依赖特定工作簿格式时，保留模式可能在写入前拒绝。仅在任务允许重建时选择
 `preserveFormatting: false`，检查 `chart-formatting-reset` 并回读图表和工作簿。
+旧版未披露 `preserveFormatting` 时，先从实际 dry-run 和候选回读验证行为。
+
 经典日期轴用 `YYYY-MM-DD`，日期须落在该图表日期系统允许的范围内。
-旧版未披露该字段时，先从实际 dry-run 和候选回读验证行为。
+此类图表保留格式刷新被拒时，先查嵌入工作簿是否有多张表、A 列是否混用日期和其他类型、
+非分类公式是否引用 A 列或使用无效范围，以及日期轴数字格式是否启用 `sourceLinked`。
+回读时同时核对 `c:dateAx` 和工作簿 A 列日期格式，避免仅凭预览判断刷新成功。
 
 ```json
 {

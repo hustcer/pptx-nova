@@ -187,13 +187,12 @@ Use these only to choose the entry reference; the routing table owns details.
   different slide sizes, and the workflow must not invent `opResults` or silently fit donor geometry.
   Verify independent notes/chart/workbook/classic palette ownership and copied navigation as
   described in `references/edit/template-following.md`; equal previews do not prove editing isolation.
-- **Export / diff / preview / check**: use `references/review/export-and-check.md`. Run semantic diff once on a stable
-  candidate; only reliable changes are machine facts. Preview is for inspection, while the canonical
-  visual evidence consumed through the applicable workflow gate remains the delivery authority. For compact `visual-audit` results, pass the full on-disk `manifest.json` to the gate.
+- **Export / diff / preview / check**: see [Preflight Checks](references/review/export-and-check.md#preflight-checks) for read-only package validation with `xdoc pptx validate` when available.
+  Run semantic diff once on a stable candidate. Only reliable changes are machine facts. For compact `visual-audit` results, pass the full on-disk `manifest.json` to the gate.
+  Preview is for inspection, while the canonical visual evidence consumed through the applicable workflow gate remains the delivery authority.
   Check action-specific DPI limits and defaults. Refresh renders after upgrades or calendar changes per `references/review/fidelity-diagnosis.md`.
   For clickable PDF navigation, use `references/review/export-and-check.md#verify-links-and-navigation`.
-  For input quota or authorization failures, follow `references/runtime/troubleshooting.md#conversion-input-quotas-and-authorization-failures`;
-  use the local CLI contract, keeping SDK product limits and proposed APIs separate.
+  For [quota or authorization failures](references/runtime/troubleshooting.md#conversion-input-quotas-and-authorization-failures), use the local CLI contract. SDK limits and proposed APIs have separate scope.
 - **ChartEx or structural risk**: bind the specialized audit and PowerPoint-native evidence when
   required; an unavailable optional evidence route is disclosed risk, not invented proof.
 - **Chart numeric precision**: follow `references/content/charts.md`'s numeric checks for long labels, extreme

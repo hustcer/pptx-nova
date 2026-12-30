@@ -319,6 +319,12 @@ phase、目标、行为顺序、时长、可见性边界或额外 metadata）仍
 `editable` 与 `unsupportedReason` 处理。apply 后核对偏移、稳定 ID、目标和后继 `after-previous` 延迟，
 实际播放检查中间位置、保持态及反向返回态。生成与 Viewer 播放通过不能代替 PowerPoint 回存、播放认证。
 
+## 擦除方向与退出时长
+
+`wipe` / `wipe-out` 按起始边填写方向（如从左侧开始用 `from-left`），无需反转。
+`wipe-out` 在 inspect 中回读为 `effect: "wipe"`、`phase: "exit"`。调整时长后核对
+稳定 ID 和 `durationMs`，播放验收时检查退出结束后对象是否保持隐藏。
+
 ## 原生 fly 的有限边界
 
 若当前运行时披露原生 fly，新建 `fly` / `fly-out` 使用两个固定端点的 `ppt_x` / `ppt_y` 行为；
@@ -343,7 +349,7 @@ inspect 把它们归为一个逻辑动画，不应按两个属性重复计算 du
 ```
 
 时长编辑应保留坐标公式、并行目标和稳定 ID，并重算退出末尾的短暂隐藏行为。旧 `slide(...)` filter
-形态仍可安全编辑；只有显式替换效果时才可能切换形态，不批量改写未触达效果。wipe 的方向映射不随 fly 改变。
+形态仍可安全编辑；只有显式替换效果时才可能切换形态，不批量改写未触达效果。
 陌生公式、额外 keyframe、混合目标、额外属性动画、背景/chart target 或复杂共享 wrapper 都应保留；
 以 inspect 的 `editable` 为准，不能仅凭 `effect: "fly"` 推断可编辑。
 

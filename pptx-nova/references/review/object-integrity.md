@@ -150,10 +150,15 @@ paragraph before/after spacing and line spacing; font size or space-after alone 
 master controlling list height. Align markers with their rows and keep clearance above footers.
 
 An in-bounds text frame, unchanged text, `vision=0` or a small contact-sheet thumbnail does not
-prove the final line fits or a table is balanced. Review affected pages at readable size before
-recording spacing/asset fit as passing. Use the workflow's canonical renders and changed-slide
-policy; this rule does not add another full-deck render to a localized edit. Diagnose unexplained
-renderer differences through [fidelity diagnosis](fidelity-diagnosis.md) before altering content.
+prove the final line fits, a table is balanced or a caption strip has clean optical margins.
+When text sits in a band below or beside a painted surface, image edge, rule or cast shadow,
+check both sides of the band—clearance from the painted edge and its shadow falloff as well as
+clearance from the slide edge. Re-inspect every slide whose positions changed to clear a
+`text-edge-margin` or overflow warning, even after machine findings drop to zero. Review affected
+pages at readable size before recording spacing/asset fit as passing. Use the workflow's canonical
+renders and changed-slide policy; this rule does not add another full-deck render to a localized
+edit. Diagnose unexplained renderer differences through [fidelity diagnosis](fidelity-diagnosis.md)
+before altering content.
 
 ## Verify preserved content at object scope
 

@@ -316,6 +316,7 @@ export function prepareDesignContext(options = {}) {
       questions: [
         'What leads the eye in three seconds, and does the content deserve that emphasis?',
         'Is the actual proof legible at presentation size, including CJK/Latin line breaks?',
+        'Do captions, labels and text strips clear nearby painted edges, dividers and cast shadows with balanced padding, especially after any margin-fix shift?',
         'Does the overview vary composition and density while staying in one visual system?',
         'Which in-scope page is weakest, and what exact change will improve it?',
       ],

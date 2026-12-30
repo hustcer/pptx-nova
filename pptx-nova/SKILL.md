@@ -361,7 +361,10 @@ These rules apply to all new decks, including Express and Studio:
 - For creation, translation, refurbishment and reconstruction, validate the staged candidate before any review. Use the runner's guarded repair pass, then revalidate and regenerate all downstream evidence on the resulting bytes. Report remaining warnings with locations. Stop on errors, incomplete evidence or observed Repair. Never infer safe opening from a preview.
 - Create requires zero high/medium vision issues, consistent semantic reports with at least 82 source and 81 normalized rules, and explicit dry-run/apply issue arrays. Every residual semantic finding must match an individual delivery warning on the same bytes. Older runtimes require zero semantic issues.
   Image and PDF reconstruction follows the same semantic gate. A high or medium layout finding requires an authorized candidate render with an explicit review of the finding against the supplied source, including any limitation the user accepts.
-- Check rendered contrast and `textFit` in Create, Edit and Translation. Review every PNG for wraps, overlap, fonts, occlusion, chrome and composition.
+- Check rendered contrast and `textFit` in Create, Edit and Translation. Review every PNG for wraps,
+  overlap, fonts, occlusion, chrome and composition, and re-inspect slides whose positions moved to
+  clear margin/overflow warnings even after machine findings hit zero so text stays clear of
+  adjacent painted edges, rules and cast shadows.
   Resolve alerts before recording `--check textFit=pass` per `references/review/export-and-check.md`.
 - Give peers semantic icons or specific visuals. Add maintained components for missing slots.
   Follow kit rules. Number only sequences, ranks or references.

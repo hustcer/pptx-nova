@@ -63,8 +63,11 @@ The context report is an aid, not a second lock or an executable edit plan.
   Inspect complex CJK glyphs at the rendered weight: matched font names and no overflow do not
   prove open counters or distinct strokes. Re-render after changing the font environment.
 - **Composition:** use the established grid, optical alignment and purposeful grouping. Leave room
-  around a substantial subject. Fix measure and grouping before shrinking text; change/split layouts
-  only within scope and preserve all required facts. Respect registered kit capacities and constants.
+  around a substantial subject. When captions, labels or footers sit in a strip beside a painted
+  surface, tabletop, photo border, divider rule or cast shadow, balance top/bottom (or left/right)
+  padding inside that strip and keep text clear of soft shadow falloff—not merely inside the slide's
+  outer safe margin. Fix measure and grouping before shrinking text; change/split layouts only within
+  scope and preserve all required facts. Respect registered kit capacities and constants.
 - **Color:** give accents a clear role and maintain readable contrast. Preserve business/evidence
   meanings in charts and diagrams. A different accent for every peer creates noise unless it encodes data.
 - **Specificity:** use actual data, native relationships, authentic supplied imagery or concrete input/output
@@ -96,9 +99,13 @@ as identity references, not permission to modify them. For Refurbish compare bot
 showcase. For long/new systems, resolve a representative cover, evidence page and dense page before expansion.
 
 Assess the rendered design before letting a green machine report anchor judgment. Ask the context report's
-questions and name the weakest in-scope page. Record concrete findings: page/object, visible problem,
-effect on the audience, exact proposed repair and what must stay intact. Avoid generic “looks premium”
-or passing observations copied from examples. Then reconcile machine facts and batch the source fixes.
+questions and name the weakest in-scope page. Whenever coordinates move inward to clear an automated
+`text-edge-margin`, overflow or overlap warning, re-inspect that exact slide at full size even after
+its machine findings drop to zero: inward nudges commonly crowd the opposite edge (a divider,
+surface border, cast shadow or sibling block) while turning the static check green. Record concrete
+findings: page/object, visible problem, effect on the audience, exact proposed repair and what must
+stay intact. Avoid generic “looks premium” or passing observations copied from examples. Then
+reconcile machine facts and batch the source fixes.
 
 Reuse canonical renders and workflow review records. Changed candidate/manifest bytes invalidate old
 reviews; do not swap hashes by hand. Create retains its bound `design_review.json` and finalization;

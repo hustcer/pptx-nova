@@ -230,3 +230,12 @@ test('archiving an already chosen experimental kit remains advisory without rela
   assert.deepEqual(record.candidates, [])
   assert.equal(record.deliveryAuthorized, false)
 })
+
+test('design review questions check band-edge and shadow clearance after margin shifts', async () => {
+  const result = await context({ workflow: 'create', brief: '东方美学画册', language: 'zh' })
+  assert.ok(
+    result.review.questions.some(
+      (q) => /painted edges|cast shadows/i.test(q) && /margin-fix/i.test(q),
+    ),
+  )
+})

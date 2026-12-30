@@ -141,7 +141,7 @@ its authoring support. A capability's partial render/verify status is not proof 
 
 1. Fill the chosen kit's semantic icon slots during content authoring. Build the layout patch once
    to resolve actual object names, using the standard `cli/create/build.mjs --deckkit <id>
-<run-dir>/content.json --output <run-dir>/motion-layout.patch.json` (and the same `--assets` when
+   <run-dir>/content.json --output <run-dir>/motion-layout.patch.json` (and the same `--assets` when
    used). This is a cheap layout build, not an additional full-deck render.
 2. Write `choreography.json` against those names. Include the baseline slide transitions, selected
    semantic builds and applicable Morph pairs. One `set-slide-animations` replacement list per

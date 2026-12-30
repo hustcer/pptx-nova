@@ -1,6 +1,6 @@
 # Citron Press golden review
 
-Reviewed with xdoc `0.39.0 (d00d3b52)` (SHA256 `530d4b13e5824d604755de3a339e7db1788edc11b964a0b5c1a0ab128da1f454`), frozen field date `2026-12-24` (version `0.1.0`). The 12-page Create visual audit (`--visual-mode create --rendered-contrast standard`) on the live benchmark golden PPTX (`SHA256 b553dfb01bf4c6bb7bcafc96590bf4f90740db44c8309c8a5b0319068fb3421e`, 47,414 bytes) returned `proceed` with 0 high, 0 medium, and 0 low findings (325 rendered contrast samples measured, 0 evidence gaps), `design-readback` passed across 359 objects, 2 native charts, and 1 native table, `check-reuse --picture-inspect` verified all 7 transparent `pictureFill` rectangles, and `review-ledger.mjs --check` passed 12/12 pages.
+Reviewed with xdoc `0.50.0 (d00d3b52)` (SHA256 `530d4b13e5824d604755de3a339e7db1788edc11b964a0b5c1a0ab128da1f454`), frozen field date `2026-12-24` (version `0.1.0`). The 12-page Create visual audit (`--visual-mode create --rendered-contrast standard`) on the live benchmark golden PPTX (`SHA256 b553dfb01bf4c6bb7bcafc96590bf4f90740db44c8309c8a5b0319068fb3421e`, 47,414 bytes) returned `proceed` with 0 high, 0 medium, and 0 low findings (325 rendered contrast samples measured, 0 evidence gaps), `design-readback` passed across 359 objects, 2 native charts, and 1 native table, `check-reuse --picture-inspect` verified all 7 transparent `pictureFill` rectangles, and `review-ledger.mjs --check` passed 12/12 pages.
 
 ## Page review (canonical PNGs + zoomed crops)
 

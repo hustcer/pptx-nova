@@ -44,6 +44,6 @@
 | 门铃   | bell/work 下的 run6、run7、run8        |    250.0 | 否           | 通过 / 通过                |
 | 书店   | books/work 下的 run3、run4、run5、run6 |    246.1 | 否           | 通过 / 通过                |
 
-本机实验目录为 `.tmp/transfer-CY1obpr1/`。protocol.json 保存预设问题与分级规则，environment.json 记录启动参数和 1148 份技能文件的哈希，四会话结束时复核未变。模型 gpt-6.3-astra，low，xdoc 0.39.0 (1099fe60)，字段日期 2026-12-28。首次整稿指首次产生十张完整渲染图，不含准备失败与局部试排。四会话并发，耗时包括独立会话内的重试，不计结束后的统一 PowerPoint 核验，不与 Express 单机速度目标比较。
+本机实验目录为 `.tmp/transfer-CY1obpr1/`。protocol.json 保存预设问题与分级规则，environment.json 记录启动参数和 1148 份技能文件的哈希，四会话结束时复核未变。模型 gpt-6.3-astra，low，xdoc 0.50.0 (1099fe60)，字段日期 2026-12-28。首次整稿指首次产生十张完整渲染图，不含准备失败与局部试排。四会话并发，耗时包括独立会话内的重试，不计结束后的统一 PowerPoint 核验，不与 Express 单机速度目标比较。
 
 共 11 次整稿构建，首次机器通过 1/4，最后发布 4/4。四个成品与对应受审候选字节相同。首末稿逐页 PNG 共 9 页变化。report/index.html 汇集关键页、首末稿和文件，report/evidence.json 保留页面哈希与任务记录。打开无修复提示不代表实机播放或保存重开成功。每题仅一次，读图分级来自单一 Agent 复核，未进行真人计时或盲评。

@@ -20,4 +20,4 @@ for coverage, font substitutions, limits, evidence paths and superseded samples.
 
 ## Picture template 0.3.0 · 2026-12-24
 
-Reviewed the 8 canonical pages with xdoc 0.39.0 (7ffd11a5). On page 1, the empty pic control sits above the ratio label with no fill. The label is visible in the empty template and covered by an opaque test fill. The low static findings leave the Create decision at `require-human-confirmation`. No high or medium vision issues. PowerPoint insertion and photographic crop were not tested in this run.
+Reviewed the 8 canonical pages with xdoc 0.50.0 (7ffd11a5). On page 1, the empty pic control sits above the ratio label with no fill. The label is visible in the empty template and covered by an opaque test fill. The low static findings leave the Create decision at `require-human-confirmation`. No high or medium vision issues. PowerPoint insertion and photographic crop were not tested in this run.

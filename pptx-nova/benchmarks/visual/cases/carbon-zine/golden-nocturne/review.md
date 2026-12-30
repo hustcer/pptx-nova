@@ -1,6 +1,6 @@
 # Carbon Zine golden review
 
-Reviewed with xdoc `0.39.0 (d00d3b52)` (SHA256 `530d4b13e5824d604755de3a339e7db1788edc11b964a0b5c1a0ab128da1f454`), frozen field date `2026-12-24` (version `0.1.0`). The 12-page Create visual audit (`--visual-mode create --rendered-contrast standard`) returned `proceed` with 0 high, 0 medium, and 0 low findings (259 rendered contrast samples measured, 0 evidence gaps), `design-readback` passed, `check-reuse --picture-inspect` verified all 20 transparent `pictureFill` rectangles, and the output PPTX size is 45 KB.
+Reviewed with xdoc `0.50.0 (d00d3b52)` (SHA256 `530d4b13e5824d604755de3a339e7db1788edc11b964a0b5c1a0ab128da1f454`), frozen field date `2026-12-24` (version `0.1.0`). The 12-page Create visual audit (`--visual-mode create --rendered-contrast standard`) returned `proceed` with 0 high, 0 medium, and 0 low findings (259 rendered contrast samples measured, 0 evidence gaps), `design-readback` passed, `check-reuse --picture-inspect` verified all 20 transparent `pictureFill` rectangles, and the output PPTX size is 45 KB.
 
 ## Page review (canonical PNGs + zoomed crops + macOS PowerPoint native export)
 

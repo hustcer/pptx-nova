@@ -104,7 +104,7 @@ pptx-nova 可以把试稿、审查和改稿放在同一批原生对象上。**�
 
 ### 两个小实验：通过检查之后还要看什么
 
-本次在 `8281b26e` 上用 xdoc `0.39.0 (807bc365)` 试作，沿用园林 B 候选，SHA-256 为 `7f09cdc927fe3b06de8215f791fcbd0697ee06dff8445703787adc809f9ae096`。以下是局部能力验证，未替换已交付的整稿。
+本次在 `8281b26e` 上用 xdoc `0.50.0 (807bc365)` 试作，沿用园林 B 候选，SHA-256 为 `7f09cdc927fe3b06de8215f791fcbd0697ee06dff8445703787adc809f9ae096`。以下是局部能力验证，未替换已交付的整稿。
 
 **第 6 页，保留文字、表格和版心，仅重画小景。** 将原来的平滑山形改为三种有区别的轮廓。高远用小亭衬出陡峰，深远通过两岸相互遮挡把视线引入谷口，平远用孤舟和长水线压低地平线。近景墨色更重，远处山脊逐渐淡入纸色。试页回读有 29 个原生自由形状和 1 张原生表，未使用图片。单页语义、视觉与标准渲染对比度检查通过。
 
@@ -244,7 +244,7 @@ node pptx-nova/scripts/cli/deckkits/select.mjs --capability native-diagram \
 | [图解渲染](../pptx-nova/scripts/lib/create/diagram-render.mjs)与[材质回读](../pptx-nova/scripts/lib/create/diagram-materials.mjs) | 已有圆角、连续分解条的直角、按套件选用的线性渐变、分支折线和可选阴影。回读实际 PPTX 的形状、渐变角度、色标、透明度和阴影。专项样例覆盖主题色引用与内外阴影                                           | 常规套件仍使用显式 RGB。写入 `schemeClr` 仅证明引用存在，换主题后的层级与对比度须另测                                                                            |
 | 运行时与宿主                                                                                                                      | 182 种预设形状、27 类图表是能力目录。可按需试装三次贝塞尔路径、异形图片蒙版、竖排、裁切与图层顺序                                                                                                    | 各图表对标签与强调的支持有差异。图表内嵌工作簿需实改验证。[表格公式](../pptx-nova/references/content/tables.md#静态公式)写入静态结果，不承诺 PowerPoint 自动重算 |
 
-**回归边界。** 使用 xdoc 0.39.0 (e6e1f7db)，固定 `XDOC_FIELD_DATE=2026-12-28`。Cartesian 按轴的双向引用识别主值轴，漏斗加深底色。Editorial Photo 去除透明图片占位符的重复轮廓。Midnight Pulse 调整字偶距与圈号字体，Blue Research 为宽版短图注加粗。四套共六个基准案例通过，完整 Create 复跑中五个通过机器检查。[Cartesian 原生样例](../pptx-nova/benchmarks/visual/cases/cartesian/native-exhibits/review.md)第 8 页单独保留上标或分式均触发 `unsupported-text-fragments`。保留原生公式及 `review-required`，不计作交付通过。
+**回归边界。** 使用 xdoc 0.50.0 (e6e1f7db)，固定 `XDOC_FIELD_DATE=2026-12-28`。Cartesian 按轴的双向引用识别主值轴，漏斗加深底色。Editorial Photo 去除透明图片占位符的重复轮廓。Midnight Pulse 调整字偶距与圈号字体，Blue Research 为宽版短图注加粗。四套共六个基准案例通过，完整 Create 复跑中五个通过机器检查。[Cartesian 原生样例](../pptx-nova/benchmarks/visual/cases/cartesian/native-exhibits/review.md)第 8 页单独保留上标或分式均触发 `unsupported-text-fragments`。保留原生公式及 `review-required`，不计作交付通过。
 
 ### P2-0 · 先测量标准入口
 
@@ -346,7 +346,7 @@ node pptx-nova/scripts/cli/deckkits/select.mjs --capability native-diagram \
 
 **P0-3A 与 P0-3B 一起交付。** [需求与讲稿检查](../pptx-nova/scripts/lib/create/delivery-proof.mjs)把原文中已声明的要求绑定到稳定页 ID 和页内对象。检查构建操作后，再从成品回读。新建且带规划摘要的候选还要回答本次构建的构图提示，记录最弱页的观察、取舍、动作和复查结果。见[输入与审核格式](../pptx-nova/references/create/design-quality.md#bind-delivery-evidence)及[反向测试](../tools/tests/workflows/create-delivery-proof.test.mjs)。
 
-**P0-3C 独立运行。** 冻结原始八节材料、图片池、11 页、xdoc 0.39.0 (807bc365) 和 `XDOC_FIELD_DATE=2026-12-27`。沿用已试装的三远图形，以 `editorial-photo` 标准 Create 重建，未运行园林 B 编排脚本。首稿与修订稿各完整构建并渲染一次。首稿机器检查通过，看图后退回。修订稿通过发布检查，PPTX 与受审候选字节一致，另核对同次渲染的 11 页 PDF 和 11 张 PNG。
+**P0-3C 独立运行。** 冻结原始八节材料、图片池、11 页、xdoc 0.50.0 (807bc365) 和 `XDOC_FIELD_DATE=2026-12-27`。沿用已试装的三远图形，以 `editorial-photo` 标准 Create 重建，未运行园林 B 编排脚本。首稿与修订稿各完整构建并渲染一次。首稿机器检查通过，看图后退回。修订稿通过发布检查，PPTX 与受审候选字节一致，另核对同次渲染的 11 页 PDF 和 11 张 PNG。
 
 | 验收对象                 | 实测结果                                                                                                                                                               |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -44,7 +44,7 @@ C 的试装由实验要求触发，不算自主发现。4/4 留下了能力报�
 
 ## 冻结与复查
 
-本机目录 `.tmp/abctrial-ZORIHxBt/`。protocol.json 记录原题、预设标准、输入哈希和 C 的原始干预，launch.mjs 启动三波独立临时会话。使用 gpt-6.3-astra、low、Codex CLI 0.180.0、xdoc 0.39.0 (1099fe60)，固定 XDOC_FIELD_DATE=2026-12-28，禁用记忆、委派和在线检索。每题每臂一次，每波四题并发。小提琴、还书台、门铃、书店依次采用 ABC、BCA、CAB、ACB 顺序。无中止或替补。
+本机目录 `.tmp/abctrial-ZORIHxBt/`。protocol.json 记录原题、预设标准、输入哈希和 C 的原始干预，launch.mjs 启动三波独立临时会话。使用 gpt-6.3-astra、low、Codex CLI 0.180.0、xdoc 0.50.0 (1099fe60)，固定 XDOC_FIELD_DATE=2026-12-28，禁用记忆、委派和在线检索。每题每臂一次，每波四题并发。小提琴、还书台、门铃、书店依次采用 ABC、BCA、CAB、ACB 顺序。无中止或替补。
 
 A 使用上轮指导重新跑，1148 个文件逐一匹配上轮哈希。历史运行在线找图，不混入本次时间。B 仅更换 create-express.md、design-quality.md。C 复用 B 快照，增加选型前的语义图解适配与真实构图试排指令，允许拒绝。三组小提琴使用同一份清单与八张原有图片，其他题均不提供外部材料。快照结束后复核无变动。
 

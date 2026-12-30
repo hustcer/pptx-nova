@@ -7,7 +7,7 @@ controls share their rectangles with editable contours. No reference photograph 
 
 The public showcase and canonical Create output have the same SHA-256
 `6edcfd41aa88e08916cb5304b8705c129d7e1069d11139c2879ce3c510064088`.
-With xdoc 0.39.0 (1aa19811), field date 2026-12-24, delivery-mode content checks,
+With xdoc 0.50.0 (1aa19811), field date 2026-12-24, delivery-mode content checks,
 slot consistency, dry-run, apply, inspect, native readback, vision, standard rendered contrast,
 required-live candidate readiness and canonical Create passed. No manual hard defects were found.
 All eight PNGs were inspected individually, including larger crops of the following details.

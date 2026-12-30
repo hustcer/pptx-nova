@@ -2,7 +2,7 @@
 
 Status: reviewed
 
-Rechecked on 2026-12-28 with xdoc 0.39.0 (e6e1f7db). Verify the primary and
+Rechecked on 2026-12-28 with xdoc 0.50.0 (e6e1f7db). Verify the primary and
 secondary scales on page 4 and the four white values on the dark funnel on
 page 5. Page 8 retains both editable OMML formulas. The canonical PNG shows
 the superscript and the fraction, but rendered contrast reports unsupported

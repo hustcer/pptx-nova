@@ -249,10 +249,10 @@
 | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | 2026-12-25 | 前期实验            | [运营数据反例](design-next.md#2-用当前版本做一次反证)表明旧断言可以通过结构检查；[原生对象探针](generative-deck-design.md#九可复跑的最小实验)验证了特定连接符、曲线、标题与字体行为                                 | 局部实验不计为里程碑验收                                                           |
 | 2026-12-25 | M0.1、M1.1          | 冻结[运营复盘](../tools/tests/fixtures/design-roadmap/operations.json)和[场地路线](../tools/tests/fixtures/design-roadmap/route.json)。按来源指针核对 Cartesian 原值，记录分类键、期间、单位、精度和分母假设        | M0.2 尚缺场地对照稿。合成坐标只用于几何，不可代替真实摄影验收                      |
-| 2026-12-25 | M1.2、M1.3 数据试点 | [受限计算](../pptx-nova/scripts/lib/create/request-evidence.mjs)与[六页试点](../tools/tests/helpers/operations-pilot.mjs)完成。运营、技术、Q4 修订及单图四稿均通过 Create 机器检查。实测 xdoc 0.39.0 (81bec861)     | 范围限于该简报，未改变默认创建流程。四稿均待正式视觉审查与盲评                     |
+| 2026-12-25 | M1.2、M1.3 数据试点 | [受限计算](../pptx-nova/scripts/lib/create/request-evidence.mjs)与[六页试点](../tools/tests/helpers/operations-pilot.mjs)完成。运营、技术、Q4 修订及单图四稿均通过 Create 机器检查。实测 xdoc 0.50.0 (81bec861)     | 范围限于该简报，未改变默认创建流程。四稿均待正式视觉审查与盲评                     |
 | 2026-12-25 | M1.4 部分验证       | 以修订输入重算，原稿第 3、4、6 页共有六处图表或文字过时。单独保留第 4 页旧标题的反例也能检出                                                                                                                        | 这里只核对试点生成的文本和图表写入。强调、备注、用户手改保护和正式交付拦截仍待实现 |
 | 2026-12-25 | M1.4 生产接入       | [季度请求复盘](../pptx-nova/references/create/narrative-quality.md#quarterly-request-story)接入 Create。Q4 改为 97% 后标出 10 处变化，单留旧标题与复核后换源均被拦截。真实移动封面标题后转 Edit，原文件哈希不变     | 限六页静态 Cartesian。修订稿已逐页审图，待验证目标宿主与盲评，未自动合并手改       |
-| 2026-12-26 | M0.2                | [两份强基线](design-route-study.md)已冻结。运行 m2-xFvkti/A3，六页运营与三页场地使用同一版 xdoc 0.39.0 (62108557)，留存输入、字体、耗时、候选摘要及缺陷记录                                                         | 补齐 12 题与盲评分配                                                               |
+| 2026-12-26 | M0.2                | [两份强基线](design-route-study.md)已冻结。运行 m2-xFvkti/A3，六页运营与三页场地使用同一版 xdoc 0.50.0 (62108557)，留存输入、字体、耗时、候选摘要及缺陷记录                                                         | 补齐 12 题与盲评分配                                                               |
 | 2026-12-26 | M2.1 至 M2.4        | [三视图及编辑试验](design-route-study.md#实现范围与编辑边界)通过。route7 主稿正式发布，换线复用同一页型。photos7 替换真实照片后 36 个无关对象及末页 PNG 保持一致                                                    | 限开发试点。独立读者验收及 PowerPoint 宿主拖拽待验证                               |
 | 2026-12-26 | M0.3、M0.4          | [12 题](../tools/tests/fixtures/design-roadmap/briefs.json)每类保留 1 题。m3-r2Pcdu/blind-final 生成两题的 6 份离线包，已试走计时、放大、成对选择与导出。[盲评规程](design-study.md#盲评如何执行)记录分配与胜负口径 | 其余十题待制作 A/B/C 稿，尚无独立评审                                              |
 | 2026-12-26 | M3.1 至 M3.3        | [m3-r2Pcdu/reviewed](../tools/tests/fixtures/design-roadmap/design-observations.json) 两次修订分别只改变第 4、3 页。两稿完整重建，旧审查被拦截，新审查通过并生成输出。首次 Create 累计耗时各为 A 的 3.89 和 5.14 倍 | 缩小试稿范围。M3.4 待验证审美、理解和端到端成本                                    |
@@ -266,7 +266,7 @@
 | 2026-12-26 | M3.5、M3.6 跨页分配 | 逐次核查已完成 64 次 AI 阅读。六处首次修改、四处第二次修改分别有六处、两处带来新增正确答案                                                                                                                          | 两次比较题预测落空，一次同图误读。保留研究工具，暂缓自动替换                       |
 | 2026-12-26 | M3.5、M3.6 比较证据 | 比较型证据完整性在 30 份研究稿上完成 108 次盲测。证据状态 108 次正确，全部字段 107 次正确                                                                                                                           | 明示核查任务，存在一次对象误读。未验证常规生成能否主动发现缺口                     |
 | 2026-12-26 | M3.7 自主证据核查   | `m37-evidence` 复现 24 份原生稿、72 张页面图。两组内容修复均为 9/9，通过机器检查分别为 12/12、11/12。36 票中 24 票为同图                                                                                            | 保留回归集，暂不默认增加提示或模型复核。长标题与装饰的避让值得单独验证             |
-| 2026-12-26 | M3.8 生产化接入     | [标准 Create 回归](../tools/tests/workflows/decision-proof.test.mjs)用 xdoc 0.39.0 (62108557)。仅改变末页证据框内的 22,829 个像素。第二稿渲染 1 页、复用 2 页，选中稿全量重建后 3 页图像和字体度量一致              | 早期方案为 10 磅署名位。本轮修订前后均用 36 磅主文本区，保留独立视觉审查           |
+| 2026-12-26 | M3.8 生产化接入     | [标准 Create 回归](../tools/tests/workflows/decision-proof.test.mjs)用 xdoc 0.50.0 (62108557)。仅改变末页证据框内的 22,829 个像素。第二稿渲染 1 页、复用 2 页，选中稿全量重建后 3 页图像和字体度量一致              | 早期方案为 10 磅署名位。本轮修订前后均用 36 磅主文本区，保留独立视觉审查           |
 | 2026-12-26 | M3.9.1–4 盘点与准入 | [m39-O5iv4d](design-consolidation.md) 覆盖 30 套、307 页型，三组 18 份实机对照完成。新增准入规则通过三类提案推演，建议不设硬分数线。                                                                                | 供 M4.1 查询设计使用                                                               |
 | 2026-12-26 | M3.9.5–6 计算与回放 | [差异桥试点与回归](design-consolidation.md#试点回归和交接) 46 页改前改后一致，两套 benchmark 和 required-live 通过。30 套旧输入可构建。                                                                             | 首轮对照后跟进 Sky、Blue 混排和 Warm Clay 的视觉待查项                             |
 | 2026-12-26 | M3.9.5–6 移除复核   | [m39-remove-uHETnf](design-consolidation.md#移除决定与迁移) 按维护者决定移除 Editorial Forest 与 Cream Poster。剩余 28 套、286 页型、540 个显式布局。旧 ID 与旧页型均明确失败。                                     | 保留首批移除时的实验记录                                                           |
@@ -297,11 +297,11 @@ TMPDIR="$run_dir" XDOC_TEST_BIN="$(command -v xdoc)" node tools/run-tests.mjs wo
 
 初版运行标识为 `operations-AHBTI7/03`。20 项定向测试全部通过，四稿各有 4 条字体回退提示（`font-stack-no-safe-fallback`），未验证目标 PowerPoint 宿主。
 
-M1.4 运行标识为 `m14-wAUPC4/04`，xdoc 0.39.0 下 22 项通过。原稿和修订稿位于同一轮的 `original/` 与 `revised/`。检查 `request-evidence.json` 中的季度数据、结论和对象绑定，按修订稿 `create-run-summary.json` 的 `changedObjects` 定位变更，再核对 `design-readback.json` 与 `visual-evidence/`。试点固定 `XDOC_FIELD_DATE=2026-12-25`，采用静态阅读模式。自动测试只生成 `candidate.pptx`。另对修订稿逐页复核，切换到旧输入时发布被拦截，恢复正确来源后发布成功，输出与候选逐字节一致。另以第 03 轮已发布文件为起点，用文档示例数据重建，生成待复核候选。
+M1.4 运行标识为 `m14-wAUPC4/04`，xdoc 0.50.0 下 22 项通过。原稿和修订稿位于同一轮的 `original/` 与 `revised/`。检查 `request-evidence.json` 中的季度数据、结论和对象绑定，按修订稿 `create-run-summary.json` 的 `changedObjects` 定位变更，再核对 `design-readback.json` 与 `visual-evidence/`。试点固定 `XDOC_FIELD_DATE=2026-12-25`，采用静态阅读模式。自动测试只生成 `candidate.pptx`。另对修订稿逐页复核，切换到旧输入时发布被拦截，恢复正确来源后发布成功，输出与候选逐字节一致。另以第 03 轮已发布文件为起点，用文档示例数据重建，生成待复核候选。
 
 ### 交付后重建
 
-`m62-ZYG8Mr` 使用 xdoc 0.39.0 (80071acb)、Cartesian 2.2.0 和 `XDOC_FIELD_DATE=2026-12-27`。按[季度复盘流程](../pptx-nova/references/create/narrative-quality.md#quarterly-request-story)分别用 `operationsSource()` 和 `operationsSource(true)` 生成两份独立输入。先逐页审查并发布原稿，再将 `original/output.pptx` 和 `original/create-binding.json` 同时传给修订稿的构建与发布命令，写入新目录 `revised/`。两份输出均与各自候选逐字节一致，SHA-256 前 12 位分别为 `2f61e5cfd987`、`5b0cb3730d98`。
+`m62-ZYG8Mr` 使用 xdoc 0.50.0 (80071acb)、Cartesian 2.2.0 和 `XDOC_FIELD_DATE=2026-12-27`。按[季度复盘流程](../pptx-nova/references/create/narrative-quality.md#quarterly-request-story)分别用 `operationsSource()` 和 `operationsSource(true)` 生成两份独立输入。先逐页审查并发布原稿，再将 `original/output.pptx` 和 `original/create-binding.json` 同时传给修订稿的构建与发布命令，写入新目录 `revised/`。两份输出均与各自候选逐字节一致，SHA-256 前 12 位分别为 `2f61e5cfd987`、`5b0cb3730d98`。
 
 - Q4 请求量保持 310,000 次，成功率由 99.1% 改为 97%。估算失败由 2,790 次改为 9,300 次，相对 Q1 从减少 4,410 次变为增加 2,100 次。修订稿的 `create-run-summary.json` 在 `requestRevision` 中记录来源、估算值、论点、对象依赖及无关页摘要。
 - 逐页对照两稿。第 3 页折线末点回落，第 4 页右图末柱、图注和结论更新，第 6 页同步改为增加。回读第 4、6 页备注和 Q4 强调。封面、请求量和公式页的 PNG 相同。两稿 vision 各级均为零。逐项复核每稿 7 处合成粗体和 4 处图例字形回退，当前渲染文字完整。各有 4 条字体栈提示，未验证跨主机呈现。
@@ -309,7 +309,7 @@ M1.4 运行标识为 `m14-wAUPC4/04`，xdoc 0.39.0 下 22 项通过。原稿和�
 
 ### 手改保护与冲突复核
 
-`m63-HyyKDI/manual04` 使用 xdoc 0.39.0 (807bc365)、`XDOC_FIELD_DATE=2026-12-27`。通过 AppleScript 操作 Mac PowerPoint 16.118.1，在 M6.2 原交付稿的副本上将封面标题右移 18 磅、第 5 页说明上移 12 磅并保存。工作副本 SHA-256 前 12 位为 `65c26a5a842c`。编辑后标题左边距仍为 75.6 磅，说明上边距仍为 380.4 磅。独立操作者手动复验尚未开展。
+`m63-HyyKDI/manual04` 使用 xdoc 0.50.0 (807bc365)、`XDOC_FIELD_DATE=2026-12-27`。通过 AppleScript 操作 Mac PowerPoint 16.118.1，在 M6.2 原交付稿的副本上将封面标题右移 18 磅、第 5 页说明上移 12 磅并保存。工作副本 SHA-256 前 12 位为 `65c26a5a842c`。编辑后标题左边距仍为 75.6 磅，说明上边距仍为 380.4 磅。独立操作者手动复验尚未开展。
 
 [实验入口](../tools/request-edit-study.mjs)固定使用运营试点的 Q4 修订。将工作副本与上次绑定同时传给 Create，确认拒绝重建。从当前文件重新 inspect、select，核对原值及备注，按[编辑契约](../pptx-nova/references/edit/edit-contract.md)生成两个临时候选。两步都检查源文件摘要、dry-run、完整语义差异、最终回读、PNG 和 vision-diff。
 
@@ -328,7 +328,7 @@ node tools/request-edit-study.mjs working-copy.pptx .tmp/m63-new original/create
 
 ### 持续编辑的适用范围
 
-`m64-THuFbw` 固定 xdoc 0.39.0 (807bc365) 和 `XDOC_FIELD_DATE=2026-12-27`。只有新增页与重置实验能说明版式继承。下面的编辑实验只说明原有对象在指定操作后保留了哪些属性。
+`m64-THuFbw` 固定 xdoc 0.50.0 (807bc365) 和 `XDOC_FIELD_DATE=2026-12-27`。只有新增页与重置实验能说明版式继承。下面的编辑实验只说明原有对象在指定操作后保留了哪些属性。
 
 | 范围           | 实测结果                                                                                                                                                                               |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

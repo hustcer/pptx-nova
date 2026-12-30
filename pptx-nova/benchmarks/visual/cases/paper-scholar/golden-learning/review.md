@@ -1,6 +1,6 @@
 # Paper Scholar golden review
 
-2026-10-26：1.0.0，candidate；xdoc 0.39.0 (81bec861)。
+2026-10-26：1.0.0，candidate；xdoc 0.50.0 (81bec861)。
 
 同日先晋级 production，再晋级 default。golden benchmark 重跑通过，vision 高／中／低均为 0，并建立空的已接受 vision 基线。八页 canonical PNG 与 contact sheet 均和此前已审查的 benchmark 逐字节相同。本轮 benchmark 证据：`.tmp/deckkit-production-20261026-fBFdCq/paper-scholar/golden-learning/`。
 
@@ -48,4 +48,4 @@ Windows、旧版 Office、字体嵌入与像素一致未验证。图标为 SVG �
 
 ## Picture template 1.2.0 · 2026-12-24
 
-Reviewed the 8 canonical pages with xdoc 0.39.0 (7ffd11a5). On page 7, the empty pic control sits above the ratio label with no fill. The label is visible in the empty template and covered by an opaque test fill. The low static findings leave the Create decision at `require-human-confirmation`. No high or medium vision issues. PowerPoint insertion and photographic crop were not tested in this run.
+Reviewed the 8 canonical pages with xdoc 0.50.0 (7ffd11a5). On page 7, the empty pic control sits above the ratio label with no fill. The label is visible in the empty template and covered by an opaque test fill. The low static findings leave the Create decision at `require-human-confirmation`. No high or medium vision issues. PowerPoint insertion and photographic crop were not tested in this run.

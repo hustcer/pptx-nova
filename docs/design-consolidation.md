@@ -110,7 +110,7 @@ XDOC_TEST_BIN="$(command -v xdoc)" XDOC_FIELD_DATE=2026-12-26 node tools/run-tes
 
 以下试点数据来自移除前的首轮实验。
 
-- **运行绑定**　macOS、Node 24.23.0、xdoc 0.39.0 (62108557)、`XDOC_FIELD_DATE=2026-12-26`。二进制 SHA-256 为 `3a400195aa2191dee7e9a726075a8898b9609c0733edc8c1c24c17ee64fca6d7`，probe 的 schema SHA-256 为 `005fc087e07faa5e014257f93daf4caf121e367a16d26eb3a4432e74b0fa89e1`。字体按各套合同锁定，同轮同机，实际字体见各次 manifest。
+- **运行绑定**　macOS、Node 24.23.0、xdoc 0.50.0 (62108557)、`XDOC_FIELD_DATE=2026-12-26`。二进制 SHA-256 为 `3a400195aa2191dee7e9a726075a8898b9609c0733edc8c1c24c17ee64fca6d7`，probe 的 schema SHA-256 为 `005fc087e07faa5e014257f93daf4caf121e367a16d26eb3a4432e74b0fa89e1`。字体按各套合同锁定，同轮同机，实际字体见各次 manifest。
 - **计算试点**　[公共函数](../pptx-nova/assets/deckkits/shared/bridge.mjs) 将两处合计核算与累计区间计算减至一处，无按套件 ID 分支。各套保留坐标范围、比例、零线、标注、连线和解释。[数值回归](../tools/tests/deckkits/bridge.test.mjs) 覆盖正负、跨零、零步、浮点容差、求和顺序与错误终点，另查出图指令中的柱高和基线。没有改变核心图元、接口、设计合同或容量。
 - **改前改后**　`pre/` 与 `post/` 的两份完整 golden 共 22 页，`proof/` 与 `after/` 的六份试稿共 24 页。各对 patch 和 PPTX 字节相同，inspect 的 slides 及逐页 PNG 相同。Sky 整稿 SHA-256 为 `6f69b311c0dcaba7f8d1836832a006fb6ed96472b5bb6324adc4864e62472ef8`，Blue 为 `489669e1d1251b4a4c1e4ce913adedf96f467c6ca6c536154f2ae46078282c81`。回退只需恢复两处布局中原有的计算，撤回共享函数和相应测试，无内容迁移。
 - **发布边界**　两套投影检查、全量 benchmark、同目录 required-live delivery readiness 通过，vision 高中低均为 0。运行目录为 `.tmp/deckkit-<id>-m39-O5iv4d/benchmark/01`。另跑标准 Create，Blue 整稿机器检查通过，Sky 整稿第 1、3、4、5、6、9 页改前改后均有对比度未核实项。四驱动含零值的密集稿两套均未报视觉问题。中英混排时 Blue 第 3 页“闭馆”“其他”两个标签对比度待查。Warm Clay 三稿均有第 3 页页码对比度待查及第 4 页三个步骤标题低级别均衡提示。Forest 只跑开发构建与实机审查。已看页面总览及改数局部，没有授予逐页人工批准或变更交付等级。
@@ -125,7 +125,7 @@ XDOC_TEST_BIN="$(command -v xdoc)" XDOC_FIELD_DATE=2026-12-26 node tools/run-tes
 
 ## 交接复核
 
-2026-12-26，运行 `m41-aAFHqK`。本轮用 Node 24.23.0、xdoc 0.39.0 (81b2710a)，字段日期 2026-12-26。原图复核沿用首轮 (62108557) 的证据，两次构建分开记录。
+2026-12-26，运行 `m41-aAFHqK`。本轮用 Node 24.23.0、xdoc 0.50.0 (81b2710a)，字段日期 2026-12-26。原图复核沿用首轮 (62108557) 的证据，两次构建分开记录。
 
 - **兼容性**　相对 `8ac5b271`，保留的 26 套布局合同逐项相同。重新盘点 270 个页型、512 个显式布局，回读 279 页展示稿。按 ID 分别构建套件示例与展示稿输入，每组 279 页、118 页显式指定布局。两组有重复，Pink Script 使用展示稿的二维码清单。唯一改过内容的保留套件 Citron Press 另回放两份旧输入，均可构建。逐项核对翻新配置并显式回放 7 条计划，McKinsey Blue 与 Cartesian 走原生换肤，其余 5 套保持手工回退。选择、差异桥、同题比较、设计合同与翻新计划及执行共 40 项测试通过。未穷举全部布局组合或第三方品牌稿。
 - **移除**　四个旧 ID 分别用原稿请求均明确失败，37 个旧页型已退出目录，发布脚本、套件和展示稿中未发现旧 ID。旧项目按[移除决定与迁移](#移除决定与迁移)回退或逐页核对。
@@ -135,7 +135,7 @@ XDOC_TEST_BIN="$(command -v xdoc)" XDOC_FIELD_DATE=2026-12-26 node tools/run-tes
 
 2026-12-26，维护者确认将 Monochrome、Editorial Photo、Aqua Civic、Stone Folio、Carbon Zine、Citron Press、Ivory Yearbook、Copper Memo 从 candidate 提升到 production。默认套件仍为原有 3 套。此次变更扩大了交付选型范围，未增加翻新映射。
 
-沿用第二批运行标识，固定 xdoc 0.39.0（62108557）与字段日期 2026-12-26。8 套共 9 份 golden，含 Editorial Photo 无图和占位两种模式。逐页检查 111 张 PNG，标准 Create 与基准生成的 PPTX 逐份字节一致。修正 Citron Press 标签与 Editorial Photo 图位说明的底色，补全后者的选型字体与配色。8 套 required-live delivery 检查均通过，高、中风险及人工硬缺陷均为 0。
+沿用第二批运行标识，固定 xdoc 0.50.0（62108557）与字段日期 2026-12-26。8 套共 9 份 golden，含 Editorial Photo 无图和占位两种模式。逐页检查 111 张 PNG，标准 Create 与基准生成的 PPTX 逐份字节一致。修正 Citron Press 标签与 Editorial Photo 图位说明的底色，补全后者的选型字体与配色。8 套 required-live delivery 检查均通过，高、中风险及人工硬缺陷均为 0。
 
 以下为本轮样稿的复核结论，保留检测提示。实际交付仍需检查新内容和字体。
 

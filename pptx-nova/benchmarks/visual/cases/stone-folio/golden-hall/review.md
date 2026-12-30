@@ -1,6 +1,6 @@
 # Stone Folio golden review
 
-Reviewed with xdoc 0.39.0 (d00d3b52), field date 2026-12-24 (version 0.1.2). The benchmark PPTX matches the curated showcase byte for byte. The nine-page Create visual audit (`--visual-mode create --rendered-contrast standard`) returned `proceed` with no findings. The benchmark produced 894 operations and zero high, medium or low vision findings.
+Reviewed with xdoc 0.50.0 (d00d3b52), field date 2026-12-24 (version 0.1.2). The benchmark PPTX matches the curated showcase byte for byte. The nine-page Create visual audit (`--visual-mode create --rendered-contrast standard`) returned `proceed` with no findings. The benchmark produced 894 operations and zero high, medium or low vision findings.
 
 ## Page review
 

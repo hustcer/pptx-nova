@@ -2,7 +2,7 @@
 
 - **DeckKit**: `copper-memo` `0.1.0` (`copper-memo/v1`)
 - **Readiness**: `candidate` (`manualHardDefects: 0`)
-- **Runtime**: `xdoc 0.39.0 (81bec861)`, SHA256 `33b2b0bf3d2790d31585b7085891c13bfb7f20bb7d84aa3111c9a8d035cce9c4`
+- **Runtime**: `xdoc 0.50.0 (81bec861)`, SHA256 `33b2b0bf3d2790d31585b7085891c13bfb7f20bb7d84aa3111c9a8d035cce9c4`
 - **Frozen `XDOC_FIELD_DATE`**: `2026-12-24`
 - **Benchmark out**: `.tmp/deckkit-copper-memo/benchmark/02`
 - **Candidate PPTX**: `.tmp/deckkit-copper-memo/benchmark/02/copper-memo/golden-northstar/deck.pptx` (`58,439` bytes; synced to `pptx-nova/assets/examples/deckkits/copper-memo/deck.pptx`)

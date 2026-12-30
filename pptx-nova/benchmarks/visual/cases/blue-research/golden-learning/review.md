@@ -2,7 +2,7 @@
 
 ## 0.2.1 visual refresh
 
-Reviewed with xdoc 0.39.0 (81bec861) and field date 2026-12-25. The golden Create
+Reviewed with xdoc 0.50.0 (81bec861) and field date 2026-12-25. The golden Create
 candidate, benchmark and showcase share SHA-256
 `489669e1d1251b4a4c1e4ce913adedf96f467c6ca6c536154f2ae46078282c81`.
 Readback covered 296 objects, including one native chart and three native tables.

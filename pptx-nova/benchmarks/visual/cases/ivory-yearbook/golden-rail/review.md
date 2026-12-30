@@ -2,7 +2,7 @@
 
 - **DeckKit**: `ivory-yearbook` (`0.1.0`, `ivory-yearbook/v1`)
 - **Readiness**: `candidate` (explicit selection; not promoted to `production`/`default`)
-- **Runtime**: `xdoc 0.39.0 (81bec861)` (`rendered-contrast: standard`)
+- **Runtime**: `xdoc 0.50.0 (81bec861)` (`rendered-contrast: standard`)
 - **Frozen field date**: `2026-12-24`
 - **Golden candidate**: `.tmp/deckkit-ivory-yearbook/golden-kit-04/deck.pptx` (`50.6 KB`, `sha256: e171c4df5963e73ba2cbba19bae339537b00eb2e8b2b62a3e561103188b207be`)
 - **Live benchmark**: `.tmp/deckkit-ivory-yearbook/benchmark/01/ivory-yearbook/golden-rail/summary.json` (`ops=1540`, `errors=0`, `warnings=0`, `fit=0`, `dryRun=H0/M0`, `vision=H0/M0/L0`, `12/12 PNG`, `p50=145.57ms`)

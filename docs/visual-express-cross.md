@@ -56,6 +56,6 @@ Blue Research 先因缺少收尾内容、月表目标和时间轴参数退回。
 
 ## 复现与后续
 
-从提交 `a5c533ad` 的仓库根目录执行[原三路命令](visual-express.md#复现)，顺序为 photo1 → sales2、sales1 → photo2、photo3 → sales3。沿用[同一题目和素材](../tools/tests/fixtures/create-round2.json)、本地十张照片、字体指纹、Node v24.23.0、xdoc 0.39.0 (821cf337)、Codex CLI 0.180.0、gpt-6.3-astra low 和 `XDOC_FIELD_DATE=2026-12-28`。六次技能清单 SHA-256 均为 `33f0a7201a35175c419ff61b682aeb09d703d3d9528263c4d2a45c221d09597e`，与 H 一致。摄影不含在线搜图和生成。
+从提交 `a5c533ad` 的仓库根目录执行[原三路命令](visual-express.md#复现)，顺序为 photo1 → sales2、sales1 → photo2、photo3 → sales3。沿用[同一题目和素材](../tools/tests/fixtures/create-round2.json)、本地十张照片、字体指纹、Node v24.23.0、xdoc 0.50.0 (821cf337)、Codex CLI 0.180.0、gpt-6.3-astra low 和 `XDOC_FIELD_DATE=2026-12-28`。六次技能清单 SHA-256 均为 `33f0a7201a35175c419ff61b682aeb09d703d3d9528263c4d2a45c221d09597e`，与 H 一致。摄影不含在线搜图和生成。
 
 本机 `.tmp/express-cross-zb9iHN1W/` 保存原始会话、局部试排、成品和 `report.json`。同目录 A、D、H 的 JSON 由当前[汇总器](../tools/create-round2-report.mjs)复核历史记录生成。下一轮单独记录新批次，保留本轮失败分母。两题同版达到首档且质量复核通过前，继续保留 240 秒目标。

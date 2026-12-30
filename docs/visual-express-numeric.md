@@ -77,7 +77,7 @@ H 首稿三份都没有触发这两类文字提示。sales1 的第 2 页做了�
 
 ## 复现
 
-依照[原计时协议](visual-express.md#实验设计)，沿用 Node v24.23.0、xdoc 0.39.0 (821cf337)、Codex CLI 0.180.0、gpt-6.3-astra low、字体和字段日期。F 和 G 使用 762f3f58 加各轮变更，技能文件清单 SHA-256 分别为 `205d61395a26332faed3eeb572e5408ac35de722c5dcb0f559075f0029788f45` 和 `56ca6f53e663b2111c7c68634ed1afd698d964a89781e738451557294e72fb01`。本机 `.tmp/p22-numeric-Xzi66MHQ/` 下 F-src、G-src 保存启动快照，F、G 保留事件、尝试、PNG 和成稿。汇总器复核试排选择、投影 patch、渲染证据和最终交付。原始资料不提交。
+依照[原计时协议](visual-express.md#实验设计)，沿用 Node v24.23.0、xdoc 0.50.0 (821cf337)、Codex CLI 0.180.0、gpt-6.3-astra low、字体和字段日期。F 和 G 使用 762f3f58 加各轮变更，技能文件清单 SHA-256 分别为 `205d61395a26332faed3eeb572e5408ac35de722c5dcb0f559075f0029788f45` 和 `56ca6f53e663b2111c7c68634ed1afd698d964a89781e738451557294e72fb01`。本机 `.tmp/p22-numeric-Xzi66MHQ/` 下 F-src、G-src 保存启动快照，F、G 保留事件、尝试、PNG 和成稿。汇总器复核试排选择、投影 patch、渲染证据和最终交付。原始资料不提交。
 
 H 使用同目录的 H-src 和 H，技能清单 SHA-256 为 `33f0a7201a35175c419ff61b682aeb09d703d3d9528263c4d2a45c221d09597e`。汇总时使用当前仓库的脚本。用 F sales2 的副本验证，原记录能正常汇总，单独改动局部问题的原页码会被拒绝。
 

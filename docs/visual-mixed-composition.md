@@ -25,7 +25,7 @@
 
 ## 复现
 
-基于 ef79cdb8，xdoc 0.39.0 (80d3568d)。本机保留在 `.tmp/p23-MzGpCw/`，`review.jpg` 从上至下按表中顺序，左列第 4 页、右列第 5 页。探索稿 B1 保留宽纸样，B2 保留缩短左坡。用[实验脚本](../tools/visual-mixed-composition.mjs)从仓库根目录重建四版，最后一版预期需要复核。打开各目录的 `visual-evidence/candidate/slide-4.png` 与 `slide-5.png` 比较。
+基于 ef79cdb8，xdoc 0.50.0 (80d3568d)。本机保留在 `.tmp/p23-MzGpCw/`，`review.jpg` 从上至下按表中顺序，左列第 4 页、右列第 5 页。探索稿 B1 保留宽纸样，B2 保留缩短左坡。用[实验脚本](../tools/visual-mixed-composition.mjs)从仓库根目录重建四版，最后一版预期需要复核。打开各目录的 `visual-evidence/candidate/slide-4.png` 与 `slide-5.png` 比较。
 
 ```bash
 mkdir -p .tmp

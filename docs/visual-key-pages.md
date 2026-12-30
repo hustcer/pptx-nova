@@ -30,7 +30,7 @@
 
 ## 复现
 
-基于 f61ae10a 加本轮修订，xdoc 0.39.0 (1099fe60)，固定 XDOC_FIELD_DATE=2026-12-28。实验目录为本机忽略目录 `.tmp/p213-2ROzSh8M/`。原图、清单、输入、失败稿和渲染不随仓库分发。打开该目录的 `gallery/index.html` 看六组截图。对应 A / B 前缀为 art7 / art11、team7 / team9、rag10 / rag11、ev7 / ev9。前缀后加 p 为准备目录，加 r 为标准运行目录。失败例见 art2r、art4r、art5r、rag4r，擦过编号的中间稿见 art6r。
+基于 f61ae10a 加本轮修订，xdoc 0.50.0 (1099fe60)，固定 XDOC_FIELD_DATE=2026-12-28。实验目录为本机忽略目录 `.tmp/p213-2ROzSh8M/`。原图、清单、输入、失败稿和渲染不随仓库分发。打开该目录的 `gallery/index.html` 看六组截图。对应 A / B 前缀为 art7 / art11、team7 / team9、rag10 / rag11、ev7 / ev9。前缀后加 p 为准备目录，加 r 为标准运行目录。失败例见 art2r、art4r、art5r、rag4r，擦过编号的中间稿见 art6r。
 
 在保留输入的实验目录执行以下示例，给每次重跑换新路径。使用相同 Node、xdoc 和字体环境。RAG 和团队使用 cartesian，敦煌和汽车使用 editorial-photo，仅敦煌传素材清单。
 

@@ -17,7 +17,7 @@
 
 - 每题三次独立的 Codex CLI 会话。空工作目录，关闭记忆读取和子代理，使用临时线程。外层指定本地 pptx-nova、标准 Create Express、工作范围和计时方法。各会话自行选择套件、规划、编写输入、试装、改稿、看图和发布。未提供页序、示例稿、评分问题或历史脚本。
 - [题目与材料](../tools/tests/fixtures/create-round2.json)固定两道园林回归题，另设两道陌生开发题。photo 为 15 页园林动画与 Morph，ink 为 12 页无图的可编辑水墨园林，rag 为 12 页虚构差旅报销问答机制，sales 为 15 页四区季度经营复盘。后两组仅用原生对象。photo 的协议沿用 photo-search 枚举，实际从 10 张本地署名照片检索，包含查看、选择、裁切和编排。在线检索、下载和图片生成耗时待测。
-- 冻结仓库 `81a21f3b`、Codex CLI 0.180.0、`gpt-6.3-astra` low、Node.js v24.23.0、Darwin arm64、xdoc 0.39.0 (821cf337)、`XDOC_FIELD_DATE=2026-12-28`。同机最多三路，每路串行，结束后立即发下一题。启动顺序分别为 photo1 → ink1 → rag3 → sales3、rag1 → sales2 → photo2 → ink3、sales1 → rag2 → ink2 → photo3。共享主机、服务负载和提示缓存，按本轮并发条件解释。
+- 冻结仓库 `81a21f3b`、Codex CLI 0.180.0、`gpt-6.3-astra` low、Node.js v24.23.0、Darwin arm64、xdoc 0.50.0 (821cf337)、`XDOC_FIELD_DATE=2026-12-28`。同机最多三路，每路串行，结束后立即发下一题。启动顺序分别为 photo1 → ink1 → rag3 → sales3、rag1 → sales2 → photo2 → ink3、sales1 → rag2 → ink2 → photo3。共享主机、服务负载和提示缓存，按本轮并发条件解释。
 - 计时从启动 Agent 前的 observer start 到命令返回后 finish，含模型、工具等待、重试、审核、发布和最终答复。排除准备冻结素材、启动前指纹检查和会话外独立复核。按最近秩取分位，每组三次的 P90 即最大值。首轮固定输入候选、历史自由创作和这轮条件不同，避免跨轮计算加速比。
 
 ### 如何判读

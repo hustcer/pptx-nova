@@ -28,7 +28,7 @@
 
 ## 复现
 
-从仓库根目录执行。使用 Node 24.23.0、xdoc 0.39.0 (80d3568d)，脚本固定 XDOC_FIELD_DATE=2026-12-29。首次获取天坛图需要 curl 和网络，复跑复用缓存并校验哈希。每次换新目录。只试一题时可在第一条命令末尾追加 seaA seaB seaC，生成对照页需要全套结果。
+从仓库根目录执行。使用 Node 24.23.0、xdoc 0.50.0 (80d3568d)，脚本固定 XDOC_FIELD_DATE=2026-12-29。首次获取天坛图需要 curl 和网络，复跑复用缓存并校验哈希。每次换新目录。只试一题时可在第一条命令末尾追加 seaA seaB seaC，生成对照页需要全套结果。
 
 ```bash
 node tools/visual-cross-composition.mjs .tmp/p233-replay 01

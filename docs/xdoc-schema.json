@@ -1,5 +1,5 @@
 {
-  "description": "Convert PPTX decks into PDF, PNG, JSON, and Markdown outputs, and HTML into Markdown.\n\nLaunch plans (all core features, including editable PPTX):\n  Free: up to 10 slides per task and 5 MiB (5,242,880 bytes)\n    of compressed PPTX inputs combined; visual outputs carry a watermark.\n    Single-user local use; no account or License required.\n  Personal: offline 30-day License purchases for the individual purchaser;\n    no plan-level slide/PPTX byte limits or new plan watermarks.\n  Enterprise: offline contract License for local use within the organization;\n    multi-year terms supported; no plan-level slide/PPTX byte limits or new plan watermarks.\n  Local scripts and a per-user daemon are supported. Launch plans do not include\n  CI, shared servers or Service/API. Format, resource and existing signed watermark rules still apply.\n  Individuals and organizations may evaluate xdoc locally under the bundled LICENSE,\n  with no registration or separate evaluation agreement.\n  Commercial production use requires a written commercial agreement and a matching\n  signed xdoc-cli license.\n\nAccepts single files, multiple files, glob patterns (?/*/**), and\ndirectories. With --recursive, subdirectories are walked.\n\nShorthand:\n  xdoc <inputs...> [options]  ==  xdoc convert <inputs...> [options]\n  Options may precede inputs: xdoc --to png deck.pptx\n  Use -- before literal filenames: xdoc -- --help\n\nStructured extraction:\n  xdoc extract <inputs...> --parts map,resources,notes,links,fonts\n\nHTML to Markdown:\n  xdoc html2md page.html --output page.md\n\nPreflight diagnostics:\n  xdoc check <inputs...> --checks fonts,links,compat\n  xdoc check <inputs...> --checks a11y --pretty\n\nLicense installation, renewal and diagnostics:\n  xdoc auth install xdoc-license.json\n  xdoc auth status --pretty\n  xdoc auth verify --license ./xdoc-license.json\n\nPPTX editing bridge:\n  xdoc pptx new --output out.pptx\n  xdoc pptx apply --patch patch.json --input in.pptx --output out.pptx\n\n  xdoc pptx inspect deck.pptx --json\n\n  xdoc pptx select deck.pptx --query query.json --json\n\n  xdoc pptx preview deck.pptx --output-dir shots/ --contact-sheet --contact-output out.png --json\n\n  xdoc pptx chrome-detect deck.pptx --json\n\n  xdoc pptx chrome-remove deck.pptx --roles header,footer,page-number,rule --output clean.pptx\n\n  xdoc pptx chrome-apply deck.pptx --deckkit mckinsey-blue --output styled.pptx\n\n  xdoc pptx refurbish-skin --source old.pptx --deckkit mckinsey-blue --to pdf --output new.pdf\n\n  xdoc pptx apply-brand deck.pptx --brand brand.json --output out.pptx\n\n  xdoc pptx slide-copy target.pptx --source source.pptx --slides 1,3,5-8 --output out.pptx\n\n  xdoc pptx extract-style deck.pptx --output style.json --json\n\n  xdoc pptx import-template reference.pptx --name imported-template --output-dir skills/pptx-nova/assets --json\n\n  xdoc pptx catalog shapes --json\n\n  xdoc pptx catalog themes --json\n\n  xdoc pptx swap-theme deck.pptx --theme corporate-blue --output out.pptx\n\n  xdoc pptx swap-style deck.pptx --style consulting --output out.pptx\n\n  xdoc pptx recipe --recipe recipe.json --compile --json\n\n  xdoc pptx replay --from-sidecar out.pptx.xdoc.json --output recovered.pptx\n\n  xdoc pptx audit --from-sidecar out.pptx.xdoc.json --json\n\n  xdoc pptx rollback --from-sidecar out.pptx.xdoc.json --output recovered.pptx\n\nPDF diagnostics, text extraction, and text-plate reconstruction:\n  xdoc pdf inspect out.pdf --json\n  xdoc pdf extract-text input.pdf --json --pretty\n  xdoc pdf text-geometry input.pdf --pages 1,3-5\n  xdoc pdf text-plate input.pdf --pages 1 --text-objects 3,9 --with page.png --mask approved.png --output clean.png\n  xdoc pdf render input.pdf --pages 1,3-5 --output pages/\n\nLocal image normalization, OCR, and layer reconstruction (macOS arm64):\n  xdoc image capabilities\n  xdoc image ocr page.png --languages zh-Hans,en-US\n  xdoc image crop page.png --rect 0,0,320,240 --output crop.png\n\nAgent stdio protocols:\n  xdoc json-rpc\n  xdoc mcp\n\nMachine-readable schema:\n  xdoc schema\n\nShell completions (Bash, Zsh, Fish):\n  xdoc completions bash\n  xdoc completions zsh\n  xdoc completions fish",
+  "description": "Convert PPTX decks into PDF, PNG, JSON, and Markdown outputs, and HTML into Markdown.\n\nLaunch plans (all core features, including editable PPTX):\n  Free: up to 10 slides per task and 5 MiB (5,242,880 bytes)\n    of compressed PPTX inputs combined; visual outputs carry a watermark.\n    Single-user local use; no account or License required.\n  Personal: offline 30-day License purchases for the individual purchaser;\n    no plan-level slide/PPTX byte limits or new plan watermarks.\n  Enterprise: offline contract License for local use within the organization;\n    multi-year terms supported; no plan-level slide/PPTX byte limits or new plan watermarks.\n  Local scripts and a per-user daemon are supported. Launch plans do not include\n  CI, shared servers or Service/API. Format, resource and existing signed watermark rules still apply.\n  Individuals and organizations may evaluate xdoc locally under the bundled LICENSE,\n  with no registration or separate evaluation agreement.\n  Commercial production use requires a written commercial agreement and a matching\n  signed xdoc-cli license.\n\nAccepts single files, multiple files, glob patterns (?/*/**), and\ndirectories. With --recursive, subdirectories are walked.\n\nShorthand:\n  xdoc <inputs...> [options]  ==  xdoc convert <inputs...> [options]\n  Options may precede inputs: xdoc --to png deck.pptx\n  Use -- before literal filenames: xdoc -- --help\n\nStructured extraction:\n  xdoc extract <inputs...> --parts map,resources,notes,links,fonts\n\nHTML to Markdown:\n  xdoc html2md page.html --output page.md\n\nPreflight diagnostics:\n  xdoc check <inputs...> --checks fonts,links,compat\n  xdoc check <inputs...> --checks a11y --pretty\n\nLicense installation, renewal and diagnostics:\n  xdoc auth install xdoc-license.json\n  xdoc auth status --pretty\n  xdoc auth verify --license ./xdoc-license.json\n\nPPTX editing bridge:\n  xdoc pptx new --output out.pptx\n  xdoc pptx apply --patch patch.json --input in.pptx --output out.pptx\n\n  xdoc pptx inspect deck.pptx --json\n  xdoc pptx validate deck.pptx --profile delivery --json\n\n  xdoc pptx select deck.pptx --query query.json --json\n\n  xdoc pptx preview deck.pptx --output-dir shots/ --contact-sheet --contact-output out.png --json\n\n  xdoc pptx chrome-detect deck.pptx --json\n\n  xdoc pptx chrome-remove deck.pptx --roles header,footer,page-number,rule --output clean.pptx\n\n  xdoc pptx chrome-apply deck.pptx --deckkit mckinsey-blue --output styled.pptx\n\n  xdoc pptx refurbish-skin --source old.pptx --deckkit mckinsey-blue --to pdf --output new.pdf\n\n  xdoc pptx apply-brand deck.pptx --brand brand.json --output out.pptx\n\n  xdoc pptx slide-copy target.pptx --source source.pptx --slides 1,3,5-8 --output out.pptx\n\n  xdoc pptx extract-style deck.pptx --output style.json --json\n\n  xdoc pptx import-template reference.pptx --name imported-template --output-dir skills/pptx-nova/assets --json\n\n  xdoc pptx catalog shapes --json\n\n  xdoc pptx catalog themes --json\n\n  xdoc pptx swap-theme deck.pptx --theme corporate-blue --output out.pptx\n\n  xdoc pptx swap-style deck.pptx --style consulting --output out.pptx\n\n  xdoc pptx recipe --recipe recipe.json --compile --json\n\n  xdoc pptx replay --from-sidecar out.pptx.xdoc.json --output recovered.pptx\n\n  xdoc pptx audit --from-sidecar out.pptx.xdoc.json --json\n\n  xdoc pptx rollback --from-sidecar out.pptx.xdoc.json --output recovered.pptx\n\nPDF diagnostics, text extraction, and text-plate reconstruction:\n  xdoc pdf inspect out.pdf --json\n  xdoc pdf extract-text input.pdf --json --pretty\n  xdoc pdf text-geometry input.pdf --pages 1,3-5\n  xdoc pdf text-plate input.pdf --pages 1 --text-objects 3,9 --with page.png --mask approved.png --output clean.png\n  xdoc pdf render input.pdf --pages 1,3-5 --output pages/\n\nLocal image normalization, OCR, and layer reconstruction (macOS arm64):\n  xdoc image capabilities\n  xdoc image ocr page.png --languages zh-Hans,en-US\n  xdoc image crop page.png --rect 0,0,320,240 --output crop.png\n\nAgent stdio protocols:\n  xdoc json-rpc\n  xdoc mcp\n\nMachine-readable schema:\n  xdoc schema\n\nShell completions (Bash, Zsh, Fish):\n  xdoc completions bash\n  xdoc completions zsh\n  xdoc completions fish",
   "examples": ["xdoc"],
   "commands": {
     "convert": {
@@ -2089,6 +2089,13 @@
           "type": "string"
         },
         {
+          "name": "profile",
+          "description": "Static PPTX validation profile for validate (default: delivery)",
+          "required": false,
+          "global": false,
+          "type": "string"
+        },
+        {
           "name": "query",
           "description": "Shape query JSON path or inline JSON for pptx select",
           "required": false,
@@ -2573,6 +2580,7 @@
             "preview",
             "rollback",
             "set-font",
+            "validate",
             "i18n-plan",
             "i18n-scan",
             "slide-copy",
@@ -2610,6 +2618,7 @@
         "xdoc pptx apply --patch patch.json --input in.pptx --output out.pptx --overwrite",
         "xdoc pptx apply --patch patch.json --dry-run",
         "xdoc pptx inspect deck.pptx --json",
+        "xdoc pptx validate deck.pptx --profile delivery --json",
         "xdoc pptx select deck.pptx --query '{\"textRegex\":\"Revenue\"}' --json",
         "xdoc pptx preview deck.pptx --output-dir shots/ --contact-sheet --contact-output out.png --json",
         "xdoc pptx preview deck.pptx --output-dir shots/ --require-entitlement --require-unwatermarked --json",
@@ -2672,6 +2681,7 @@
         "Use action new to create a minimal deck, apply to patch an existing or new deck, or inspect to summarize an existing deck.",
         "For inspect, pass either `xdoc pptx inspect deck.pptx --json` or `xdoc pptx inspect --input deck.pptx --json`.",
         "Use `xdoc pptx morph-check deck.pptx --from-slide 1 --to-slide 2 --json` before authoring Morph, or omit the pair flags to audit every Morph-carrying adjacent pair. The report covers exact case-sensitive `!!` names only and never claims PowerPoint implicit matching or playback parity.",
+        "Before delivery, run `xdoc pptx validate final.pptx --json` on the exact file. Require exit 0, status passed and a matching inputSha256. Review warnings, fix errors and revalidate after any change. Static validation does not replace rendered review.",
         "Use `xdoc pptx vision-check deck.pptx --json` to statically QA an existing deck without rendering. A primary issue may carry an apply-to-document remediation bound to the exact input; verify that target and existing permissions before retrying.",
         "Use `xdoc pptx preview deck.pptx --output-dir shots/ --contact-sheet --contact-output out.png --dpi 192 --json` to render per-slide PNG previews plus an optional contact sheet and stdout manifest for multimodal review.",
         "Use `xdoc pptx visual-audit --candidate new.pptx --reference approved.pptx --output-dir evidence --json` for the canonical Agent visual gate: it uses convert/pdf authorization and publishes watermarked evidence on Free, atomically writes one typed evidence manifest plus exact PDF/PNG artifacts, separates transport status from check outcomes and Agent action, and limits same-renderer pixel evidence to regression claims rather than PowerPoint parity.",
@@ -6109,6 +6119,142 @@
             "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
           }
         },
+        "validate": {
+          "usage": "xdoc pptx validate <deck.pptx> [--profile delivery] --json",
+          "outputKind": "report",
+          "inputs": ["input PPTX"],
+          "outputs": ["pptx-validation/v1 JSON report", "human summary"],
+          "profile": {
+            "default": "delivery",
+            "enum": ["delivery"],
+            "strict": true
+          },
+          "scope": "Read-only static package and drawing checks. Exit zero only for passed. A failed report or an execution error blocks delivery. No rendering or Office playback is performed.",
+          "ioContract": {
+            "stdout": {
+              "format": "json",
+              "schemaVersion": "pptx-validation/v1",
+              "when": {
+                "type": "object",
+                "properties": {
+                  "json": {
+                    "const": true
+                  }
+                },
+                "required": ["json"]
+              },
+              "schemaRef": "#/commands/pptx/validationReportSchema"
+            },
+            "stderr": {
+              "usage": "errors-only"
+            },
+            "exitCodePolicy": {
+              "0": "Validation completed with status passed.",
+              "2": "Invalid command arguments.",
+              "3": "Failed report or unreadable input. Only completed validations emit a validation report."
+            },
+            "failure": {
+              "schemaVersion": "pptx-error/v1",
+              "schemaRef": "#/commands/pptx/errorSchema",
+              "channel": "stdout",
+              "when": {
+                "type": "object",
+                "properties": {
+                  "json": {
+                    "const": true
+                  }
+                },
+                "required": ["json"]
+              }
+            }
+          },
+          "options": [
+            {
+              "name": "input",
+              "description": "Input or target PPTX path when the selected action accepts --input as an alternative to its positional deck",
+              "required": false,
+              "global": false,
+              "type": "string",
+              "short": "i"
+            },
+            {
+              "name": "profile",
+              "description": "Static PPTX validation profile for validate (default: delivery)",
+              "required": false,
+              "global": false,
+              "type": "string"
+            },
+            {
+              "name": "json",
+              "description": "Emit the selected action's documented machine-readable result on stdout",
+              "required": false,
+              "global": false,
+              "type": "bool",
+              "style": "flag"
+            },
+            {
+              "name": "quiet",
+              "description": "Suppress non-error logs; equivalent to --log-level error",
+              "required": false,
+              "global": false,
+              "type": "bool",
+              "style": "flag"
+            },
+            {
+              "name": "log-level",
+              "description": "Diagnostic log level: trace|debug|info|warn|error",
+              "required": false,
+              "global": false,
+              "type": "string",
+              "default": "info"
+            }
+          ],
+          "positionals": [
+            {
+              "name": "input",
+              "required": false,
+              "type": "path",
+              "description": "Input PPTX path; equivalent to --input."
+            }
+          ],
+          "acceptsInputPositional": true,
+          "authorization": {
+            "productWrite": false,
+            "taskAuthorization": "not-applicable"
+          },
+          "agentAccess": {
+            "transports": ["cli", "json-rpc", "mcp"],
+            "method": "pptx.validate",
+            "mcpTool": "pptx_validate"
+          },
+          "examples": ["xdoc pptx validate deck.pptx --profile delivery --json"],
+          "parametersSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "input": {
+                "type": "string"
+              },
+              "profile": {
+                "type": "string"
+              },
+              "json": {
+                "type": "boolean",
+                "default": false
+              },
+              "quiet": {
+                "type": "boolean",
+                "default": false
+              },
+              "log-level": {
+                "type": "string",
+                "default": "info"
+              }
+            },
+            "required": ["json", "quiet", "log-level"],
+            "description": "Validated public parameters with defaults inserted. Omitted optional paths stay absent; json-full=true normalizes json to true. Admission, path resolution and authorization precede I/O selection."
+          }
+        },
         "morph-check": {
           "usage": "xdoc pptx morph-check <deck.pptx> [--from-slide 1 --to-slide 2] [--output report.json --overwrite] --json",
           "outputKind": "report",
@@ -6919,7 +7065,7 @@
                 }
               }
             },
-            "output": "summary (default) and issues return pptx-visual-audit/v1 with decision, check counts, affectedSlides and manifestPath. issues adds findings and linked evidence. full returns pptx-visual-evidence/v1. CLI --json defaults to full, including with --daemon. --detail affects stdout only.",
+            "output": "summary (default) and issues return pptx-visual-audit/v1 with decision, check counts, affectedSlides, manifestPath, fontDiagnostics and pixelDifferences. issues adds findings and linked evidence. full returns pptx-visual-evidence/v1. CLI --json defaults to full, including with --daemon. --detail affects stdout only.",
             "publication": "All protocol hosts require a new outputDir. --overwrite is only available in one-shot CLI mode."
           },
           "visualModes": {
@@ -6945,9 +7091,10 @@
             "evidenceClass": "rendered-font-use",
             "maximumDistinctUses": 4096,
             "maximumFamilyLength": 255,
-            "weight": "requestedWeight is the renderer face request (400 or 700). resolvedWeight is the selected program's OS/2 usWeightClass before synthetic bold, null when unknown, or nominal for estimated standard PDF fonts. Family status does not compare weights.",
+            "weight": "requestedWeight is the renderer face request (400 or 700). resolvedWeight is the selected program's OS/2 usWeightClass before synthetic bold, null when unknown, or nominal for estimated standard PDF fonts. syntheticBold records renderer-selected glyph emboldening. Family status does not compare weights.",
             "scope": "Read evidence[].metrics.renderedFont alongside the selected input family/style records. Counts are observed run segments, not characters. Empty names are unspecified or unavailable. estimated marks standard PDF or unknown font metrics. Missing glyph coverage or rendered-font-limit requires review. Absent evidence is not proof of complete text coverage."
           },
+          "renderDiagnostics": "Compact fontDiagnostics counts observed segments per subject with up to four examples. Synthetic bold can overlap other outcomes. See the manifest for all retained records. pixelDifferences lists compared slides. diffRatio is the fraction of pixels above the channel threshold, null for incomparable dimensions or zero pixels. Pixel counts are decimal strings. Concurrent font and pixel changes do not establish causality.",
           "renderedContrast": {
             "default": "off",
             "values": ["off", "standard", "strict"],
@@ -53847,21 +53994,61 @@
             }
           },
           {
-            "title": "Insert layout placeholder from an existing layout",
-            "requiresInput": true,
+            "title": "Fill a cloned title and insert a footer placeholder",
             "patch": {
               "schemaVersion": "pptx-patch/v1",
               "ops": [
                 {
-                  "op": "add-slide"
+                  "op": "add-layout",
+                  "name": "Report",
+                  "type": "cust"
                 },
                 {
-                  "slide": 0,
+                  "op": "add-layout-placeholder",
+                  "layout": {
+                    "name": "Report"
+                  },
                   "type": "title",
                   "idx": 0,
-                  "name": "Title Placeholder",
-                  "text": "Title",
-                  "op": "add-placeholder"
+                  "x": "1in",
+                  "y": "0.5in",
+                  "w": "8in",
+                  "h": "1in"
+                },
+                {
+                  "op": "add-layout-placeholder",
+                  "layout": {
+                    "name": "Report"
+                  },
+                  "type": "ftr",
+                  "idx": 10,
+                  "x": "1in",
+                  "y": "5in",
+                  "w": "8in",
+                  "h": "0.4in"
+                },
+                {
+                  "op": "add-slide",
+                  "layout": {
+                    "name": "Report"
+                  }
+                },
+                {
+                  "op": "set-text-frame",
+                  "slide": 0,
+                  "shape": {
+                    "placeholder": "title",
+                    "idx": 0
+                  },
+                  "text": "Quarterly Report"
+                },
+                {
+                  "op": "add-placeholder",
+                  "slide": 0,
+                  "type": "ftr",
+                  "idx": 10,
+                  "name": "Footer",
+                  "text": "Internal"
                 }
               ]
             }
@@ -104221,6 +104408,77 @@
           }
         }
       },
+      "validationReportSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://structurify.io/schemas/pptx-validation/v1.schema.json",
+        "type": "object",
+        "required": ["schemaVersion", "profile", "status", "inputSha256", "slideCount", "issues"],
+        "properties": {
+          "schemaVersion": {
+            "const": "pptx-validation/v1"
+          },
+          "profile": {
+            "const": "delivery"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["passed", "failed"],
+            "strict": true
+          },
+          "inputSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "slideCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["severity", "code", "message"],
+              "properties": {
+                "severity": {
+                  "type": "string",
+                  "enum": ["warning", "error"],
+                  "strict": true
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "type": "string"
+                },
+                "part": {
+                  "type": "string"
+                },
+                "ruleId": {
+                  "type": "string"
+                },
+                "element": {
+                  "type": "string"
+                },
+                "attribute": {
+                  "type": "string"
+                },
+                "slide": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "shapeId": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "morphCheckReportSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://structurify.io/schemas/pptx-morph-check/v1.schema.json",
@@ -105906,6 +106164,152 @@
               "minimum": 1
             }
           },
+          "fontDiagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "examples",
+                "subjectId",
+                "truncated",
+                "substitutedSegments",
+                "missingGlyphSegments",
+                "glyphFallbackSegments",
+                "syntheticBoldSegments"
+              ],
+              "properties": {
+                "subjectId": {
+                  "type": "string"
+                },
+                "substitutedSegments": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "glyphFallbackSegments": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "missingGlyphSegments": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "syntheticBoldSegments": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "truncated": {
+                  "type": "boolean"
+                },
+                "examples": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["slide", "evidenceId", "renderedFont"],
+                    "properties": {
+                      "slide": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "evidenceId": {
+                        "type": "string"
+                      },
+                      "renderedFont": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "status",
+                          "resolved",
+                          "estimated",
+                          "requested",
+                          "segmentCount"
+                        ],
+                        "properties": {
+                          "requested": {
+                            "type": "string"
+                          },
+                          "resolved": {
+                            "type": "string"
+                          },
+                          "requestedWeight": {
+                            "type": "integer",
+                            "enum": [400, 700],
+                            "strict": true
+                          },
+                          "resolvedWeight": {
+                            "oneOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "matched",
+                              "substituted",
+                              "glyph-fallback",
+                              "missing-glyph",
+                              "unverified"
+                            ],
+                            "strict": true
+                          },
+                          "estimated": {
+                            "type": "boolean"
+                          },
+                          "syntheticBold": {
+                            "type": "boolean"
+                          },
+                          "segmentCount": {
+                            "type": "integer",
+                            "minimum": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "pixelDifferences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["slide", "diffRatio", "evidenceId", "dimensionsMatch"],
+              "properties": {
+                "slide": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "evidenceId": {
+                  "type": "string"
+                },
+                "dimensionsMatch": {
+                  "type": "boolean"
+                },
+                "diffRatio": {
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "checks": {
             "type": "array",
             "items": {
@@ -106390,11 +106794,59 @@
                         "estimated": {
                           "type": "boolean"
                         },
+                        "syntheticBold": {
+                          "type": "boolean"
+                        },
                         "segmentCount": {
                           "type": "integer",
                           "minimum": 1
                         }
                       }
+                    },
+                    "dimensionsMatch": {
+                      "type": "boolean"
+                    },
+                    "referenceWidth": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "referenceHeight": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "candidateWidth": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "candidateHeight": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "channelThreshold": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "maxChannelDelta": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "diffPixels": {
+                      "type": "string"
+                    },
+                    "totalPixels": {
+                      "type": "string"
+                    },
+                    "diffRatio": {
+                      "oneOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renderedContrast": {
                       "oneOf": [
@@ -107184,11 +107636,59 @@
                             "estimated": {
                               "type": "boolean"
                             },
+                            "syntheticBold": {
+                              "type": "boolean"
+                            },
                             "segmentCount": {
                               "type": "integer",
                               "minimum": 1
                             }
                           }
+                        },
+                        "dimensionsMatch": {
+                          "type": "boolean"
+                        },
+                        "referenceWidth": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "referenceHeight": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "candidateWidth": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "candidateHeight": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "channelThreshold": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "maxChannelDelta": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "diffPixels": {
+                          "type": "string"
+                        },
+                        "totalPixels": {
+                          "type": "string"
+                        },
+                        "diffRatio": {
+                          "oneOf": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "renderedContrast": {
                           "oneOf": [
@@ -125978,6 +126478,44 @@
             },
             "reportSchemaRef": "#/commands/pptx/visionReportSchema"
           },
+          "pptx.validate": {
+            "kind": "read-only",
+            "paramsSchema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "inputPath": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[\\t\\n\\r ]*[^\\u0000\\t\\n\\r ][^\\u0000]*$",
+                  "description": "Path to the final PPTX. Relative paths resolve from the xdoc process working directory."
+                },
+                "profile": {
+                  "type": "string",
+                  "enum": ["delivery"],
+                  "default": "delivery"
+                },
+                "progressToken": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 256,
+                      "description": "At most 256 Unicode code points."
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  ]
+                }
+              },
+              "required": ["inputPath"]
+            },
+            "reportSchemaRef": "#/commands/pptx/validationReportSchema",
+            "result": "Validate the exact file before delivery. A passed report is in result.value. A failed check returns validation_failed with the report in error.data.report. Block delivery on any error and revalidate after edits."
+          },
           "xdoc.shutdown": {
             "kind": "lifecycle",
             "params": "{}",
@@ -126602,6 +127140,7 @@
         ]
       },
       "usageNotes": [
+        "Call pptx.validate with an id and the final inputPath before delivery. Require result.value.status passed and a matching inputSha256. For validation_failed inspect error.data.report.issues. Revalidate after any change.",
         "Keep one process alive to reuse parsed PPTX sessions across requests.",
         "Send xdoc.capabilities to retrieve the same protocol contract without invoking `xdoc schema`.",
         "Treat stdout as a protocol channel; never parse stderr as JSON-RPC.",
@@ -126711,6 +127250,11 @@
           {
             "name": "pptx_visual_audit",
             "agentMethod": "pptx.visual-audit",
+            "discovery": "Full input and output schemas are served by tools/list."
+          },
+          {
+            "name": "pptx_validate",
+            "agentMethod": "pptx.validate",
             "discovery": "Full input and output schemas are served by tools/list."
           }
         ],
@@ -127382,6 +127926,7 @@
         "Pass absolute paths: relative paths resolve against the xdoc process working directory, not the client's.",
         "A result with isError true is a business failure carrying the xdoc report; fix the patch rather than the transport.",
         "Outputs are returned as file references; deck bytes are never placed on the protocol channel.",
+        "Before delivery, call pptx_validate on the final inputPath. Require isError false, value.status passed and a matching value.inputSha256. Review warnings. On validation failure inspect value.issues, fix the deck and validate again after any change.",
         "After pptx_apply, render with pptx_preview and run pptx_vision_check before the next edit: the check is static and does not replace looking at the rendered slides.",
         "Use pptx_visual_audit for a rendered decision. Free PDF and PNG evidence includes a watermark. Start with summary, inspect decision.action and use the published manifest to investigate findings.",
         "pptx_preview only creates files: give it an outputDir that does not exist yet. A host without file access can ask for image content with inlineImages, within the budget published under protocolContract.resultEncoding.inlineImages.",
@@ -127568,7 +128113,7 @@
     }
   },
   "name": "xdoc",
-  "version": "0.39.0 (81bec861)",
+  "version": "0.50.0 (826f2aa8)",
   "schemaVersion": "cli-agent/v1",
   "defaultCommand": "convert",
   "artifactSchemaEvolution": {
@@ -128729,7 +129274,8 @@
           "invalid_params",
           "missing_structured_report",
           "operation_failed",
-          "unknown_method"
+          "unknown_method",
+          "validation_failed"
         ]
       },
       "auth": {
@@ -130891,7 +131437,8 @@
             "pptx_apply",
             "pptx_preview",
             "pptx_vision_check",
-            "pptx_visual_audit"
+            "pptx_visual_audit",
+            "pptx_validate"
           ],
           "strict": true
         },
@@ -134744,6 +135291,7 @@
       "pptx-i18n-anchor-draft/v1": ["pass", "partial", "blocked", "no-op"],
       "pptx-replace-text/v1": ["success", "blocked"],
       "pptx-replace-chart-text/v1": ["success", "dry-run", "blocked"],
+      "pptx-validation/v1": ["passed", "failed"],
       "xdoc-agent-ping/v1": ["ok"],
       "xdoc-daemon-status/v2": ["running", "stopping", "draining", "stale", "stopped"],
       "preflight/v1": ["passed", "warning", "failed"],

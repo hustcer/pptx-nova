@@ -1,8 +1,8 @@
 # pptx-nova 视觉表达改进计划
 
-> 2026-12-29 · **四题整稿视觉验收未通过。** 飞天、大树、连锁咖啡与工期四稿通过文件检查，但用户明确否定整体审美。四份相同的流程自评不作为质量证据。下一轮按[科学插画与商业图表的自主改稿流程](visual-redesign-loop.md)先比较两种构图的三页实稿，允许两版都退回。已验证轴范围和箭头遮挡的局部修复，整稿重设计尚待执行。
+> 2026-12-29 · **两批整稿均未获视觉认可。** 飞天、大树、连锁咖啡与工期四稿通过文件检查，但用户否定了整体审美。四份相同的流程自评已撤回。[后续四道陌生题](visual-unseen-four.md#用户复核与三页重设计)中，用户评价洗衣稿勉强可用，另外三稿平庸。灯塔试片已验证[两版三页小样的选稿与退回流程](../pptx-nova/references/create/visual-pilot.md)。[首批作品](visual-redesign-loop.md)只验证了轴范围和箭头遮挡等局部修复，整稿重设计仍待验收。
 
-> 2026-12-28 · 已完成[园林完整题工程验收](#p0-3-园林完整题工程验收)、[首轮迁移](visual-transfer.md)、[第二轮复验](visual-transfer-round2.md)与[两道一句话短题实测](visual-short-prompts.md)。9 套 DeckKit 已接入 12 种[原生图解](../pptx-nova/references/create/native-diagrams.md)。[第二轮端到端测量](visual-baseline-round2.md)完成四题各三次独立创作。[Express 首档试验](visual-express.md)对照 15 页摄影与经营题。独立盲评包已封存，真人结果与推广条件仍待验证。
+> 2026-12-28 · 已完成[园林完整题工程验收](#p0-3-园林完整题工程验收)、[首轮迁移](visual-transfer.md)、[第二轮复验](visual-transfer-round2.md)与[两道一句话短题实测](#哪些投入最值得优先验证)。9 套 DeckKit 已接入 12 种[原生图解](../pptx-nova/references/create/native-diagrams.md)。[第二轮端到端测量](visual-baseline-round2.md)完成四题各三次独立创作。[Express 首档试验](visual-express.md)对照 15 页摄影与经营题。独立盲评包已封存，真人结果与推广条件仍待验证。
 
 **视觉表达是决定 pptx-nova 成败的首要问题。下一轮开发以默认流程交出的作品为验收对象。** 用户只说一句“介绍苏州园林”，也应拿到一份有明确视角、能用画面讲清内容、愿意直接拿去讲的演示文稿。
 
@@ -50,9 +50,9 @@ P2 相对 P0 + P1 的综合目标增加 **5.5 分**。构图增加 1.5 分，字
 
 ### 哪些投入最值得优先验证
 
-**先让 Agent 选对表达，再测哪些步骤值得提速。** [两道短题](visual-short-prompts.md)各运行一次，页数、素材和生成路径都不同。它们能定位失败点，无法证明 Studio 的流程开销导致了耗时或分栏重复。
+**先让 Agent 选对表达，再测哪些步骤值得提速。** 2026-12-27 在 `1a2f301d` 上用两个独立空目录各跑一次园林短题，页数、素材和生成路径都不同。它们能定位失败点，无法证明 Studio 的流程开销导致了耗时或分栏重复。
 
-- 15 页摄影题走 Express，5 分 25 秒，整稿构建 3 次。终稿 12/15 页分栏，最长连续 7 页。后续定向改稿降至 8/15 页，最长连续 2 页。改稿改变了选材与叙事，仍需验证默认入口能否复现。
+- 摄影题“介绍苏州园林，15 页，合适处使用动画与 Morph”走 Express，5 分 25 秒，整稿构建 3 次。终稿 12/15 页分栏，最长连续 7 页。后续定向改稿降至 8/15 页，最长连续 2 页。改稿改变了选材与叙事，仍需验证默认入口能否复现。
 - 12 页水墨题耗时 7 分 50 秒，借助项目脚本重绘整稿。首屏四个 72 磅题字框各溢出约 4.8 磅，生成会话漏跑最终门禁，外部复跑才拦下。3,049 个自由形状、0 个组合另记为改稿风险。分组解决不了题字溢出。
 
 **复测时区分两份同名水墨稿。** 历史参照稿 `garden.pptx` 的月洞门、网师园月夜和四季屏风由项目脚本绘成，回读有 435 个自由形状、54 个文本框、2 个自选图形和 1 张表，文件包无图片。上文 3,049 个自由形状属于后来的短题实测稿。两次都依赖项目脚本。复测标准入口时另起会话，只给以下短题，不提供原稿、页面安排、绘图代码或示范图。
@@ -248,6 +248,8 @@ node pptx-nova/scripts/cli/deckkits/select.mjs --capability native-diagram \
 
 ### P2-0 · 先测量标准入口
 
+本节及 P2-1 至 P2-5 汇总开发实验。各轮题目、逐次测量记录和本机证据目录索引可在提交 `e325ef1a` 的 `docs/` 中按实验主题查阅。
+
 **首轮已测。** [记录与复现步骤](visual-baseline.md)包含 6 次会话和 9 次固定输入回放。15 页园林首稿回放的 P50 为 7.277 秒，仅覆盖标准 Create 到待审候选。两次单页会话分别因运行时变动和额外页码中止，均计入对应组。
 
 **[第二轮已测](visual-baseline-round2.md)。** 12 次独立创作全部交付，首次调用均被拦截。摄影、水墨、RAG、经营题的端到端 P50 依次为 300.3、339.0、217.6、288.6 秒。首次构建前占 44.1%，全部标准构建占 8.3%。摄影组使用固定本地照片池，在线检索与图片生成仍待单测。
@@ -256,15 +258,15 @@ node pptx-nova/scripts/cli/deckkits/select.mjs --capability native-diagram \
 
 ### P2-1 · 让 Agent 按阅读任务选图并通读整稿
 
+**首轮四题。** 小提琴、还书台、智能门铃和书店经营各由一个新会话独立制作十页。首稿 1/4 通过机器检查，最终 4/4 交付。预先冻结读图问题，遮住解释段落后，只有书店稿能从主体完整读出答案。四稿都填写了阅读任务，却各自给十页共用同一个备选说法。复核时应逐页检查备选方案能否解决该页的具体问题。
+
+**选型前试装。** 同题比较原指导 A、更新指导 B 和强制试装 C。A、B 各四稿均未在选型前试装，C 有三稿采用了专用图解，比 B 多用 33.3 秒（配对差中位数）。小提琴的传振路径更清楚，反例是还书台试装了全天总览，最需要说明的破损书交接仍靠分栏。
+
+**按需试装 D。** 在四道新题中，三道关系题在查看套件前[试装关键关系](../pptx-nova/references/create/native-diagrams.md#quick-relationship-check)，数字题直接查表。含补测的四题，D 比 B 多用 14.4 秒，单看三道关系题则多用 33.7 秒（配对差中位数）。保留按需入口，最终套件按全稿需要选择。
+
+**整稿预检。** [Express](../pptx-nova/references/create/create-express.md#express-commands) 采用 D。用 `prepare --pages auto` 回放 24 份历史首稿，提前发现 14 份失败稿中的 10 份，漏掉的 4 份均涉及文字对比度无法确认。10 份通过稿全部放行。纸杯电话第 4–6 页由连续流程图改为机制、对照、流程后，首次整稿通过。预检后仍需整稿渲染和逐页复核。
+
 **[第二轮独立迁移与返工复测](visual-independent-transfer-round2.md)。** 原轮两版各交付 4/6，经营与摄影四次均因 CLI 用量上限中断。含独立补测的六对中，首稿机器通过由 1/6 升至 5/6，主体读图完整由 5/6 升至 6/6。新版在四道关系题主动试装，经营和摄影均跳过。电话稿明确画出回程，手刹的实际接触面仍是旧版更清楚。保留按需试装，尚无真人偏好结论。
-
-**[固定四题 A/B/C 复测](visual-selection-abc.md)。** 新旧指导各四稿均未主动试装专用图解。要求选型前试装的四稿中，三稿实际采用，最明确的改善是小提琴传振。相对更新指导，同题耗时差的中位数为增加 33.3 秒。已将条件提示移到 Express 选型前，尚未验证这条提示能否独立触发试装。
-
-**[按需试装 D 与 B、C 的新题对照](visual-selection-d.md)。** 三道关系题均在首次查看套件前试了一页并保留关键节点，数字题跳过。含补测的四题全程配对差中位数为 D 比 B 多 14.4 秒，单看触发试装的三题则多 33.7 秒。保留按需入口，继续检查整稿返工耗时。
-
-**[整稿预检与连续流程图复测](visual-selection-d.md#整稿预检与连续流程图复测)。** Express 默认沿用 D。首轮按风险抽页，在 24 份历史首稿中提前发现 10/14 份失败稿的问题，10 份通过稿均未被拦下。纸杯电话第 4–6 页改为机制、对照、流程，首次整稿通过。实际返工率仍需在独立会话中测量。
-
-**[四题独立迁移试验](visual-independent-transfer.md)。** 四个新会话各收到一句话，首稿 1/4 通过机器检查，最终 4/4 交付。按预设的主体读图问题，书店稿完整，另三份部分满足。40 页都写了阅读任务，但每稿十页共用一个备选说法。默认加强关键页取舍与改稿复核，照片引线、分支、双向连线和独立数字仍按需试装。
 
 **已接入标准 Create。** [按阅读任务规划](../pptx-nova/references/create/design-quality.md)沿用大纲和审查记录。[渡口六页对照](visual-baseline.md#p2-1-同文案对照)保留前三页同轴比较，末三页由柱图改成原生表格。Agent 查值预试两版各答对 3/3，尚无真人阅读收益证据。
 
@@ -288,23 +290,51 @@ node pptx-nova/scripts/cli/deckkits/select.mjs --capability native-diagram \
 
 按[第二轮提速方案](visual-baseline-round2.md#p2-2-express-提速方案)完成四项实现。启动器固定运行环境，`express.mjs guide / prepare` 汇总字段、预检和局部试排，Create 支持按前稿对照改页，`express.mjs finish` 在逐页看图后合并审核记录、评分检查和发布。[首档实测](visual-express.md)分别报告摄影和经营，P50 均达到 240 秒且 P90、失败率与质量未退化才进入下一档。
 
-**[同版交错复测](visual-express-cross.md)未通过首档，暂不进入 180 秒档。** 摄影交付 3/3，P50 / P90 为 276.2 / 281.1 秒，三份都在看图后重建。经营交付 2/3，两份分别用时 206.0、202.1 秒，24 组月度金额均与 CSV 一致。另一份在修订时间轴时触发 CLI 用量上限，208.6 秒中止，保留在失败分母内。[经营专项 H](visual-express-numeric.md)曾达到小样本目标，仍需验证跨套件稳定性。下一轮优先复查摄影跨槽复用、横幅裁切与图注，以及经营时间轴的文字框重叠。
+**[同版交错复测](visual-express.md#经营专项与同版交错复测)未通过首档，暂不进入 180 秒档。** 摄影交付 3/3，P50 / P90 为 276.2 / 281.1 秒，三份都在看图后重建。经营交付 2/3，两份分别用时 206.0、202.1 秒，24 组月度金额均与 CSV 一致。另一份在修订时间轴时触发 CLI 用量上限，208.6 秒中止，计入失败分母。经营专项 H 的三份稿恰好用同一套件，仍需验证跨套件稳定性。
 
 [Express](../pptx-nova/references/create/create-express.md)优先复用已验证的规划信息，[Studio](../pptx-nova/references/create/create-studio.md)继续承接详细约束与多稿比较。两条路径共享事实、必需对象、原生回读、整稿渲染、逐页复核和最终交付检查。保留 Edit、翻新和翻译的用户修改保护。
 
 先根据 P2-0 数据减少重复规划与无效重建。用 `apply --dry-run --explain`、`fit-text` 预查风险，最终以候选文件的 `visual-audit` 和逐页检查为准。可先修最弱的 1–2 页，联动页和未解决问题继续复查。修改后重新生成并绑定新证据。15 页常规短题的 P50 依次试验 240、180、150 秒，90 秒为远期探索值。只有质量和失败率未退化才进入下一档。
 
-**[修复回放](visual-express-cross.md#修复回放未重新计时)已完成。** Express 汇总跨槽冲突并试排大幅裁切页。Blue Research 0.2.3 修正时间轴文字重叠，原经营稿通过整稿机器检查。未重新计时，保留 240 秒目标。
+**修复回放已完成。** Express 汇总跨槽冲突并试排大幅裁切页。Blue Research 0.2.3 修正时间轴文字重叠，原经营稿通过整稿机器检查。未重新计时，保留 240 秒目标。
 
 ### P2-3 · 在关键页试验混合构图
 
-**[第三轮跨题材实验](visual-cross-composition.md)已完成。** 天坛、深海、芯片、全球电力各做三份八页静态稿。常规稿与混合稿共改变 12 页，另 20 页 PNG 一致。深海适合让光源随潜器位置改变，芯片辨层时平面剖面反而更清楚。12 份候选均通过机器检查。下一步用陌生读者核对光源、槽底与分母，暂不扩大默认能力。
+**第三轮跨题材实验已完成。** 天坛、深海、芯片、全球电力各做三份八页静态稿。常规稿与混合稿共改变 12 页，另 20 页 PNG 一致。深海适合让光源随潜器位置改变，芯片辨层时平面剖面反而更清楚。12 份候选均通过机器检查。下一步用陌生读者核对光源、槽底与分母，暂不扩大默认能力。
 
-**[第二轮混合构图实验](visual-mixed-composition.md)已完成。** 摄影工坊六页稿只改第 4、5 页。取景页让出门和屋檐，打样页把同一工坊放进纸样，缩小两侧箭头。三版通过 Create 机器检查，保留一版遮挡反例。单独教位置可用常规稿，连续讲取景和打样时选混合稿。尚无读者偏好数据。
+**第二轮混合构图实验已完成。** 摄影工坊六页稿只改第 4、5 页。取景页让出门和屋檐，打样页把同一工坊放进纸样，缩小两侧箭头。三版通过 Create 机器检查，保留一版遮挡反例。单独教位置可用常规稿，连续讲取景和打样时选混合稿。尚无读者偏好数据。
 
-**[P2-1 与 P2-3 联合试验](visual-key-pages.md)已完成首轮。** 四份十页静态稿做了六组对照，另外 34 页的 PNG 逐字节一致。分支能把例外放回决策点，满版裁切也可能遮住另一处证据。已将选页、引线和读数检查写入创建指导。尚未进行独立读者测试，不能推断默认入口的自动选图成功率。
+**首轮关键页对照。** 敦煌、团队试点、RAG 和汽车各做两版十页静态稿。六组关键页改变，其余 34 页 PNG 逐字节一致。遮住正文后，检查试点停用和 RAG 追问是否从正确的决策点分出，汽车页的独立数字是否指向正确指标，敦煌满版裁切是否挡住另一处证据。四份修订稿通过逐页复核，尚无独立读者测试。
 
 先在 DeckKit 注册安全区内比较两个版本。常规稿使用现有版式，关键页稿允许显式调整前后景、异形蒙版、原生路径和留白，沿用字体、色彩角色、页眉页脚与对比度约束。70%–80% 常规页、20%–30% 关键页只作初稿参考。题目决定实际比例，允许全稿使用常规版式。关键页应帮助读者复述一个转折或看清一种关系。
+
+#### 复跑构图对照
+
+从仓库根目录运行，每轮使用新目录。历史环境为 Node 24.23.0、xdoc 0.50.0 (80d3568d)，字段日期为 2026-12-29。运行时或字体有变化时单独记录结果。
+
+**摄影工坊。** [生成四版输入](../tools/visual-mixed-composition.mjs)后逐版运行 Create，对照各自的 `visual-evidence/candidate/slide-4.png` 和 `slide-5.png`。`blocked` 是刻意保留的遮挡反例，预期触发复核。
+
+```bash
+mkdir -p .tmp
+run=$(mktemp -d .tmp/p23-XXXXXX)
+export XDOC_FIELD_DATE=2026-12-29
+node tools/visual-mixed-composition.mjs "$run/inputs"
+for v in baseline ridge mixed blocked; do
+  node pptx-nova/scripts/cli/create/run.mjs --deckkit editorial-photo \
+    --content "$run/inputs/$v.json" --lock "$run/inputs/lock.json" \
+    --choreography "$run/inputs/motion.json" --output "$run/$v.pptx" \
+    --run-dir "$run/$v" --json > "$run/$v.log"
+done
+```
+
+**跨题材。** [构图脚本](../tools/visual-cross-composition.mjs)首次使用 curl 下载天坛照片，再次运行时校验缓存。每轮更换编号，生成全部 12 份候选后，用[画廊脚本](../tools/visual-cross-gallery.mjs)核对改页范围、讲稿和原生对象，查看 `index.html` 和 `summary.json`。
+
+```bash
+node tools/visual-cross-composition.mjs .tmp/p233-replay 01
+node tools/visual-cross-gallery.mjs .tmp/p233-replay/01
+```
+
+天坛五张照片来自 Wikimedia Commons，作者、裁切说明、许可和文件链接见相应页备注。光照分区据 [NOAA](https://oceanservice.noaa.gov/facts/light_travel.html)，正胶示例参考 [ASML](https://www.asml.com/en/company/stories/2021/semiconductor-manufacturing-process-steps)，全球电力使用 [IEA 2025 年报告](https://www.iea.org/reports/global-energy-review-2025/electricity)中的 2024 年数据。
 
 ### P2-4 · 用真实改稿验证语义分组
 
@@ -316,7 +346,7 @@ node pptx-nova/scripts/cli/deckkits/select.mjs --capability native-diagram \
 
 ### P2-5 · 按重复出现的缺口扩展
 
-**[跑道、编织和花坛独立复测](visual-radial-transfer.md)已完成。** 新旧指导各三份终稿都能读出目标关系。三题重复手算画框比例，已补充 Editorial Photo 圆盘和弧带绘图辅助函数。三份原题回放通过。钟面和传送带补测均主动调用新函数，暴露的小圆片侧边变平问题已修复。两次补测在候选生成后因 CLI 用量上限中断。
+**跑道、编织和花坛独立复测已完成。** 新旧指导各三份终稿都能读出目标关系。三题重复手算画框比例，已补充 Editorial Photo [圆盘和弧带绘图辅助函数](../pptx-nova/references/create/native-visuals.md#keep-circles-round-in-editorial-photo)。三份原题回放通过。钟面和传送带补测均主动调用新函数，暴露的小圆片侧边变平问题已修复。两次补测在候选生成后因 CLI 用量上限中断，均未完整交付。调整画框或标签后要重新生成路径。可用 `node tools/run-tests.mjs workflows/radial-artwork.test.mjs` 复查跨画幅比例、接缝和小圆片凸性。
 
 只有多个陌生题出现同类失败，才补相应套件或新结构。若局部复杂插画确需路径编译，先限定区域、命令子集（`move`、`line`、`cubic`、`close`）、对象和路径预算。超限时简化构图或退回注册版式。保持正文、图表、表格和绑定连接符的原生语义，禁止把整页编译为散落路径。
 
@@ -330,7 +360,7 @@ node pptx-nova/scripts/cli/deckkits/select.mjs --capability native-diagram \
 | 2 · P0 三页试点              | [能力试装](../pptx-nova/scripts/lib/deckkits/capability-fit.mjs)、[原生图形](../pptx-nova/assets/deckkits/shared/native-artwork.mjs)、[Editorial Photo](../pptx-nova/assets/deckkits/editorial-photo/intent.md)                                              | 用标准 Create 跑通封面、五步、三远三页。换一组主体和视角后仍可编辑。不能调用园林 B 的临时编排脚本                                  |
 | 3 · P0 完整交付              | [锁定检查](../pptx-nova/scripts/cli/create/check-lock.mjs)、[原生回读](../pptx-nova/scripts/lib/create/native-readback.mjs)、[交付绑定](../pptx-nova/scripts/lib/create/create-delivery.mjs)、[设计审查](../pptx-nova/scripts/lib/review/design-quality.mjs) | 标准流程完成 11 页并通过完整题回归。故意删除四象限、错配讲稿、替换工作簿或复用旧审查，分别能被发现。保留技术通过但设计被退回的样例 |
 | 4 · P1 迁移与推广            | [跨套件验证](design-capability-transfer.md)、[设计研究](design-study.md)、[十二题材料](../tools/tests/fixtures/design-roadmap/briefs.json)                                                                                                                   | 将已验证的表达迁移到陌生主题与第二套视觉语言，再提取共享组件。提交完整渲染、失败页、修订前后、偏好与成本记录，再决定开放范围       |
-| 5 · P2-0 测量                | [两道短题](visual-short-prompts.md)、[Create](../pptx-nova/scripts/cli/create/run.mjs)                                                                                                                                                                       | 同题同环境重复测试，能定位耗时、重建原因和失败阶段，保留未交付样本                                                                 |
+| 5 · P2-0 测量                | [两道短题](#哪些投入最值得优先验证)、[Create](../pptx-nova/scripts/cli/create/run.mjs)                                                                                                                                                                       | 同题同环境重复测试，能定位耗时、重建原因和失败阶段，保留未交付样本                                                                 |
 | 6 · P2-1 选图与节奏          | [能力试装](../pptx-nova/scripts/lib/deckkits/capability-fit.mjs)、[原生图解](../pptx-nova/references/create/native-diagrams.md)、[设计审查](../pptx-nova/scripts/lib/review/design-quality.mjs)                                                              | 陌生题同文案对照，展示一次正确放弃图解、一次有依据的连续构图和一次整段改稿                                                         |
 | 7 · P2-2 Express 提速        | [Express](../pptx-nova/references/create/create-express.md)、[Studio](../pptx-nova/references/create/create-studio.md)                                                                                                                                       | 同题对比 P50、P90、重试和失败率，证明强制检查仍能拦截旧失败样例                                                                    |
 | 8 · P2-3 / P2-4 关键页与改稿 | [区域绘稿](../pptx-nova/scripts/lib/create/region-artwork.mjs)、[原生视觉](../pptx-nova/references/create/native-visuals.md)                                                                                                                                 | 受控关键页与常规稿并排评审，演示 PowerPoint 改稿、保存重开和差异核对                                                               |

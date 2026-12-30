@@ -4,7 +4,7 @@
 
 **第一阶段要交出两份能经得起现场改稿的作品。** 一份六页运营复盘，修改一个数字后能发现原结论不再成立。一份包含连续三页的视觉讲解，观众能从全貌追踪到局部，移动一个节点后仍能看懂关系。用这两份作品决定哪些能力值得推广到更多 DeckKit。
 
-本文跟踪任务、依赖、验收和推进决定。[design-next.md](design-next.md) 定义产品目标和技术方案，[generative-deck-design.md](generative-deck-design.md) 解释架构取舍与 xdoc 能力边界。每次迭代先在本文选任务，完成后更新对应条目和证据。文中的新能力和评测目标均为计划。
+本文跟踪任务、依赖、验收和推进决定。[design-next.md](design-next.md) 定义产品目标和技术方案，具体能力与限制见[场地路线实验](design-route-study.md)和[版式继承实验](design-layout-study.md)。每次迭代先在本文选任务，完成后更新对应条目和证据。文中的新能力和评测目标均为计划。
 
 ## 1. 里程碑看板
 
@@ -69,7 +69,7 @@
 
 **验收**：读者能找到同一主体并说出变化。移动节点时绑定线仍连到正确位置，独立曲线不被误当作自动跟随的连接符。换材料无须新增公共页型。无法支持的新绘法通过维护端扩展，不开放任意 patch、脚本或 XML 输入。
 
-**复用入口**：[原生插图](../pptx-nova/references/create/native-visuals.md)、[方向连接](../pptx-nova/scripts/lib/create/directed-links.mjs)、[Cartesian 展品](../pptx-nova/assets/deckkits/cartesian/exhibit.mjs)。先用[两页探针](generative-deck-design.md#九可复跑的最小实验)确认当前二进制。
+**复用入口**：[原生插图](../pptx-nova/references/create/native-visuals.md)、[方向连接](../pptx-nova/scripts/lib/create/directed-links.mjs)、[Cartesian 展品](../pptx-nova/assets/deckkits/cartesian/exhibit.mjs)。先核对本机 `xdoc --version` 和 `xdoc schema`，再按[路线实验](design-route-study.md#复跑)验证连接与移动行为。
 
 ### M3 多方案与视觉反馈
 
@@ -247,7 +247,7 @@
 
 | 日期       | 任务                | 证据与结果                                                                                                                                                                                                          | 下一步                                                                             |
 | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| 2026-12-25 | 前期实验            | [运营数据反例](design-next.md#2-用当前版本做一次反证)表明旧断言可以通过结构检查；[原生对象探针](generative-deck-design.md#九可复跑的最小实验)验证了特定连接符、曲线、标题与字体行为                                 | 局部实验不计为里程碑验收                                                           |
+| 2026-12-25 | 前期实验            | [运营数据反例](design-next.md#2-用当前版本做一次反证)表明旧断言可以通过结构检查；原生对象探针验证了特定连接符、曲线、标题与字体行为                                                                                 | 局部实验不计为里程碑验收                                                           |
 | 2026-12-25 | M0.1、M1.1          | 冻结[运营复盘](../tools/tests/fixtures/design-roadmap/operations.json)和[场地路线](../tools/tests/fixtures/design-roadmap/route.json)。按来源指针核对 Cartesian 原值，记录分类键、期间、单位、精度和分母假设        | M0.2 尚缺场地对照稿。合成坐标只用于几何，不可代替真实摄影验收                      |
 | 2026-12-25 | M1.2、M1.3 数据试点 | [受限计算](../pptx-nova/scripts/lib/create/request-evidence.mjs)与[六页试点](../tools/tests/helpers/operations-pilot.mjs)完成。运营、技术、Q4 修订及单图四稿均通过 Create 机器检查。实测 xdoc 0.50.0 (826f2aa8)     | 范围限于该简报，未改变默认创建流程。四稿均待正式视觉审查与盲评                     |
 | 2026-12-25 | M1.4 部分验证       | 以修订输入重算，原稿第 3、4、6 页共有六处图表或文字过时。单独保留第 4 页旧标题的反例也能检出                                                                                                                        | 这里只核对试点生成的文本和图表写入。强调、备注、用户手改保护和正式交付拦截仍待实现 |

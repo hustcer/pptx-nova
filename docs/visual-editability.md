@@ -6,12 +6,12 @@
 
 macOS 27.2.1 (26B131)，PowerPoint 和 Excel 均为 16.118.1，xdoc 0.50.0 (80d3568d)。复用已有成品，未重新生成原稿。源文件的 SHA-256 前 16 位如下。
 
-| 文件   | 来源与用途                                                           | 摘要             |
-| ------ | -------------------------------------------------------------------- | ---------------- |
-| garden | [园林完整题](visual-improve.md#p0-3-园林完整题工程验收)修订稿，11 页 | 58b09427d721ccd2 |
-| rag    | [RAG 关键页](visual-key-pages.md) rag11r，10 页                      | 1e2b4938b23c0b3d |
-| morph  | [摄影组](visual-baseline-round2.md) photo1 第三稿，15 页             | a8c9c64d5fbdcbff |
-| group  | 以 garden 为底稿，仅第 6 页用 xdoc 增加原生组                        | dbfb4ff8592ec35c |
+| 文件   | 来源与用途                                                               | 摘要             |
+| ------ | ------------------------------------------------------------------------ | ---------------- |
+| garden | [园林完整题](visual-improve.md#p0-3-园林完整题工程验收)修订稿，11 页     | 58b09427d721ccd2 |
+| rag    | [RAG 关键页](visual-improve.md#p2-3--在关键页试验混合构图) rag11r，10 页 | 1e2b4938b23c0b3d |
+| morph  | [摄影组](visual-baseline-round2.md) photo1 第三稿，15 页                 | a8c9c64d5fbdcbff |
+| group  | 以 garden 为底稿，仅第 6 页用 xdoc 增加原生组                            | dbfb4ff8592ec35c |
 
 通过 PowerPoint 对象模型改标题、表格、组坐标和页序，通过界面换图、拖节点、切换颜色和打开 Excel。对照稿 control、rbase、mbase 分别来自前三份源文件。每个分支使用独立副本。共 22 份重开后的 PPTX 和对应的 PowerPoint PDF，包含对照、失败与修正稿。均经 xdoc inspect 回读及 Microsoft 365 compat 检查，兼容问题数均为零。用 PyMuPDF 默认矩阵逐页比较 PDF 栅格的 RGB 像素，调序按原页匹配。该比较不覆盖动画、不可见对象或不同机器的字体环境。
 

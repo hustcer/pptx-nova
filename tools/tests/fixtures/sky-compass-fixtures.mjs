@@ -1,16 +1,7 @@
 import { readFileSync } from 'node:fs'
-import {
-  DESIGN,
-  createDeck,
-} from '../../../pptx-nova/assets/deckkits/sky-compass/sky-compass.kit.mjs'
+import { DESIGN } from '../../../pptx-nova/assets/deckkits/sky-compass/sky-compass.kit.mjs'
 const root = new URL('../../../pptx-nova/assets/deckkits/', import.meta.url)
-export const skyGolden = () =>
-  JSON.parse(readFileSync(new URL('sky-compass/examples/content.json', root)))
-export function skyVariants() {
-  const c = skyGolden()
-  for (const s of c.slides) s.layoutId = Object.keys(DESIGN.sky.families[s.type].variants)[1]
-  return c
-}
+const skyGolden = () => JSON.parse(readFileSync(new URL('sky-compass/examples/content.json', root)))
 const titles = [
   '纺织产线复盘：产能提升与交付恢复',
   '本期产量达标，质量仍有改进空间',
@@ -205,14 +196,4 @@ export function skyStressBusiness() {
     (v, i) => (v.request = ['批准高峰班组', '开放质量接口', '批准试验复盘'][i]),
   )
   return c
-}
-export function skyGeometryCoverage() {
-  const a = createDeck(skyGolden()).designPlan.layouts,
-    b = createDeck(skyVariants()).designPlan.layouts
-  return a.map((v, i) => ({
-    type: v.slideType,
-    primary: v.layoutId,
-    alternate: b[i].layoutId,
-    distinct: v.fingerprint !== b[i].fingerprint,
-  }))
 }

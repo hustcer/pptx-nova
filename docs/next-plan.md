@@ -1,8 +1,8 @@
 # pptx-nova 对比、检查与图片恢复编辑工作流增强方案
 
-状态：待实现的设计方案。本文中的新增命令、参数、目录和报告 Schema 均为拟议接口，不表示已经发布。
+2026-12-31 复核。独立 Compare / Check 综合报告仍为提案。现有比较、检查与静态包验证见[导出与检查](../pptx-nova/references/review/export-and-check.md)。图片与 PDF 在满足 macOS arm64 和 xdoc 能力要求时可走[新建可编辑文稿](../pptx-nova/references/create/image-reconstruction.md)流程，现有 PPTX 中的扁平图片可按[原位重建](../pptx-nova/references/edit/reconstruct-picture.md)处理。
 
-更新日期：2026-11-15。
+下文保留 2026-11-15 的设计范围和验收目标。第 14 节的命令、Schema 和清单属于原始提案，实际操作以对应工作流及本机能力探测结果为准。
 
 ## 1. 建议与目标
 
@@ -42,7 +42,7 @@
 
 当前仓库已经具有比较和检查的基础能力，主要产物服务于 Agent 执行、验证及交付关卡。需要补充的是独立入口、综合报告模型和面向用户的展示。
 
-图片恢复可以复用原生对象构建、回读和渲染能力，但识别、反演、拟合及图片参考验收需要新增独立层，不能通过增加一个报告模板就获得。
+图片恢复已通过独立的准备、构建和发布步骤接入原生对象生成、回读和渲染。识别建议需要逐页确认，保留为图像的区域应标明编辑限制。
 
 实现前必须重新探测实际 `xdoc`，读取对应命令和报告契约；本文不能替代运行时能力发现，也不要求刷新 `docs/xdoc-schema.json`。
 
@@ -73,11 +73,11 @@
 ### 2.2 图片恢复的现有能力边界
 
 - 可复用 `add-text-box`、`add-shape`、`add-connector`、`add-freeform`、`add-group`、`add-table`、`add-chart`、`add-equation` 和图片操作，以及 dry-run、apply、inspect 和渲染验证。
-- 当前已核对的契约没有披露完整的截图 OCR、版面分割和图片到原生对象反演入口；这些属于拟新增能力。
-- `visual-audit` 的参考输入为 PPTX；截图原图与候选渲染的比较需要新增适配与验收层。图片参考 PPTX 可以用于视觉展示，不能充当原生结构或数据真源。
+- [准备步骤](../pptx-nova/references/create/image-reconstruction.md#prepare-sources)探测本机 OCR 后端和语言。可选的局部提案覆盖部分文字、表格和水平线，仍需人工核对对象与来源。
+- `visual-audit` 的参考输入为 PPTX。截图重建按[重建审核流程](../pptx-nova/references/create/image-reconstruction.md#finalize)核对来源、候选与编辑范围。图片参考 PPTX 只能表达外观。
 - 自由路径按运行时支持的线段与三次曲线等契约构建，不假定任意 SVG 可以直接转换成原生形状。
 - 可创建某种对象，不代表它在所有渲染器中保真；复杂图表、公式、效果和字体仍需逐项验证实际支持轴。
-- 现有标准 Create runner 面向 DeckKit 内容合同，不能原样承接任意截图。Image Restore 需要独立的场景编译与门禁编排，同时保持现有创建、编辑关卡有效。
+- 按[已审核的对象计划](../pptx-nova/references/create/image-reconstruction.md#build-the-reviewed-plan)构建重建稿。标准 Create runner 处理 DeckKit 内容合同。
 
 ## 3. 产品入口与首版范围
 
@@ -610,6 +610,8 @@ node tools/run-tests.mjs
 根据这些证据决定下一阶段投入，优先改善报告可信度、定位效率和实际任务完成率。
 
 ## 14. Image Restore：图片恢复编辑详细实施方案
+
+> 本节保留初版设计。实际重建请按[准备来源](../pptx-nova/references/create/image-reconstruction.md#prepare-sources)、[构建](../pptx-nova/references/create/image-reconstruction.md#build-the-reviewed-plan)和[审核发布](../pptx-nova/references/create/image-reconstruction.md#finalize)执行。
 
 ### 14.1 产品合同与质量目标
 

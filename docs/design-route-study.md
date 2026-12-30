@@ -132,7 +132,7 @@ node tools/run-tests.mjs workflows/route-rehearsal.test.mjs
 
 ## 复跑
 
-在仓库根目录运行，每次创建新目录。先按[两页实验](generative-deck-design.md#九可复跑的最小实验)核实当前二进制。以下命令以本轮日期为准。
+在仓库根目录运行，每次创建新目录。先用 `xdoc --version` 和 `xdoc schema` 核对运行时与所需操作。以下命令以本轮日期为准。
 
 ```bash
 mkdir -p .tmp

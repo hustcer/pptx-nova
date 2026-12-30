@@ -46,6 +46,8 @@ const frame = [1, 2, 8.8, 3.24]
 const plan = (d) => planDiagram(d, frame)
 
 test('diagram discovery, capability trials and content adapter agree on the portable input', () => {
+  const help = runNode([cli, '--help']).stdout
+  for (const id of Object.keys(kits)) assert.ok(help.includes(id), id)
   assert.deepEqual(
     JSON.parse(runNode([cli, 'list']).stdout).map((s) => s.kind),
     kinds,
@@ -723,11 +725,44 @@ test('annotated photo validates pins, orders callouts top-to-bottom and binds re
     ],
   }
 
+  const task = join(dir, 'task.json')
+  writeJson(task, annotatedInput)
+  const selected = JSON.parse(
+    runNode([
+      skillPath('scripts/cli/deckkits/select.mjs'),
+      '--capability',
+      'native-diagram',
+      '--input',
+      task,
+      '--assets',
+      manifestPath,
+      '--json',
+    ]).stdout,
+  )
+  assert.deepEqual(selected.ranked.map((entry) => entry.id).sort(), [
+    'cartesian',
+    'editorial-photo',
+  ])
+  assert.match(
+    runNodeStatus([cli, 'content', 'sky-compass', task], 1).stderr,
+    /annotated photos require/,
+  )
+  const invalid = structuredClone(annotatedInput)
+  invalid.slides[0].imageSlots = { 'photo.2': 'hero-photo' }
+  assert.throws(() => diagramContent('cartesian', invalid), /bind only/)
+  invalid.slides[0].diagram.imageSlot = '0'
+  invalid.slides[0].imageSlots = ['hero-photo']
+  assert.throws(() => diagramContent('cartesian', invalid), /bind only/)
   for (const [id, build] of [
     ['editorial-photo', editorial],
     ['cartesian', cartesian],
   ]) {
-    const content = diagramContent(id, annotatedInput)
+    const content = JSON.parse(runNode([cli, 'content', id, task]).stdout)
+    assert.deepEqual(content, diagramContent(id, annotatedInput))
+    const fit = [cli, 'fit', id, task]
+    assert.match(runNodeStatus(fit, 1).stderr, /bound asset/i)
+    const report = JSON.parse(runNode([...fit, '--assets', manifestPath]).stdout)
+    assert.equal(report.pages[0].diagram.photo, 'S0_DiagramPhoto')
     const { patch, designCheck, designPlan } = build(content, { assets })
     assert.equal(designCheck.status, 'pass', id)
     const imgOp = patch.ops.find((o) => o.op === 'add-image' && o.name === 'S0_DiagramPhoto')
@@ -906,7 +941,9 @@ test(
         },
       ],
     }
-    const content = diagramContent('cartesian', input)
+    const task = join(dir, 'task.json')
+    writeJson(task, input)
+    const content = JSON.parse(runNode([cli, 'content', 'cartesian', task]).stdout)
     const { patch, designPlan } = cartesian(content, { assets })
     const patchPath = join(dir, 'patch.json')
     const outPptx = join(dir, 'out.pptx')

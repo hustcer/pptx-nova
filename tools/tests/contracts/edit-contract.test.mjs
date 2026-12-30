@@ -5,6 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
+import { slidePackage } from '../helpers/pptx-package.mjs'
 import { canonicalSha256V1 } from '../../../pptx-nova/scripts/lib/runtime/canonical-json.mjs'
 
 const repoRoot = resolve('.')
@@ -1249,7 +1250,8 @@ test('edit contract gate binds real structure checks to their scanned candidate 
     writeJson(fixture.draft, draft)
     const checked = mutation === 'other-pptx' ? join(fixture.root, 'other.pptx') : fixture.candidate
     const slide = sessionRuleSlideXml()
-    writeStoredZip(checked, { 'ppt/slides/slide1.xml': slide })
+    const writeSlide = (xml) => writeFileSync(checked, slidePackage('ppt/slides/slide1.xml', xml))
+    writeSlide(slide)
     const result = runNode([
       join(skillRoot, 'scripts/cli/review/structure-check.mjs'),
       '--pptx',
@@ -1265,9 +1267,7 @@ test('edit contract gate binds real structure checks to their scanned candidate 
     ])
     assert.equal(JSON.parse(result.stdout).status, 'pass')
     if (mutation === 'same-path-new-bytes') {
-      writeStoredZip(checked, {
-        'ppt/slides/slide1.xml': slide.replace('P1 Session Rules', 'P2 Session Rules'),
-      })
+      writeSlide(slide.replace('P1 Session Rules', 'P2 Session Rules'))
     }
     if (mutation === 'missing-identity' || mutation === 'legacy-report') {
       const report = JSON.parse(result.stdout)

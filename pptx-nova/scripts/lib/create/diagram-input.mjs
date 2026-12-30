@@ -13,12 +13,12 @@ const DIAGRAM_SLIDE_TYPES = {
   'consulting-dark': 'diagramSlide',
 }
 
+export const diagramDeckkits = Object.freeze(Object.keys(DIAGRAM_SLIDE_TYPES))
+
 export function diagramContent(deckkit, input) {
   if (!Object.hasOwn(DIAGRAM_SLIDE_TYPES, deckkit))
     throw Error(
-      'Choose a diagram-capable DeckKit (' +
-        Object.keys(DIAGRAM_SLIDE_TYPES).join(', ') +
-        ') for native diagrams',
+      'Choose a diagram-capable DeckKit (' + diagramDeckkits.join(', ') + ') for native diagrams',
     )
   if (
     !Array.isArray(input?.slides) ||
@@ -39,6 +39,18 @@ export function diagramContent(deckkit, input) {
       throw Error(path + ': invalid or duplicate pageId')
     ids.add(pageId)
     validateDiagram(diagram, path + '.diagram')
+    if (diagram.kind === 'annotated' && diagram.imageSlot) {
+      if (!['cartesian', 'editorial-photo'].includes(deckkit))
+        throw Error(path + ': annotated photos require cartesian or editorial-photo')
+      if (
+        typeof imageSlots !== 'object' ||
+        Array.isArray(imageSlots) ||
+        Object.keys(imageSlots ?? {}).length !== 1 ||
+        typeof imageSlots?.[diagram.imageSlot] !== 'string' ||
+        !imageSlots[diagram.imageSlot].trim()
+      )
+        throw Error(path + ': bind only ' + diagram.imageSlot + ' in imageSlots')
+    }
     if (imageSlots !== undefined && !(diagram.kind === 'annotated' && diagram.imageSlot))
       throw Error(path + '.imageSlots is only valid with an annotated photo diagram')
     const data = { label, title, body, diagram }

@@ -130,8 +130,10 @@ function windowPreview(name, p, slide, result) {
       ')'
   }
   const mask = scrim
-    ? (ensure(Array.isArray(scrim.frame) && scrim.frame.length === 4, 'Invalid scrim frame'),
-      '<span style="' + rect(...scrim.frame) + background + '"></span>')
+    ? (
+        ensure(Array.isArray(scrim.frame) && scrim.frame.length === 4, 'Invalid scrim frame'),
+        '<span style="' + rect(...scrim.frame) + background + '"></span>'
+      )
     : ''
   const labels = [
     result?.decision,

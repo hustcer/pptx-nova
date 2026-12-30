@@ -76,7 +76,8 @@
                 "properties": {
                   "from": {
                     "type": "string",
-                    "pattern": "\\S"
+                    "pattern": "\\S",
+                    "x-slotRole": "control"
                   },
                   "steps": {
                     "type": "array",
@@ -89,13 +90,13 @@
                   },
                   "mergeTo": {
                     "type": "string",
-                    "pattern": "\\S"
+                    "pattern": "\\S",
+                    "x-slotRole": "control"
                   }
                 }
               },
               "minItems": 1,
-              "maxItems": 2,
-              "x-slotProbeOmit": true
+              "maxItems": 2
             },
             "emphasis": {
               "type": "array",
@@ -278,6 +279,7 @@
               },
               "minItems": 1,
               "maxItems": 8,
+              "x-slotRole": "control",
               "x-slotProbeOmit": true
             },
             "emphasis": {
@@ -649,6 +651,7 @@
                     },
                     "minItems": 2,
                     "maxItems": 2,
+                    "x-slotRole": "control",
                     "x-slotProbeOmit": true
                   }
                 }
@@ -659,6 +662,7 @@
             "imageSlot": {
               "type": "string",
               "pattern": "\\S",
+              "x-slotRole": "control",
               "x-slotProbeOmit": true
             },
             "emphasis": {

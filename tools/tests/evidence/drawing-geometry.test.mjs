@@ -46,6 +46,14 @@ test('delivery blocks empty drawing groups and invalid transforms independently'
   }
 })
 
+test('drawing rotations accept only signed 32-bit angles', () => {
+  const drawing = (rot) => candidate(`<s:sp><s:spPr><d:xfrm rot="${rot}"/></s:spPr></s:sp>`)
+  for (const rot of ['NaN', 'Infinity', '', '2.5', '2147483648', '-2147483649'])
+    assert.match(check(drawing(rot), 1).errors[0].message, /xfrm@rot=/)
+  for (const rot of ['-2147483648', '+2147483647', '0'])
+    assert.deepEqual(check(drawing(rot), 0).errors, [])
+})
+
 test('drawing checks follow slide content types outside the default directory', () => {
   const file = candidate('<s:sp/>', 'NaN', '0', 'custom/page.xml')
   assert.match(check(file, 1).errors[0].message, /custom\/page\.xml.*NaN/)

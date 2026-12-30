@@ -72,7 +72,7 @@ node "$cli/run.mjs" --content "$it/prep/content.json" --lock "$it/prep/deck_lock
 node "$cli/express.mjs" finish --dir "$it/run" --review "$it/reviewed.json" --output "$it/result.pptx"
 ```
 
-`it` 为本轮路径，`pages` 为本稿从 1 开始的试排页码，例如三页试片用 `1,2,3`。先读准备报告中的错行、裁切、连续构图与实际试排图。复用既有内容和锁时，用同一对 `--content`、`--lock` 替代草案，并将同一对路径传给完整构建。需要素材或动效时两步传相同清单。
+`it` 为本轮路径，`pages` 为从 1 开始的部分试排页码。三页试片可设 `pages=2`，先试排解释页，再由 `run.mjs` 完整构建三页。先读准备报告中的错行、裁切、连续构图与实际试排图。复用既有内容和锁时，用同一对 `--content`、`--lock` 替代草案，并将同一对路径传给完整构建。需要素材或动效时两步传相同清单。
 
 Cartesian 已提供 `data.valueAxis`。系列线宽、描边与填充由套件生成，不能向内容里捏造字段。如果注册布局无法表达样稿，先保留失败证据，另开[原生扩展实验](../pptx-nova/references/create/create-runner.md#named-deckkit-with-native-feature-specimens)，保存原 patch、扩展计划和实际 patch，走完整手工审核。扩展结果与标准入口分开报告。若要修改正式套件，另按仓库规则执行版本、投影、基准与实时 readiness 验证。
 

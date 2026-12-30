@@ -15,16 +15,21 @@ const record = (properties, optional = {}) => ({
 const amounts = list(record({ label: text, value: { type: 'number', exclusiveMinimum: 0 } }), 2, 5)
 const pair = list(text, 2)
 const unit = { type: 'number', minimum: 0, maximum: 1 }
+const probeControl = { 'x-slotRole': 'control', 'x-slotProbeOmit': true }
 const positions = ['nw', 'n', 'ne', 'w', 'center', 'e', 'sw', 's', 'se']
 const definitions = {
   process: [
     'Ordered handoffs with optional parallel or conditional branches',
     { steps: list(text, 2, 6) },
     {
-      branches: {
-        ...list(record({ from: text, steps: list(text, 1, 3) }, { mergeTo: text }), 1, 2),
-        'x-slotProbeOmit': true,
-      },
+      branches: list(
+        record(
+          { from: { ...text, 'x-slotRole': 'control' }, steps: list(text, 1, 3) },
+          { mergeTo: { ...text, 'x-slotRole': 'control' } },
+        ),
+        1,
+        2,
+      ),
     },
   ],
   comparison: [
@@ -47,7 +52,7 @@ const definitions = {
       direction: { type: 'string', enum: ['vertical', 'horizontal'] },
       links: {
         ...list(record({ from: text, to: text }), 1, 8),
-        'x-slotProbeOmit': true,
+        ...probeControl,
       },
     },
   ],
@@ -103,13 +108,13 @@ const definitions = {
     'Stacked parts with callouts, or a bound photograph with anchored pins and callouts',
     {
       parts: list(
-        record({ label: text, note: text }, { pin: { ...list(unit, 2), 'x-slotProbeOmit': true } }),
+        record({ label: text, note: text }, { pin: { ...list(unit, 2), ...probeControl } }),
         2,
         4,
       ),
     },
     {
-      imageSlot: { ...text, 'x-slotProbeOmit': true },
+      imageSlot: { ...text, ...probeControl },
     },
   ],
 }
@@ -121,8 +126,7 @@ export const diagramSchema = {
     Object.assign(branch.properties, optional, {
       emphasis: {
         ...list(text, 1, 3),
-        'x-slotRole': 'control',
-        'x-slotProbeOmit': true,
+        ...probeControl,
         description: 'Exact, unambiguous primary labels to highlight.',
       },
     })

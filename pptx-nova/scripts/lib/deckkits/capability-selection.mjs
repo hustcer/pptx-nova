@@ -33,7 +33,7 @@ export function readCapabilityOptions(args) {
 }
 
 function needsAssets(name, input) {
-  if (name !== 'region-artwork') return Boolean(input.photo)
+  if (name !== 'region-artwork' && name !== 'native-diagram') return Boolean(input.photo)
   return (
     Array.isArray(input.slides) &&
     input.slides.some((slide) => Object.keys(slide?.imageSlots ?? {}).length)

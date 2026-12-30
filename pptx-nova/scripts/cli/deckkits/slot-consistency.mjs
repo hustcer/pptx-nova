@@ -170,6 +170,14 @@ function buildProbe(schema, basePath) {
   }
 
   const value = fillObject(schema, basePath)
+  // Branch endpoints reference main-track labels. Probe the branch steps themselves
+  // with independent visible tokens, including when both branches share endpoints.
+  if (value.diagram?.kind === 'process' && value.diagram.branches) {
+    for (const branch of value.diagram.branches) {
+      branch.from = value.diagram.steps[0]
+      branch.mergeTo = value.diagram.steps.at(-1)
+    }
+  }
   return { value, sentinels, dynamics }
 }
 

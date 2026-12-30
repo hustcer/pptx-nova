@@ -19,13 +19,24 @@ const manualKinds = new Set(['constraint', 'deliverable', 'speaker-notes', 'tran
 // A license or attribution can occupy several lines after the spoken text.
 function hasScript(body, title) {
   const credit =
-    /^(?:(?:photos?|photograph(?:y|s)?|images?|sources?|credits?|licen[cs]es?|摄影(?:师|署名)?|图片(?:来源|署名)?|图源|署名|版权|来源)\s*(?:credits?|by)?\s*[:：©]|photo(?:graph)? by\b|摄影与授权|©|https?:\/\/)/i
+    /^(?:(?:photos?|photograph(?:y|s)?|images?|sources?|credits?|licen[cs]es?|摄影(?:师|署名)?|图片(?:来源|署名)?|图源|署名|版权|来源)\s*(?:credits?|by)?\s*[:：©/／]|(?:photos?|photograph(?:y|s)?|images?)\s+by\b|摄影与授权|©|https?:\/\/)/i
   const license =
     /^(?:CC0\b|CC[\s-]+BY\b|Creative Commons\b|(?:授权(?:方式)?|许可协议|使用许可)\s*[:：])/i
-  return body.split('\n').some((value) => {
-    const line = value.trim()
-    return line && line !== title && !credit.test(line) && !license.test(line)
-  })
+  const compact = (s) => s.replace(/\s+/gu, '')
+  const lines = body
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  const spoken = []
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    const prefix = line.match(credit) ?? line.match(license)
+    if (!prefix) spoken.push(line)
+    // A bare credit label can introduce a name on the following line.
+    else if (prefix[0] === line && /[:：/／©]$|\bby$/i.test(line)) i++
+  }
+  const heading = compact(title)
+  return spoken.some((line) => compact(line) !== heading) && compact(spoken.join('')) !== heading
 }
 
 export function deliveryPlan(lock, content, planning) {

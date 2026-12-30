@@ -496,10 +496,12 @@ export function compose(design, id, r, d, n) {
   if (r.metric) {
     text('Metric', r.metric, d.metric, 'metric', 'accent', 'metric')
     text('Unit', r.unit, d.unit, 'unit', 'sea', 'unit')
-  } else if (id === 'chart' && d.metric) {
-    add('rectangle', 'MetricRule', [0.64, 4.95, 0.72, 0.045], { color: 'accent' })
-    text('Metric', [0.62, 5.12, 4.42, 0.9], d.metric, 'hero', 'accent', 'metric')
-    if (d.unit) text('Unit', [0.64, 6.02, 4.42, 0.42], d.unit, 'data', 'sea', 'unit')
+  } else if (id === 'chart') {
+    if (d.metric) {
+      add('rectangle', 'MetricRule', [0.64, 4.95, 0.72, 0.045], { color: 'accent' })
+      text('Metric', [0.62, 5.12, 4.42, 0.9], d.metric, 'hero', 'accent', 'metric')
+    }
+    if (d.unit) text('Unit', [0.64, 6.02, 4.42, 0.45], d.unit, 'data', 'sea', 'unit')
   }
   if (d.source)
     text(

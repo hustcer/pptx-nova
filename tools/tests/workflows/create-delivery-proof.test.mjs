@@ -52,6 +52,12 @@ test('speaker scripts follow stable page IDs, reject missing notes, credits and 
   lock.delivery.notes[0].title = 'North'
   for (const text of [
     'Photo credit: A. Artist',
+    'Photography by Jane Doe',
+    'Photos by Jane Doe',
+    'North\nNorth',
+    'Image by Jane Doe',
+    '摄影：\n张三',
+    '摄影 / 张三',
     '摄影：张三\nCC BY-SA 4.0',
     '图片署名：张三',
     '图片来源：张三\n授权：CC BY 4.0',
@@ -67,6 +73,21 @@ test('speaker scripts follow stable page IDs, reject missing notes, credits and 
   lock.delivery.notes.pop()
   lock.delivery.notes[0].text = 'Read the shoreline.'
   assert.throws(build, /missing/i)
+})
+
+test('a wrapped title with credits still needs spoken text', () => {
+  const { lock, content, planning } = input()
+  const note = lock.delivery.notes[1]
+  note.title = lock.slides[0].title = content.slides[0].data.title = '沿河\n回望'
+  for (const title of [note.title, '沿河 回望', '沿河回望']) {
+    note.text = title + '\n摄影 / 张三'
+    assert.throws(() => deliveryPlan(lock, content, planning), /title or credit/)
+  }
+  note.title = lock.slides[0].title = content.slides[0].data.title = '沿河回望'
+  note.text = '沿河\n回望\n摄影：\n张三'
+  assert.throws(() => deliveryPlan(lock, content, planning), /title or credit/)
+  note.text += '\n请看右岸消失的道路。'
+  assert.equal(deliveryPlan(lock, content, planning).notes[0].text, note.text)
 })
 
 test('optional page IDs reject blank or padded values before building', () => {

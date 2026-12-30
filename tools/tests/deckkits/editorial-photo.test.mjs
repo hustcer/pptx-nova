@@ -20,6 +20,23 @@ import { verifyInputs } from '../../../pptx-nova/scripts/lib/images/binding.mjs'
 
 const kit = 'editorial-photo'
 const sample = json(skillPath('assets/deckkits/editorial-photo/examples/content.json'))
+test('chart unit is emitted once with or without a headline metric', () => {
+  const content = structuredClone(sample)
+  const index = content.slides.findIndex((s) => s.type === 'photoChartSlide')
+  const data = content.slides[index].data
+  data.unit = '万元'
+  for (const metric of [undefined, '42']) {
+    if (metric) data.metric = metric
+    const { patch } = createDeck(content)
+    const text = patch.ops.filter((op) => op.slide === index && op.op === 'set-text-frame')
+    assert.equal(text.filter((op) => op.text === data.unit).length, 1)
+    assert.equal(
+      text.some((op) => op.shape.name.endsWith('_Metric')),
+      Boolean(metric),
+    )
+  }
+})
+
 const cases = new Map(sample.slides.map((s) => [s.layoutId, s]))
 for (const layoutId of [
   'inset-left',

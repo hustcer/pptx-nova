@@ -127,7 +127,7 @@ test('decision-led closure carries the actual requested action without invented 
 test('Consulting Dark covers all ten roles with deterministic complete plans and native evidence', () => {
   const a = createDeck(golden),
     b = createDeck(golden)
-  assert.equal(DESIGN.version, '2.3.0')
+  assert.equal(DESIGN.version, '2.4.0')
   assert.equal(Object.keys(DESIGN.consulting.families).length, 11)
   assert.equal(designHash(a), designHash(b))
   assert.equal(a.designPlan.layouts.length, 10)

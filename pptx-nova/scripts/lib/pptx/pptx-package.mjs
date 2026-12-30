@@ -240,6 +240,13 @@ function checkDrawingNode(node) {
     }
   }
   if (node.local === 'xfrm' && (drawingNamespaces.has(node.uri) || P.has(node.uri))) {
+    // DrawingML ST_Angle is a signed 32-bit integer in 1/60000 degrees.
+    const rot = attr(node, 'rot')?.trim()
+    if (
+      rot !== undefined &&
+      (!/^[+-]?\d+$/.test(rot) || Number(rot) < -2147483648 || Number(rot) > 2147483647)
+    )
+      throw new Error('Invalid drawing transform ' + node.qname + '@rot=' + rot)
     for (const child of node.children) {
       if (!drawingNamespaces.has(child.uri)) continue
       const offset = child.local === 'off' || child.local === 'chOff'

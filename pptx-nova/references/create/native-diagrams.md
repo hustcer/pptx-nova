@@ -98,19 +98,23 @@ shapes. Rebuild from the input after data changes.
 
 ## Embed, revise and verify
 
-| DeckKit         | Slide type           | Use with `data.diagram`, `label`, `title`, `body`                                         |
-| --------------- | -------------------- | ----------------------------------------------------------------------------------------- |
-| cartesian       | cartesianSceneSlide  | `source`, wide or rail. Omit `specimen`                                                   |
-| editorial-photo | photoStorySlide      | `captions: [source]`, panoramic-band. Leave image slots, artwork and placeholder mode off |
-| midnight-pulse  | pulseDiagramSlide    | `source`, diagramWide or diagramRail                                                      |
-| sky-compass     | skyDiagramSlide      | `source`, diagramWide or diagramRail                                                      |
-| teal-journal    | journalDiagramSlide  | `source`, diagramWide or diagramRail                                                      |
-| paper-scholar   | scholarDiagramSlide  | `source`, diagramWide or diagramRail                                                      |
-| blue-research   | researchDiagramSlide | `source`, diagramWide or diagramRail                                                      |
-| mckinsey-blue   | mckDiagramSlide      | `source`, diagramWide or diagramRail                                                      |
-| consulting-dark | diagramSlide         | `source`, diagramWide or diagramRail                                                      |
+| DeckKit         | Slide type           | Use with `data.diagram`, `label`, `title`, `body`                        |
+| --------------- | -------------------- | ------------------------------------------------------------------------ |
+| cartesian       | cartesianSceneSlide  | `source`, wide or rail. Omit `specimen`                                  |
+| editorial-photo | photoStorySlide      | `captions: [source]`, panoramic-band. Omit artwork and placeholder mode. |
+| midnight-pulse  | pulseDiagramSlide    | `source`, diagramWide or diagramRail                                     |
+| sky-compass     | skyDiagramSlide      | `source`, diagramWide or diagramRail                                     |
+| teal-journal    | journalDiagramSlide  | `source`, diagramWide or diagramRail                                     |
+| paper-scholar   | scholarDiagramSlide  | `source`, diagramWide or diagramRail                                     |
+| blue-research   | researchDiagramSlide | `source`, diagramWide or diagramRail                                     |
+| mckinsey-blue   | mckDiagramSlide      | `source`, diagramWide or diagramRail                                     |
+| consulting-dark | diagramSlide         | `source`, diagramWide or diagramRail                                     |
 
 For an annotated photograph, bind the one image slot on both the slide and the diagram.
+For excerpts with a photograph, `content` converts structured input without loading images or checking layout fit.
+Pass `--assets assets_manifest.json` to the context trial when selecting a kit for a photo.
+Run `node scripts/cli/create/diagram.mjs fit cartesian task.json --assets assets_manifest.json`
+or use `editorial-photo` with the same arguments. Pass the same manifest to the Create build.
 Check the visible crop before placing pins. Leave room for the numbered badge and follow
 each elbow to its label. Check nearby faces, other numbers and the feature itself. A valid
 coordinate alone does not guarantee a readable annotation.

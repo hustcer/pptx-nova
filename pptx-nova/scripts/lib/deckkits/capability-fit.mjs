@@ -294,9 +294,9 @@ function regionStudy(content, assets) {
   }
 }
 
-const diagramAdapter = (kit) => (input) => {
+const diagramAdapter = (kit) => (input, assets) => {
   const content = diagramContent(kit.DESIGN.id, input)
-  const { patch, designPlan } = kit.createDeck(content)
+  const { patch, designPlan } = kit.createDeck(content, { assets })
   return {
     plan: { content, patch },
     diagrams: diagramPages(designPlan.layouts, content.slides),
@@ -371,7 +371,7 @@ export function fitCapability(id, query, input, assets) {
   const { content, patch } = target.plan
   if (input.photo?.span < 1)
     need(hasPhotoDetail(patch.ops), 'Photo detail is too small to survive PPTX crop precision')
-  const validation = validateDeckkitContent(content, { mode: 'delivery' })
+  const validation = validateDeckkitContent(content, { mode: 'delivery', assets })
   need(validation.valid, validation.errors.map((e) => e.message).join('\n'))
   const { version, readiness } = validation.entry
   need(validation.entry.id === id, 'Unexpected DeckKit identity')

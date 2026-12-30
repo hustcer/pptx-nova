@@ -103,7 +103,7 @@ Use the ordinary dry-run, semantic, design-readback and canonical PNG gates. Ins
 region and the slide at presentation size: the visual should occupy a useful area, communicate its
 chosen subject, retain clear lines at small scale and avoid caption/chrome collisions. Check different
 registered layout variants and unrelated topics when extending a kit. Review a representative native
-PowerPoint export when available; static PNGs do not prove playback or cross-device font fidelity.
+PowerPoint export only when requested and available; static PNGs do not prove playback or cross-device font fidelity.
 
 Shared generation is available to every kit; existing content schemas do not automatically acquire
 new fields. Keep the drawing engine shared and add only a thin region/slot adapter when a kit needs

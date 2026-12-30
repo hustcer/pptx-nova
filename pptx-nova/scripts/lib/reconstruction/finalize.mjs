@@ -22,6 +22,7 @@ import {
   writeJson,
 } from './io.mjs'
 import { xmlText } from './plan.mjs'
+import { checkDelivery } from '../review/delivery-gate.mjs'
 
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right)
 const reportBytes = limits.jsonBytes
@@ -163,7 +164,7 @@ export function finalizeReconstruction({
   const visualScope = visualReviewScope(root, build.value.visual)
   const delivery = acceptReview(review, build.value, build.entry.sha256, visualScope)
   const office = verifyOfficeEvidence(root, review.officeEvidence, build.value)
-  const candidate = verifyBuildAssets(root, build.value, bound)
+  const candidate = verifyBuildAssets(root, build.value, bound, xdocName)
   const dir = mkdtempSync(join(root, 'finalize-'))
   const audit = auditCandidate(root, xdoc, candidate.path, join(dir, 'visual'), bound)
   if (
@@ -174,7 +175,15 @@ export function finalizeReconstruction({
       'Current rendering authorization or pixels changed; build and review a new candidate',
     )
   const evidencePath = join(dir, 'delivery-evidence.json')
+  const integrity = checkDelivery({
+    workflow: 'reconstruction',
+    candidate: candidate.path,
+    expectedSha256: build.value.candidate.sha256,
+    expectedSlides: build.value.pages.length,
+    xdocBin: xdocName,
+  })
   writeJson(evidencePath, {
+    integrity,
     schemaVersion: 'reconstruction-delivery-evidence/v1',
     ...delivery,
     build: build.entry,
@@ -186,7 +195,7 @@ export function finalizeReconstruction({
   })
   publishNewFile(output, candidate.bytes, () => {
     checkedAsset(root, build.entry, reportBytes)
-    verifyBuildAssets(root, build.value, bound)
+    verifyBuildAssets(root, build.value, bound, xdocName)
     verifyOfficeEvidence(root, review.officeEvidence, build.value)
     if (
       !same(bindInputs(root, resolve(planPath), openXdoc(xdocName)).inputs, bound.inputs) ||

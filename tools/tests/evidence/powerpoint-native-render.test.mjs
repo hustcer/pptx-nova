@@ -208,7 +208,7 @@ test('ChartEx scope follows OPC types and presentation order rather than filenam
   })
 })
 
-test('ChartEx evidence fails closed when the optional native-render route is available and evidence is absent', () => {
+test('ChartEx only requires native evidence when explicitly requested', () => {
   const runDir = mkdtempSync(join(tmpdir(), 'pptx-native-evidence-required-'))
   const candidatePath = writeCandidate(runDir)
   const result = evaluateChartExNativeRender({
@@ -217,8 +217,15 @@ test('ChartEx evidence fails closed when the optional native-render route is ava
     artifactPath: null,
     availability: { available: true, reason: 'available' },
   })
-  assert.equal(result.status, 'failed')
-  assert.equal(result.reason, 'native-render-required')
+  assert.equal(result.status, 'warning')
+  assert.equal(result.reason, 'native-render-not-requested')
+  const missing = evaluateChartExNativeRender({
+    candidatePath,
+    runDir,
+    artifactPath: join(runDir, 'missing.json'),
+    availability: { available: false },
+  })
+  assert.equal(missing.status, 'failed')
 })
 
 test('ChartEx evidence discloses unresolved risk when the optional native-render route is unavailable', () => {
@@ -340,4 +347,13 @@ test('ChartEx evidence requires correct physical PDF mapping when hidden slides 
   report.pdf_pages[0].pdf_page = 2
   writeFileSync(artifactPath, JSON.stringify(report))
   assert.equal(evaluate().status, 'failed')
+})
+
+test('default ChartEx review never probes installed desktop applications', () => {
+  const runDir = mkdtempSync(join(tmpdir(), 'pptx-offline-'))
+  const candidatePath = writeCandidate(runDir)
+  const result = evaluateChartExNativeRender({ candidatePath, runDir })
+  assert.equal(result.status, 'warning')
+  assert.equal(result.availability.reason, 'not-probed')
+  assert.equal(result.availability.available, null)
 })

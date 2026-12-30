@@ -122,6 +122,7 @@ test('refurbish runner publishes one SHA-256-bound multipart delivery bundle', (
     root,
     `#!/usr/bin/env node
 import { createHash } from 'node:crypto'
+import { deliveryDeck } from '${new URL('../helpers/pptx-package.mjs', import.meta.url).href}'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -229,7 +230,7 @@ if (args[0] === 'schema') {
 } else if (args[0] === 'pptx' && args[1] === 'inspect') {
   print(inspect)
 } else if (args[0] === 'pptx' && args[1] === 'refurbish-skin') {
-  writeFileSync(valueAfter('--output'), 'candidate pptx')
+  writeFileSync(valueAfter('--output'), deliveryDeck(slideCount))
   if (nativeFailureVisionDiff) {
     print({
       schemaVersion: 'pptx-refurbish-skin/v1',
@@ -273,7 +274,7 @@ if (args[0] === 'schema') {
       changedParts: [], opResults, visualRisks: [], wouldWrite: true, output
     })
   } else {
-    writeFileSync(output, 'fallback candidate pptx')
+    writeFileSync(output, deliveryDeck(slideCount))
     print({
       schemaVersion: 'pptx-apply/v1', status: 'success', warnings: [],
       changedParts: ['ppt/presentation.xml'], opResults, visualRisks: [], output

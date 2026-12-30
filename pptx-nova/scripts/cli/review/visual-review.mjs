@@ -8,6 +8,7 @@ import {
   REVIEW_CHECKS,
 } from '../../lib/review/canonical-visual-evidence.mjs'
 import { validateDesignReview, verifyComparison } from '../../lib/review/design-quality.mjs'
+import { refurbishBinding } from '../../lib/review/refurbish-delivery.mjs'
 import { inspectTextFit, requireTextFitReview } from '../../lib/review/text-fit.mjs'
 import {
   createTextStyleReview,
@@ -368,6 +369,14 @@ function makeReport(args) {
   report.warningCount = report.summary.warnings
   let manifest,
     referencePath = args.reference
+  if (
+    args.mode === 'refurbish' &&
+    args.runDir &&
+    existsSync(resolve(args.runDir, 'refurbish-run-summary.json')) &&
+    !args.manifest
+  ) {
+    report.binding = refurbishBinding(args.runDir, args.previews, args.contactSheet)
+  }
   if (args.candidate || args.manifest || args.reference) {
     if (!args.candidate || !args.manifest)
       throw new Error('--candidate and --manifest must be supplied together')

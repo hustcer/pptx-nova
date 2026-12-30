@@ -112,6 +112,7 @@ export function openXdoc(name) {
   const commandOptions = new Map()
   return {
     identity,
+    executable: path,
     run,
     json: (args) => JSON.parse(run(args)),
     commandOptions(command, action) {

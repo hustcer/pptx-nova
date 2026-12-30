@@ -19,7 +19,8 @@ function fakeXdoc(root, { candidateSchema }) {
     `#!/usr/bin/env node
 const args = process.argv.slice(2)
 const print = (data) => process.stdout.write(JSON.stringify(data))
-if (args[0] === 'pptx' && args[1] === 'inspect') {
+if (args[0] === 'schema') print({schemaVersion:'cli-agent/v1',version:'fixture',commands:{pptx:{subcommands:{inspect:{},apply:{}}}}})
+else if (args[0] === 'pptx' && args[1] === 'inspect') {
   print({ schemaVersion: 'pptx-inspect/v1', presentation: { slideCount: 1 }, slides: [{}] })
 } else if (args[0] === 'pptx' && args[1] === 'i18n-style-diff') {
   print({ schemaVersion: 'pptx-i18n-style-diff/v1', status: 'pass', agentGate: { passed: true, blockerCount: 0 }, textStyleMapping: { schemaVersion: 'pptx-i18n-text-style-mapping/v1', reviewRequiredCount: 0, mappings: [] } })

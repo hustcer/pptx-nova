@@ -101,7 +101,7 @@ composition first, then apply it to the remaining pages. Do not ask the user to 
 reversible choices when the target design and task scope already authorize them.
 
 For formula-heavy pages, review large operators, limits, fractions and scripts inside their complete
-authored frames. When the optional PowerPoint evidence route is available, compare a representative
+authored frames. When the user requests PowerPoint evidence and it is available, compare a representative
 native export before propagating the layout. Different metrics can be a renderer/font-resolution
 issue; preserve same-input, same-DPI evidence and follow [fidelity diagnosis](../review/fidelity-diagnosis.md)
 rather than silently treating every discrepancy as insufficient deck spacing.

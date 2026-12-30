@@ -815,7 +815,7 @@ dry-run/apply 决定；不要把 `targets[]` 的首项或 behavior 的内部 ID 
 如果 `animationCapabilities.preserveOnly` 包含 `media-timing`、
 `interactive-trigger`、`unsupported-timing`、`motion-path`、`emphasis`、`chart-build` 或
 `smartart-build`，默认 preserve。需要覆盖整棵 timing tree 时必须让用户确认 `mode: "replace"` 或
-`mode: "clear"` 的语义损失，并按 `../content/animations.md` 做结构和 PowerPoint clean-open 验证。
+`mode: "clear"` 的语义损失，并按 `../content/animations.md` 做结构验证，仅在用户要求且可用时选做 PowerPoint clean-open。
 
 ## 7. Sidecar 时光机
 

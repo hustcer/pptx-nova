@@ -1,3 +1,4 @@
+import { deliveryDeck } from '../helpers/pptx-package.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
@@ -179,7 +180,7 @@ test('compare gate publishes every multipart sibling and rejects duplicate cover
   const runDir = join(root, 'run')
   const fakeXdoc = writeMultipartContactDiffXdoc(root)
   writeFileSync(source, 'source pptx')
-  writeFileSync(candidate, 'candidate pptx')
+  writeFileSync(candidate, deliveryDeck(48))
   runNode([
     skillPath('scripts/cli/review/compare.mjs'),
     '--source',
@@ -216,7 +217,7 @@ test('compare gate publishes every multipart sibling and rejects duplicate cover
   const gate = JSON.parse(gateResult.stdout)
   assert.equal(gate.status, 'pass')
   assert.equal(gate.finalBinding.status, 'bound')
-  assert.equal(readFileSync(finalPptx, 'utf8'), 'candidate pptx')
+  assert.deepEqual(readFileSync(finalPptx), readFileSync(candidate))
   assert.equal(gate.finalBinding.comparedCandidate.sha256, fileIdentity(candidate).sha256)
   assert.equal(gate.finalBinding.stagedFinal.sha256, fileIdentity(candidate).sha256)
   assert.equal(gate.finalBinding.publishedFinal.sha256, fileIdentity(finalPptx).sha256)
@@ -270,7 +271,7 @@ test('compare gate publishes the exact single-file candidate bytes and records a
   const reportPath = join(runDir, 'compare-compare.json')
   mkdirSync(runDir, { recursive: true })
   writeFileSync(source, 'source bytes')
-  writeFileSync(candidate, 'compared candidate bytes')
+  writeFileSync(candidate, deliveryDeck())
   writeFileSync(finalPptx, 'old delivery bytes')
   writeFileSync(compare, 'compare png')
   writeJson(reportPath, contactDiffReport({ compare, sourcePptx: source, finalPptx: candidate }))
@@ -295,7 +296,7 @@ test('compare gate publishes the exact single-file candidate bytes and records a
 
   assert.equal(gate.status, 'pass')
   assert.equal(gate.finalBinding.status, 'bound')
-  assert.equal(readFileSync(finalPptx, 'utf8'), 'compared candidate bytes')
+  assert.deepEqual(readFileSync(finalPptx), readFileSync(candidate))
   assert.equal(gate.finalBinding.comparedCandidate.sha256, fileIdentity(candidate).sha256)
   assert.equal(gate.finalBinding.publishedFinal.sha256, fileIdentity(finalPptx).sha256)
   assert.equal(gate.published.at(-1).label, 'final PPTX')
@@ -351,7 +352,7 @@ test('compare gate check-only mode binds an existing final without a staged sour
   const reportPath = join(runDir, 'compare-compare.json')
   mkdirSync(runDir, { recursive: true })
   writeFileSync(source, 'source bytes')
-  writeFileSync(candidate, 'candidate bytes')
+  writeFileSync(candidate, deliveryDeck())
   writeFileSync(compare, 'compare png')
   writeJson(reportPath, contactDiffReport({ compare, sourcePptx: source, finalPptx: candidate }))
 

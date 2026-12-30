@@ -1,3 +1,5 @@
+import { coveredIssues } from '../review/prepare-candidate.mjs'
+import { checkDelivery } from '../review/delivery-gate.mjs'
 import { realpathSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { captureVisualBinding } from '../review/canonical-visual-evidence.mjs'
@@ -54,11 +56,13 @@ export function readBoundBuild(root, buildPath) {
   return { value, entry, path: canonical }
 }
 
-export function verifyVisionReport(vision, slideCount, visualStatus) {
+export function verifyVisionReport(vision, slideCount, visualStatus, warnings) {
+  const semantic = semanticValidationEvidence(vision)
   if (
     vision?.schemaVersion !== 'pptx-vision/v1' ||
     vision.status !== 'success' ||
-    semanticValidationEvidence(vision).passed !== true ||
+    !semantic.valid ||
+    (!semantic.passed && !coveredIssues(vision.semanticIssues, warnings)) ||
     vision.slideCount !== slideCount
   )
     throw new Error('The full-deck semantic check did not pass')
@@ -279,19 +283,26 @@ export function verifyRegisteredLayer(stored, object, source, repaired) {
   }
 }
 
-export function verifyBuildAssets(root, build, { pages, manifest }) {
+export function verifyBuildAssets(root, build, { pages, manifest }, xdocBin) {
   const candidate = checkedAsset(root, build.candidate, limits.runInputBytes * 2)
   const visionPath = join(dirname(build.candidate.path), 'vision.json')
   const vision = build.reports.filter((entry) => entry.path === visionPath)
   if (vision.length !== 1) throw new Error('Build is missing its exact full-deck vision report')
   for (const entry of build.reports) {
     const { bytes } = checkedAsset(root, entry, limits.jsonBytes)
-    if (entry === vision[0])
-      verifyVisionReport(
-        JSON.parse(bytes.toString('utf8')),
-        build.pages.length,
-        build.visual.status,
-      )
+    if (entry === vision[0]) {
+      const report = JSON.parse(bytes.toString('utf8'))
+      const warnings = report.semanticIssues?.length
+        ? checkDelivery({
+            candidate: candidate.path,
+            expectedSha256: build.candidate.sha256,
+            expectedSlides: build.pages.length,
+            xdocBin,
+            workflow: 'reconstruction',
+          }).warnings
+        : undefined
+      verifyVisionReport(report, build.pages.length, build.visual.status, warnings)
+    }
   }
   if (build.stages.length !== pages.length) throw new Error('Build has incomplete page stages')
   const width = Math.ceil((manifest.canvas.widthPt * manifest.dpi) / 72)

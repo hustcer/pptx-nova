@@ -6,9 +6,10 @@ import { cliPath } from '../../lib/runtime/skill-paths.mjs'
 import { prepareEvidenceOutputs } from '../../lib/runtime/evidence-output.mjs'
 import { fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
 import { acceptScopedEditVisuals } from '../../lib/edit/visual-acceptance.mjs'
+import { checkDelivery, checkedDeliveryBytes } from '../../lib/review/delivery-gate.mjs'
 
 const usage = `Usage:
-  node <skill-root>/scripts/cli/edit/finalize.mjs --contract <path> --candidate <pptx> --manifest <path> --review <path> --output <pptx> --report <path> [--json]
+  node <skill-root>/scripts/cli/edit/finalize.mjs --contract <path> --candidate <pptx> --manifest <path> --review <path> --output <pptx> --report <path> [--xdoc-bin <path>] [--json]
 
 Replays the existing Edit Contract gate from its current run evidence, verifies the exact
 source/candidate scoped PNG/PDF artifacts and actual bound Edit review, then publishes those bytes.
@@ -30,9 +31,15 @@ try {
     if (arg === '--json') continue
     const key = arg.slice(2),
       value = process.argv[++i]
-    if (!arg.startsWith('--') || !allowed.has(key) || args[key] || !value || value.startsWith('--'))
+    if (
+      !arg.startsWith('--') ||
+      (!allowed.has(key) && key !== 'xdoc-bin') ||
+      args[key] ||
+      !value ||
+      value.startsWith('--')
+    )
       throw new Error(`Invalid, repeated or missing argument: ${arg}`)
-    args[key] = resolve(value)
+    args[key] = key === 'xdoc-bin' ? value : resolve(value)
   }
   for (const key of allowed) if (!args[key]) throw new Error(`--${key} is required`)
   const contract = JSON.parse(readFileSync(args.contract, 'utf8'))
@@ -66,16 +73,21 @@ try {
     throw new Error(`Edit Contract replay failed: ${result.stderr || result.stdout}`)
   const gate = JSON.parse(result.stdout)
   const acceptance = acceptScopedEditVisuals({ ...args, gate })
+  const integrity = checkDelivery({
+    workflow: 'edit',
+    candidate: args.candidate,
+    expectedSha256: acceptance.acceptance.candidateSha256,
+    xdocBin: args['xdoc-bin'],
+  })
   if (identities.some(([path, sha]) => fileSha256(path) !== sha))
     throw new Error('Edit inputs changed during finalization')
-  const candidateBytes = readFileSync(args.candidate)
-  if (fileSha256(args.candidate) !== acceptance.acceptance.candidateSha256)
-    throw new Error('Candidate changed before publication')
+  const candidateBytes = checkedDeliveryBytes(args.candidate, integrity)
   if (realpathSync(args.candidate) === args.output)
     throw new Error('Final output must differ from the candidate')
   const published = publisher.publish('output', candidateBytes)
   const report = {
     ...acceptance,
+    integrity,
     schemaVersion: 'pptx-nova-edit-finalization/v1',
     status: 'delivered',
     output: published,

@@ -106,5 +106,5 @@ apply 后核对 host 与 group-local 几何，并比较 opaque scene、嵌入 pa
 
 先保存 source/candidate 的 inspect、dry-run/apply、changed-scope vision-diff 和
 semantic diff；检查新增语义问题、绑定、payload/关系归属及未授权对象的几何。
-对结构风险补 OPC/XML/compat 检查；预览复核之后运行可用的 PowerPoint clean-open。
+对结构风险补 OPC/XML/compat 检查；仅在用户要求且可用时选做 PowerPoint clean-open。
 失败或拒绝是可保留的诊断结果，不应发布一个绕过保护的候选。

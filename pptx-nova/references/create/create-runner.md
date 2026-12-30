@@ -133,7 +133,7 @@ canonical PNGs, record the Create design/visual reviews, and consume them with
 `visual-evidence-gate.mjs --candidate ... --review ... --lock ...`. The lock requires Create evidence.
 This standalone gate does not verify the runner's composition prompts. Review sequences on the
 final manual pages, and always use `--finalize` for standard runs. Keep the applicable high-risk,
-compatibility, clean-open and Morph checks. Publish only those reviewed candidate bytes to the
+compatibility and Morph checks. PowerPoint clean-open is optional and runs only on request. Publish only those reviewed candidate bytes to the
 unoccupied requested output and record both SHA-256 values; do not label this a standard-runner
 `delivered` result or claim registered-layout readback for replaced specimen bodies.
 
@@ -175,11 +175,11 @@ Check `measuredCells` for table coverage and compare `verifiedWeights` with
 Use the [text fit checks](../review/export-and-check.md#rendered-text-fit-and-font-fallback)
 before finalizing. The gate replays the bound manifest on delivery.
 
-The runner fails closed on semantic evidence: dry-run and apply must each
-return an explicit empty `semanticIssues[]`; vision must return a consistent
-`semanticSummary`/`semanticIssues[]` pair with `passed=true`, zero issues, and
-at least 82 source rules / 81 normalized rules. Missing fields indicate an
-incompatible xdoc build and stop publication rather than silently degrading the gate.
+Dry-run and apply must both report semantic issues explicitly. Only supported findings may
+advance to an isolated repair pass. Validation must account for every deferred issue.
+Vision requires consistent semantic counts and at least 82 source and 81 normalized rules.
+Residual findings must match the final candidate's delivery warnings individually.
+Rerun all review steps after changing the candidate. Legacy runtimes require zero issues.
 
 ## Agent-facing output
 

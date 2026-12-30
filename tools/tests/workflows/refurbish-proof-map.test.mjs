@@ -7,6 +7,74 @@ import { fileIdentity, runNodeStatus, skillPath, writeJson } from '../helpers/co
 import { writeFakeXdoc } from '../helpers/fake-xdoc.mjs'
 import { proofPptx } from '../helpers/proof-fixtures.mjs'
 import { readRefurbishSummary } from '../helpers/runner-fixtures.mjs'
+import { REVIEW_CHECKS } from '../../../pptx-nova/scripts/lib/review/canonical-visual-evidence.mjs'
+
+test('refurbishment delivery requires the reviewed previews and replays the comparison', () => {
+  const f = fixture('002A12')
+  const summary = readRefurbishSummary(runNodeStatus([...f.args, '--route', 'native'], 0))
+  const unreviewed = join(f.root, 'unreviewed.pptx')
+  const rejected = runNodeStatus(
+    [
+      skillPath('scripts/cli/review/compare-gate.mjs'),
+      '--run-dir',
+      f.runDir,
+      '--final-pptx',
+      unreviewed,
+      '--final-pptx-source',
+      summary.artifacts.candidate,
+      '--kind',
+      'refurbish',
+      '--publish',
+      '--output',
+      join(f.root, 'unreviewed.json'),
+      '--json',
+    ],
+    2,
+  )
+  assert.match(rejected.stdout, /completed visual review/)
+  assert.equal(existsSync(unreviewed), false)
+  const review = join(f.runDir, 'visual_review.json')
+  runNodeStatus(
+    [
+      skillPath('scripts/cli/review/visual-review.mjs'),
+      '--run-dir',
+      f.runDir,
+      '--mode',
+      'refurbish',
+      '--reviewer',
+      'reviewer',
+      '--slides-reviewed',
+      '1',
+      '--contact-sheet',
+      summary.artifacts.contactSheet,
+      '--previews',
+      summary.artifacts.previews,
+      ...[...REVIEW_CHECKS, 'targetDeckkitApplied'].flatMap((name) => ['--check', name + '=pass']),
+      '--output',
+      review,
+    ],
+    0,
+  )
+  const deliver = (name) => [
+    skillPath('scripts/cli/review/deliver.mjs'),
+    '--workflow',
+    'refurbish',
+    '--run-dir',
+    f.runDir,
+    '--review',
+    review,
+    '--output',
+    join(f.root, name + '.pptx'),
+    '--report',
+    join(f.root, name + '.json'),
+  ]
+  const result = runNodeStatus(deliver('approved'), 0)
+  assert.equal(JSON.parse(result.stdout).refurbishAcceptance.binding.slideCount, 1)
+  writeFileSync(summary.artifacts.contactSheet, 'different')
+  const stale = runNodeStatus(deliver('stale'), 2)
+  assert.match(stale.stdout, /review is stale/)
+  assert.equal(existsSync(join(f.root, 'stale.pptx')), false)
+})
 
 function fixture(fill = '0000FF') {
   const root = mkdtempSync(join(tmpdir(), 'nova-refurbish-proof-'))
@@ -48,7 +116,7 @@ if (args[0] === 'schema') {
 } else if (args[0] === 'pptx' && args[1] === 'inspect') {
   // Rendering/audit stubs allow the real publication guard to decide from native bytes.
   print({ schemaVersion: 'pptx-inspect/v1', presentation: { slideCount: 1, size: { width: '10in', height: '5.625in' } },
-    slides: [{ index: 0, partName: 'ppt/slides/proof.xml', shapes: [] }] })
+    slides: [{ index: 0, partName: 'ppt/slides/slide1.xml', shapes: [] }] })
 } else if (args[0] === 'pptx' && args[1] === 'refurbish-skin') {
   copyFileSync(${JSON.stringify(candidate)}, value('--output'))
   print({ schemaVersion: 'pptx-refurbish-skin/v1', status: 'success', outcome: 'passed', gate: { passed: true, newHighIssues: 0, newMediumIssues: 0 }, reports: { visionDiff, audit } })
@@ -235,4 +303,14 @@ test('independent replay retains proof requirements when both summary and map di
       assert.equal(existsSync(delivery), false)
     }
   }
+})
+
+test('a refurbishment review copy cannot overwrite its source', () => {
+  const f = fixture('002A12')
+  const hash = fileIdentity(f.source).sha256
+  const args = [...f.args, '--overwrite']
+  args[args.indexOf('--output') + 1] = f.source
+  const result = runNodeStatus(args, 1)
+  assert.match(result.stderr + result.stdout, /must not overwrite the source/)
+  assert.equal(fileIdentity(f.source).sha256, hash)
 })

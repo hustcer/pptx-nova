@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { prepareCandidate } from '../../lib/review/prepare-candidate.mjs'
 import { cliPath } from '../../lib/runtime/skill-paths.mjs'
 import { ensureRenderContext, verifyRenderContext } from '../../lib/review/render-context.mjs'
 import { verifyDiffEvidence } from '../../lib/review/diff-evidence.mjs'
@@ -828,6 +829,8 @@ function publish(summary, args, artifacts) {
     bin: process.execPath,
     args: [
       COMPARE_GATE_SCRIPT,
+      '--xdoc-bin',
+      args.xdocBin,
       '--run-dir',
       args.runDir,
       '--final-pptx',
@@ -1128,6 +1131,11 @@ function runTranslation(input) {
     archivePrompt(summary, args, artifacts)
     copyFileSync(args.source, artifacts.source)
     copyFileSync(args.candidate, artifacts.candidate)
+    summary.validation = prepareCandidate({
+      candidate: artifacts.candidate,
+      xdocBin: args.xdocBin,
+      workflow: 'translation',
+    })
     copyFileSync(args.units, artifacts.units)
     copyFileSync(args.translations, artifacts.translations)
     addInternalPhase(summary, 'input-snapshot', 'passed', {

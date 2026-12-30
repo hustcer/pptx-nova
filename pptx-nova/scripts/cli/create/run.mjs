@@ -1,6 +1,7 @@
 #!/usr/bin/env node
+import { prepareCandidate, coveredIssues } from '../../lib/review/prepare-candidate.mjs'
 import { verifyExpansion, verifyRenderedAnchors } from '../../lib/create/pilot-review.mjs'
-import { verifyDrawingGeometry } from '../../lib/pptx/pptx-package.mjs'
+import { checkDelivery, checkedDeliveryBytes } from '../../lib/review/delivery-gate.mjs'
 import {
   bindDecision,
   decisionPrompts,
@@ -690,6 +691,7 @@ function runCapabilityProbe(summary, args, artifacts, repairMode, story) {
     requireGate.bind(null, summary),
     runJsonPhase.bind(null, summary),
   )
+  summary.nativeValidation = report.capabilities?.pptxSubcommands?.includes('validate') === true
   summary.canonicalCreateAvailable =
     report.capabilities?.visualAudit?.modes?.includes('create') === true
   summary.auditDetailModes = report.capabilities?.visualAudit?.detailModes
@@ -845,6 +847,17 @@ function runCheckLock(summary, args, artifacts) {
   }
 }
 
+// Only materialize these findings in the isolated run directory. The full
+// candidate validator must account for every one before readback or rendering.
+function deferToValidation(issue) {
+  return (
+    ['child-order', 'child-element', 'child-cardinality', 'preset-adjustment'].includes(
+      issue.code,
+    ) ||
+    ['xdoc/part-truth/relationship-target', 'xdoc/part-truth/owner-identity'].includes(issue.ruleId)
+  )
+}
+
 function runDryRun(summary, args, artifacts) {
   const applyArgs = [
     'pptx',
@@ -872,12 +885,13 @@ function runDryRun(summary, args, artifacts) {
       dryRun.visualRisks.high === 0 &&
       dryRun.visualRisks.medium === 0 &&
       dryRun.semanticEvidence &&
-      dryRun.semanticIssueCount === 0,
+      (dryRun.semanticIssueCount === 0 ||
+        (summary.nativeValidation && report.semanticIssues.every(deferToValidation))),
     {
       schemaVersion: report?.schemaVersion ?? '',
       ...dryRun,
       message:
-        'dry-run must succeed with no high/medium visual risks and explicit zero semantic issues',
+        'dry-run requires no high/medium visual risks and explicit semantic evidence with no unsupported issues',
     },
   )
 }
@@ -911,7 +925,8 @@ function runApply(summary, args, artifacts) {
       apply.visualRisks.high === 0 &&
       apply.visualRisks.medium === 0 &&
       apply.semanticEvidence &&
-      apply.semanticIssueCount === 0 &&
+      (apply.semanticIssueCount === 0 ||
+        (summary.nativeValidation && report.semanticIssues.every(deferToValidation))) &&
       outputBytes > 0,
     {
       schemaVersion: report?.schemaVersion ?? '',
@@ -919,7 +934,7 @@ function runApply(summary, args, artifacts) {
       outputExists: outputBytes > 0,
       outputBytes,
       message:
-        'apply must succeed, keep high/medium visual risks and semantic issues at zero, and write candidate.pptx',
+        'apply must write candidate.pptx without high/medium visual risks or unsupported semantic issues',
     },
   )
 }
@@ -1063,12 +1078,14 @@ function runVision(summary, args, artifacts) {
       vision.bySeverity.medium === 0 &&
       vision.semantic.evidence &&
       vision.semantic.consistent &&
-      vision.semantic.passed,
+      (vision.semantic.passed ||
+        (summary.validation?.sha256 === fileSha256(artifacts.candidate) &&
+          coveredIssues(report.semanticIssues, summary.validation.warnings))),
     {
       schemaVersion: report?.schemaVersion ?? '',
       ...vision,
       message:
-        'vision-check must pass with high=0, medium=0, and a consistent passing semantic summary',
+        'vision-check requires high=0, medium=0 and consistent semantic evidence with no unresolved errors',
     },
   )
 }
@@ -1140,18 +1157,28 @@ function publishCandidate(summary, args, artifacts) {
   }
   const tempOutput = join(
     dirname(args.output),
-    `.${basename(args.output)}.pptx-nova-${process.pid}-${Date.now()}.tmp`,
+    `.${basename(args.output)}.pptx-nova-${randomUUID()}.tmp`,
   )
   const start = performance.now()
   try {
-    copyFileSync(artifacts.candidate, tempOutput)
-    verifyDrawingGeometry(tempOutput)
-    if (args.requestSource) {
-      verifyCreateInputs(args, artifacts)
-      if (fileSha256(tempOutput) !== fileSha256(artifacts.candidate))
-        throw Error('Candidate changed during publication')
-      linkSync(tempOutput, args.output)
-    } else renameSync(tempOutput, args.output)
+    const reviewed = readJson(artifacts.canonicalManifest).subjects.find(
+      (s) => s.id === 'candidate',
+    )
+    summary.integrity = checkDelivery({
+      workflow: 'create',
+      candidate: artifacts.candidate,
+      expectedSha256: reviewed.sha256,
+      expectedSlides: summary.slideCount,
+      xdocBin: args.xdocBin,
+    })
+    verifyCreateInputs(args, artifacts)
+    writeFileSync(tempOutput, checkedDeliveryBytes(artifacts.candidate, summary.integrity), {
+      flag: 'wx',
+    })
+    if (fileSha256(tempOutput) !== summary.integrity.sha256)
+      throw Error('Candidate changed during publication')
+    if (args.requestSource || !args.overwrite) linkSync(tempOutput, args.output)
+    else renameSync(tempOutput, args.output)
   } finally {
     rmSync(tempOutput, { force: true })
   }
@@ -1295,6 +1322,16 @@ function runCreate(inputArgs) {
     const pictures = pictureInputs(args, artifacts)
     runDryRun(summary, args, artifacts)
     runApply(summary, args, artifacts)
+    summary.validation = prepareCandidate({
+      candidate: artifacts.candidate,
+      xdocBin: args.xdocBin,
+      workflow: 'create',
+      native: summary.nativeValidation,
+      pending: [
+        readJson(artifacts.dryRun).semanticIssues,
+        readJson(artifacts.apply).semanticIssues,
+      ],
+    })
     runDesignReadback(summary, args, artifacts, contentJson, delivery)
     story.checkReadback(revision, requireGate.bind(null, summary), runJsonPhase.bind(null, summary))
     const imageReport = verifyPictures(args, artifacts)

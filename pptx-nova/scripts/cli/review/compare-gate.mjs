@@ -15,6 +15,8 @@ import { basename, dirname, extname, join, resolve } from 'node:path'
 import { buildProofVisibilityReport } from '../../lib/review/proof-visibility.mjs'
 import { readProofMapSnapshot, validProofMapBinding } from '../../lib/review/proof-map-binding.mjs'
 import { evaluateTranslationVisualEvidence } from '../../lib/translation/visual-acceptance.mjs'
+import { checkDelivery } from '../../lib/review/delivery-gate.mjs'
+import { acceptRefurbishDelivery } from '../../lib/review/refurbish-delivery.mjs'
 
 const SCHEMA_VERSION = 'pptx-nova-compare-gate/v1'
 
@@ -39,6 +41,7 @@ Options:
   --report <path>          Run-directory compare JSON. Defaults to <run-dir>/<compare-stem>.json.
   --sibling <path>         Expected/published sibling PNG path.
   --publish                Atomically publish compare sibling(s), then the bound final PPTX.
+  --xdoc-bin <path>        Executable for publication validation. Defaults to xdoc.
   --timestamp <MMDDhhmmss> Timestamp suffix to use with --publish.
   --output <path>          Write gate JSON. Defaults to <run-dir>/<compare-stem>-gate.json.
   --overwrite              Allow replacing --output and, with --publish, --sibling.
@@ -82,6 +85,9 @@ function parseArgs(argv) {
       index += 1
     } else if (arg === '--final-pptx-source') {
       args.finalPptxSource = valueAfter(argv, index, arg)
+      index += 1
+    } else if (arg === '--xdoc-bin') {
+      args.xdocBin = valueAfter(argv, index, arg)
       index += 1
     } else if (arg === '--kind') {
       args.kind = valueAfter(argv, index, arg)
@@ -138,6 +144,25 @@ function parseArgs(argv) {
   args.report = resolve(args.report || join(args.runDir, `${args.compareStem}.json`))
   args.output = resolve(args.output || join(args.runDir, `${args.compareStem}-gate.json`))
   if (args.sibling) args.sibling = resolve(args.sibling)
+  const inputs = [
+    args.report,
+    args.compare,
+    args.finalPptxSource,
+    args.finalPptx,
+    args.sibling,
+    args.visualReview,
+    args.visualManifest,
+    args.translationEvidence,
+    join(args.runDir, 'refurbish-run-summary.json'),
+  ]
+  if (inputs.some((path) => path && resolve(path) === args.output))
+    throw Error('Gate report must not overwrite inputs or published artifacts')
+  if (
+    args.publish &&
+    args.visualReview &&
+    args.output === join(args.runDir, 'refurbish-compare-gate.json')
+  )
+    throw Error('Use a separate delivery report to preserve the reviewed gate')
   return args
 }
 
@@ -964,8 +989,37 @@ function buildReport(args) {
       blockers.push(`protected proof visibility could not be verified: ${error.message}`)
     }
   }
+  let integrity
+  let refurbishAcceptance
+  const runSummary = join(args.runDir, 'refurbish-run-summary.json')
+  if (args.publish && existsSync(runSummary)) {
+    const run = readJson(runSummary)
+    const staging =
+      run.status === 'running' &&
+      args.finalPptx === run.output &&
+      args.finalPptxSource === join(args.runDir, 'candidate.pptx')
+    if (args.kind !== 'refurbish' || (!staging && !args.visualReview))
+      blockers.push('Refurbishment delivery requires a completed visual review')
+    if (!staging && args.report !== join(args.runDir, 'refurbish-compare.json'))
+      blockers.push('Refurbishment delivery must use the reviewed comparison')
+  }
   if (args.publish && blockers.length === 0) {
     try {
+      if (args.kind === 'refurbish' && args.visualReview)
+        refurbishAcceptance = acceptRefurbishDelivery(
+          args.runDir,
+          args.visualReview,
+          expectedCandidateSha256,
+        )
+      integrity = checkDelivery({
+        workflow: args.kind,
+        candidate: args.finalPptxSource,
+        expectedSha256: expectedCandidateSha256,
+        expectedSlides: multipart
+          ? compareReport.slideCount
+          : reportNumber(compareReport.agentGate?.pairCount, compareReport.summary?.pairCount),
+        xdocBin: args.xdocBin,
+      })
       const publishResult = publishBundle(publishItems, args.overwrite)
       published = publishResult.published
       warnings.push(...publishResult.cleanupWarnings)
@@ -1056,6 +1110,8 @@ function buildReport(args) {
     observedAt: new Date().toISOString(),
     status,
     mode: args.publish ? 'publish-and-bind' : 'check-binding',
+    integrity,
+    refurbishAcceptance,
     kind: args.kind,
     translationAcceptance,
     proofVisibility,
@@ -1147,7 +1203,8 @@ try {
         `output already exists: ${args.output}; use --overwrite for a current-run gate artifact`,
       )
     }
-    if (args.publish) rmSync(args.output, { force: true })
+    // writeReport replaces the receipt atomically. Never remove earlier
+    // evidence before evaluating the review that may depend on it.
   }
   const report = buildReport(args)
   writeReport(args, report)

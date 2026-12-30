@@ -1,3 +1,4 @@
+import { prepareCandidate } from '../review/prepare-candidate.mjs'
 import { mkdirSync, mkdtempSync, readdirSync, realpathSync, statSync, unlinkSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { readBoundVisualEvidence } from '../review/canonical-visual-evidence.mjs'
@@ -585,7 +586,7 @@ function pptxReport(xdoc, args, expected, fields = []) {
   if (
     value.schemaVersion !== expected ||
     value.status !== 'success' ||
-    fields.some((field) => !Array.isArray(value[field]) || value[field].length)
+    fields.some((field) => !Array.isArray(value[field]))
   )
     throw new Error(`Native validation failed for ${args[1]}`)
   return value
@@ -666,7 +667,7 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
     const previous = readBoundBuild(root, resume)
     if (JSON.stringify(previous.value.inputs) !== JSON.stringify(bound.inputs))
       throw new Error('Build dependencies changed')
-    verifyBuildAssets(root, previous.value, bound)
+    verifyBuildAssets(root, previous.value, bound, xdoc.executable)
     return { reportPath: previous.path, report: previous.value }
   }
   const width = Math.ceil((bound.manifest.canvas.widthPt * bound.manifest.dpi) / 72)
@@ -797,6 +798,12 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
     join(dir, 'apply.json'),
     pptxReport(xdoc, [...applyArgs, '--output', candidate], 'pptx-apply/v1', ['semanticIssues']),
   )
+  const validation = prepareCandidate({
+    candidate,
+    xdocBin: xdoc.executable,
+    workflow: 'reconstruction',
+    pending: ['dry-run', 'apply'].map((name) => jsonFile(join(dir, name + '.json')).semanticIssues),
+  })
   const inspection = pptxReport(xdoc, ['pptx', 'inspect', candidate], 'pptx-inspect/v1')
   writeJson(join(dir, 'inspect.json'), inspection)
   const readback = verifyCandidate(candidate, inspection, bound.pages)
@@ -808,7 +815,7 @@ export function buildReconstruction({ runDir, planPath, executable, resume }) {
   ])
   writeJson(join(dir, 'vision.json'), vision)
   const visual = auditCandidate(root, xdoc, candidate, join(dir, 'visual'), bound)
-  verifyVisionReport(vision, bound.pages.length, visual.status)
+  verifyVisionReport(vision, bound.pages.length, visual.status, validation?.warnings)
   const comparisons = compareRendering(root, xdoc, bound, visual, references, canvas, budget)
   const alignmentDraft = writeAlignmentDraft(root, dir, bound, comparisons)
   const outputBytes = buildBytes(dir)

@@ -46,6 +46,14 @@ test('delivery blocks empty drawing groups and invalid transforms independently'
   }
 })
 
+test('offline geometry checks use the native EMU limits and allow explicit units', () => {
+  for (const x of ['-27273042329600', '27273042316900', '1.5cm'])
+    assert.deepEqual(check(candidate('<s:sp/>', x, '2147483647'), 0).errors, [])
+  for (const x of ['-27273042329601', '27273042316901'])
+    assert.match(check(candidate('<s:sp/>', x), 1).errors[0].message, /off@x=/)
+  assert.match(check(candidate('<s:sp/>', '0', '2147483648'), 1).errors[0].message, /ext@cy=/)
+})
+
 test('drawing rotations accept only signed 32-bit angles', () => {
   const drawing = (rot) => candidate(`<s:sp><s:spPr><d:xfrm rot="${rot}"/></s:spPr></s:sp>`)
   for (const rot of ['NaN', 'Infinity', '', '2.5', '2147483648', '-2147483649'])

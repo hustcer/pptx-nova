@@ -1,5 +1,5 @@
 import { chmodSync, writeFileSync } from 'node:fs'
-import { drawingFixture } from './pptx-package.mjs'
+import { deliveryDeck } from './pptx-package.mjs'
 import { join } from 'node:path'
 
 export function writeFakeXdoc(root, source) {
@@ -105,7 +105,7 @@ process.stdout.write(JSON.stringify({
 }
 
 export function successfulFakeXdocSource() {
-  const candidate = drawingFixture()
+  const candidate = deliveryDeck()
   return `#!/usr/bin/env node
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -122,7 +122,7 @@ if (args[0] === 'schema') {
     version: '9.9.9 (fake)',
     schemaVersion: 'cli-agent/v1',
     capabilities: { schemaVersion: 'capabilities/v1' },
-    commands: { pptx: { subcommands: { apply: {}, 'vision-check': {}, preview: {} }, patchSchema: {}, catalogs: {} } }
+    commands: { pptx: { subcommands: { apply: {}, inspect: {}, 'vision-check': {}, preview: {} }, patchSchema: {}, catalogs: {} } }
   })
 } else if (args[0] === 'pptx' && args[1] === 'apply') {
   const output = valueAfter('-o')

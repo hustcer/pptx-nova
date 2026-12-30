@@ -4,6 +4,9 @@ import { verifyDrawingGeometry } from '../../lib/pptx/pptx-package.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { semanticValidationEvidence } from '../../lib/review/semantic-evidence.mjs'
+import { checkDelivery } from '../../lib/review/delivery-gate.mjs'
+import { coveredIssues } from '../../lib/review/prepare-candidate.mjs'
+import { fileSha256 } from '../../lib/review/canonical-visual-evidence.mjs'
 import { ensureWritableOutputs, writeJsonOutput } from '../../lib/runtime/output-files.mjs'
 import { evaluateChartExNativeRender } from '../../lib/review/powerpoint-native-render-evidence.mjs'
 import { cliPath } from '../../lib/runtime/skill-paths.mjs'
@@ -33,6 +36,7 @@ Options:
                             structural-edit, template-following, or refurbish.
   --run-dir <path>          Required existing current-run directory.
   --candidate <path>        Optional final PPTX. Defaults to final inspect input.
+  --xdoc-bin <path>         Validator for residual Create findings (default xdoc).
   --final-inspect <path>    Required final xdoc pptx inspect JSON.
   --vision <path>           vision.json. Required except for refurbish.
   --fidelity-gate <path>    Required for template-following and refurbish.
@@ -45,8 +49,7 @@ Options:
   --powerpoint-native-render <path>
                             Optional pptx-snapshot JSON. Defaults to
                             run-dir/powerpoint-native-render.json when present.
-                            Required for ChartEx only when the optional native
-                            render helper prerequisites are available.
+                            ChartEx without native evidence remains unverified.
   --native-render <path>    Alias for --powerpoint-native-render.
   --changed-slides <expr>   Optional 1-based changed-slide scope, e.g. 25-38.
                             Structural edit/template gates use this scoped
@@ -58,8 +61,7 @@ Options:
   --help                    Show this help.
 
 Writes layout-final.json and evidence-summary.json inside --run-dir. This helper
-does not run xdoc, replace mode-specific gates, judge visual taste, or apply to
-Micro Edit.
+rechecks residual Create findings with xdoc. It does not replace workflow gates.
 `
 
 function parseArgs(argv) {
@@ -82,6 +84,7 @@ function parseArgs(argv) {
     '--mode': 'mode',
     '--run-dir': 'runDir',
     '--candidate': 'candidate',
+    '--xdoc-bin': 'xdocBin',
     '--final-inspect': 'finalInspect',
     '--vision': 'vision',
     '--fidelity-gate': 'fidelityGate',
@@ -471,15 +474,15 @@ function validatePowerPointNativeRender(args, report) {
     chartExParts: result.packageInfo?.chartExParts ?? [],
     chartExSlides: result.packageInfo?.chartExSlides ?? [],
     unmappedParts: result.packageInfo?.unmappedParts ?? [],
-    nativeRenderHelperAvailable: result.availability?.available ?? false,
+    nativeRenderHelperAvailable: result.availability?.available ?? null,
     powerpointAvailable:
-      result.availability?.powerpointAvailable ?? result.availability?.available ?? false,
+      result.availability?.powerpointAvailable ?? result.availability?.available ?? null,
     nushellAvailable: result.availability?.nushellAvailable ?? null,
     mutoolAvailable: result.availability?.mutoolAvailable ?? null,
     pdfRenderAvailable: result.availability?.pdfRenderAvailable ?? null,
     nativeRenderAvailabilityReason: result.availability?.reason ?? null,
     powerpointAvailabilityReason:
-      (result.availability?.powerpointAvailable ?? result.availability?.available ?? false)
+      (result.availability?.powerpointAvailable ?? result.availability?.available ?? null)
         ? null
         : (result.availability?.reason ?? null),
     images: result.validation?.images ?? [],
@@ -493,7 +496,7 @@ function validatePowerPointNativeRender(args, report) {
         ? 'chartex-native-render-missing'
         : 'chartex-native-render-invalid',
       result.reason === 'native-render-required'
-        ? 'ChartEx requires candidate-bound PowerPoint pdf-render evidence on this machine'
+        ? 'The requested ChartEx native render artifact is missing'
         : 'ChartEx PowerPoint-native render evidence is missing, stale, incomplete, or invalid',
       details,
     )
@@ -502,7 +505,7 @@ function validatePowerPointNativeRender(args, report) {
       report,
       'warning',
       'chartex-native-render-unverified',
-      'ChartEx rendering remains unverified because the optional PowerPoint-native rendering route is unavailable',
+      'ChartEx rendering in PowerPoint remains unverified without optional native evidence',
       details,
     )
   }
@@ -579,6 +582,24 @@ function validateVision(args, config, report) {
   if (!vision) return
   const counts = severityCountsFromSummary(vision?.summary)
   const semantic = semanticValidationEvidence(vision)
+  let warningsOnly = false
+  if (config.clearVision && semantic.valid && !semantic.passed && args.candidate) {
+    try {
+      const validation = checkDelivery({
+        candidate: args.candidate,
+        expectedSha256: fileSha256(args.candidate),
+        expectedSlides: vision.slideCount,
+        xdocBin: args.xdocBin,
+        workflow: 'create',
+      })
+      warningsOnly =
+        validation.validator === 'pptx-validation/v1' &&
+        coveredIssues(vision.semanticIssues, validation.warnings)
+      if (warningsOnly) report.summary.integrity = validation
+    } catch (error) {
+      report.summary.validationError = error.message
+    }
+  }
   const scoped = scopedVisionEvidence(args, vision)
   const gateCounts = !config.clearVision && scoped ? scoped.counts : counts
   let status = 'passed'
@@ -608,7 +629,7 @@ function validateVision(args, config, report) {
       'vision semantic evidence must disclose a consistent summary, rule inventory, and issue list',
       semantic,
     )
-  } else if (config.clearVision && !semantic.passed) {
+  } else if (config.clearVision && !semantic.passed && !warningsOnly) {
     status = 'failed'
     issue(
       report,

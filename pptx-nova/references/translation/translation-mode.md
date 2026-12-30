@@ -793,7 +793,7 @@ the meaning of each styled phrase, not merely the paragraph's overall meaning.
 13. Write `bilingual-translation-audit.md` and `.json` with source text,
     target text, and notes for any meaning-preserving compression.
 14. Run structure checks, `pptx diff`, preview, high-DPI full-deck comparison,
-    and clean-open when available.
+    and optional clean-open only when requested and available.
 15. Publish the validated candidate and comparison artifact set next to the
     final PPTX. Decks up to 20 slides use
     `<output-stem>-translation-compare-<MMDDhhmmss>.png`; larger decks use the

@@ -63,7 +63,24 @@ component API and integration boundary; it does not apply a patch or bypass the 
   automatic retry; `apply` replays exactly one verified `suggestions[]`
   pointer from a retained report. A report alone cannot restore context.
 
-- `cli/runtime/clean-open.mjs` - macOS-only live PowerPoint clean-open smoke gate;
+- `cli/review/deliver.mjs` routes finalization through the existing workflow checks.
+  Custom Create also requires the canonical Create manifest and actual visual review.
+  All publishers check the reviewed digest, ZIP checksums and drawing geometry.
+  The runtime command catalog selects native delivery validation when disclosed.
+  Legacy catalogs use the local OPC and slide registry checks with a warning.
+  Failed or malformed validation never falls back. Integrity alone cannot approve
+  pending reviews or establish PowerPoint playback.
+
+- `cli/review/prepare.mjs --candidate INPUT.pptx --run-dir NEW_DIR` prepares a custom
+  candidate for review. Registered workflows use the same guarded repair logic on
+  private copies. It never publishes. Validate the repaired bytes and repeat review.
+- Office tools are opt-in. No default Office discovery or automation runs. Only
+  use `PPTX_NOVA_CLEAN_OPEN_DIR` for a trusted directory of existing live
+  `<sha256>.json` reports. An exact successful observation can qualify specific
+  legacy master, ordering and cardinality findings as warnings. Skipped checks
+  offer no exemption. Observed repair, other errors, or changed bytes cannot
+  be cleared with that report. Never source this setting from untrusted input.
+- `cli/runtime/clean-open.mjs` - optional macOS-only live PowerPoint clean-open smoke gate;
   launches through macOS document routing and waits eight seconds by default
   so delayed chart/ChartEx Repair prompts are observable
   for deliverable PPTX files. It stages the candidate inside PowerPoint's
@@ -101,8 +118,8 @@ component API and integration boundary; it does not apply a patch or bypass the 
   slide-specific craft observations and a weakest-page assessment, not just mechanical passes.
   Finalization requires its audience mode to match the bound `deck_lock.artDirection.mode`;
   the locked mode controls whether a signature moment is required.
-  Dry-run/apply require explicit zero semantic issues;
-  vision requires a consistent, passing full-package semantic summary. `--json`
+  Dry-run/apply require explicit semantic evidence. Vision must have consistent counts.
+  Every residual issue must match an individual delivery warning on the same file. `--json`
   emits a compact Agent result with
   performance evidence; use `--json-full` or the persisted
   `create-run-summary.json` only for full diagnostics.
@@ -280,9 +297,8 @@ component API and integration boundary; it does not apply a patch or bypass the 
 - `cli/review/finalize-evidence.mjs` - finalize existing high-risk routes from
   the final candidate/inspect plus their existing vision/fidelity reports. It
   detects ChartEx package parts and conditionally consumes a candidate-bound
-  `pptx-nova-powerpoint-snapshot.nu --method pdf-render` report. When the optional
-  macOS + PowerPoint + Nushell + xdoc PDFium route is available,
-  missing/stale/incomplete ChartEx evidence blocks; otherwise the baseline
+  `pptx-nova-powerpoint-snapshot.nu --method pdf-render` report. Explicitly requested
+  but missing, stale or incomplete ChartEx evidence blocks; otherwise the baseline
   continues with an explicit unverified warning. It writes
   `layout-final.json` and `evidence-summary.json`; it intentionally excludes
   Micro Edit and does not replace mode-specific gates or PNG review. New-deck

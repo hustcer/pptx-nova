@@ -1,3 +1,4 @@
+import { deliveryDeck } from '../helpers/pptx-package.mjs'
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -21,12 +22,15 @@ function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'translation-visual-'))
   const write = (name, value) => {
     const path = join(root, name)
-    writeFileSync(path, typeof value === 'string' ? value : JSON.stringify(value))
+    writeFileSync(
+      path,
+      Buffer.isBuffer(value) || typeof value === 'string' ? value : JSON.stringify(value),
+    )
     return path
   }
   const files = {
     source: write('source.pptx', 'original'),
-    candidate: write('candidate.pptx', 'translated'),
+    candidate: write('candidate.pptx', deliveryDeck()),
     units: write('units.json', { schemaVersion: 'pptx-i18n-scan/v1', i18nUnits: { units: [] } }),
     translations: write('translations.json', {
       schemaVersion: 'pptx-i18n-translations/v1',
@@ -213,7 +217,8 @@ const reports = ${JSON.stringify({
       'i18n-scan': JSON.parse(readFileSync(f.files.candidateScan)),
       'vision-diff': JSON.parse(readFileSync(f.files.visionDiff)),
     })}
-if (reports[args[1]]) print(reports[args[1]])
+if (args[0] === 'schema') print({schemaVersion:'cli-agent/v1',version:'fixture',commands:{pptx:{subcommands:{inspect:{},apply:{}}}}})
+else if (reports[args[1]]) print(reports[args[1]])
 else if (args[0] === 'pptx' && args[1] === 'preview') {
   const dir = after('--output-dir'), contact = after('--contact-output')
   mkdirSync(dir, { recursive: true })
@@ -808,7 +813,8 @@ const reports = ${JSON.stringify({
         'i18n-scan': JSON.parse(readFileSync(f.files.candidateScan)),
         'vision-diff': JSON.parse(readFileSync(f.files.visionDiff)),
       })}
-if (reports[args[1]]) process.stdout.write(JSON.stringify(reports[args[1]]))
+if (args[0] === 'schema') process.stdout.write(JSON.stringify({schemaVersion:'cli-agent/v1',version:'fixture',commands:{pptx:{subcommands:{inspect:{},apply:{}}}}}))
+else if (reports[args[1]]) process.stdout.write(JSON.stringify(reports[args[1]]))
 else process.exit(9)
 `,
     )

@@ -209,7 +209,7 @@ Only when known, unique, integer-constant guides can be safely normalized does t
 
 Preserve `target.inputSha256`, `expectedPartSha256`, `elementPath`, `ruleId`, `expectedRuleSha256`, and the reported element guard; do not hand-author or relax them. Unlike child-order repair, preset repair requires the exact SHA of the entire part even with an element hash. If another edit/repair changes the same part, re-audit the new candidate for suggestions; do not chain stale suggestions. Unknown/duplicate guides, nonconstant formulas, extension content, or ambiguous structures may provide diagnostics only; do not invent repair patches.
 
-After repair, rerun full semantic/vision checks, affected-page previews, and PowerPoint clean-open when available. Assess the dry-run/apply new-issue delta separately from the candidate's full inherited debt. Renaming or structural edits may change a finding's ownership identity; if an existing finding reappears in the delta, stop and check source/candidate and current full diagnostics. Do not filter the gate report merely because it appears old by eye.
+After repair, rerun full semantic/vision checks, affected-page previews, and optional PowerPoint clean-open only when requested and available. Assess the dry-run/apply new-issue delta separately from the candidate's full inherited debt. Renaming or structural edits may change a finding's ownership identity; if an existing finding reappears in the delta, stop and check source/candidate and current full diagnostics. Do not filter the gate report merely because it appears old by eye.
 
 ### Shell Audit of `[Content_Types].xml`
 

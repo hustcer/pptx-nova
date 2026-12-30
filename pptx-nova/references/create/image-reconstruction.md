@@ -227,7 +227,7 @@ left. Use both to find the corresponding native text in the plan and candidate. 
 match before editing a specific text box. Keep ambiguous findings at page level and rerender after
 each correction.
 
-Use a disposable copy for relevant PowerPoint
+Office checks are optional. Omit `office` and `officeEvidence` by default. Only on explicit request and when available, use a disposable copy for PowerPoint
 editing and save/reopen probes. Record their scope and outcome in the review.
 When the task requires Office verification, specify `office: ["open", "edit-and-reopen"]` on
 the pages in scope, selecting the required checks. Reference each report in `officeEvidence` as

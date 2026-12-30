@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { basename, isAbsolute, relative, resolve, sep } from 'node:path'
@@ -32,57 +31,6 @@ function pathInside(root, path) {
 
 export function inspectChartExPackage(candidatePath) {
   return readPptxPackage(candidatePath).chartExScope()
-}
-
-export function detectPowerPointAvailability() {
-  if (process.platform !== 'darwin') {
-    return {
-      available: false,
-      reason: 'unsupported-platform',
-      platform: process.platform,
-      powerpointAvailable: false,
-      nushellAvailable: false,
-      mutoolAvailable: false,
-      pdfRenderAvailable: false,
-    }
-  }
-  const powerpoint = spawnSync('osascript', ['-e', 'id of application "Microsoft PowerPoint"'], {
-    encoding: 'utf8',
-  })
-  const nushell = spawnSync('nu', ['--version'], { encoding: 'utf8' })
-  const pdfRender = spawnSync('xdoc', ['pdf', 'render', '--help'], { encoding: 'utf8' })
-  const powerpointAvailable = powerpoint.status === 0
-  const nushellAvailable = nushell.status === 0
-  const pdfRenderAvailable = pdfRender.status === 0
-  const available = powerpointAvailable && nushellAvailable && pdfRenderAvailable
-  const reason = !powerpointAvailable
-    ? 'powerpoint-not-installed-or-not-scriptable'
-    : !nushellAvailable
-      ? 'optional-nushell-helper-unavailable'
-      : !pdfRenderAvailable
-        ? 'optional-pdf-render-helper-unavailable'
-        : 'available'
-  return {
-    available,
-    reason,
-    platform: process.platform,
-    powerpointAvailable,
-    nushellAvailable,
-    mutoolAvailable: null, // Retained legacy field; no longer a prerequisite.
-    pdfRenderAvailable,
-    error: available
-      ? null
-      : [
-          [powerpointAvailable, powerpoint],
-          [nushellAvailable, nushell],
-          [pdfRenderAvailable, pdfRender],
-        ]
-          .filter(([probeAvailable]) => !probeAvailable)
-          .map(([, result]) =>
-            (result.stderr || result.stdout || result.error?.message || '').trim(),
-          )
-          .find(Boolean) || null,
-  }
 }
 
 function pngIdentity(path) {
@@ -309,7 +257,7 @@ export function evaluateChartExNativeRender({
   candidatePath,
   runDir,
   artifactPath,
-  availability = detectPowerPointAvailability(),
+  availability = { available: null, reason: 'not-probed' },
 }) {
   if (!candidatePath) {
     return {
@@ -373,11 +321,13 @@ export function evaluateChartExNativeRender({
   }
 
   return {
-    status: availability.available ? 'failed' : 'warning',
+    status: artifactPath ? 'failed' : 'warning',
     applicable: true,
-    reason: availability.available
+    reason: artifactPath
       ? 'native-render-required'
-      : 'native-render-helper-unavailable-unverified',
+      : availability.available !== false
+        ? 'native-render-not-requested'
+        : 'native-render-helper-unavailable-unverified',
     candidatePath,
     artifactPath: artifactPath || null,
     packageInfo,

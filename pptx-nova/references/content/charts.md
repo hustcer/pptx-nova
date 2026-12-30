@@ -694,7 +694,7 @@ ChartEx 语义要点：
   当前 `add-chart` / `set-chart-data` schema 为准，不能把 renderer 的内部字段当 patch 字段。
   检查新生成的包时，Office 的 `cx:binSize` / `cx:binCount` 数值写在 `val` 属性中，
   不要改成元素文本以迎合名义 simple-content schema。优先让原生 chart op 生成，
-  保留缓存/嵌入工作簿一致性检查，并通过 PowerPoint clean-open 验证；静态图像正常
+  保留缓存/嵌入工作簿一致性检查，在用户要求且环境可用时选做 PowerPoint clean-open；静态图像正常
   或 schema 单独通过都不能排除 Repair。导入图表的既有 binning 声明仍需按源证据处理。
 - `sunburst` / `treemap`：层级输入可用 `nodes[]`，但写入 ChartEx 时通常只输出叶子行；
   多级 category cache 按 PowerPoint 的 leaf-to-root 层级顺序写入，不能把中间节点也当成
@@ -910,7 +910,7 @@ embedded workbook 中对应标签，不重建 chart data XML，适合明确要�
 并通过 namespace-aware 定位处理 ChartEx direct/nested point text，以及两种 dialect
 的 generated default title。ChartEx 翻译应优先使用该 helper；未知扩展结构和任何
 已有 `tx` 的标题默认 preserve-only。只有不涉及上述安全边界、helper 明确报告不支持、
-且确实需要修改时，才使用带完整报告、ZIP/XML 校验与 clean-open 验证的定向 OOXML
+且确实需要修改时，才使用带完整报告、ZIP/XML 校验与可选 clean-open 验证的定向 OOXML
 fallback。
 
 ### 改数据
@@ -1243,7 +1243,7 @@ X 轴标签挤成一团 → 设 `majorTimeUnit: "months"`。普通 `c:catAx` 对
 
 趋势线集合与标签属于高风险 chart XML 改动：先 dry-run 确认 selector、changedParts、
 semantic/structure gate，再 apply；随后用 inspect/parse 回读确认趋势线数量、顺序、类型、
-方程/R² 开关和 label 格式，最后执行 ZIP/XML 校验、预览复核，并在可用时跑 PowerPoint
+方程/R² 开关和 label 格式，最后执行 ZIP/XML 校验、预览复核，仅在用户明确要求且可用时跑 PowerPoint
 clean-open。只看到 patch 成功不足以证明数组顺序和 `bold: false` 等显式值被保留。
 
 > ✅ **当前预览支持（xdoc ≥0.3.1）**：PNG/PDF 预览链会渲染
@@ -1539,8 +1539,8 @@ For PowerPoint-only chart types such as `waterfall`, `sunburst`, `treemap`,
   `add-chart.legend` control remains unsupported and is rejected instead of
   ignored; use the default ChartEx legend semantics or separate editable
   labels when a custom legend is required.
-- `xdoc convert` is not sufficient evidence for ChartEx rendering. Always
-  use a non-interactive PowerPoint baseline render when the optional macOS +
+- `xdoc convert` is not sufficient evidence for ChartEx rendering. Only on explicit request,
+  use a non-interactive PowerPoint render when the optional macOS +
   scriptable PowerPoint + Nushell + xdoc PDFium evidence route is available:
   `nu <skill-root>/scripts/cli/office/powerpoint-snapshot.nu deck.pptx --slides N-M --out <run-dir>/powerpoint/slide-%d.png --method pdf-render --json > <run-dir>/powerpoint-native-render.json`.
   Then run the high-risk finalizer with `--candidate deck.pptx --powerpoint-native-render <run-dir>/powerpoint-native-render.json`.
@@ -1555,10 +1555,7 @@ For PowerPoint-only chart types such as `waterfall`, `sunburst`, `treemap`,
   rejects an omitted requested slide or an unexplained page count. Do not label a
   different PDF page as the requested slide; keep the failure and choose a disclosed
   alternative if native proof is required.
-  When the complete optional route is available, absence or staleness is a hard
-  failure. When any prerequisite is unavailable, the baseline workflow remains
-  usable but the result is an explicit unverified warning rather than a pass;
-  stop if the user or delivery policy explicitly requires PowerPoint-native proof.
+  Absent native evidence is a warning regardless of installed applications. Submitted evidence must match the candidate.
   Treat user phrases such as "PowerPoint 截图" or "用 PowerPoint 显示效果对比" as
   PowerPoint render verification, not as permission to use window-mode screenshots.
   Use `--method window` only if `pdf-render` fails; keep the failed pdf-render

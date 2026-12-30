@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { prepareCandidate } from '../../lib/review/prepare-candidate.mjs'
 import { cliPath, SKILL_ROOT } from '../../lib/runtime/skill-paths.mjs'
 import { ensureRenderContext, verifyRenderContext } from '../../lib/review/render-context.mjs'
 import { verifyDiffEvidence } from '../../lib/review/diff-evidence.mjs'
@@ -86,7 +87,7 @@ const usage = `Usage:
 Options:
   --deckkit <id>          Target DeckKit id
   --source <path>         Read-only source PPTX
-  --output <path>         Final PPTX published only after machine gates pass
+  --output <path>         Review copy after machine checks. Use deliver after review.
   --run-dir <path>        New, empty, or pre-probed run directory. Defaults to <cwd>/.pptx-nova/refurbish-<deckkit>-<timestamp>
   --catalog <path>        DeckKit catalog. Defaults to <skill-root>/assets/deckkits/catalog.json
   --route <route>         auto|native|fallback. Defaults to auto
@@ -104,7 +105,7 @@ Options:
                           Maximum slides per compare PNG. Defaults to 20.
   --compare-concurrency <n>
                           Concurrent compare part renders. Defaults to 3.
-  --overwrite             Allow replacing an existing final output after all machine gates pass
+  --overwrite             Allow replacing an existing review copy, never the source
   --progress <mode>       Progress stream: auto|jsonl|text|off. Defaults to auto.
   --progress-file <path>  Progress JSONL archive. Defaults to <run-dir>/progress.jsonl; pass
                           "none" to disable. While active, stderr only carries single-line
@@ -895,10 +896,11 @@ function validatePaths(args) {
       `final output already exists; pass --overwrite only when replacement is intended: ${args.output}`,
     )
   }
-  if (args.source === args.output && !args.overwrite) {
-    throw new Error(
-      'in-place refurbishment requires --overwrite and still validates through the run directory',
-    )
+  if (existsSync(args.output)) {
+    const source = statSync(args.source)
+    const output = statSync(args.output)
+    if (source.dev === output.dev && source.ino === output.ino)
+      throw Error('Refurbishment review copy must not overwrite the source')
   }
 }
 
@@ -1367,6 +1369,11 @@ function runFallback(summary, args, artifacts) {
   fallbackReport.summary.operationAudit = summary.operationAudit
   writeJson(artifacts.fallbackReport, fallbackReport)
 
+  summary.validation = prepareCandidate({
+    candidate: artifacts.candidate,
+    xdocBin: args.xdocBin,
+    workflow: 'refurbish',
+  })
   const visionDiff = runJsonPhase(summary, {
     name: 'vision-diff-command',
     bin: args.xdocBin,
@@ -2155,6 +2162,8 @@ function runRefurbishCompareGate(summary, args, artifacts) {
     bin: process.execPath,
     args: [
       COMPARE_GATE_SCRIPT,
+      '--xdoc-bin',
+      args.xdocBin,
       '--run-dir',
       args.runDir,
       '--final-pptx',
@@ -2164,7 +2173,7 @@ function runRefurbishCompareGate(summary, args, artifacts) {
       '--kind',
       'refurbish',
       '--publish',
-      '--overwrite',
+      ...(args.overwrite ? ['--overwrite'] : []),
       '--json',
     ],
     artifact: artifacts.refurbishCompareGate,
@@ -2440,6 +2449,12 @@ function runRefurbish(inputArgs) {
       summary.route.executed = 'fallback-patch'
     }
 
+    if (!useFallback)
+      summary.validation = prepareCandidate({
+        candidate: artifacts.candidate,
+        xdocBin: args.xdocBin,
+        workflow: 'refurbish',
+      })
     const { sourceSnapshot, candidateSnapshot } = runLayoutSnapshots(
       summary,
       args,

@@ -25,6 +25,13 @@ export function verifyOfficeEvidence(
       throw new Error('PowerPoint repair was observed for the candidate')
     if (report.schemaVersion === 'pptx-nova-clean-open/v1') {
       if (
+        report.status === 'skipped' &&
+        !entry.editedCopy &&
+        !report.observations?.openError &&
+        !report.cleanup?.repairDialogDismissed
+      )
+        continue
+      if (
         entry.editedCopy ||
         report.status !== 'pass' ||
         report.gate?.passed !== true ||

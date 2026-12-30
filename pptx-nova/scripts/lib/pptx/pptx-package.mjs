@@ -256,7 +256,10 @@ function checkDrawingNode(node) {
         // Offsets also admit explicit universal measures. Extents may be zero for lines.
         if (offset && /^-?\d+(?:\.\d+)?(?:mm|cm|in|pt|pc|pi)$/.test(value)) continue
         const number = Number(value)
-        if (!/^[+-]?\d+$/.test(value) || !Number.isSafeInteger(number) || (!offset && number < 0))
+        const outside = offset
+          ? number < -27273042329600 || number > 27273042316900
+          : number < 0 || number > 2147483647
+        if (!/^[+-]?\d+$/.test(value) || !Number.isSafeInteger(number) || outside)
           throw new Error(`Invalid drawing transform ${child.qname}@${key}=${value}`)
       }
     }
@@ -400,8 +403,7 @@ export function readPptxPackage(path) {
       throw new Error(`Missing or wrong-type OPC target: ${part}`)
     return part
   }
-  function slides() {
-    const owner = 'ppt/presentation.xml'
+  function slides(owner = 'ppt/presentation.xml') {
     const document = root(owner)
     if (!P.has(document.uri) || document.local !== 'presentation')
       throw new Error('Invalid presentation root')
@@ -424,6 +426,28 @@ export function readPptxPackage(path) {
           throw new Error('Invalid slide visibility')
         return { slide: index + 1, part, hidden: show === '0' || show === 'false' }
       })
+  }
+  // Legacy runtimes have no native delivery report. Follow the OPC graph rather
+  // than guessing the presentation path, slide order or the number of slides.
+  function deliverySlides() {
+    const main = relationshipRows('_rels/.rels', true).filter((edge) =>
+      [...R].some((ns) => edge.type === ns + '/officeDocument'),
+    )
+    if (main.length !== 1 || main[0].external) throw Error('Expected one internal presentation')
+    for (const part of entries.keys()) {
+      if (!part.endsWith('.rels')) continue
+      const match = /^(.*\/)?_rels\/([^/]+)\.rels$/.exec(part)
+      if (!match && part !== '_rels/.rels') continue
+      const owner = match ? (match[1] ?? '') + match[2] : ''
+      for (const edge of relationshipRows(part, true)) {
+        if (edge.external) continue
+        const raw = edge.target.split('#')[0]
+        const target = raw ? targetPart(owner, raw) : owner
+        if (!entries.has(target) && !entries.has(encodeURI(target)))
+          throw Error('Missing OPC target in ' + part + ': ' + edge.id)
+      }
+    }
+    return slides(targetPart('', main[0].target))
   }
   function chartExScope() {
     const mapped = new Set()
@@ -478,6 +502,7 @@ export function readPptxPackage(path) {
   return {
     contentType,
     sharedParts,
+    deliverySlides,
     slides,
     chartExScope,
     partTree: root,

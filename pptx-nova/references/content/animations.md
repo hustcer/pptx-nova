@@ -34,7 +34,7 @@ xdoc schema --mode ops --ops set-slide-animations --minimal > <run-dir>/schema-s
   `build: "all-at-once" | "by-paragraph" | "by-level"`。
 
 未在 schema 中披露的能力按 `undisclosed` 处理，不直接当成 `unsupported`；但交付前必须以 dry-run、
-inspect 回读、PNG/播放复核和 clean-open gate 证明。
+inspect 回读和 PNG 复核验证。仅在用户要求且可用时补充 PowerPoint 播放和 clean-open 证据。
 
 ## Inspect First
 
@@ -563,7 +563,7 @@ xdoc pptx morph-check <run-dir>/candidate.pptx --from-slide 1 --to-slide 2 --jso
 到 `kind: morph`、正确的 mode/duration、extension wrapper 以及 fade fallback。若两页本来没有 `!!`
 名称，先通过普通 inspect/select 和受支持的重命名操作建立显式配对；不要通过 raw XML 绕过诊断。
 
-`clean-open.mjs` 在可用时按主流程运行。下面的 Node 播放探针是可选的、能力门控的
+仅在用户明确要求且环境可用时运行 `clean-open.mjs` 和播放探针。下面的 Node 播放探针是可选的、能力门控的
 PowerPoint-native 证据，仅在 macOS + PowerPoint 可用时运行；无需额外安装 Nushell：
 
 ```bash
@@ -715,8 +715,7 @@ Viewer 对已有 chart 子目标和 SmartArt 节点/连接线 build 的播放改
 目标、顺序、重播与复位；静态 PNG/PDF 只反映静态内容，不能证明这些 build 已播放。
 不要为得到新播放效果而把现有 build 重写成普通 shape 动画。
 
-raw OOXML 不是常规 fallback。只有用户明确要求、你能写出最小 XPath 修改，并完成 OPC/XML/PowerPoint
-clean-open 与播放验证时，才读 `../edit/control-flow-and-raw-xml.md` 评估风险。
+raw OOXML 不是常规 fallback。只有用户明确要求、你能写出最小 XPath 修改，并完成 OPC/XML 验证时，才读 `../edit/control-flow-and-raw-xml.md` 评估风险。
 
 ## 验证
 
@@ -724,7 +723,7 @@ clean-open 与播放验证时，才读 `../edit/control-flow-and-raw-xml.md` 评
 
 ```text
 inspect -> patch -> dry-run --json -> apply -> inspect回读 -> pptx diff -> preview/contact sheet ->
-PowerPoint clean-open -> 播放/点击复核(可用时) -> Morph 时运行 morph-check + PowerPoint 播放探针 -> final summary
+Morph 时运行 morph-check -> 按需选做 PowerPoint clean-open 和播放复核 -> final summary
 ```
 
 结构证据：

@@ -1,3 +1,4 @@
+import { prepareCandidate } from '../review/prepare-candidate.mjs'
 import { runtimeReport, nodeCli, gateContract } from '../edit/contract-runner.mjs'
 import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -9,6 +10,7 @@ import { bindInputs, buildReconstruction } from './build.mjs'
 import { visualReviewScope } from './build-evidence.mjs'
 import { reviewedVisualLimitations } from './finalize.mjs'
 import { verifyOfficeEvidence } from './office-evidence.mjs'
+import { checkDelivery } from '../review/delivery-gate.mjs'
 import {
   directShapes,
   inPlaceRasterRect,
@@ -550,6 +552,7 @@ export function buildInPlace({ runDir, planPath, executable }) {
     path('apply.json'),
     runtimeReport(xdoc, [...apply, '--output', candidate], 'pptx-apply/v1'),
   )
+  prepareCandidate({ candidate, xdocBin: xdoc.executable, workflow: 'in-place' })
   const candidateBytes = readBounded(candidate, outputLimit)
   const nextDeck = packageView(candidateBytes)
   const preservation = verifyInPlacePreservation(
@@ -771,9 +774,17 @@ export function finalizeInPlace({ runDir, planPath, buildPath, reviewPath, outpu
     throw new Error('Source or candidate changed before publication')
   const publish = prepareEvidenceOutputs(bound.record.original, { output })
   const evidence = join(replay, 'delivery-evidence.json')
+  const integrity = checkDelivery({
+    workflow: 'in-place',
+    candidate: candidate.path,
+    expectedSha256: report.candidate.sha256,
+    expectedSlides: bound.deck.slides().length,
+    xdocBin: executable,
+  })
   const status = expectedLimits.length ? 'partial' : 'complete'
   writeJson(evidence, {
     schemaVersion: 'reconstruction-in-place-delivery/v1',
+    integrity,
     status,
     sourceSha256: bound.record.snapshot.sha256,
     candidate: report.candidate,

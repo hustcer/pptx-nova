@@ -141,7 +141,7 @@ its authoring support. A capability's partial render/verify status is not proof 
 
 1. Fill the chosen kit's semantic icon slots during content authoring. Build the layout patch once
    to resolve actual object names, using the standard `cli/create/build.mjs --deckkit <id>
-   <run-dir>/content.json --output <run-dir>/motion-layout.patch.json` (and the same `--assets` when
+<run-dir>/content.json --output <run-dir>/motion-layout.patch.json` (and the same `--assets` when
    used). This is a cheap layout build, not an additional full-deck render.
 2. Write `choreography.json` against those names. Include the baseline slide transitions, selected
    semantic builds and applicable Morph pairs. One `set-slide-animations` replacement list per
@@ -167,7 +167,7 @@ for an ordinary deck; its sample declarations and layout exemptions serve featur
   Include these observations in the existing slide-specific design review, not a new scorecard.
 - Check the actual sequence in the available target playback environment, including initial state,
   builds, settled state and next-page navigation. Keep the animation/Morph reference's applicable
-  structure, compatibility and clean-open checks. PNGs prove layout, not animation smoothness.
+  structure and compatibility checks. PowerPoint clean-open is optional on request. PNGs prove layout, not animation smoothness.
   If native playback is unavailable, report authoring/inspect/pair evidence separately from
   unverified playback. Do not claim cross-platform or accessible playback from static renders.
 

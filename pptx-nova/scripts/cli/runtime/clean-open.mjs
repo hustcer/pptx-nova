@@ -721,6 +721,10 @@ function runLive(args) {
     staged = stagePptx(args.pptx)
     report.cleanup.tmpDir = staged.tmpDir
     report.cleanup.stagedPath = staged.stagedPath
+    report.environment.openDelayMs = args.openDelayMs
+    report.cleanup.stagedSha256 = sha256(staged.stagedPath)
+    if (report.cleanup.stagedSha256 !== report.input.sha256)
+      throw Error('The staged presentation differs from the input')
     const launch = launchPresentation(staged.stagedPath, args.app, args.timeoutMs)
     if (!launch.ok) {
       report.observations.openError = {

@@ -90,3 +90,61 @@ export const translationSource = storedZip([
   ],
   ['ppt/slideLayouts/slideLayout1.xml', '<layout/>'],
 ])
+
+// Small CRC-bearing OPC package for publication tests. Keep arbitrary invalid
+// ZIP and unregistered-slide fixtures separate for the rejection cases.
+export function deliveryDeck(count = 1, slideXml) {
+  const p = 'http://schemas.openxmlformats.org/presentationml/2006/main'
+  const r = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+  const mime = 'application/vnd.openxmlformats-officedocument.presentationml.'
+  const rels = (body) =>
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    body +
+    '</Relationships>'
+  const ids = Array.from({ length: count }, (_, i) => i + 1)
+  const part = (i) => 'ppt/slides/slide' + i + '.xml'
+  const types = contentTypes([
+    ['ppt/slideMasters/master.xml', mime + 'slideMaster+xml'],
+    ['ppt/presentation.xml', mime + 'presentation.main+xml'],
+    ...ids.map((i) => [part(i), mime + 'slide+xml']),
+  ]).replace(
+    '</Types>',
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/></Types>',
+  )
+  return storedZip(
+    [
+      ['[Content_Types].xml', types],
+      [
+        '_rels/.rels',
+        rels(`<Relationship Id="main" Type="${r}/officeDocument" Target="ppt/presentation.xml"/>`),
+      ],
+      [
+        'ppt/presentation.xml',
+        `<p:presentation xmlns:p="${p}" xmlns:r="${r}"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="master"/></p:sldMasterIdLst><p:sldIdLst>` +
+          ids.map((i) => `<p:sldId id="${255 + i}" r:id="s${i}"/>`).join('') +
+          '</p:sldIdLst><p:sldSz cx="9144000" cy="5143500"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>',
+      ],
+      [
+        'ppt/_rels/presentation.xml.rels',
+        rels(
+          `<Relationship Id="master" Type="${r}/slideMaster" Target="slideMasters/master.xml"/>` +
+            ids
+              .map(
+                (i) => `<Relationship Id="s${i}" Type="${r}/slide" Target="slides/slide${i}.xml"/>`,
+              )
+              .join(''),
+        ),
+      ],
+      [
+        'ppt/slideMasters/master.xml',
+        `<p:sldMaster xmlns:p="${p}"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/></p:sldMaster>`,
+      ],
+      ...ids.map((i) => [
+        part(i),
+        slideXml ??
+          `<p:sld xmlns:p="${p}"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld></p:sld>`,
+      ]),
+    ],
+    { checksums: true },
+  )
+}

@@ -867,13 +867,11 @@ Machine gates cannot see every pixel-level defect. In particular, check:
   invent an older corporate baseline; the xdoc default is Microsoft 365 and still reports the deck's
   derived `minimumOfficeVersion`.
 
-If any gate finds PowerPoint Repair, incorrect OOXML child element order, missing relationship targets,
-embedded workbook/chart cache mismatch, damaged animation timing tree, or an op that generates
-corrupted content for an input combination, stop delivery. Compare the grouped input and final package. Fix the first producer of invalid markup and add a regression test. Check custom assembly before attributing a defect to xdoc. Validate the rebuilt candidate and rerun clean-open on the same bytes.
+Stop on observed Repair, corruption or unresolved delivery errors. Fix the producer, add a regression test and rebuild. Revalidate any repaired candidate before review. Disclose residual delivery warnings with the affected parts. Only repeat native checks when requested and available.
 
 ## PowerPoint clean-open gate
 
-- For deliverable PPTX files, especially for formal/enterprise users or high-risk chart/table/OOXML changes, if the current environment is macOS and Microsoft PowerPoint for Mac is installed, run the clean-open smoke gate:
+- PowerPoint is optional. If native verification is requested and Microsoft PowerPoint for Mac is installed, run the clean-open smoke gate:
   `node <skill-root>/scripts/cli/runtime/clean-open.mjs --pptx out.pptx --output <run-dir>/clean-open.json --json`.
 - Inspect the underlying error before diagnosing UI permissions. `ETIMEDOUT` from `osascript` leaves
   UI inspection unverified even if an older helper reports `ui-scripting-unavailable`; it is not proof

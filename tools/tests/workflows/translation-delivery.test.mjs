@@ -36,7 +36,8 @@ const identity = (path) => {
   return { path, byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }
 }
 const print = (value) => process.stdout.write(JSON.stringify(value))
-if (args[0] === 'pptx' && args[1] === 'inspect') {
+if (args[0] === 'schema') print({schemaVersion:'cli-agent/v1',version:'fixture',commands:{pptx:{subcommands:{inspect:{},apply:{}}}}})
+else if (args[0] === 'pptx' && args[1] === 'inspect') {
   print({ schemaVersion: 'pptx-inspect/v1', status: 'success', presentation: { slideCount: 21 }, slides: [] })
 } else if (args[0] === 'pptx' && args[1] === 'i18n-style-diff') {
   print({ schemaVersion: 'pptx-i18n-style-diff/v1', status: 'pass', agentGate: { passed: true, blockerCount: 0 }, blockers: [], textStyleMapping: { schemaVersion: 'pptx-i18n-text-style-mapping/v1', reviewRequiredCount: 0, mappings: [] } })
@@ -205,7 +206,8 @@ test('translation runner routes unreviewed vision blockers to the precise refere
     `#!/usr/bin/env node
 const args = process.argv.slice(2)
 const print = (value) => process.stdout.write(JSON.stringify(value))
-if (args[1] === 'inspect') print({ status: 'success', presentation: { slideCount: 1 } })
+if (args[0] === 'schema') process.stdout.write(JSON.stringify({schemaVersion:'cli-agent/v1',version:'fixture',commands:{pptx:{subcommands:{inspect:{},apply:{}}}}}))
+else if (args[1] === 'inspect') print({ status: 'success', presentation: { slideCount: 1 } })
 else if (args[1] === 'i18n-style-diff') print({ schemaVersion: 'pptx-i18n-style-diff/v1', status: 'pass', agentGate: { passed: true }, textStyleMapping: { schemaVersion: 'pptx-i18n-text-style-mapping/v1', reviewRequiredCount: 0, mappings: [] } })
 else if (args[1] === 'i18n-scan') print({ schemaVersion: 'pptx-i18n-scan/v1', status: 'pass', agentGate: { passed: true } })
 else if (args[1] === 'vision-diff') print({ schemaVersion: 'pptx-vision-diff/v1', status: 'success', agentGate: { passed: false, blockerCount: 1, blockersByEvidenceClass: { 'review-only': 1 } } })
@@ -262,7 +264,8 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 const args = process.argv.slice(2)
 const after = (flag) => args[args.indexOf(flag) + 1]
 const print = (value) => process.stdout.write(JSON.stringify(value))
-if (args[1] === 'inspect') print({ status: 'success', presentation: { slideCount: 1 } })
+if (args[0] === 'schema') process.stdout.write(JSON.stringify({schemaVersion:'cli-agent/v1',version:'fixture',commands:{pptx:{subcommands:{inspect:{},apply:{}}}}}))
+else if (args[1] === 'inspect') print({ status: 'success', presentation: { slideCount: 1 } })
 else if (args[1] === 'i18n-style-diff') print({ schemaVersion: 'pptx-i18n-style-diff/v1', status: 'pass', agentGate: { passed: true }, textStyleMapping: { schemaVersion: 'pptx-i18n-text-style-mapping/v1', reviewRequiredCount: 0, mappings: [] } })
 else if (args[1] === 'i18n-scan') print({ schemaVersion: 'pptx-i18n-scan/v1', status: 'pass', agentGate: { passed: true } })
 else if (args[1] === 'vision-diff') print({ schemaVersion: 'pptx-vision-diff/v1', status: 'success', agentGate: { passed: true, blockersByEvidenceClass: {} } })
@@ -403,7 +406,8 @@ test('translation runner requires the reviewed vision report to match the curren
     `#!/usr/bin/env node
 const args = process.argv.slice(2)
 const print = (value) => process.stdout.write(JSON.stringify(value))
-if (args[1] === 'inspect') print({ status: 'success', presentation: { slideCount: 1 } })
+if (args[0] === 'schema') process.stdout.write(JSON.stringify({schemaVersion:'cli-agent/v1',version:'fixture',commands:{pptx:{subcommands:{inspect:{},apply:{}}}}}))
+else if (args[1] === 'inspect') print({ status: 'success', presentation: { slideCount: 1 } })
 else if (args[1] === 'i18n-style-diff') print({ schemaVersion: 'pptx-i18n-style-diff/v1', status: 'pass', agentGate: { passed: true }, textStyleMapping: { schemaVersion: 'pptx-i18n-text-style-mapping/v1', reviewRequiredCount: 0, mappings: [] } })
 else if (args[1] === 'i18n-scan') print({ schemaVersion: 'pptx-i18n-scan/v1', status: 'pass', agentGate: { passed: true } })
 else if (args[1] === 'vision-diff') process.stdout.write(${JSON.stringify(JSON.stringify(pathOnlyVision))})
@@ -452,7 +456,8 @@ else process.exit(2)
     `#!/usr/bin/env node
 const args = process.argv.slice(2)
 const print = (value) => process.stdout.write(JSON.stringify(value))
-if (args[1] === 'inspect') print({ status: 'success', presentation: { slideCount: 1 } })
+if (args[0] === 'schema') process.stdout.write(JSON.stringify({schemaVersion:'cli-agent/v1',version:'fixture',commands:{pptx:{subcommands:{inspect:{},apply:{}}}}}))
+else if (args[1] === 'inspect') print({ status: 'success', presentation: { slideCount: 1 } })
 else if (args[1] === 'i18n-style-diff') print({ schemaVersion: 'pptx-i18n-style-diff/v1', status: 'pass', agentGate: { passed: true }, textStyleMapping: { schemaVersion: 'pptx-i18n-text-style-mapping/v1', reviewRequiredCount: 0, mappings: [] } })
 else if (args[1] === 'i18n-scan') print({ schemaVersion: 'pptx-i18n-scan/v1', status: 'pass', agentGate: { passed: true } })
 else if (args[1] === 'vision-diff') process.stdout.write(${JSON.stringify(JSON.stringify(currentVision))})

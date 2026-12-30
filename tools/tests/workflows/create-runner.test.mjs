@@ -428,7 +428,39 @@ test('create runner finalizes only the same reviewed canonical candidate without
   assert.match(JSON.parse(changedMode.stdout).error.message, /Cannot change rendered contrast mode/)
   assert.deepEqual(readFileSync(summary.artifacts.visualGate), previousGate)
   assert.equal(existsSync(output), false)
-  const final = readCreateSummary(runNode([...args, '--finalize', '--visual-review', review]))
+  const custom = join(root, 'custom.pptx')
+  const receipt = join(root, 'custom-delivery.json')
+  const customLock = join(root, 'custom-lock.json')
+  const plan = JSON.parse(readFileSync(lock))
+  delete plan.deckkit
+  writeJson(customLock, plan)
+  const entry = skillPath('scripts/cli/review/deliver.mjs')
+  const customArgs = [
+    entry,
+    '--workflow',
+    'custom',
+    '--candidate',
+    summary.artifacts.candidate,
+    '--manifest',
+    summary.artifacts.canonicalManifest,
+    '--review',
+    review,
+    '--lock',
+    customLock,
+    '--output',
+    custom,
+    '--report',
+    receipt,
+    '--xdoc-bin',
+    fake,
+  ]
+  runNode(customArgs)
+  assert.deepEqual(readFileSync(custom), readFileSync(summary.artifacts.candidate))
+  assert.equal(JSON.parse(readFileSync(receipt)).integrity.sha256, reviewed.binding.candidateSha256)
+  runNodeStatus(customArgs, 1)
+  const final = readCreateSummary(
+    runNode([entry, '--workflow', 'create', '--', ...args.slice(1), '--visual-review', review]),
+  )
   assert.equal(final.status, 'delivered')
   assert.equal(final.deliveryReady, true)
   assert.ok(final.performance.totalMs >= final.performance.measuredPhaseMs)

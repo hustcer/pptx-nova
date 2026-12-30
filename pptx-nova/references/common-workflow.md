@@ -287,7 +287,7 @@ Use this order unless a mode-specific file explicitly narrows the workflow:
     JSON-mode compare failures still return one `pptx-nova-compare-error/v1`
     document on stdout and emit `compare-failed` as JSONL on stderr.
     Use lower-level `chrome-detect`, `chrome-remove`, `remap-theme --scope
-    text,shapes,tables,charts`, and `chrome-apply` reports only for fallback
+text,shapes,tables,charts`, and `chrome-apply` reports only for fallback
     or page-level repair. - Data/template: template, data, bindings, and asset paths. - If the source outline only gives a slide title or leaves factual content
     blank, record any AI-filled facts, competitors, metrics, or examples in
     `deck_lock.assumptions[]` before writing `content.json`. - If the user-provided outline explicitly fixes slide titles or subtitles,
@@ -508,7 +508,7 @@ Use this order unless a mode-specific file explicitly narrows the workflow:
 
     For Create, follow [Design quality](create/design-quality.md): inspect the canonical PNGs and
     add `--mode create --candidate <candidate> --manifest <canonical-manifest>
-    --design-review <run-dir>/design_review.json` to the review command. Use the standard Create
+--design-review <run-dir>/design_review.json` to the review command. Use the standard Create
     runner's existing render; this generic example is not a second rendering requirement.
 
         node <skill-root>/scripts/cli/review/visual-review.mjs \
@@ -564,9 +564,28 @@ only when the short summary points to a warning, failure, or unsupported area.
     `narrative_quality_review.json` after the PNG review. If any score is below
     4, fix the weakest 1-3 slides before delivery unless the user explicitly
     accepts a draft.
-13. When running on macOS with Microsoft PowerPoint for Mac available for a
-    deliverable/high-risk PPTX, run the bundled clean-open helper instead of
-    hand-writing AppleScript:
+13. Validate before rendering. Create, Translation, Refurbish and Reconstruction runners
+    process a run-owned candidate. For custom Create, first run
+    `node <skill-root>/scripts/cli/review/prepare.mjs --candidate INPUT.pptx --run-dir NEW_DIR`.
+    Use the resulting `NEW_DIR/candidate.pptx` throughout review. Where the runtime discloses
+    validation, use one hash-guarded repair pass, then check the resulting bytes again.
+    Report residual warnings with part, rule and count. Fix remaining errors at the source.
+    Publish only from reviewed bytes. Registered workflows can use
+    `node <skill-root>/scripts/cli/review/deliver.mjs --workflow <name> -- <workflow arguments>`.
+    For refurbishment follow [review and delivery](edit/refurbish-runner.md#review-and-delivery). The workflow's own acceptance criteria still apply. A pending review or a
+    compare bundle alone does not authorize delivery. For custom Create, use
+    the complete Create manifest, locked slide plan and actual review:
+
+```bash
+node <skill-root>/scripts/cli/review/deliver.mjs --workflow custom \
+  --candidate candidate.pptx --lock deck_lock.json --manifest manifest.json \
+  --review visual_review.json --output final.pptx --report delivery.json --json
+```
+
+    Require the integrity receipt's SHA-256 to match the final file. Keep
+    candidates and reports in the run directory. On failure, fix the producer,
+    regenerate evidence and retry. Never bypass a failed check with a file copy.
+    Never probe or launch Office by default. Only when requested and available, use the optional macOS helper:
 
 ```bash
 node <skill-root>/scripts/cli/runtime/clean-open.mjs \
@@ -606,7 +625,7 @@ xdoc check out.pptx --checks fonts,links,compat -o check.json --pretty --overwri
     `feedback wanted`, `需要反馈`, `给反馈`,
     or equivalent), write the feedback first and run
     `<skill-root>/scripts/cli/review/feedback-gate.mjs --run-dir <run-dir> --require-feedback
-    --workflow <create|refurbish|translation|other> --strict` or the same
+--workflow <create|refurbish|translation|other> --strict` or the same
     command with `--prompt-file`. Create, Refurbish, and Translation feedback
     must contain the exact seven-dimension process scorecard and a matching
     weighted overall score. Do not send the final response while
@@ -736,8 +755,7 @@ reports do not decide visual taste, pixel-level layout quality, or whether a
 refurbished deck visibly adopted the requested DeckKit. Micro Edit stays on its
 separate lightweight path.
 
-`vision-check` high/medium issues and any failed/missing/inconsistent semantic
-gate are blockers for create workflows. Low visual issues
+Create requires zero high/medium vision issues and consistent semantic evidence. Only residual issues individually matched to delivery warnings on the same bytes may remain. Low visual issues
 still deserve judgment, especially small fonts, unexpected subtitle/label wraps,
 dense text, and alignment.
 
@@ -748,22 +766,17 @@ PowerPoint display-effect screenshots and comparisons:
   `chartex-native-render-unverified` and do not claim PowerPoint-native proof.
 - When a visual gate must reflect PowerPoint's display/export result and the optional route is available, render
   with `<skill-root>/scripts/cli/office/powerpoint-snapshot.nu --method
-  pdf-render` first:
+pdf-render` first:
   `nu <skill-root>/scripts/cli/office/powerpoint-snapshot.nu deck.pptx --slides N-M --out <run-dir>/powerpoint/slide-%d.png --method pdf-render --json > <run-dir>/powerpoint-native-render.json`.
 - When the candidate contains OPC-declared ChartEx parts (at any path), pass that report to
   `<skill-root>/scripts/cli/review/finalize-evidence.mjs --candidate deck.pptx
-  --powerpoint-native-render <run-dir>/powerpoint-native-render.json`. The gate
+--powerpoint-native-render <run-dir>/powerpoint-native-render.json`. The gate
   verifies the candidate SHA-256, exact ChartEx slide coverage, and every PNG's
   dimensions, byte length, and SHA-256. With hidden slides, it also requires the
   snapshot's `pdf_page_count` / `pdf_pages` mapping to match logical slide identity;
   omitted hidden slides have no PDF evidence. A same-path report from older
   candidate bytes is rejected.
-- If all optional native-render prerequisites are available, missing or invalid
-  ChartEx native evidence blocks the high-risk finalizer. If any prerequisite is
-  unavailable, the finalizer emits `chartex-native-render-unverified` and returns
-  a warning; the baseline route remains usable, but do not summarize that
-  candidate as PowerPoint-verified. A user or policy that explicitly requires
-  native proof must still stop at that proof gate.
+- ChartEx native evidence is optional even on machines with Office. Missing evidence leaves native rendering unverified. Reject invalid or stale submitted evidence.
 - Treat phrases such as "PowerPoint 截图", "PowerPoint 显示效果", "PowerPoint
   preview", and "PowerPoint 对比" as this non-interactive PowerPoint render
   verification path, not as a request for window capture.

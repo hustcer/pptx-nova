@@ -2,6 +2,8 @@
 
 English | [简体中文](README.zh-CN.md)
 
+If you like `pptx-nova`, [give it a star](https://github.com/hustcer/pptx-nova) to help others find it and keep me motivated.
+
 `pptx-nova` is an agent skill for creating, editing, refurbishing, translating, and checking
 PowerPoint slides, presentations, and slide decks. Use it as an AI slide generator or
 presentation editor. It is designed to deliver real, editable `.pptx`
@@ -552,6 +554,8 @@ itself needs to be built or extended.
   CLI to inspect, create, edit, render, and verify PowerPoint files.
 - **[PPTX Viewer](https://structurify.io/en/products/pptx-viewer/)** — A browser SDK for
   PowerPoint preview and supported animation playback, with Web Component and framework integrations.
+- **[PPTX Writer](https://structurify.io/en/products/pptx-writer/)** — A TypeScript and WebAssembly SDK
+  for creating and editing PPTX files, filling templates, and updating charts locally in browsers, Node.js, Bun, and Deno.
 - **[PPTX Converter](https://structurify.io/en/products/pptx-converter/)** — An SDK for local
   PPTX-to-PDF and Markdown conversion in browsers, Node.js, Bun, and Deno.
 - **[PPTX API Service](https://structurify.io/en/products/pptx-api/)** — An HTTP service designed

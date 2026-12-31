@@ -2,6 +2,8 @@
 
 [English](README.md) | 简体中文
 
+如果你觉得 `pptx-nova` 好用，欢迎[点个 Star](https://github.com/hustcer/pptx-nova)，让更多人发现它，也给我继续打磨它的动力。
+
 `pptx-nova` 是一个用于创建、编辑、翻新、翻译和检查 PowerPoint 幻灯片与演示文稿的 Agent 技能，
 可以作为 AI 幻灯片生成器和演示文稿编辑器使用（PowerPoint slides、presentations、slide decks）。
 它旨在交付真正可编辑的 `.pptx` 文件，而不是将幻灯片截图粘贴成演示文稿。
@@ -447,6 +449,8 @@ PNG 和 PDF 预览展示的是静态幻灯片，不能证明动画或切换效�
   用于检查、创建、编辑、渲染和验证 PowerPoint 文件。
 - **[PPTX Viewer](https://structurify.io/en/products/pptx-viewer/)** — 浏览器 SDK，
   用于 PowerPoint 预览和受支持的动画播放，提供 Web Component 和框架集成。
+- **[PPTX Writer](https://structurify.io/en/products/pptx-writer/)** — 基于 TypeScript 和 WebAssembly 的 SDK，
+  可在浏览器、Node.js、Bun 和 Deno 中本地创建和编辑 PPTX 文件、填充模板和更新图表。
 - **[PPTX Converter](https://structurify.io/en/products/pptx-converter/)** — 在浏览器、Node.js、Bun 和 Deno 中
   本地执行 PPTX 转 PDF 和 Markdown 的 SDK。
 - **[PPTX API Service](https://structurify.io/en/products/pptx-api/)** — 专为**通过 Docker 镜像私有部署**设计的

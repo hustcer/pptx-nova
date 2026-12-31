@@ -21,9 +21,11 @@ Compare source and result side by side, with synchronized slides:
 - [Translation showcase](https://structurify.io/en/showcases/i18n-001/) — compare the Chinese original with English, French, and German translations.
 - [PDF reconstruction showcase](https://structurify.io/en/showcases/gilead-q3-2026-earnings/) — compare the original PDF with the editable PPTX rebuilt from it, and download both files.
 
-[![Copper Motion — native PPTX playback](docs/images/copper-motion-playback.gif)](https://structurify.io/en/showcases/copper-motion/)
+[![Suzhou Gardens — play the full presentation](docs/images/suzhou-gardens-playback.gif)](https://structurify.io/en/showcases/s001-suzhou-gardens/)
 
-A 20-second recording of native PPTX playback in the browser. Click the preview for the full interactive showcase.
+The first five slides of _Suzhou Gardens_ show native PPTX animations and Morph transitions in the browser.
+
+What lies beyond the moon gate? [Watch all 12 slides and see the gardens change with the seasons →](https://structurify.io/en/showcases/s001-suzhou-gardens/)
 
 Explore presentations created with `pptx-nova` directly in your browser:
 

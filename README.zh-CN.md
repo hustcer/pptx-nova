@@ -19,9 +19,11 @@
 - [翻译对比案例](https://structurify.io/zh/showcases/i18n-001/)：对比中文原稿与英文、法文和德文译稿。
 - [PDF 重建对比案例](https://structurify.io/zh/showcases/gilead-q3-2026-earnings/)：逐页对照原始 PDF 与重建后的可编辑 PPTX，并下载两份文件。
 
-[![Copper Motion — 原生 PPTX 播放](docs/images/copper-motion-playback.gif)](https://structurify.io/en/showcases/copper-motion/)
+[![苏州园林 — 在线播放完整版](docs/images/suzhou-gardens-playback.gif)](https://structurify.io/en/showcases/s001-suzhou-gardens/)
 
-这段 20 秒的录屏展示了浏览器中的原生 PPTX 播放效果。点击预览可查看完整的交互演示。
+这段浏览器录屏展示了《苏州园林》前五页的对象动画和跨页平滑切换（Morph）效果。
+
+穿过月洞门，园子里又是怎样一番光景？[在线欣赏 12 页完整版，看苏州园林从春梅初绽到冬雪覆瓦 →](https://structurify.io/en/showcases/s001-suzhou-gardens/)
 
 直接在浏览器中浏览使用 `pptx-nova` 创建的演示文稿：
 

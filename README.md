@@ -25,7 +25,7 @@ Compare source and result side by side, with synchronized slides:
 
 The first five slides of _Suzhou Gardens_ show native PPTX animations and Morph transitions in the browser.
 
-What lies beyond the moon gate? [Watch all 12 slides and see the gardens change with the seasons →](https://structurify.io/en/showcases/s001-suzhou-gardens/)
+What lies beyond the circular garden gate? [Watch all 12 slides and see the gardens change with the seasons →](https://structurify.io/en/showcases/s001-suzhou-gardens/)
 
 Explore presentations created with `pptx-nova` directly in your browser:
 

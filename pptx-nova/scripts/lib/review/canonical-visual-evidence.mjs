@@ -42,6 +42,24 @@ const policyOutcomeByAction = {
   'require-human-confirmation': 'inconclusive',
 }
 
+// Create still requires a passing static check and a bound, full-deck review.
+const staticAdvisories = new Set([
+  'font-too-small',
+  'arrangement-imbalance',
+  'geometry-overlap',
+  'text-unexpected-wrap',
+])
+
+function blocksCreateProceed(finding) {
+  if (finding?.disposition === 'contradicted-by-rendered-layout') return false
+  return (
+    finding?.checkId !== 'static-layout' ||
+    finding.disposition !== 'observed' ||
+    finding.severity !== 'low' ||
+    !staticAdvisories.has(finding.kind)
+  )
+}
+
 export function validateManifest(manifest, expectedMode) {
   return inspectManifest(manifest, expectedMode).errors
 }
@@ -136,8 +154,7 @@ function inspectManifest(manifest, expectedMode) {
     if (
       action === 'proceed' &&
       manifest.findings !== undefined &&
-      (!Array.isArray(manifest.findings) ||
-        manifest.findings.some((f) => f?.disposition !== 'contradicted-by-rendered-layout'))
+      (!Array.isArray(manifest.findings) || manifest.findings.some(blocksCreateProceed))
     ) {
       errors.push('create proceed cannot contain unresolved findings')
     }

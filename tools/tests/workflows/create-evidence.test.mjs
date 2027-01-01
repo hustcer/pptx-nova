@@ -225,6 +225,44 @@ function review(f, expectedStatus = 0) {
   return path
 }
 
+test('Create static advisories still require a completed review and cannot mask other findings', () => {
+  const f = fixture()
+  const options = { candidate: f.candidate, requireCreate: true, expectedDesignMode: 'read' }
+  const advisories = [
+    'font-too-small',
+    'arrangement-imbalance',
+    'geometry-overlap',
+    'text-unexpected-wrap',
+  ].map((kind) => ({
+    checkId: 'static-layout',
+    disposition: 'observed',
+    severity: 'low',
+    slide: 1,
+    kind,
+  }))
+  f.manifest.findings = advisories
+  writeFileSync(f.manifestPath, JSON.stringify(f.manifest))
+  const pending = evaluateVisualEvidence(f.manifestPath, options)
+  assert.equal(pending.status, 'needs-visual-review')
+  assert.equal(pending.deliveryAuthorized, false)
+  const approved = evaluateVisualEvidence(f.manifestPath, { ...options, review: review(f) })
+  assert.equal(approved.deliveryAuthorized, true)
+  for (const change of [
+    { severity: 'medium' },
+    { severity: 'high' },
+    { checkId: 'pdf-final-layout' },
+    { disposition: undefined },
+    { kind: 'low-contrast-text' },
+    { kind: 'unknown' },
+  ]) {
+    f.manifest.findings = [...advisories, { ...advisories[0], ...change }]
+    writeFileSync(f.manifestPath, JSON.stringify(f.manifest))
+    const gate = evaluateVisualEvidence(f.manifestPath, options)
+    assert.equal(gate.status, 'invalid')
+    assert.match(gate.errors.join(' '), /unresolved findings/)
+  }
+})
+
 test('a completed Create review cannot override canonical stop or pending confirmation', () => {
   for (const [action, assurance, outcome] of [
     ['stop', 'content-blocked', 'fail'],

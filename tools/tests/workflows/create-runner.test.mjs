@@ -294,7 +294,8 @@ test('create runner finalizes only the same reviewed canonical candidate without
     schemaVersion: 'pptx-visual-evidence/v1', status: 'success', policyId: 'pptx-visual-oracle-create/v1',
     subjects: [{ id: 'candidate', sha256: hash(candidate), byteLength: candidate.length, slideCount: 1, selectedSlides: [1] }],
     checks: ['input-integrity','static-layout','pdf-final-layout','pdfium-raster','pixel-diff','ocr-overflow','font-resolution','region-attribution','independent-reference','policy'].map((id,i) => ({ id, required: i<4 || i===9, outcome: i<4 || i===9 ? 'pass' : 'skipped' })),
-    decision: { action: 'proceed', assurance: 'candidate-checks', reasons: [] }, findings: [],
+    decision: { action: 'proceed', assurance: 'candidate-checks', reasons: [] },
+    findings: [{ checkId: 'static-layout', kind: 'font-too-small', severity: 'low', disposition: 'observed', slide: 1 }],
     artifacts: [['slide.png','image/png',1],['candidate.pdf','application/pdf',null]].map(([path,mimeType,slide]) => { const b = readFileSync(dir+'/'+path); return { id:path,path,mimeType,slide,subjectId:'candidate',sha256:hash(b),byteLength:b.length } }),
   }
   report.evidence = [${JSON.stringify(font('candidate', { status: 'substituted', resolved: 'Helvetica', estimated: true }))}]

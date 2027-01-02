@@ -107,6 +107,12 @@ chosen subject, retain clear lines at small scale and avoid caption/chrome colli
 registered layout variants and unrelated topics when extending a kit. Review a representative native
 PowerPoint export only when requested and available; static PNGs do not prove playback or cross-device font fidelity.
 
+Treat `arrangement-imbalance` as a suggested row to inspect. Check the intended row members and
+their shared top edge in the layout plan and PNG before moving a panel. Keep a card's separate
+labels and icons with it. Preserve intentional offsets in textures and illustrations. For custom
+outlines, mixed shapes or uneven gutters, verify alignment directly against the planned coordinates
+even when the report is quiet. Keep overlap, clipping and text checks independent.
+
 Shared generation is available to every kit; existing content schemas do not automatically acquire
 new fields. Keep the drawing engine shared and add only a thin region/slot adapter when a kit needs
 one. Teal Journal is an initial adapter and validation example, not the owner of this capability.

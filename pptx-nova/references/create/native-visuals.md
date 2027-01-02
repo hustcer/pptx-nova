@@ -160,3 +160,44 @@ The reviewed Edit finalizer supports a bounded `operationKind: "native-artwork"`
 preservation, declared text-free freeforms inside their owned regions, unchanged package parts outside
 the reviewed slide XML, and the ordinary machine and actual PNG review gates. Other structural edits
 retain their own workflow; the native oracle decision is preserved in the final report.
+
+## Native inventory
+
+For an object-level handoff, run this read-only check on the exact candidate after edits.
+Keep the report private with the review files. It contains slide text and object names.
+
+```sh
+node scripts/cli/review/native-inventory.mjs --candidate final.pptx --out inventory.json
+```
+
+- Leave ordinary business and authorized mixed-media decks in inventory mode. For image-free
+  or all-native work add `--native-only`. Include `--patch plan.json` for generated work
+  to scan the actual pptx-patch/v1 operations for image, picture fill and video inputs.
+  A null plan means only the package was checked. Keep the apply evidence linking the plan
+  and candidate hashes. A scan alone cannot establish that a patch produced these bytes.
+- For required editable labels or titles, add `--expect-text labels.json` in either mode.
+  Use an independent list such as `[{"slide":1,"id":"7","text":"Ferry"}]` from the brief
+  and intended shape IDs. Slides are one-based, IDs are local to the slide. Match the full
+  shape text across runs, using LF for breaks. Missing, ambiguous, hidden, locked, field-based or outlined
+  replacements fail. Without this list, no text requirement is inferred from path counts.
+  Check table cells, chart data and visible placement separately.
+- Read `parts` by slide, layout and master path. Counts include group containers and
+  descendants separately. Follow `parents` from outer group to inner group. Use
+  `editScope` to distinguish native geometry with a replaceable picture fill from a
+  whole-picture replacement. In `findings`,
+  inspect the part, object, background or preview role and relationship. Pure-native
+  checks block pictures (including SVG), media references, unresolved fills, unknown
+  objects, empty slide placeholders and planned media. Unused resources, unreferenced
+  relationships and package thumbnails are listed separately. External review PNGs are
+  outside this scan. External links are never fetched.
+- Exit 1 writes a blocked report. Resolve blocking findings and rerun to a fresh path.
+  Exit 2 means the scan or write failed. Exit 0 covers only the requested checks.
+  Keep all workflow and visual checks. A native type alone cannot establish editability
+  in the target host, visibility, source rights or absence of a duplicate subject.
+
+For authorized mixed work, record each backdrop's source, permission, crop, maximum zoom
+and replacement path in the [asset manifest](design-lock-and-assets.md). Explain which
+layers can only be replaced as a whole. On a copy, hide and move the foreground,
+replace the background and change one label. Check for ghosting, gaps, contrast and
+sharpness at the intended zoom. Use [group verification](../edit/native-shape-editing.md#verify-group)
+for grouped subjects. Do not switch to images to reduce object count on a native-only task.

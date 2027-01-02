@@ -225,6 +225,10 @@ const drawingNamespaces = new Set([
 ])
 const drawingMembers = new Set(['sp', 'grpSp', 'cxnSp', 'pic', 'graphicFrame', 'contentPart'])
 
+export const isPresentation = (node) => P.has(node?.uri)
+export const isDrawing = (node) => drawingNamespaces.has(node?.uri)
+export const isRelationship = (attribute) => R.has(attribute.uri)
+
 function checkDrawingNode(node) {
   if (P.has(node.uri) && node.local === 'grpSp') {
     const populated = node.children.some(
@@ -429,7 +433,7 @@ export function readPptxPackage(path) {
   }
   // Legacy runtimes have no native delivery report. Follow the OPC graph rather
   // than guessing the presentation path, slide order or the number of slides.
-  function deliverySlides() {
+  function deliverySlides(visitRelationship) {
     const main = relationshipRows('_rels/.rels', true).filter((edge) =>
       [...R].some((ns) => edge.type === ns + '/officeDocument'),
     )
@@ -440,11 +444,15 @@ export function readPptxPackage(path) {
       if (!match && part !== '_rels/.rels') continue
       const owner = match ? (match[1] ?? '') + match[2] : ''
       for (const edge of relationshipRows(part, true)) {
-        if (edge.external) continue
+        if (edge.external) {
+          visitRelationship?.(owner, edge)
+          continue
+        }
         const raw = edge.target.split('#')[0]
         const target = raw ? targetPart(owner, raw) : owner
         if (!entries.has(target) && !entries.has(encodeURI(target)))
           throw Error('Missing OPC target in ' + part + ': ' + edge.id)
+        visitRelationship?.(owner, edge, entries.has(target) ? target : encodeURI(target))
       }
     }
     return slides(targetPart('', main[0].target))
@@ -509,6 +517,7 @@ export function readPptxPackage(path) {
     mediaReferenceCounts,
     relatedPart,
     partNames: () => [...entries.keys()].sort(),
+    partSize: (part) => entries.get(part)?.uncompressedSize,
     partBytes: (part) => {
       if (!entries.has(part)) throw new Error(`Missing OPC part: ${part}`)
       return readZipEntry(entries.get(part))

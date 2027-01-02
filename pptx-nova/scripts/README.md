@@ -63,6 +63,7 @@ component API and integration boundary; it does not apply a patch or bypass the 
   automatic retry; `apply` replays exactly one verified `suggestions[]`
   pointer from a retained report. A report alone cannot restore context.
 
+- `cli/review/native-inventory.mjs` lists [native objects, media and editable text](../references/create/native-visuals.md#native-inventory) in a candidate.
 - `cli/review/deliver.mjs` routes finalization through the existing workflow checks.
   Custom Create also requires the canonical Create manifest and actual visual review.
   All publishers check the reviewed digest, ZIP checksums and drawing geometry.

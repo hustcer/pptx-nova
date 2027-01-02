@@ -433,6 +433,11 @@ XDOC_TEST_BIN="$(command -v xdoc)" node tools/run-tests.mjs workflows/group-edit
 
 #### NI-09 · 原生插画、混合媒介与可编辑范围
 
+**只读清单已完成（2027-01-02）**　[原生对象与可编辑性清单](../pptx-nova/references/create/native-visuals.md#native-inventory)默认盘点，按需启用纯原生约束和指定文字回读。按页内 ID 与父组路径定位对象，版式、母版分别计数。纯原生检查区分媒体实际引用、未用关系、残留资源与包缩略图。生成任务同时传入逻辑 patch，另保留执行证据。清单不替代视觉审查和宿主试改。
+
+- 长卷 10 页与逻辑 patch 通过纯原生检查，封面标题「清明上河图」回读一致。展开组合后共 7,184 条自由路径、1,003 个预设形状、35 个文本框和 31 个组，组容器与成员分开计数。
+- [专项回归](../tools/tests/workflows/native-inventory.test.mjs)使用 xdoc 0.50.0 (`be77232b`) 生成同页纯原生版和 SVG 背景版，验证换底图、前景右移 1 英寸、修改文字及成品回读。26 份套件示例在默认模式下均未被拦截。尚未对比宿主响应和最大放大倍率画质，不据此推荐混合方案。
+
 **入口选择**　沿用[原生视觉指南](../pptx-nova/references/create/native-visuals.md)、[原生关系图](../pptx-nova/references/create/native-diagrams.md)和[三页试稿](../pptx-nova/references/create/visual-pilot.md)。建议在 `references/create/` 增补专项指南，在 `references/content/` 维护动态场景细节，按需读取。避免另起一套目录和交付流程。
 
 | 用户目标                     | 首选安排                                                               | 守住的边界                                           |

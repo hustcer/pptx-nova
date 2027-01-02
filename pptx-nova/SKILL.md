@@ -437,6 +437,8 @@ Apply the final slide checklist in `references/review/export-and-check.md` to ev
 
 ## Required Validation
 
+- For pure-native, no-image or object-level editability requirements, run the
+  [native inventory](references/create/native-visuals.md#native-inventory) on the final candidate.
 - For new decks and visually significant changes, run these steps in order.
   `check-lock -> dry-run -> apply -> validate and repair -> vision-check visual high/medium=0 + no unresolved semantic errors for create -> structure-check when needed -> high-risk evidence finalizer when required -> PNG/contact-sheet design review -> design_review.json + visual_review.json -> optional native checks when requested -> narrative quality review when required -> optional xdoc check`
 - Generic Edit/Micro Edit also requires the edit contract.

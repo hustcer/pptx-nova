@@ -64,6 +64,43 @@ apply 后重新 inspect 实际 IDs/层级，不复用旧 group 下的选择假�
 - 文本 autofit 与几何是同一次编辑的结果；失败后从原始输入重做完整 patch，
   不把失败前的中间变换当作已提交状态。
 
+<a id="verify-group"></a>
+
+### 在副本上验证组合与移动
+
+先用 [query.mjs](inspect-and-edit.md#object-query) 读取当前稿。把 `evidence.sha256` 和
+`slide.slideId` 写入独立的验证计划。按创作意图填写主体、实例角色、组名、从后到前的
+完整成员名单和预计平移量，1 pt 等于 12,700 EMU。同页两艘同类船要有不同角色及唯一的组名、
+成员名。不要从改后文件反推计划。下例中的摘要需替换。
+
+```json
+{
+  "sourceSha256": "<当前源稿的 SHA-256>",
+  "slideId": 256,
+  "subjectId": "boat",
+  "role": "near",
+  "groupName": "Boat",
+  "members": ["Hull", "Cabin"],
+  "dxEmu": 127000,
+  "dyEmu": 38100
+}
+```
+
+用[原生绘图入口](../create/native-visuals.md)生成组合补丁，保留尚未移动的中间稿。
+重新 inspect，用新组当前的页内 ID 和绝对坐标生成移动副本。每一步都走编辑契约、
+dry-run 和 apply。指定新的结果目录，已有组直接移动时以组所在稿作为源稿并省略 `--grouped`。
+
+```bash
+node scripts/cli/edit/verify-group.mjs --spec intent.json --source original.pptx \
+  --grouped grouped.pptx --moved moved.pptx --dir run/group-check
+```
+
+检查器只读输入，核对对象身份、父组、层序、前景锚点、移动量和其余部件。新组合需保持
+144 DPI 页面 PNG 一致，平移后应可见变化。成功时读取 `group-verification.json`，按其中路径
+查看完整 inspect 和 PNG。确认移动后遮挡符合预期，继续正式结构、差异与视觉检查。
+此检查限单个顶层组的纯平移。嵌套成员、关联连接符、单独带动画的待组合成员或其他改动需
+另验。改名、复制、调序后重新定位，按稳定页 ID 核对导航去向，不沿用旧索引。
+
 ## 复制与资源隔离
 
 优先让 `duplicate-shape` / `duplicate-slide` / 原生 `slide-copy` 分配身份和关系。

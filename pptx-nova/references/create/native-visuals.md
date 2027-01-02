@@ -73,7 +73,9 @@ group operation after drawing and styling adjacent parts in paint order. Keep fo
 captions, reflections and independently animated parts separate. Group meaningful movable subjects
 where useful. Texture strokes can remain independent. Avoid grouping an entire illustration just
 to reduce the count. Inspect the group and its children and compare a test move on a copy with
-the original PNG, checking occlusion, timing targets and unrelated pages. Respect kit restrictions.
+the original PNG, checking occlusion, timing targets and unrelated pages. Use the
+[group translation check](../edit/native-shape-editing.md#verify-group) for a named top-level
+group with independent members. Respect kit restrictions.
 
 Use the same palette roles as the deck and compose through its owned layout/patch contract before
 check-lock, dry-run and canonical review. The shared motifs are starting points; new subjects extend

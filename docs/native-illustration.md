@@ -234,6 +234,18 @@ node tools/benchmark-patch-density.mjs xdoc .tmp/ni01-run \
 
 ### NI-03 · 对象身份、组合顺序与真实改稿
 
+**第一轮验证已完成**　使用 xdoc 0.50.0 (`be77232b`) 和 [Skill 组合检查器](../pptx-nova/references/edit/native-shape-editing.md#verify-group)。源稿摘要、稳定页 ID、主体与角色来自改稿计划，组及成员的页内 ID、父组路径和层序由当前文件回读。检查器不修改文件，不从名称推断主体归属。
+
+- **B05**　对 2、32、256、856 个成员分别组合，保留遮罩和独立题注。组合前后目标页 144 DPI PNG 逐字节相同。整组右移 10 pt、下移 3 pt 后，仅组偏移变化。另测组动画保持。长卷第 5 页副本中，船组 11 的 98 个成员右移 1 pt，前景对象 1062 仍在其上方，组外内容不变。
+- **B03**　原路线和替代路线各移动一个逻辑节点 10 pt，检查连接符站点、端点坐标与箭头方向。改标签后交换第 2、3 页，动画对象和点击目标仍指向原身份。另从场地坐标重算 B 站两侧的自由路径，旧路径不能通过新计划的检查。
+- **反例**　同页重名、同一主体误改另一实例、另一版本复用旧 ID、成员遗漏和组合越过前景均被拦截。覆盖范围为 xdoc 文件回读和静态预览，未测试 PowerPoint 手动拖动、保存重开或放映。
+
+在仓库根目录运行[回归用例](../tools/tests/workflows/group-edit.test.mjs)。设置 `XDOC_TEST_BIN` 后才执行真实文件测试，856 成员案例包括 dry-run 和 apply。
+
+```bash
+XDOC_TEST_BIN="$(command -v xdoc)" node tools/run-tests.mjs workflows/group-edit.test.mjs
+```
+
 **通用价值**　流程图移动节点后编号遗留、图表换数据后旧标注残留、分组后前景被压住、调序后转场起点改变，都可能在结构检查通过时发生。已有[实机改稿记录](visual-editability.md)和[路线试点](design-route-study.md)可作对照。
 
 **Skill 主责**

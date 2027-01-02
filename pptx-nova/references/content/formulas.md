@@ -187,7 +187,7 @@ or an appropriate current runtime whose disclosure and dry-run confirm the requi
 ### Fit a new native equation without moving its neighbors
 
 `h` sets the outer frame. The math needs room inside the top and bottom
-insets. Fractions, limits, radicals and scripts can change the required
+insets. Fractions, limits, radicals, scripts and matrix rows can change the required
 height at the same point size. No fixed multiplier guarantees a fit.
 
 1. Give the equation a unique `name` and reserve a slot in the layout. Run the
@@ -272,13 +272,14 @@ SVG typesetting share its parser. Pass the expression body without `$` delimiter
 escape literal TeX reserved characters, such as `100\%`. Respect the disclosed length
 and nesting limits, fixed symbol vocabulary and exact-expression dry-run result.
 
-| Expression shape                                                 | Examples                                              | Disclosed compositional subset                       |
-| ---------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------- |
-| Rows with fractions or roots, including nested arguments         | `E=\frac{a}{b}`, `\sqrt{a^2+b^2}`, `\frac{a}{b}\le 1` | Native or built-in SVG                               |
-| Local scripts followed by more arithmetic                        | `a^2+b^2=c^2`, `W_a=W_b`                              | Native or built-in SVG                               |
-| Both script orders and grouped bases                             | `x_i^2`, `x^2_i`, `{a+b}_i^2`                         | Native simultaneous sub/superscripts or built-in SVG |
-| Sum/product/integral operators and limits                        | `\sum_{i=1}^{n}w_i`, `\int_0^T v(t)\,dt`              | Native n-ary structure or built-in SVG               |
-| TeX environments, matrices/cases, user-defined or unknown macros | `\begin{matrix}...\end{matrix}`, `\custom{x}`         | Supply externally typeset SVG                        |
+| Expression shape                                         | Examples                                              | Disclosed compositional subset                       |
+| -------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------- |
+| Rows with fractions or roots, including nested arguments | `E=\frac{a}{b}`, `\sqrt{a^2+b^2}`, `\frac{a}{b}\le 1` | Native or built-in SVG                               |
+| Local scripts followed by more arithmetic                | `a^2+b^2=c^2`, `W_a=W_b`                              | Native or built-in SVG                               |
+| Both script orders and grouped bases                     | `x_i^2`, `x^2_i`, `{a+b}_i^2`                         | Native simultaneous sub/superscripts or built-in SVG |
+| Sum/product/integral operators and limits                | `\sum_{i=1}^{n}w_i`, `\int_0^T v(t)\,dt`              | Native n-ary structure or built-in SVG               |
+| Matrices and piecewise functions                         | `\begin{pmatrix}a&b\\c&d\end{pmatrix}`                | Check [environment support](#matrices-and-cases)     |
+| Other environments, user-defined or unknown macros       | `\begin{aligned}...\end{aligned}`, `\custom{x}`       | Supply externally typeset SVG                        |
 
 Scripts attach to the preceding atom or explicit group, preserving the rest of the row.
 Keep an accepted composed expression in one equation so later edits and translation retain
@@ -345,6 +346,46 @@ Lowercase letters, digits and Chinese text may require a fallback font.
 If strict font replay is required, use a supplied SVG for expressions that
 depend on external fonts.
 
+### Matrices and cases
+
+Check the installed runtime for the exact environment in the intended mode.
+When supported, keep the whole expression in one `add-equation` operation.
+Choose `native-omml` for an editable equation or `rendered` for a vector picture.
+
+Use `matrix` for a grid without delimiters, `pmatrix` for parentheses,
+`bmatrix` for brackets, `Bmatrix` for braces, `vmatrix` for single bars and
+`Vmatrix` for double bars. Match the case of each opening and closing name.
+Separate cells with `&` and rows with `\\`. A final row separator is optional.
+Row modifiers such as `\\[3pt]` and `\\*` are unsupported. If the next cell
+starts with a bracket or asterisk, group it as `{[a,b]}` or `{*}`.
+Keep every cell nonempty and use the same number of columns in every row.
+Each matrix is limited to 256 rows and 64 columns.
+Cells may contain fractions, scripts or nested matrices. Write `\&` for
+a literal ampersand.
+
+For example, `A=\begin{pmatrix}a&b\\c&d\end{pmatrix}` has two rows.
+In JSON, each backslash must be escaped, so a row separator takes four.
+
+```json
+{
+  "op": "add-equation",
+  "slide": 0,
+  "mode": "native-omml",
+  "latex": "A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}",
+  "x": "1in",
+  "y": "1in",
+  "w": "4in",
+  "h": "2in",
+  "fontSize": 28
+}
+```
+
+Use `cases` for two left-aligned columns under a single left brace. Put
+the value first and the condition second, as in
+`f(x)=\begin{cases}x^2&x\ge 0\\-x&x<0\end{cases}`.
+Check every row, delimiter and condition in the PNG. Reserve space for
+the tallest cell in each row and recheck the native frame after edits.
+
 ### Unicode alternatives and limits
 
 If the runtime rejects one of these extensions, use the corresponding
@@ -361,8 +402,8 @@ alone cannot establish font coverage, operator spacing or script placement.
 
 For instance, enter `z\in ℂ`. Use supported names such as `\sin x` for
 known operators. Keep a separate prose label editable when possible.
-For `\begin{pmatrix}`, `\begin{cases}` and other environments, or an
-indexed radical rejected by the runtime, use an external typesetter if
+For `array`, `aligned`, other unsupported environments or an expression
+rejected by an older runtime, use an external typesetter if
 pictures are acceptable. A literal `∛` cannot draw a radical bar over a
 compound expression.
 When editable math is mandatory, flag unsupported expressions for native

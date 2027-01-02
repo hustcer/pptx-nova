@@ -156,13 +156,18 @@ viewport，映射到形状框。控制点与端点均为局部绝对整数，不
 
 每个 contour 用 `move` 开始，至少有一段 `line` 或 `cubic`；`cubic` 的
 `x1/y1`、`x2/y2` 是两个控制点，`x/y` 是终点。需要闭合时显式追加 `close`，
-其后只能开始新的 `move` 或结束。开放曲线通过 `set-shape` 设置无填充和线条。
+其后只能开始新的 `move` 或结束。创建时直接写 `fill`、`line` 和 `effect`。
+开放曲线通常用无填充和显式描边。省略 `effect` 保留主题默认效果，下面的
+`inherit: false` 显式关闭继承的二维效果。图片填充仍使用 `set-shape`。
 
 ```json
 {
   "op": "add-freeform",
   "slide": 0,
   "name": "CubicWave",
+  "fill": { "type": "none" },
+  "line": { "color": "146C94", "width": "2pt" },
+  "effect": { "inherit": false },
   "x": "2in",
   "y": "2in",
   "w": "4in",
@@ -184,7 +189,7 @@ viewport，映射到形状框。控制点与端点均为局部绝对整数，不
 path 字符串；旧 `points/originX/xScale` 协议不能与新合同混用。
 
 用 `inspect` 的 `freeform.path` 回读完整路径；遇到 `status: "preserve-only"`
-时保留原形状，不把空路径或部分几何重建成替代品。样式继续使用普通
+时保留原形状，不把空路径或部分几何重建成替代品。后续样式修改继续使用
 `set-shape.fill/line`，控制点变化应出现在 semantic diff 中。
 
 ### add-shape 示例

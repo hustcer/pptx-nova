@@ -44,29 +44,22 @@ export function lampProfile({ slide, name, box, extended, line }) {
     ],
   ]
   const inch = (v) => Number(v.toFixed(5)) + 'in'
-  return [
-    {
-      op: 'add-freeform',
-      slide,
-      name,
-      x: inch(x),
-      y: inch(y),
-      w: inch(w),
-      h: inch(h),
-      path: {
-        width: 10000,
-        height: 10000,
-        commands: points.flatMap((path) =>
-          path.map(([a, b], j) => ({ type: j ? 'line' : 'move', x: a * 100, y: b * 100 })),
-        ),
-      },
+  return {
+    op: 'add-freeform',
+    slide,
+    name,
+    x: inch(x),
+    y: inch(y),
+    w: inch(w),
+    h: inch(h),
+    path: {
+      width: 10000,
+      height: 10000,
+      commands: points.flatMap((path) =>
+        path.map(([a, b], j) => ({ type: j ? 'line' : 'move', x: a * 100, y: b * 100 })),
+      ),
     },
-    {
-      op: 'set-shape',
-      slide,
-      shape: { name },
-      fill: { type: 'none' },
-      line: { color, width },
-    },
-  ]
+    fill: { type: 'none' },
+    line: { color, width },
+  }
 }

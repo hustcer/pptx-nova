@@ -72,16 +72,14 @@ export function scenePatch(scene) {
         const path = pathFor(o.path, w, h)
         commands += path.commands.length
         check(commands <= 1600, 'page path budget')
-        ops.push(
-          { op: 'add-freeform', ...frame, path },
-          {
-            op: 'set-shape',
-            ...target,
-            fill: { type: 'solid', color: o.color },
-            line: { noLine: true },
-            effect: { inherit: false },
-          },
-        )
+        ops.push({
+          op: 'add-freeform',
+          ...frame,
+          path,
+          fill: { type: 'solid', color: o.color },
+          line: { noLine: true },
+          effect: { inherit: false },
+        })
       } else {
         check(
           text(o.text) &&

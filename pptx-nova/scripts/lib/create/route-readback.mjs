@@ -36,9 +36,8 @@ function readRoute(candidate, inspect, patch, views) {
     checkDirectedLinks(tree, links, find)
     counts.links += links.length
     for (const op of paths) {
-      const line = ops.find((o) => o.op === 'set-shape' && o.shape?.name === op.name)?.line
-      if (!line) throw Error('Missing route stroke style: ' + op.name)
-      checkFreeformArrow(find(op.name), line)
+      if (!op.line) throw Error('Missing route stroke style: ' + op.name)
+      checkFreeformArrow(find(op.name), op.line)
       const matches = shapes.filter((s) => s.name === op.name)
       const shape = matches[0]
       if (

@@ -269,7 +269,7 @@ miter reach; inherited line decorations that cannot be bounded require a separat
 When resolving inherited line or effect styles, the current profile rejects theme overrides rather than
 assuming the base theme is effective. Referenced effect styles containing `scene3d`, `sp3d`, unknown
 children or unresolved references require a separate geometry review, even for shapes with no stroke.
-Use explicit local RGB/none fill and line paint plus `set-shape.effect: { "inherit": false }` so
+Use explicit local RGB/none fill and line paint plus `add-freeform.effect: { "inherit": false }` so
 theme effects cannot silently add a shadow, glow or reflection. Additions are text-free native freeforms, with no
 relationships, groups, media or active content. Shared artwork motifs use this supported subset.
 

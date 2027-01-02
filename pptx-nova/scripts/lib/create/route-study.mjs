@@ -217,33 +217,26 @@ function stroke(slide, name, a, b, color) {
   if (x < left || y < top || x + w > left + width || y + h > top + height)
     throw Error('Route stroke outside stage')
   const units = (v) => Math.round(v * 100000)
-  return [
-    {
-      op: 'add-freeform',
-      slide,
-      name,
-      x: inch(x),
-      y: inch(y),
-      w: inch(w),
-      h: inch(h),
-      path: {
-        width: units(w),
-        height: units(h),
-        commands: points.map(([px, py], i) => ({
-          type: i === 0 || i === 2 ? 'move' : 'line',
-          x: units(px - x),
-          y: units(py - y),
-        })),
-      },
+  return {
+    op: 'add-freeform',
+    slide,
+    name,
+    x: inch(x),
+    y: inch(y),
+    w: inch(w),
+    h: inch(h),
+    path: {
+      width: units(w),
+      height: units(h),
+      commands: points.map(([px, py], i) => ({
+        type: i === 0 || i === 2 ? 'move' : 'line',
+        x: units(px - x),
+        y: units(py - y),
+      })),
     },
-    {
-      op: 'set-shape',
-      slide,
-      shape: { name },
-      fill: { type: 'none' },
-      line: { color, width: style.strokeWidth },
-    },
-  ]
+    fill: { type: 'none' },
+    line: { color, width: style.strokeWidth },
+  }
 }
 
 // Do not draw a shortcut through an unrelated station. Test the continuous
@@ -330,7 +323,7 @@ export function buildRouteStudy(content, lock, assets) {
           patch.ops.push(directedLink(slide, name, a.name, b.name, color))
         else {
           checkClearance(a, b, panel.stations)
-          patch.ops.push(...stroke(slide, name, a, b, color))
+          patch.ops.push(stroke(slide, name, a, b, color))
         }
       }
     }

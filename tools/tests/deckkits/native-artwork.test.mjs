@@ -24,16 +24,16 @@ test('shared native artwork adapts to unrelated palettes, aspect ratios and obje
         const spec = { slide: 2, frame, kind, palette, prefix: 'ExampleOwner' }
         const patch = createNativeArtworkPatch(spec)
         assert.deepEqual(patch, createNativeArtworkPatch(structuredClone(spec)))
-        assert.ok(patch.ops.length >= 6)
-        assert.ok(
-          patch.ops.every((op) => op.slide === 2 && ['add-freeform', 'set-shape'].includes(op.op)),
-        )
-        for (const op of patch.ops.filter((op) => op.op === 'set-shape')) {
+        const cs = createNativeArtwork({ frame, kind })
+        assert.ok(cs.length >= 3)
+        assert.equal(patch.ops.length, cs.length)
+        for (const op of patch.ops) {
+          assert.equal(op.slide, 2)
+          assert.equal(op.op, 'add-freeform')
           assert.deepEqual(op.effect, { inherit: false })
           for (const color of [op.fill.color, op.line.color].filter(Boolean))
             assert.ok(Object.values(palette).includes(color))
         }
-        const cs = createNativeArtwork({ frame, kind })
         assert.equal(new Set(cs.map((c) => c.name)).size, cs.length)
         assert.ok(cs.every((c) => ARTWORK_PATH_NAMES.has(c.name)))
         for (const c of cs) {

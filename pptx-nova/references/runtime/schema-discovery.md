@@ -389,7 +389,7 @@ left / center / right / justify / justify-low / distribute / thai-distribute
 
 ### `effect`
 
-`set-shape.effect` 使用 `shadow` / `glow` / `reflection` / `softEdge` 子对象；不要使用
+`add-freeform.effect` 和 `set-shape.effect` 使用 `shadow` / `glow` / `reflection` / `softEdge` 子对象；不要使用
 `effect.kind`。只查询 effect 时优先使用
 `xdoc schema --mode ops --ops set-shape --fields effect,shape,slide --defs summary --minimal`；构造 effect
 对象时保持 `--fields` 并切换到 `--defs full`，完整合同再同时省略 `--fields` 和 `--defs`。

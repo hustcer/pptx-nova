@@ -221,29 +221,22 @@ export function createNativeArtworkPatch({
   })
   return {
     schemaVersion: 'pptx-patch/v1',
-    ops: components.flatMap((c) => {
+    ops: components.map((c) => {
       const name = `${prefix}_${c.name}`,
         [x, y, w, h] = c.frame
-      return [
-        {
-          op: 'add-freeform',
-          slide,
-          name,
-          x: x + 'in',
-          y: y + 'in',
-          w: w + 'in',
-          h: h + 'in',
-          path: c.path,
-        },
-        {
-          op: 'set-shape',
-          slide,
-          shape: { name },
-          fill: c.fill ? { type: 'solid', color: palette[c.fill] } : { type: 'none' },
-          line: c.line ? { color: palette[c.line], width: c.linePt + 'pt' } : { noLine: true },
-          effect: { inherit: false },
-        },
-      ]
+      return {
+        op: 'add-freeform',
+        slide,
+        name,
+        x: x + 'in',
+        y: y + 'in',
+        w: w + 'in',
+        h: h + 'in',
+        path: c.path,
+        fill: c.fill ? { type: 'solid', color: palette[c.fill] } : { type: 'none' },
+        line: c.line ? { color: palette[c.line], width: c.linePt + 'pt' } : { noLine: true },
+        effect: { inherit: false },
+      }
     }),
   }
 }

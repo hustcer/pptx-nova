@@ -39,13 +39,15 @@ export function verifyProductTitle(slides, product) {
         throw Error('Missing native height sketch')
       return shapes[0].bbox
     })
-    if (!(
-      [left.hEmu, right.hEmu, left.yEmu, right.yEmu].every(Number.isSafeInteger) &&
-      left.hEmu > 0 &&
-      right.hEmu > 0 &&
-      Math.abs(left.hEmu / right.hEmu - a / b) < 0.0001 &&
-      Math.abs(left.yEmu + left.hEmu - right.yEmu - right.hEmu) <= 12
-    ))
+    if (
+      !(
+        [left.hEmu, right.hEmu, left.yEmu, right.yEmu].every(Number.isSafeInteger) &&
+        left.hEmu > 0 &&
+        right.hEmu > 0 &&
+        Math.abs(left.hEmu / right.hEmu - a / b) < 0.0001 &&
+        Math.abs(left.yEmu + left.hEmu - right.yEmu - right.hEmu) <= 12
+      )
+    )
       throw Error('Height ratio or baseline drift')
   }
 }
@@ -79,7 +81,7 @@ function sketch(ops, slide, heights, color) {
     const height = (0.88 * h * cm) / heights[1]
     const name = 'S1_ExhibitLamp' + i
     ops.push(
-      ...lampProfile({
+      lampProfile({
         slide: 1,
         name,
         extended: i === 1,

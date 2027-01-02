@@ -282,6 +282,7 @@ If the user only wants HTML/URL/PDF converted to Markdown/text without a deck, f
   prove their preservation.
 - **Edit / Micro Edit / Animation**: Inspect before patching. Micro edits use the short contract path;
   animation changes stay inside the capability-declared safe subset.
+  For a local edit, use `scripts/cli/edit/query.mjs` to locate the object and keep full reports on disk.
   Use reported part identities and current inspect order for slide/layout/master selectors;
   filename suffixes and ZIP order are not selector indices. See `references/edit/inspect-and-edit.md`.
 - **Translation**: Copy, translate visible text in place and preserve style/layout semantics. Shorten text

@@ -141,6 +141,9 @@ component API and integration boundary; it does not apply a patch or bypass the 
   structured operation plan and emit the deterministic Edit Contract overlay,
   conflicts, and stable `agentGate.nextAction`.
 
+- `cli/edit/query.mjs` - page through slides, objects, group members or layout risks.
+  Query one object for path details, a preview crop or a source-bound contract target.
+
 - `cli/edit/contract.mjs` - normalize an agent-authored existing-deck edit
   contract and bind it to the current source PPTX SHA-256 before patch/apply;
   optionally merge and hash-bind a passed session-rules resolution.

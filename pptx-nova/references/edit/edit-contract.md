@@ -82,6 +82,15 @@ The agent authors a small draft. Slide indexes and `opIndexes` are 0-based.
 }
 ```
 
+For a single object located with [query.mjs](inspect-and-edit.md#object-query)
+in source mode, copy the result's `query` into `source.query` and merge its
+`target` into the one target entry. Supply the task-specific `id`, `opIndexes`,
+`expected`, allowed changes and evidence as above. The normalizer checks the
+source path and hash, snapshot, slide, unique numeric selector and resolved identity.
+It fills `source.inspectPath`. Refresh the query and recheck old values on conflict.
+A query authorizes no changes. If moving a node also moves a connector, obtain
+scope for both and use the multi-object contract with current inspect evidence.
+
 Generate the normalized contract:
 
 ```bash

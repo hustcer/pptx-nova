@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { validateNativeChanges } from '../../lib/edit/native-changes.mjs'
+import { verifyQueryTarget } from '../../lib/edit/query-snapshot.mjs'
 import { pictureEvidence } from '../../lib/edit/picture-evidence.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -347,7 +348,21 @@ function normalizeContract(draft, args) {
   const sourceStat = statSync(args.source)
   if (!sourceStat.isFile() || sourceStat.size === 0)
     throw new Error(`source PPTX is empty: ${args.source}`)
-  const sourceDraft = draft.source && typeof draft.source === 'object' ? draft.source : {}
+  const sourceDraft = draft.source && typeof draft.source === 'object' ? { ...draft.source } : {}
+  if (Object.hasOwn(sourceDraft, 'query')) {
+    if (scope !== 'single-object') throw Error('A query binding requires single-object scope')
+    if (
+      !sourceDraft.query ||
+      (sourceDraft.sha256 !== undefined && sourceDraft.sha256 !== sourceSha256) ||
+      (sourceDraft.pptx !== undefined && resolve(sourceDraft.pptx) !== args.source) ||
+      draft.targets?.[0]?.resolvedIdentity?.slide !== sourceDraft.query?.slide ||
+      (sourceDraft.inspectPath !== undefined &&
+        sourceDraft.inspectPath !== sourceDraft.query?.inspectPath)
+    )
+      throw Error('Draft conflicts with query binding')
+    verifyQueryTarget(sourceDraft.query, args.source, sourceSha256, targets)
+    sourceDraft.inspectPath = sourceDraft.query.inspectPath
+  }
   const requiredEvidence = uniqueStrings(draft.requiredEvidence, 'requiredEvidence', {
     required: true,
     allowed:

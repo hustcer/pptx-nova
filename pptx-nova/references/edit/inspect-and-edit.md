@@ -15,6 +15,24 @@ inspect → 写 patch → dry-run ──┤
                        └─ has risk ─→ 核对 remediation.kind 与目标，再 dry-run
 ```
 
+<a id="object-query"></a>
+
+### 局部改稿按需查询
+
+在已有运行目录下为当前版本指定新目录。首次查询保存完整 inspect、布局报告和绑定信息，后续复用时核对源文件、xdoc 和报告摘要。换稿或更换运行时后用新目录重新查询。索引和偏移从 0 开始。
+
+```bash
+node scripts/cli/edit/query.mjs --source deck.pptx --dir run/base --slide 1
+node scripts/cli/edit/query.mjs --source deck.pptx --dir run/base --slide 1 --id 6 --preview-dir run/closeup
+node scripts/cli/edit/query.mjs --inspect run/base/inspect.json --detail risks --limit 5
+```
+
+- 省略 `--slide` 看分页概览。列表按 `nextOffset` 传入 `--offset`，`--limit` 默认 12，最大 50。`--detail risks` 可按页汇总并分页列出布局风险。`--inspect` 只离线读取完整报告，不能绑定编辑或预览。
+- 在单页用 `--text` 搜索顶层文字预览，或用 `--group ID` 查成员。`--name` 精确匹配，重名时核实所在组和页内唯一 `--id`。成员仅有身份时沿 `topLevelGroup` 回查，不推断子项选择器。
+- 唯一顶层目标可加 `--detail path` 展开曲线，或用 `--detail full` 读取该对象。`bboxPt` 为左、上、宽、高，单位 pt。`zOrder` 为顶层顺序。相交前景框只是遮挡候选。连接、动画、前景及目标风险各最多展示 8 项，数量超过样本时查完整报告。
+- `--preview-dir` 指定新目录，用 xdoc 整页渲染 192 DPI 后按对象框外扩 12 pt 裁切。局部像素坐标乘以 `ptPerPixel` 再加 `originPt` 得页面坐标。复核整页和相关相邻页对。
+- 将 `query` 和 `target` 用于[单对象编辑契约](edit-contract.md#draft-shape)。从完整证据核对旧值、字段授权与关联对象，不能用截短预览作文本保护条件。优先写绝对值，变更前复核源摘要，保留 dry-run、完整差异检查和视觉验收。
+
 ## 1. Inspect 拿基础结构
 
 ```bash

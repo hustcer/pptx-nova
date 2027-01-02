@@ -297,8 +297,8 @@ subset, so use their actual results to select the representation.
 The entries below are expression syntax. Double backslashes in JSON strings
 (`\sqrt{x}` becomes `"\\sqrt{x}"`). Command names are case-sensitive.
 Use braces around multi-character script arguments. Separate a command
-from a following ASCII letter with a space, as in `\sin x`. Ordinary spaces
-are ignored. The parser limits input to 65,536 UTF-16 units and nesting
+from a following ASCII letter with a space, as in `\sin x`. The parser ignores
+ordinary spaces in math mode. It limits input to 65,536 UTF-16 units and nesting
 depth to 64. Several parsing steps can contribute to depth.
 
 | Purpose                 | Supported commands or forms                                                                                                                                                                         |
@@ -325,13 +325,34 @@ commands in this position include `\lbrace` / `\rbrace`, `\langle` / `\rangle`,
 `\Vert` / `\lVert` / `\rVert`, `\{` / `\}` and `\|`. For example,
 `\left\lVert x\right\rVert` encloses a norm.
 
+### Runtime-dependent extensions
+
+Check the installed CLI's schema and dry-run the exact expression in the
+intended mode before relying on these forms. Older versions may reject
+them even when they accept ordinary square roots and fractions.
+
+| Form                             | Usage                                                                                               |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `\mathrm{CO_2}`                  | Use upright letters in a math group. Scripts still apply.                                           |
+| `\mathbb{C}`                     | Use double-struck letters in a math group.                                                          |
+| `\text{ if x is 100\% }`         | Preserve spaces in literal text. Escape special characters and keep math commands outside the text. |
+| `\operatorname{rank}(A)`         | Give a plain-text operator name. The starred form is outside the subset.                            |
+| `\sqrt[3]{x}`, `\sqrt[n+1]{a+b}` | Supply a nonempty math expression as the root index.                                                |
+
+Keep literal text and operator names on one line. Escape special characters
+such as `\%` and `\_`. For generated SVG, prefer double-struck capitals.
+Lowercase letters, digits and Chinese text may require a fallback font.
+If strict font replay is required, use a supplied SVG for expressions that
+depend on external fonts.
+
 ### Unicode alternatives and limits
 
-Use literal symbols when the intended meaning is a single character.
+If the runtime rejects one of these extensions, use the corresponding
+literal symbol when the intended meaning is a single character.
 Check glyphs in the target application and exported PNG. Parser acceptance
 alone cannot establish font coverage, operator spacing or script placement.
 
-| Unsupported input                        | Literal alternative |
+| Runtime-dependent form                   | Literal alternative |
 | ---------------------------------------- | ------------------- |
 | `\mathbb{C}`, `\mathbb{R}`, `\mathbb{Q}` | `ℂ`, `ℝ`, `ℚ`       |
 | `\mathbb{Z}`, `\mathbb{N}`, `\mathbb{P}` | `ℤ`, `ℕ`, `ℙ`       |
@@ -339,11 +360,11 @@ alone cannot establish font coverage, operator spacing or script placement.
 | `\mapsto`, `\implies`, `\iff`            | `↦`, `⇒`, `⇔`       |
 
 For instance, enter `z\in ℂ`. Use supported names such as `\sin x` for
-known operators. `\operatorname{...}`, `\mathrm{...}` and `\text{...}`
-are outside the subset. Keep a separate prose label editable when possible.
-An indexed radical (`\sqrt[3]{x}`), `\begin{pmatrix}`, `\begin{cases}` and
-other environments need an external typesetter when their structure matters.
-A literal `∛` cannot draw a radical bar over a compound expression.
+known operators. Keep a separate prose label editable when possible.
+For `\begin{pmatrix}`, `\begin{cases}` and other environments, or an
+indexed radical rejected by the runtime, use an external typesetter if
+pictures are acceptable. A literal `∛` cannot draw a radical bar over a
+compound expression.
 When editable math is mandatory, flag unsupported expressions for native
 authoring instead of silently supplying pictures.
 

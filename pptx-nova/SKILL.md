@@ -280,9 +280,8 @@ If the user only wants HTML/URL/PDF converted to Markdown/text without a deck, f
   Diagram nodes, milestone markers and shape/animation specimens must remain visibly distinguishable.
   Follow the shared object-integrity proof checklist; source-object counts and text equality alone do not
   prove their preservation.
-- **Edit / Micro Edit / Animation**: Inspect before patching. Micro edits use the short contract path;
-  animation changes stay inside the capability-declared safe subset.
-  For a local edit, use `scripts/cli/edit/query.mjs` to locate the object and keep full reports on disk.
+- **Edit / Micro Edit / Animation**: Inspect first. Locate local targets with `scripts/cli/edit/query.mjs`.
+  Use short contracts for micro edits. Keep animations within the capability-declared safe subset.
   Use reported part identities and current inspect order for slide/layout/master selectors;
   filename suffixes and ZIP order are not selector indices. See `references/edit/inspect-and-edit.md`.
 - **Translation**: Copy, translate visible text in place and preserve style/layout semantics. Shorten text

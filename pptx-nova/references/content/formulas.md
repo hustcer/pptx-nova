@@ -145,6 +145,10 @@ parser; retain the LaTeX as semantic metadata and verify that it matches the ima
 }
 ```
 
+For this supplied SVG example, place the file at `assets/formulas/s3-objective.svg`
+and pass `--asset-root assets` on both dry-run and write. Keep the source expression
+in the run manifest so future edits can regenerate the SVG.
+
 Preferred patch op for an editable PowerPoint equation when the formula fits the
 native subset:
 
@@ -154,13 +158,22 @@ native subset:
   "slide": 2,
   "x": "1.2in",
   "y": "2.0in",
-  "w": "3.2in",
-  "h": "0.7in",
-  "latex": "E=mc^2",
+  "w": "4in",
+  "h": "68pt",
+  "latex": "\\frac{a}{b}",
   "mode": "native-omml",
-  "name": "S3_Formula_Energy"
+  "fontSize": 40,
+  "name": "S3_Formula_Ratio"
 }
 ```
+
+Use a JSON number in points for native `fontSize`. Write `40` for 40 pt.
+A length string such as `"40pt"` is invalid for this field.
+The supported range is 1–4000 pt, rounded to 0.01 pt. Omit it to inherit.
+The frame dimensions `w` and `h` take lengths with units. Native `color` can
+be an RGB or theme color. For built-in SVG, size with `w` and `h` and use
+a six-digit RGB string such as `"#456F2F"` if needed. For supplied SVG,
+omit both `fontSize` and `color` and style the source image itself.
 
 In `mode: "native-omml"`, `display` is ignored. In built-in SVG typesetting it selects
 the math style; `display: false` requests inline style. The rendered `x/y/w/h` frame is
@@ -170,6 +183,42 @@ bytes remain unchanged; without an intrinsic ratio, the explicit frame is retain
 If an older runtime emits literal LaTeX text or reports `formula-fallback-svg`, that is
 draft output, not mathematical typesetting. Use a supplied typeset SVG for final output,
 or an appropriate current runtime whose disclosure and dry-run confirm the required behavior.
+
+### Fit a new native equation without moving its neighbors
+
+`h` sets the outer frame. The math needs room inside the top and bottom
+insets. Fractions, limits, radicals and scripts can change the required
+height at the same point size. No fixed multiplier guarantees a fit.
+
+1. Give the equation a unique `name` and reserve a slot in the layout. Run the
+   normal visual audit after applying the patch. For a newly created deck:
+
+   ```bash
+   xdoc pptx visual-audit --visual-mode create --candidate candidate.pptx --output-dir formula-review --json
+   ```
+
+2. For `rendered-text-frame-overflow`, follow the finding's `evidenceIds`
+   to the matching `rendered-frame-fit` record. Check the slide and shape.
+   Compare `metrics.textMeasurement.height` with `metrics.textMeasurement.availableHeight`
+   in points. If the runtime reports `metrics.equationFrameHeight` with
+   `unit: "pt"`, try `suggestedHeight` as the local outer height if space
+   allows. Write a suggestion of `68` as `"h": "68pt"`. Do not add the
+   overflow to that suggestion again.
+3. Without a suggestion, for an unrotated, unscaled, horizontal single-column
+   frame with unchanged
+   width, insets, font and line breaks, try the current outer height in points
+   plus `metrics.overflowY`, rounded **up**. The overflow already accounts for
+   the insets. Do not apply this calculation to a transformed frame, missing
+   measurement or a width problem.
+4. Re-audit and check the PNG for clipped glyphs and new collisions. If the
+   slot cannot grow, reflow surrounding content or move the equation to its
+   own row. Keep the original mathematical structure.
+
+For example, at 40 pt and `w: "4in"`, a test render of `\frac{a}{b}` with
+`h: "0.7in"` (50.4 pt) had 43.2 pt available and needed 60.24 pt.
+The excess was 17.04 pt. Rounding 50.4 + 17.04 up to `"68pt"` cleared
+the overflow on recheck. Verify the actual target renderer and expression
+before reusing that value.
 
 ## Render manifest
 
@@ -242,6 +291,61 @@ Changing only `mode` to `rendered` does not bypass the shared parser. Use `mode:
 with a supplied, typeset SVG for syntax beyond the subset; switching representation must
 still satisfy the task's editability requirement. Older runtimes may support a narrower
 subset, so use their actual results to select the representation.
+
+### Command reference for the shared subset
+
+The entries below are expression syntax. Double backslashes in JSON strings
+(`\sqrt{x}` becomes `"\\sqrt{x}"`). Command names are case-sensitive.
+Use braces around multi-character script arguments. Separate a command
+from a following ASCII letter with a space, as in `\sin x`. Ordinary spaces
+are ignored. The parser limits input to 65,536 UTF-16 units and nesting
+depth to 64. Several parsing steps can contribute to depth.
+
+| Purpose                 | Supported commands or forms                                                                                                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Structures              | `\frac{a}{b}`, `\binom{n}{k}`, `\sqrt{x}`, `\hat{x}`, `\mathbf{v}`                                                                                                                                  |
+| Groups and scripts      | `{...}`, `(...)`, `[...]`, `x_i^2`, `x^2_i`                                                                                                                                                         |
+| Large operators         | `\sum` `\prod` `\int` `\oint`                                                                                                                                                                       |
+| Functions               | `\sin` `\cos` `\tan` `\cot` `\sec` `\csc` `\arcsin` `\arccos` `\arctan` `\sinh` `\cosh` `\tanh` `\coth` `\log` `\ln` `\lg` `\exp`                                                                   |
+| Operators with limits   | `\lim` `\min` `\max` `\sup` `\inf` `\det` `\gcd`                                                                                                                                                    |
+| Greek lowercase         | `\alpha` `\beta` `\gamma` `\delta` `\epsilon` `\zeta` `\eta` `\theta` `\iota` `\kappa` `\lambda` `\mu` `\nu` `\xi` `\omicron` `\pi` `\rho` `\sigma` `\tau` `\upsilon` `\phi` `\chi` `\psi` `\omega` |
+| Greek variants          | `\varepsilon` `\vartheta` `\varpi` `\varrho` `\varphi`                                                                                                                                              |
+| Greek uppercase         | `\Gamma` `\Delta` `\Theta` `\Lambda` `\Xi` `\Pi` `\Sigma` `\Upsilon` `\Phi` `\Psi` `\Omega`                                                                                                         |
+| Arithmetic and calculus | `\pm` `\mp` `\times` `\div` `\cdot` `\partial` `\nabla` `\infty`                                                                                                                                    |
+| Relations               | `\le` `\leq` `\ge` `\geq` `\neq` `\approx` `\equiv` `\mid` `\parallel` `\perp`                                                                                                                      |
+| Sets and logic          | `\emptyset` `\in` `\subset` `\subseteq` `\supset` `\supseteq` `\cap` `\cup` `\forall` `\exists` `\neg` `\land` `\lor` `\top` `\bot`                                                                 |
+| Arrows                  | `\to` `\rightarrow` `\leftarrow` `\leftrightarrow` `\Rightarrow` `\Leftarrow` `\Leftrightarrow`                                                                                                     |
+| Explicit spacing        | `\,` `\:` `\;`, backslash followed by a space, `\quad` `\qquad`                                                                                                                                     |
+| Escaped literals        | `\%` `\#` `\$` `\&` `\_` `\{` `\}`                                                                                                                                                                  |
+
+Pair `\left` and `\right`. Use parentheses, brackets, vertical bars, angle,
+floor or ceiling delimiters, or `.` for an invisible endpoint. Delimiter
+commands in this position include `\lbrace` / `\rbrace`, `\langle` / `\rangle`,
+`\lfloor` / `\rfloor`, `\lceil` / `\rceil`, `\vert` / `\lvert` / `\rvert`,
+`\Vert` / `\lVert` / `\rVert`, `\{` / `\}` and `\|`. For example,
+`\left\lVert x\right\rVert` encloses a norm.
+
+### Unicode alternatives and limits
+
+Use literal symbols when the intended meaning is a single character.
+Check glyphs in the target application and exported PNG. Parser acceptance
+alone cannot establish font coverage, operator spacing or script placement.
+
+| Unsupported input                        | Literal alternative |
+| ---------------------------------------- | ------------------- |
+| `\mathbb{C}`, `\mathbb{R}`, `\mathbb{Q}` | `ℂ`, `ℝ`, `ℚ`       |
+| `\mathbb{Z}`, `\mathbb{N}`, `\mathbb{P}` | `ℤ`, `ℕ`, `ℙ`       |
+| `\notin`, `\varnothing`, `\propto`       | `∉`, `∅`, `∝`       |
+| `\mapsto`, `\implies`, `\iff`            | `↦`, `⇒`, `⇔`       |
+
+For instance, enter `z\in ℂ`. Use supported names such as `\sin x` for
+known operators. `\operatorname{...}`, `\mathrm{...}` and `\text{...}`
+are outside the subset. Keep a separate prose label editable when possible.
+An indexed radical (`\sqrt[3]{x}`), `\begin{pmatrix}`, `\begin{cases}` and
+other environments need an external typesetter when their structure matters.
+A literal `∛` cannot draw a radical bar over a compound expression.
+When editable math is mandatory, flag unsupported expressions for native
+authoring instead of silently supplying pictures.
 
 ## Verification
 

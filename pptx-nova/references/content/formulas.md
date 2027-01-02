@@ -339,6 +339,15 @@ them even when they accept ordinary square roots and fractions.
 | `\text{ if x is 100\% }`         | Preserve spaces in literal text. Escape special characters and keep math commands outside the text. |
 | `\operatorname{rank}(A)`         | Give a plain-text operator name. The starred form is outside the subset.                            |
 | `\sqrt[3]{x}`, `\sqrt[n+1]{a+b}` | Supply a nonempty math expression as the root index.                                                |
+| `\bar{x}`, `\tilde{x}`           | Mark a variable with a bar or tilde.                                                                |
+| `\dot{x}`, `\ddot{x}`            | Place one or two dots above a variable.                                                             |
+| `\vec{v}`, `\overrightarrow{AB}` | Use a vector accent for a symbol or a right arrow over a group.                                     |
+| `\overline{AB}`, `\underline{y}` | Draw a line above or below the whole expression.                                                    |
+
+These eight accent, arrow and line commands require a nonempty argument
+in braces. Use `\vec{v}_i` to put the index outside the accent or `\vec{v_i}`
+to include it in the base. In JSON, write `"\\vec{v}_i"`. Check the PNG
+for clipped marks and collisions with scripts or adjacent rows.
 
 Keep literal text and operator names on one line. Escape special characters
 such as `\%` and `\_`. For generated SVG, prefer double-struck capitals.
